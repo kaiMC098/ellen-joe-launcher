@@ -44,7 +44,7 @@
         <!-- Màn hình chạy game của lõi Zalith (tiến trình :game riêng, xem docs mục 4.2/4.6) -->
         <activity
             android:name=".ui.GameActivity"
-            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"
+            android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|density|uiMode|fontScale"
             android:exported="false"
             android:launchMode="standard"
             android:process=":game"

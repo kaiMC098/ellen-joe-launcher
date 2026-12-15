@@ -84,6 +84,7 @@ import com.movtery.zalithlauncher.components.Components
 import com.movtery.zalithlauncher.components.InstallableItem
 import com.movtery.zalithlauncher.components.UnpackComponentsTask
 import com.movtery.zalithlauncher.components.jre.Jre
+import com.movtery.zalithlauncher.components.jre.UnpackJnaTask
 import com.movtery.zalithlauncher.components.jre.UnpackJreTask
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.context.refreshContext
@@ -99,6 +100,8 @@ import com.movtery.zalithlauncher.game.launch.MCOptions
 import com.movtery.zalithlauncher.game.launch.handler.AbstractHandler
 import com.movtery.zalithlauncher.game.launch.handler.HandlerType
 import com.movtery.zalithlauncher.game.launch.loadLanguage
+import com.movtery.zalithlauncher.game.plugin.PluginLoader
+import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
 import com.movtery.zalithlauncher.game.version.download.DownloadMode
@@ -107,6 +110,7 @@ import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionInfoParser
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
+import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.utils.getDisplayFriendlyRes
@@ -183,6 +187,9 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         runCatching { refreshContext(applicationContext) }
         runCatching { TLSSecurity.install() }
         runCatching { Logger.initialize(applicationContext) }
+        // Kênh thông báo phải có trước khi GameService gọi startForeground
+        // (bản gốc tạo ở MainActivity; Ellen chưa từng tạo).
+        runCatching { NotificationManager.initManager(applicationContext) }
         runCatching { startService(Intent(this, GameService::class.java)) }
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -512,22 +519,50 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
     private suspend fun prepare() {
         val cfg = config ?: return
         try {
-            setStatus("Đang giải nén thành phần lõi (LWJGL/JRE)…")
+            setStatus("Đang giải nén thành phần lõi (LWJGL/JRE/JNA)…")
             withContext(Dispatchers.IO) {
                 Renderers.init()
+                // VMActivity gốc gọi PluginLoader.loadAllPlugins ngay sau
+                // Renderers.init(): không nạp thì DriverPluginManager.getDriver()
+                // truy cập driverList[0] trên danh sách rỗng và game chết trước
+                // khi JVM khởi động. Lỗi nạp plugin không được chặn khởi chạy.
+                runCatching { PluginLoader.loadAllPlugins(this@GameActivity, false) }
+                    .onFailure { e ->
+                        Logger.warning("GameActivity", "Plugin load failed, using built-in driver", e)
+                        runCatching { DriverPluginManager.initDriver(this@GameActivity) }
+                    }
 
                 for (component in Components.entries) {
                     val task = UnpackComponentsTask(this@GameActivity, component)
                     if (task.checkState() != InstallableItem.State.FINISHED) {
                         task.run()
+                        check(task.checkState() == InstallableItem.State.FINISHED) {
+                            "Component ${component.component} chưa đạt kiểm tra SHA-1 sau giải nén"
+                        }
                     }
                 }
 
-                val jreTask = UnpackJreTask(this@GameActivity, resolveJre(cfg.version))
-                if (!jreTask.isCheckFailed() &&
-                    jreTask.checkState() != InstallableItem.State.FINISHED
-                ) {
+                val jre = resolveJre(cfg.version)
+                val jreTask = UnpackJreTask(this@GameActivity, jre)
+                // Trước đây kiểm tra hỏng thì bỏ qua lặng lẽ và game chết khó hiểu ở JVM.
+                if (jreTask.isCheckFailed()) {
+                    throw IllegalStateException("Thiếu JRE ${jre.jreName} cho kiến trúc máy trong APK")
+                }
+                if (jreTask.checkState() != InstallableItem.State.FINISHED) {
                     jreTask.run()
+                    check(jreTask.checkState() == InstallableItem.State.FINISHED) {
+                        "JRE ${jre.jreName} chưa đạt kiểm tra sau giải nén"
+                    }
+                }
+
+                // JNA natives đóng gói sẵn (SplashActivity gốc): thiếu thì
+                // MinecraftDownloader phải tải AAR từ Maven lúc chạy game.
+                val jnaTask = UnpackJnaTask(this@GameActivity)
+                if (jnaTask.checkState() != InstallableItem.State.FINISHED) {
+                    jnaTask.run()
+                    check(jnaTask.checkState() == InstallableItem.State.FINISHED) {
+                        "JNA natives chưa đạt kiểm tra SHA-1 sau giải nén"
+                    }
                 }
             }
 
@@ -554,12 +589,16 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             }
             handler = gameHandler
 
-            withContext(Dispatchers.Main) {
-                // LoggerBridge khởi tạo trên main thread (mẫu VMActivity).
-                runCatching { LoggerBridge.start(gameLauncher.getLogFile().absolutePath) }
+            // CallbackBridge lần đầu chạm sẽ nạp libpojavexec + tạo buffer
+            // tay cầm: làm ở thread nền như VMActivity gốc, không làm trên main.
+            withContext(Dispatchers.IO) {
                 runCatching {
                     CallbackBridge.setGraphicOutputListener { gameHandler.onGraphicOutput() }
                 }
+            }
+            withContext(Dispatchers.Main) {
+                // LoggerBridge khởi tạo trên main thread (mẫu VMActivity).
+                runCatching { LoggerBridge.start(gameLauncher.getLogFile().absolutePath) }
             }
 
             prepared = true
@@ -637,7 +676,16 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         running = true
         val surface = Surface(surfaceTexture)
         lifecycleScope.launch(Dispatchers.Default) {
-            currentHandler.execute(surface, size, lifecycleScope)
+            try {
+                currentHandler.execute(surface, size, lifecycleScope)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                // Lỗi ở setupBridgeWindow/MCOptions (vd native chưa nạp) phải
+                // hiện hộp thoại thoát thay vì treo màn hình đen không lối ra.
+                Logger.error("GameActivity", "Game handler execute failed", e)
+                onLauncherExit(-1, false)
+            }
         }
     }
 

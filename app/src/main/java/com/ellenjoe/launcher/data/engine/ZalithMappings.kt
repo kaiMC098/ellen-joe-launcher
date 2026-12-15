@@ -73,7 +73,9 @@ object ZalithMappings {
      */
     fun sanitizeAccountName(raw: String): String {
         val cleaned = raw.trim()
-            .filter { it.isLetterOrDigit() || it == '_' }
+            // Chỉ [A-Za-z0-9_]: isLetterOrDigit() của Kotlin nhận cả chữ có dấu,
+            // tên đó không hợp lệ với Mojang/offline auth.
+            .filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' || it == '_' }
             .take(16)
         return cleaned.ifBlank { "EllenPlayer" }
     }
