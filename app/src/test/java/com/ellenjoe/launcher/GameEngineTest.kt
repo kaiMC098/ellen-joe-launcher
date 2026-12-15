@@ -1,5 +1,6 @@
 package com.ellenjoe.launcher
 
+import com.ellenjoe.launcher.data.engine.ForgeLikeCandidate
 import com.ellenjoe.launcher.data.engine.LaunchRequest
 import com.ellenjoe.launcher.data.engine.LaunchResult
 import com.ellenjoe.launcher.data.engine.SyncCandidate
@@ -104,11 +105,237 @@ class GameEngineTest {
             "quilt-loader-0.27.1-1.21.3",
             ZalithMappings.loaderVersionDirName("Quilt", "0.27.1", "1.21.3")
         )
-        // Loader không đi đường completer này / thiếu số phiên bản: không sinh tên.
+        // Phase 5: quy ước thật của Zalith cho Forge/NeoForge là
+        // forge-<versionName>/neoforge-<versionName> (GameInstaller.createPathConfig),
+        // KHÔNG có hậu tố -<mc> như fabric-loader.
+        assertEquals(
+            "forge-47.2.0",
+            ZalithMappings.loaderVersionDirName("forge", "47.2.0", "1.20.1")
+        )
+        assertEquals(
+            "neoforge-21.1.77",
+            ZalithMappings.loaderVersionDirName("NeoForge", "21.1.77", "1.21.1")
+        )
+        // Loader không đi đường này / thiếu số phiên bản: không sinh tên.
         assertEquals(null, ZalithMappings.loaderVersionDirName("vanilla", "0.16.14", "1.21.4"))
-        assertEquals(null, ZalithMappings.loaderVersionDirName("forge", "54.0.0", "1.21.4"))
-        assertEquals(null, ZalithMappings.loaderVersionDirName("fabric", " ", "1.21.4"))
+        assertEquals(null, ZalithMappings.loaderVersionDirName("forge", " ", "1.20.1"))
         assertEquals(null, ZalithMappings.loaderVersionDirName("fabric", "0.16.14", ""))
+        assertEquals(null, ZalithMappings.loaderVersionDirName("neoforge", "21.1.77", ""))
+    }
+
+    @Test
+    fun forgeLikeDirNameParsesBackVersion() {
+        assertEquals("47.2.0", ZalithMappings.forgeLikeDirNameVersion("forge", "forge-47.2.0"))
+        assertEquals(
+            "21.1.72-beta",
+            ZalithMappings.forgeLikeDirNameVersion("neoforge", "neoforge-21.1.72-beta")
+        )
+        // Sai tiền tố / rỗng sau tiền tố / loader khác: không tách được.
+        assertEquals(null, ZalithMappings.forgeLikeDirNameVersion("forge", "neoforge-21.1.77"))
+        assertEquals(null, ZalithMappings.forgeLikeDirNameVersion("forge", "forge-"))
+        assertEquals(null, ZalithMappings.forgeLikeDirNameVersion("forge", "1.20.1"))
+        assertEquals(
+            null,
+            ZalithMappings.forgeLikeDirNameVersion("fabric", "fabric-loader-0.16.14-1.21.4")
+        )
+    }
+
+    @Test
+    fun forgeInstallerPickPrefersRecommendedInstallerAndSkipsNulls() {
+        // Ưu tiên installer jar được đánh dấu recommended; mục null/trống bị bỏ qua.
+        assertEquals(
+            "54.0.1",
+            ZalithMappings.pickLatestForgeInstallerVersion(
+                listOf(
+                    ForgeLikeCandidate("54.0.26", category = "installer"),
+                    ForgeLikeCandidate("54.0.1", category = "installer", recommended = true),
+                    null,
+                    ForgeLikeCandidate(null, category = "installer"),
+                    ForgeLikeCandidate(" ", category = "installer"),
+                    ForgeLikeCandidate("53.0.0", category = "universal", recommended = true)
+                )
+            )
+        )
+        // Không có recommended: lấy installer đầu tiên (mới nhất theo thứ tự API).
+        assertEquals(
+            "47.3.0",
+            ZalithMappings.pickLatestForgeInstallerVersion(
+                listOf(
+                    ForgeLikeCandidate("47.3.0", category = "installer"),
+                    ForgeLikeCandidate("47.2.0", category = "installer", recommended = true)
+                        .copy(recommended = false),
+                    ForgeLikeCandidate("47.1.0", category = "universal")
+                )
+            )
+        )
+        // Không có installer nào: recommended bất kỳ, rồi bản đầu tiên.
+        assertEquals(
+            "14.23.5.2860",
+            ZalithMappings.pickLatestForgeInstallerVersion(
+                listOf(
+                    ForgeLikeCandidate("14.23.5.2861", category = "universal"),
+                    ForgeLikeCandidate("14.23.5.2860", category = "client", recommended = true)
+                )
+            )
+        )
+        assertEquals(
+            "14.23.5.2861",
+            ZalithMappings.pickLatestForgeInstallerVersion(
+                listOf(ForgeLikeCandidate("14.23.5.2861", category = "universal"))
+            )
+        )
+        // Danh sách rỗng / toàn mục hỏng: null để rơi xuống bản đã cài.
+        assertEquals(null, ZalithMappings.pickLatestForgeInstallerVersion(emptyList()))
+        assertEquals(
+            null,
+            ZalithMappings.pickLatestForgeInstallerVersion(
+                listOf(null, ForgeLikeCandidate(null), ForgeLikeCandidate(""))
+            )
+        )
+    }
+
+    @Test
+    fun neoForgeInstallerPickSkipsBetaAndNulls() {
+        // Bỏ qua beta (cờ lẫn tên chứa "beta") và mục null khi còn bản thường.
+        assertEquals(
+            "21.1.72",
+            ZalithMappings.pickLatestNeoForgeInstallerVersion(
+                listOf(
+                    null,
+                    ForgeLikeCandidate("21.1.77-beta", beta = true),
+                    ForgeLikeCandidate("21.1.75", beta = false)
+                        .copy(versionName = "21.1.75-beta"),
+                    ForgeLikeCandidate("21.1.72"),
+                    ForgeLikeCandidate("21.1.66")
+                )
+            )
+        )
+        // Toàn beta: lấy bản đầu tiên hợp lệ (vẫn là mới nhất).
+        assertEquals(
+            "21.1.77-beta",
+            ZalithMappings.pickLatestNeoForgeInstallerVersion(
+                listOf(
+                    ForgeLikeCandidate(null),
+                    ForgeLikeCandidate("21.1.77-beta", beta = true)
+                )
+            )
+        )
+        assertEquals(null, ZalithMappings.pickLatestNeoForgeInstallerVersion(emptyList()))
+        assertEquals(
+            null,
+            ZalithMappings.pickLatestNeoForgeInstallerVersion(listOf(null, ForgeLikeCandidate(" ")))
+        )
+    }
+
+    @Test
+    fun forgePinnedAndProcessedInheritFollowGameInstallerLogic() {
+        // normalize: versionName dạng <mc>-<build> tách inherit từ versionName.
+        assertEquals(
+            "41.2.8" to "1.19.3",
+            ZalithMappings.normalizeForgePinnedVersion("1.19.3", "1.19.3-41.2.8")
+        )
+        assertEquals(
+            "47.2.0" to "1.20.1",
+            ZalithMappings.normalizeForgePinnedVersion("1.20.1", "47.2.0")
+        )
+        // processedInherit: chỉ Forge (không NeoForge) tách từ versionName.
+        assertEquals(
+            "1.19.3",
+            ZalithMappings.processedForgeInherit(false, "1.19.3", "1.19.3-41.2.8")
+        )
+        assertEquals(
+            "1.20.1",
+            ZalithMappings.processedForgeInherit(false, "1.20.1", "47.2.0")
+        )
+        assertEquals(
+            "1.20.1",
+            ZalithMappings.processedForgeInherit(true, "1.20.1", "47.1.99")
+        )
+    }
+
+    @Test
+    fun neoForgeRawVersionRebuildsLegacy1201Form() {
+        // Hiện đại: versionName chính là rawVersion để ghép URL installer.
+        assertEquals(
+            "21.1.77" to false,
+            ZalithMappings.neoForgeRawVersion("1.21.1", "21.1.77")
+        )
+        assertEquals(
+            "21.1.72-beta" to false,
+            ZalithMappings.neoForgeRawVersion("1.21.1", "21.1.72-beta")
+        )
+        // Legacy 1.20.1: versionName đã bị rút còn 47.1.99, raw phải ghép lại.
+        assertEquals(
+            "1.20.1-47.1.99" to true,
+            ZalithMappings.neoForgeRawVersion("1.20.1", "47.1.99")
+        )
+        assertEquals(
+            "1.20.1-47.1.99" to true,
+            ZalithMappings.neoForgeRawVersion("1.20.1", "1.20.1-47.1.99")
+        )
+    }
+
+    @Test
+    fun mergedForgeLikeVersionNeedsIdLaunchForAndLoaderLibrary() {
+        val forgeLibs = listOf(
+            "net.minecraftforge:forge:1.20.1-47.2.0",
+            "org.lwjgl:lwjgl:3.3.3"
+        )
+        // Bản đã merge xong của Zalith: id khớp thư mục, hết inheritsFrom,
+        // LaunchFor ghi Minecraft 1.20.1, có thư viện forge chính.
+        assertTrue(
+            ZalithMappings.isMergedForgeLikeVersion(
+                loader = "forge", mcVersion = "1.20.1", expectedId = "forge-47.2.0",
+                jsonId = "forge-47.2.0", inheritsFrom = null,
+                launchForMinecraftVersion = "1.20.1", libraryNames = forgeLibs
+            )
+        )
+        assertTrue(
+            ZalithMappings.isMergedForgeLikeVersion(
+                loader = "neoforge", mcVersion = "1.20.1", expectedId = "neoforge-47.1.99",
+                jsonId = "neoforge-47.1.99", inheritsFrom = "",
+                launchForMinecraftVersion = "1.20.1",
+                libraryNames = listOf("net.neoforged.fancymodloader:loader:1.20.1-47.1.99")
+            )
+        )
+        // JSON installer chưa merge (còn inheritsFrom) -> chưa dùng lại được.
+        assertTrue(
+            !ZalithMappings.isMergedForgeLikeVersion(
+                loader = "forge", mcVersion = "1.20.1", expectedId = "forge-47.2.0",
+                jsonId = "forge-47.2.0", inheritsFrom = "1.20.1",
+                launchForMinecraftVersion = "1.20.1", libraryNames = forgeLibs
+            )
+        )
+        // Thiếu LaunchFor / sai bản MC / sai id / thiếu thư viện loader -> false.
+        assertTrue(
+            !ZalithMappings.isMergedForgeLikeVersion(
+                loader = "forge", mcVersion = "1.20.1", expectedId = "forge-47.2.0",
+                jsonId = "forge-47.2.0", inheritsFrom = null,
+                launchForMinecraftVersion = null, libraryNames = forgeLibs
+            )
+        )
+        assertTrue(
+            !ZalithMappings.isMergedForgeLikeVersion(
+                loader = "forge", mcVersion = "1.20.1", expectedId = "forge-47.2.0",
+                jsonId = "forge-47.2.0", inheritsFrom = null,
+                launchForMinecraftVersion = "1.21.1", libraryNames = forgeLibs
+            )
+        )
+        assertTrue(
+            !ZalithMappings.isMergedForgeLikeVersion(
+                loader = "forge", mcVersion = "1.20.1", expectedId = "forge-47.2.0",
+                jsonId = "1.20.1", inheritsFrom = null,
+                launchForMinecraftVersion = "1.20.1", libraryNames = forgeLibs
+            )
+        )
+        assertTrue(
+            !ZalithMappings.isMergedForgeLikeVersion(
+                loader = "neoforge", mcVersion = "1.21.1", expectedId = "neoforge-21.1.77",
+                jsonId = "neoforge-21.1.77", inheritsFrom = null,
+                launchForMinecraftVersion = "1.21.1",
+                libraryNames = listOf("org.lwjgl:lwjgl:3.3.3")
+            )
+        )
     }
 
     @Test

@@ -37,6 +37,21 @@ data class ContentCopy(
     val target: File
 )
 
+/**
+ * Ứng viên installer Forge-like rút gọn từ API Zalith (`ForgeVersions`/
+ * `NeoForgeVersions`) để hàm chọn bản thuần dùng được trên JVM.
+ * [versionName] null/trống = mục hỏng/không dùng được, sẽ bị bỏ qua.
+ */
+data class ForgeLikeCandidate(
+    val versionName: String?,
+    /** Forge: "installer"/"universal"/"client"; NeoForge: null (luôn là installer jar). */
+    val category: String? = null,
+    /** Forge: bản được đánh dấu recommended trên trang tải chính thức. */
+    val recommended: Boolean = false,
+    /** NeoForge: rawVersion chứa "beta" (xem `NeoForgeVersion.isBeta`). */
+    val beta: Boolean = false
+)
+
 object ZalithMappings {
 
     // UUID renderer của Zalith (game/renderer/renderers/*.kt), xem docs mục 4.5.
@@ -121,7 +136,12 @@ object ZalithMappings {
      * Tên thư mục/id phiên bản loader theo đúng quy ước của Zalith
      * (`GameInstaller.createPathConfig` + regex trong `VersionInfoUtils`):
      * fabric -> `fabric-loader-<ver>-<mc>`, quilt -> `quilt-loader-<ver>-<mc>`.
-     * Loader khác (vanilla/forge/...) trả null vì không đi đường này.
+     * Forge/NeoForge đi đường riêng ở Phase 5 — đã đối chiếu mã gốc
+     * (`GameInstaller` dòng `forgeDir`/`neoforgeDir`): quy ước thật là
+     * forge -> `forge-<versionName>`, neoforge -> `neoforge-<versionName>`
+     * (KHÔNG có hậu tố `-<mc>` như fabric-loader; số build Forge tự nó đã
+     * đặc trưng cho một bản MC nên không cần hậu tố). Loader khác
+     * (vanilla/...) trả null vì không đi đường này.
      */
     fun loaderVersionDirName(loader: String, loaderVersion: String, mcVersion: String): String? {
         val version = loaderVersion.trim()
@@ -130,8 +150,152 @@ object ZalithMappings {
         return when (loader.trim().lowercase()) {
             "fabric" -> "fabric-loader-$version-$mc"
             "quilt" -> "quilt-loader-$version-$mc"
+            "forge" -> "forge-$version"
+            "neoforge" -> "neoforge-$version"
             else -> null
         }
+    }
+
+    /**
+     * Đảo ngược [loaderVersionDirName] cho forge/neoforge: tách số phiên bản
+     * ra khỏi tên thư mục loader đã cài (`forge-47.2.0` -> `47.2.0`).
+     * Tên không đúng tiền tố hoặc phần phiên bản trống -> null.
+     */
+    fun forgeLikeDirNameVersion(loader: String, dirName: String): String? {
+        val prefix = when (loader.trim().lowercase()) {
+            "forge" -> "forge-"
+            "neoforge" -> "neoforge-"
+            else -> return null
+        }
+        if (!dirName.startsWith(prefix)) return null
+        return dirName.removePrefix(prefix).trim().takeIf { it.isNotEmpty() }
+    }
+
+    /**
+     * Chuẩn hoá phiên bản Forge do người dùng ghim (đường dự phòng khi không
+     * dựng được từ đối tượng API): trả cặp (versionName, inherit).
+     * Theo `GameInstaller.createForgeLikeTask`: versionName dạng
+     * `1.19.3-41.2.8` thì inherit là phần trước dấu gạch, versionName là phần
+     * sau; còn lại giữ nguyên (versionName = bản ghim, inherit = [mcVersion]).
+     */
+    fun normalizeForgePinnedVersion(mcVersion: String, pinned: String): Pair<String, String> {
+        val value = pinned.trim()
+        val mc = mcVersion.trim()
+        return if (value.startsWith("1.") && value.contains("-")) {
+            value.substringAfter("-") to value.substringBefore("-")
+        } else {
+            value to mc
+        }
+    }
+
+    /**
+     * Dựng rawVersion + cờ legacy cho `NeoForgeVersion` từ versionName đã lưu
+     * khi phải tự tạo đối tượng (API không gọi được): NeoForge bản 1.20.1 có
+     * rawVersion dạng `1.20.1-47.1.99` còn versionName đã bị Zalith rút còn
+     * `47.1.99` (`NeoForgeVersion.parseVersionName`). Các bản hiện đại giữ
+     * nguyên versionName làm rawVersion (`21.1.77`, kể cả hậu tố `-beta`).
+     */
+    fun neoForgeRawVersion(mcVersion: String, versionName: String): Pair<String, Boolean> {
+        val mc = mcVersion.trim()
+        val value = versionName.trim()
+        return if (mc == "1.20.1") {
+            val raw = if (value.startsWith("1.20.1-")) value else "1.20.1-$value"
+            raw to true
+        } else {
+            value to false
+        }
+    }
+
+    /**
+     * Bản MC dùng để cài Forge (processedInherit) theo đúng logic
+     * `GameInstaller.createForgeLikeTask`: chỉ Forge (không phải NeoForge)
+     * có versionName dạng `<mc>-<số build>` mới tách inherit từ versionName;
+     * còn lại dùng inherit của đối tượng loader.
+     */
+    fun processedForgeInherit(isNeoForge: Boolean, inherit: String, versionName: String): String {
+        val value = versionName.trim()
+        return if (!isNeoForge && value.startsWith("1.") && value.contains("-")) {
+            value.substringBefore("-")
+        } else {
+            inherit.trim()
+        }
+    }
+
+    /**
+     * Chọn installer Forge "mới nhất tương thích" từ danh sách API (đã sắp
+     * giảm dần theo số build ở `ForgeVersions.fetchForgeList`): bỏ mục
+     * null/trống versionName; ưu tiên installer jar + recommended, rồi
+     * installer jar, rồi bản recommended bất kỳ, cuối cùng bản đầu tiên.
+     * Danh sách rỗng/toàn mục hỏng -> null (người gọi rơi xuống bản đã cài).
+     */
+    fun pickLatestForgeInstallerVersion(candidates: List<ForgeLikeCandidate?>): String? {
+        val valid = candidates.filterNotNull()
+            .filter { !it.versionName.isNullOrBlank() }
+        val installers = valid.filter { it.category.equals("installer", ignoreCase = true) }
+        return (installers.firstOrNull { it.recommended }
+            ?: installers.firstOrNull()
+            ?: valid.firstOrNull { it.recommended }
+            ?: valid.firstOrNull())?.versionName?.trim()
+    }
+
+    /**
+     * Chọn NeoForge "mới nhất tương thích" từ danh sách API (đã sắp giảm dần
+     * theo số build ở `NeoForgeVersions.fetchNeoForgeList`): bỏ mục null/
+     * trống; bỏ qua bản beta (cờ [ForgeLikeCandidate.beta] hoặc tên chứa
+     * "beta") khi còn bản thường; toàn beta thì lấy bản đầu tiên.
+     * Danh sách rỗng/toàn mục hỏng -> null.
+     */
+    fun pickLatestNeoForgeInstallerVersion(candidates: List<ForgeLikeCandidate?>): String? {
+        val valid = candidates.filterNotNull()
+            .filter { !it.versionName.isNullOrBlank() }
+        fun isBeta(candidate: ForgeLikeCandidate): Boolean =
+            candidate.beta || candidate.versionName!!.contains("beta", ignoreCase = true)
+        return (valid.firstOrNull { !isBeta(it) } ?: valid.firstOrNull())
+            ?.versionName?.trim()
+    }
+
+    /**
+     * Nhận diện "thư viện chính của loader có mặt trong danh sách libraries":
+     * forge -> `net.minecraftforge:forge:`/`net.minecraftforge:fmlloader:`;
+     * neoforge -> `net.neoforged:neoforge:`/`net.neoforged:forge:`/
+     * `net.neoforged.fancymodloader:loader:` (khớp các artifact mà
+     * `VersionInfoUtils.detectModLoaders` dùng để nhận diện loader).
+     */
+    fun forgeLikeLibraryPresent(loader: String, libraryNames: List<String>): Boolean {
+        val markers = when (loader.trim().lowercase()) {
+            "forge" -> listOf("net.minecraftforge:forge:", "net.minecraftforge:fmlloader:")
+            "neoforge" -> listOf(
+                "net.neoforged:neoforge:",
+                "net.neoforged:forge:",
+                "net.neoforged.fancymodloader:loader:"
+            )
+            else -> return false
+        }
+        return libraryNames.any { name -> markers.any { name.startsWith(it) } }
+    }
+
+    /**
+     * Nhận diện bản Forge/NeoForge đã cài+merge xong (trạng thái cuối của
+     * `GameInstaller.createGameInstalledTask`): id JSON khớp tên thư mục,
+     * không còn `inheritsFrom`, thông tin LaunchFor ghi đúng bản Minecraft,
+     * và libraries chứa thư viện chính của loader. Thiếu bất kỳ điều kiện
+     * nào (vd JSON của installer chưa merge còn inheritsFrom) -> false để
+     * cài lại từ đầu.
+     */
+    fun isMergedForgeLikeVersion(
+        loader: String,
+        mcVersion: String,
+        expectedId: String,
+        jsonId: String?,
+        inheritsFrom: String?,
+        launchForMinecraftVersion: String?,
+        libraryNames: List<String>
+    ): Boolean {
+        val expected = expectedId.trim()
+        if (expected.isEmpty() || jsonId != expected) return false
+        if (!inheritsFrom.isNullOrBlank()) return false
+        if (launchForMinecraftVersion != mcVersion.trim()) return false
+        return forgeLikeLibraryPresent(loader, libraryNames)
     }
 
     /**

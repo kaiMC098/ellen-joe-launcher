@@ -29,13 +29,17 @@ import androidx.core.app.NotificationCompat
 import com.ellenjoe.launcher.R
 import com.movtery.zalithlauncher.bridge.LoggerBridge
 import com.movtery.zalithlauncher.bridge.NativeLibraryLoader
+import com.movtery.zalithlauncher.context.GlobalContext
+import com.movtery.zalithlauncher.context.refreshContext
 import com.movtery.zalithlauncher.game.launch.JvmLaunchInfo
 import com.movtery.zalithlauncher.game.launch.JvmLauncher
 import com.movtery.zalithlauncher.game.launch.Launcher
 import com.movtery.zalithlauncher.notification.NOTIFICATION_ID_JVM_SERVICE
 import com.movtery.zalithlauncher.notification.NoticeProgress
 import com.movtery.zalithlauncher.notification.NotificationChannelData
+import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.utils.logging.Logger
+import com.movtery.zalithlauncher.utils.network.TLSSecurity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -50,6 +54,22 @@ private const val TAG = "JvmService"
 
 class JvmService : Service() {
     private val scope = CoroutineScope(Dispatchers.Default)
+
+    // Ellen Phase 5 patch (see docs/ZALITH_INTEGRATION.md): the original
+    // relied on ZLApplication.onCreate running in every process (including
+    // :jvm) to set GlobalContext/PathManager/Logger. Ellen has no
+    // Application subclass, so the :jvm process must self-initialise here —
+    // same subset GameActivity applies in the :game process. Without this,
+    // PathManager lateinit dirs are uninitialised and every Forge/NeoForge
+    // processor JVM exits with code 1 before doing any work.
+    override fun onCreate() {
+        super.onCreate()
+        runCatching { GlobalContext = applicationContext }
+        runCatching { refreshContext(applicationContext) }
+        runCatching { TLSSecurity.install() }
+        runCatching { Logger.initialize(applicationContext) }
+        runCatching { NotificationManager.initManager(applicationContext) }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 

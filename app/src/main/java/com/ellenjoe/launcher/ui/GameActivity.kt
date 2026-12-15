@@ -74,6 +74,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.ellenjoe.launcher.data.AppSettings
 import com.ellenjoe.launcher.data.SettingsStore
+import com.ellenjoe.launcher.data.engine.ForgeLikeCandidate
 import com.ellenjoe.launcher.data.engine.ZalithMappings
 import com.ellenjoe.launcher.data.suggestedJavaRuntime
 import com.ellenjoe.launcher.ui.theme.EllenJoeTheme
@@ -92,6 +93,7 @@ import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.context.refreshContext
 import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskFlowExecutor
+import com.movtery.zalithlauncher.coroutine.TaskLogOutput
 import com.movtery.zalithlauncher.coroutine.addTask
 import com.movtery.zalithlauncher.coroutine.buildPhase
 import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.FabricLikeVersion
@@ -99,9 +101,19 @@ import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.fabric.Fabric
 import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.fabric.FabricVersions
 import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.quilt.QuiltVersion
 import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.quilt.QuiltVersions
+import com.movtery.zalithlauncher.game.addons.modloader.forgelike.ForgeLikeVersion
+import com.movtery.zalithlauncher.game.addons.modloader.forgelike.forge.ForgeVersion
+import com.movtery.zalithlauncher.game.addons.modloader.forgelike.forge.ForgeVersions
+import com.movtery.zalithlauncher.game.addons.modloader.forgelike.neoforge.NeoForgeVersion
+import com.movtery.zalithlauncher.game.addons.modloader.forgelike.neoforge.NeoForgeVersions
 import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
 import com.movtery.zalithlauncher.game.download.game.fabric.getFabricLikeCompleterTask
 import com.movtery.zalithlauncher.game.download.game.fabric.getFabricLikeDownloadTask
+import com.movtery.zalithlauncher.game.download.game.forge.getForgeLikeAnalyseTask
+import com.movtery.zalithlauncher.game.download.game.forge.getForgeLikeDownloadTask
+import com.movtery.zalithlauncher.game.download.game.forge.getForgeLikeInstallTask
+import com.movtery.zalithlauncher.game.download.game.forge.isNeoForge
+import com.movtery.zalithlauncher.game.download.game.forge.targetTempForgeLikeInstaller
 import com.movtery.zalithlauncher.game.download.game.mergeGameJson
 import com.movtery.zalithlauncher.game.input.EfficientAndroidLWJGLKeycode
 import com.movtery.zalithlauncher.game.input.LWJGLCharSender
@@ -126,6 +138,7 @@ import com.movtery.zalithlauncher.game.version.installed.VersionInfoParser
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.notification.NotificationManager
+import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.androidText
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.utils.getDisplayFriendlyRes
@@ -136,6 +149,7 @@ import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.lwjgl.glfw.CallbackBridge
@@ -636,9 +650,10 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                 syncInstanceContent(cfg.version.getGameDir())
             }
 
-            // Phase 4: cài loader Fabric/Quilt (nếu hồ sơ yêu cầu) và đổi sang
-            // phiên bản của loader. Thất bại thì LoaderInstallException bay ra
-            // nhánh catch riêng bên dưới — tuyệt đối không lặng lẽ chạy vanilla.
+            // Phase 4/5: cài loader Fabric/Quilt/Forge/NeoForge (nếu hồ sơ yêu
+            // cầu) và đổi sang phiên bản của loader. Thất bại thì
+            // LoaderInstallException bay ra nhánh catch riêng bên dưới —
+            // tuyệt đối không lặng lẽ chạy vanilla.
             setStatus("Đang kiểm tra loader…")
             val effectiveVersion = resolveEffectiveVersion(cfg.version)
             val effectiveConfig = if (effectiveVersion === cfg.version) {
@@ -792,10 +807,10 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
 
     /**
      * Chọn phiên bản hiệu lực để launch theo loader hồ sơ yêu cầu:
-     * vanilla/trống giữ nguyên [vanilla]; fabric/quilt cài (hoặc dùng lại bản
-     * đã cài) rồi trả [Version] của loader; forge/neoforge/loader lạ ném
-     * [LoaderInstallException] với thông báo rõ — không bao giờ lặng lẽ
-     * rơi xuống vanilla.
+     * vanilla/trống giữ nguyên [vanilla]; fabric/quilt/forge/neoforge cài
+     * (hoặc dùng lại bản đã cài) rồi trả [Version] của loader; loader lạ
+     * ném [LoaderInstallException] với thông báo rõ — không bao giờ lặng lẽ
+     * rơi xuống vanilla khi hồ sơ ghi loader.
      */
     private suspend fun resolveEffectiveVersion(vanilla: Version): Version {
         val loader = requestedLoader.trim().lowercase()
@@ -804,17 +819,11 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         val mcVersion = vanilla.getVersionInfo()?.minecraftVersion ?: vanilla.getVersionName()
         return when (loader) {
             "fabric", "quilt" -> installFabricLike(loader, mcVersion, vanilla)
-            "forge", "neoforge" -> throw LoaderInstallException(
-                "Hồ sơ đang chọn loader $loader cho Minecraft $mcVersion, nhưng bản Ellen " +
-                    "này chưa hỗ trợ tự cài $loader (Forge/NeoForge cần chạy installer bằng " +
-                    "JVM tiến trình con và chạy các processor riêng, khác mẫu completer của " +
-                    "Fabric/Quilt). Game chưa được khởi chạy như vanilla để tránh nhầm loader. " +
-                    "Hãy đổi hồ sơ sang Fabric, Quilt hoặc Vanilla rồi thử lại."
-            )
+            "forge", "neoforge" -> installForgeLike(loader, mcVersion, vanilla)
             else -> throw LoaderInstallException(
                 "Loader '$loader' trong hồ sơ chưa được hỗ trợ ở bản này " +
-                    "(chỉ hỗ trợ fabric/quilt/vanilla). Game chưa được khởi chạy. " +
-                    "Hãy đổi loader trong hồ sơ rồi thử lại."
+                    "(chỉ hỗ trợ fabric/quilt/forge/neoforge/vanilla). Game chưa được " +
+                    "khởi chạy. Hãy đổi loader trong hồ sơ rồi thử lại."
             )
         }
     }
@@ -1014,6 +1023,339 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                 ?.get("name")?.asString?.startsWith(marker) == true
         }
     }.getOrDefault(false)
+
+    // ------------------------------------------- Phase 5: Forge/NeoForge
+
+    /**
+     * Cài (hoặc dùng lại) loader forge/neoforge theo đúng chuỗi bước của
+     * `GameInstaller.createForgeLikeTask` gốc, với thích ứng thư mục như
+     * Phase 4: installer+thư viện nằm thẳng trong gameHome thật thay vì thư
+     * mục tạm `.minecraft`, còn thư mục tạm tải (`tempGameDir`) giữ nguyên
+     * vị trí của bản gốc (`PathManager.DIR_CACHE_GAME_DOWNLOADER`):
+     * 1) tải installer jar bằng `getForgeLikeDownloadTask`,
+     * 2) bản mới (NeoForge mọi đời + Forge từ 1.13): phân tích installer
+     *    (`getForgeLikeAnalyseTask`) — bung thư viện đóng trong installer,
+     *    tải libraries còn thiếu và Mojang mappings vào `<gameHome>/libraries`,
+     * 3) chạy installer (`getForgeLikeInstallTask`): bản mới chạy các
+     *    processor bằng JVM tiến trình con `:jvm` qua `JvmService`
+     *    (chuỗi JRE 8 -> 17 -> 21, kiểm SHA-1 đầu ra như bản gốc); bản cũ
+     *    (Forge trước 1.13) bung trực tiếp, không cần JVM,
+     * 4) `mergeGameJson` gộp JSON của loader với vanilla thành
+     *    `<loader-id>.json` độc lập kèm client jar như bản gốc (thư mục
+     *    vanilla chỉ đọc, không sửa).
+     * Tên thư mục loader theo quy ước thật của Zalith: forge -> `forge-<ver>`,
+     * neoforge -> `neoforge-<ver>` (đối chiếu `GameInstaller.createPathConfig`).
+     * Mọi thất bại đều ném [LoaderInstallException] để hiện OSD + dialog rõ.
+     */
+    private suspend fun installForgeLike(loader: String, mcVersion: String, vanilla: Version): Version {
+        val gameHome = vanilla.getGameHome()
+        val versionsHome = File(vanilla.getVersionsFolder())
+
+        val forgeLikeVersion = resolveForgeLikeVersionObject(loader, mcVersion, versionsHome)
+            ?: throw LoaderInstallException(
+                "Không lấy được danh sách installer $loader cho Minecraft $mcVersion " +
+                    "(cần mạng để hỏi máy chủ Forge/NeoForge) và máy chưa có bản $loader " +
+                    "đã cài+merge xong cho bản game này. Hãy kiểm tra kết nối mạng rồi " +
+                    "bấm Chơi lại. Game chưa được khởi chạy như vanilla."
+            )
+        val versionName = forgeLikeVersion.versionName
+        val loaderId = ZalithMappings.loaderVersionDirName(loader, versionName, mcVersion)
+            ?: throw LoaderInstallException("Loader không hợp lệ: $loader $versionName")
+        val loaderDir = File(versionsHome, loaderId)
+        val loaderJson = File(loaderDir, "$loaderId.json")
+
+        if (!isMergedForgeLikeJson(loaderJson, loader, mcVersion)) {
+            try {
+                val tempGameDir = PathManager.DIR_CACHE_GAME_DOWNLOADER
+                val tempInstaller = targetTempForgeLikeInstaller(tempGameDir)
+                tempInstaller.parentFile?.mkdirs()
+                loaderDir.mkdirs()
+                val processedInherit = ZalithMappings.processedForgeInherit(
+                    forgeLikeVersion.isNeoForge, forgeLikeVersion.inherit, versionName
+                )
+                val isNew = forgeLikeVersion is NeoForgeVersion || !forgeLikeVersion.isLegacy
+                val downloader = BaseMinecraftDownloader(gameHome)
+
+                setStatus("Đang tải installer $loader $versionName cho Minecraft $mcVersion…")
+                runZalithTask(
+                    getForgeLikeDownloadTask(tempInstaller, forgeLikeVersion),
+                    "Tải installer $loader $versionName"
+                )
+                if (!tempInstaller.isFile || tempInstaller.length() == 0L) {
+                    throw IllegalStateException("file installer trống hoặc thiếu sau khi tải")
+                }
+
+                if (isNew) {
+                    setStatus("Đang phân tích installer $loader $versionName (thư viện + Mojang mappings)…")
+                    runZalithTask(
+                        getForgeLikeAnalyseTask(
+                            downloader = downloader,
+                            targetTempInstaller = tempInstaller,
+                            removeFromDownload =
+                                "${forgeLikeVersion.loaderName.lowercase()}-$processedInherit-$versionName",
+                            tempMinecraftFolder = File(gameHome),
+                            sourceInherit = mcVersion,
+                            processedInherit = processedInherit
+                        ),
+                        "Phân tích installer $loader $versionName"
+                    )
+                    // Processor chạy ở tiến trình :jvm với chuỗi thử JRE 8 -> 17 -> 21
+                    // (runJvmRetryRuntimes trong Install.ForgeLike) nên cả ba JRE
+                    // phải đã giải nén sẵn trước khi chạy installer.
+                    setStatus("Đang giải nén Java runtime cho bộ cài $loader…")
+                    withContext(Dispatchers.IO) { ensureInstallerRuntimes() }
+                }
+
+                setStatus(
+                    "Đang cài $loader $versionName" +
+                        if (isNew) " (chạy processor bằng JVM tiến trình con, có thể mất vài phút)…" else "…"
+                )
+                runZalithTask(
+                    getForgeLikeInstallTask(
+                        isNew = isNew,
+                        downloader = downloader,
+                        loaderName = forgeLikeVersion.loaderName,
+                        tempFolderName = loaderId,
+                        tempInstaller = tempInstaller,
+                        tempGameFolder = tempGameDir,
+                        tempMinecraftDir = File(gameHome),
+                        inherit = processedInherit,
+                        // Holder chỉ để bản gốc hứng log của JVM :jvm; Ellen chưa hiển thị
+                        // log processor trên UI nên không có điểm nào đọc nó.
+                        logOutputHolder = MutableStateFlow<TaskLogOutput?>(null)
+                    ),
+                    "Cài đặt $loader $versionName"
+                )
+                if (!loaderJson.isFile || loaderJson.length() == 0L) {
+                    throw IllegalStateException("thiếu JSON của loader sau khi chạy installer")
+                }
+
+                setStatus("Đang gộp loader $loader $versionName với Minecraft $mcVersion…")
+                withContext(Dispatchers.IO) {
+                    mergeGameJson(
+                        info = GameDownloadInfo(
+                            gameVersion = mcVersion,
+                            customVersionName = loaderId,
+                            forge = forgeLikeVersion as? ForgeVersion,
+                            neoforge = forgeLikeVersion as? NeoForgeVersion
+                        ),
+                        outputFolder = loaderDir,
+                        clientFolder = vanilla.getVersionPath(),
+                        forgeFolder = loaderDir.takeIf { loader == "forge" },
+                        neoForgeFolder = loaderDir.takeIf { loader == "neoforge" }
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: LoaderInstallException) {
+                throw e
+            } catch (e: Throwable) {
+                throw LoaderInstallException(
+                    "Không cài được loader $loader $versionName cho Minecraft $mcVersion: " +
+                        "${e.message ?: e.javaClass.simpleName}. Hãy kiểm tra kết nối mạng " +
+                        "(tải installer/thư viện) rồi bấm Chơi lại. Game chưa được khởi " +
+                        "chạy như vanilla.",
+                    e
+                )
+            }
+        } else {
+            Logger.info("GameActivity", "Loader $loaderId already installed (merged), reusing it")
+        }
+
+        val loaderVersion = VersionsManager.loadVersion(gameHome, loaderId)
+            ?: throw LoaderInstallException(
+                "Đã cài loader $loader $versionName nhưng engine không đọc được phiên bản " +
+                    "$loaderId. Game chưa được khởi chạy; hãy thử lại hoặc đổi loader trong hồ sơ."
+            )
+        copyVersionConfig(from = vanilla.getVersionConfig(), to = loaderVersion.getVersionConfig())
+        Logger.info("GameActivity", "Loader ready: $loaderId (from Minecraft $mcVersion)")
+        return loaderVersion
+    }
+
+    /**
+     * Đối tượng loader cần cài cho đúng MC version:
+     * (a) bản ghim từ hồ sơ / bản mới nhất tương thích từ API Zalith đã chép
+     * (`ForgeVersions.fetchForgeList` / `NeoForgeVersions.fetchNeoForgeList`,
+     * đã lọc đúng MC và sắp giảm dần theo số build ở phía API),
+     * (b) khi API không gọi được/không có bản phù hợp: bản ghim tự dựng đối
+     * tượng (category installer/fileVersion = versionName với Forge;
+     * rawVersion suy theo quy tắc NeoForge) hoặc thư mục đã cài+merge sẵn
+     * trên máy. Không bịa phiên bản: không có nguồn nào ở trên thì trả null
+     * để người gọi báo lỗi rõ.
+     */
+    private suspend fun resolveForgeLikeVersionObject(
+        loader: String,
+        mcVersion: String,
+        versionsHome: File
+    ): ForgeLikeVersion? {
+        val pinned = requestedLoaderVersion.trim()
+        val apiList = fetchForgeLikeList(loader, mcVersion)
+        if (apiList != null) {
+            val candidates = apiList.map { obj ->
+                ForgeLikeCandidate(
+                    versionName = obj.versionName,
+                    category = (obj as? ForgeVersion)?.category,
+                    recommended = (obj as? ForgeVersion)?.isRecommended == true,
+                    beta = (obj as? NeoForgeVersion)?.isBeta == true
+                )
+            }
+            val pickedName = pinned.takeIf { it.isNotEmpty() }
+                ?: if (loader == "forge") {
+                    ZalithMappings.pickLatestForgeInstallerVersion(candidates)
+                } else {
+                    ZalithMappings.pickLatestNeoForgeInstallerVersion(candidates)
+                }
+            if (!pickedName.isNullOrBlank()) {
+                val matched = apiList.firstOrNull { obj ->
+                    obj.versionName == pickedName ||
+                        (loader == "neoforge" && pickedName == "$mcVersion-${obj.versionName}")
+                }
+                if (matched != null && matched.inherit == mcVersion) return matched
+                Logger.warning(
+                    "GameActivity",
+                    "Installer $loader $pickedName from list does not match Minecraft " +
+                        "$mcVersion; falling back to pinned/installed loader if present"
+                )
+            }
+        }
+
+        val fallbackName = pinned.takeIf { it.isNotBlank() }
+            ?: fallbackInstalledForgeLikeVersion(loader, mcVersion, versionsHome)
+            ?: return null
+        val manual = manualForgeLikeVersion(loader, mcVersion, fallbackName) ?: return null
+        if (manual.inherit != mcVersion) {
+            Logger.warning(
+                "GameActivity",
+                "Loader $loader $fallbackName targets Minecraft ${manual.inherit}, " +
+                    "not $mcVersion; refusing to install it"
+            )
+            return null
+        }
+        return manual
+    }
+
+    /** Dựng đối tượng loader từ tên phiên bản (đường dự phòng khi API không gọi được). */
+    private fun manualForgeLikeVersion(loader: String, mcVersion: String, name: String): ForgeLikeVersion? =
+        when (loader) {
+            "forge" -> {
+                val (versionName, inherit) = ZalithMappings.normalizeForgePinnedVersion(mcVersion, name)
+                if (versionName.isBlank()) null else ForgeVersion(
+                    versionName = versionName,
+                    branch = null,
+                    inherit = inherit,
+                    releaseTime = "",
+                    hash = null,
+                    isRecommended = false,
+                    category = "installer",
+                    fileVersion = versionName
+                )
+            }
+            "neoforge" -> {
+                val (rawVersion, isLegacyForge) = ZalithMappings.neoForgeRawVersion(mcVersion, name)
+                if (rawVersion.isBlank()) null else NeoForgeVersion(rawVersion, isLegacyForge)
+            }
+            else -> null
+        }
+
+    /**
+     * Danh sách installer từ API Zalith đã chép. Trả null khi API không gọi
+     * được (mạng/máy chủ) để người gọi rơi xuống bản đã cài — có ghi log rõ.
+     */
+    private suspend fun fetchForgeLikeList(loader: String, mcVersion: String): List<ForgeLikeVersion>? {
+        return try {
+            if (loader == "forge") {
+                ForgeVersions.fetchForgeList(mcVersion)
+            } else {
+                NeoForgeVersions.fetchNeoForgeList(gameVersion = mcVersion)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Logger.warning(
+                "GameActivity",
+                "Failed to fetch $loader installer list for $mcVersion; falling back to " +
+                    "pinned/installed loader if present",
+                e
+            )
+            null
+        }
+    }
+
+    /**
+     * Dự phòng khi không gọi được API: tìm thư mục loader đã cài+merge xong
+     * cho đúng MC version (`forge-<ver>` / `neoforge-<ver>` kèm JSON đạt
+     * [ZalithMappings.isMergedForgeLikeVersion]) và trả lại số phiên bản của
+     * thư mục mới nhất theo thời gian sửa JSON.
+     */
+    private fun fallbackInstalledForgeLikeVersion(
+        loader: String,
+        mcVersion: String,
+        versionsHome: File
+    ): String? {
+        val prefix = if (loader == "forge") "forge-" else "neoforge-"
+        val candidates = versionsHome.listFiles()?.filter { dir ->
+            dir.isDirectory &&
+                dir.name.startsWith(prefix) &&
+                ZalithMappings.forgeLikeDirNameVersion(loader, dir.name) != null &&
+                isMergedForgeLikeJson(File(dir, "${dir.name}.json"), loader, mcVersion)
+        } ?: return null
+        val best = candidates.maxWithOrNull(
+            compareBy<File> { File(it, "${it.name}.json").lastModified() }.thenBy { it.name }
+        ) ?: return null
+        val version = ZalithMappings.forgeLikeDirNameVersion(loader, best.name)
+        Logger.warning(
+            "GameActivity",
+            "Latest $loader list unavailable; using already installed loader ${best.name}"
+        )
+        return version
+    }
+
+    /**
+     * JSON loader forge/neoforge đã merge của các lần trước: phần trường
+     * được trích ở đây rồi giao cho hàm thuần
+     * [ZalithMappings.isMergedForgeLikeVersion] phán quyết.
+     */
+    private fun isMergedForgeLikeJson(file: File, loader: String, mcVersion: String): Boolean = runCatching {
+        if (!file.isFile || file.length() == 0L) return@runCatching false
+        val json = JsonParser.parseString(file.readText()).asJsonObject
+        val launchForMc = json.getAsJsonObject("launchFor")
+            ?.getAsJsonArray("infos")
+            ?.firstOrNull {
+                (it as? com.google.gson.JsonObject)?.get("name")?.asString == "Minecraft"
+            }
+            ?.asJsonObject?.get("version")?.asString
+        val libraries = json.getAsJsonArray("libraries")?.mapNotNull { element ->
+            (element as? com.google.gson.JsonObject)?.get("name")?.asString
+        } ?: emptyList()
+        ZalithMappings.isMergedForgeLikeVersion(
+            loader = loader,
+            mcVersion = mcVersion,
+            expectedId = file.parentFile?.name ?: "",
+            jsonId = json.get("id")?.asString,
+            inheritsFrom = json.get("inheritsFrom")?.asString,
+            launchForMinecraftVersion = launchForMc,
+            libraryNames = libraries
+        )
+    }.getOrDefault(false)
+
+    /**
+     * Giải nén cả ba JRE mà chuỗi thử của processor dùng (8 -> 17 -> 21).
+     * Gọi trên Dispatchers.IO; JRE của game đã được giải nén ở đầu prepare().
+     */
+    private suspend fun ensureInstallerRuntimes() {
+        for (jre in listOf(Jre.JRE_8, Jre.JRE_17, Jre.JRE_21)) {
+            val task = UnpackJreTask(this@GameActivity, jre)
+            if (task.isCheckFailed()) {
+                throw IllegalStateException("Thiếu JRE ${jre.jreName} cho kiến trúc máy trong APK")
+            }
+            if (task.checkState() != InstallableItem.State.FINISHED) {
+                task.run()
+                check(task.checkState() == InstallableItem.State.FINISHED) {
+                    "JRE ${jre.jreName} chưa đạt kiểm tra sau giải nén"
+                }
+            }
+        }
+    }
 
     /** Chép cấu hình launch của bản vanilla sang bản loader (bản loader vừa load chưa có các giá trị Ellen đặt). */
     private fun copyVersionConfig(from: VersionConfig, to: VersionConfig) {

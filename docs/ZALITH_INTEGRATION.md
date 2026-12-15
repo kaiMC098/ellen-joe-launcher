@@ -1027,6 +1027,169 @@ Chưa kiểm chứng trên máy thật: toàn bộ chuỗi tải loader từ m�
 
 ---
 
+## Phase 5 wiring (đã làm) — Forge/NeoForge cài thật trong GameActivity
+
+Ngày làm: 15/12/2026 · Nền: commit `bbd95c1` (0.4.0 Phase 4 xanh trên GitHub). Phạm vi sửa:
+`ui/GameActivity.kt`, `data/engine/ZalithMappings.kt`, `GameEngineTest.kt`, mục này — và **một vá
+tối thiểu ở file chép từ Zalith** `game/download/jvm_server/JvmService.kt` (mục 3 dưới đây, có ghi rõ
+theo yêu cầu). Không sửa bất kỳ file nào trong `game/download/game/forge/*` (đối chiếu với thư mục
+giải nén gốc: bản trong app chỉ khác dòng import `R` từ Phase 1), không xoá `zalith-engine/`,
+giữ nguyên header GPL mọi file đã đụng. Không commit/push.
+
+### 1. Quy ước đặt tên thư mục loader — đối chiếu mã gốc cho ra kết quả khác gợi ý ban đầu
+
+Gợi ý ban đầu là `forge-loader-<ver>-<mc>` / `neoforge-loader-...`, nhưng mã gốc trong thư mục giải
+nén (`GameInstaller.kt` dòng 223–224 ở bản giải nén, trùng hệt bản đã chép vào app) quy định:
+`File(tempGameVersionsDir, "forge-${it.versionName}")` và
+`File(tempGameVersionsDir, "neoforge-${it.versionName}")`. Tức thư mục tạm của loader là
+**`forge-<versionName>` / `neoforge-<versionName>` — không có hậu tố `-<mc>`** (số build Forge tự nó
+đã đặc trưng cho một bản MC; `ForgeVersion.versionName`=vd `47.2.0`,
+`NeoForgeVersion.versionName`=vd `21.1.77` cho hiện đại hoặc `47.1.99` đã rút prefix cho legacy
+1.20.1). Ellen dùng đúng quy ước này làm cả thư mục tạm lẫn thư mục phiên bản cuối (như Phase 4 đã
+làm với fabric): `ZalithMappings.loaderVersionDirName` mở rộng thêm hai nhánh này (test Phase 4 cũ
+kỳ vọng `forge -> null` đã sửa lại). Regex `FORGE_REGEX` trong `VersionInfoUtils` (`<mc>-forge-<ver>`)
+chỉ là để nhận diện id kiểu PCL xuất ra, không phải tên thư mục Zalith tự sinh.
+
+### 2. Luồng cài (bản đồ GameInstaller gốc -> GameActivity, thích ứng thư mục như Phase 4)
+
+Nhánh `forge`/`neoforge` trong `resolveEffectiveVersion()` nay gọi `installForgeLike()` thay cho
+thông báo "chưa hỗ trợ" cũ. Chuỗi bước bám `GameInstaller.createForgeLikeTask` (dòng 628–696 bản chép):
+
+1. **Chọn phiên bản installer** (`resolveForgeLikeVersionObject`): (a) bản hồ sơ ghim nếu có —
+   tìm trong danh sách API theo `versionName` (NeoForge chấp nhận cả dạng raw `1.20.1-47.1.99`);
+   không khớp thì tự dựng đối tượng từ bản ghim (Forge: category `installer`,
+   fileVersion=versionName sau khi chuẩn hoá theo `normalizeForgePinnedVersion`; NeoForge:
+   rawVersion dựng lại qua `neoForgeRawVersion`); (b) không ghim thì bản mới nhất tương thích từ API
+   đã chép — `ForgeVersions.fetchForgeList(mc)` chọn bằng hàm thuần
+   `pickLatestForgeInstallerVersion` (installer jar + recommended trước, rồi installer, rồi
+   recommended bất kỳ; bỏ mục null/trống), `NeoForgeVersions.fetchNeoForgeList(gameVersion=mc)`
+   chọn bằng `pickLatestNeoForgeInstallerVersion` (bỏ bản beta khi còn bản thường; toàn beta lấy
+   bản đầu); API đã lọc đúng `inherit == mc` và sắp giảm dần theo số build ở phía nguồn;
+   (c) API không gọi được: thư mục `forge-<ver>`/`neoforge-<ver>` đã cài+merge xong trên máy cho
+   đúng MC (quét thư mục, JSON đạt điều kiện mục 4, lấy bản mới sửa nhất) — như dự phòng Fabric,
+   ghi log warning, không bịa phiên bản; (d) không có nguồn nào thì ném lỗi rõ (mục 5).
+2. **Tải installer**: `getForgeLikeDownloadTask(installer, obj)` vào
+   `targetTempForgeLikeInstaller(PathManager.DIR_CACHE_GAME_DOWNLOADER)`
+   (tức `<cache>/temp_game/.temp/forge_like_installer.jar` — đúng vị trí và cách đặt tên của bản gốc;
+   `components/launcher/forge_installer.jar` trong assets **không** dùng ở đường này, đó là bootstrapper
+   của HMCL dùng cho việc khác trong `LibPath`).
+3. **Phân tích (chỉ bản mới: NeoForge mọi đời + Forge từ 1.13, theo `isNew` trong GameInstaller)**:
+   `getForgeLikeAnalyseTask(downloader=BaseMinecraftDownloader(gameHome), targetTempInstaller=installer,
+   removeFromDownload="${loaderName.lowercase()}-$processedInherit-$versionName"` — nguyên văn công
+   thức gốc dòng 670 — `, tempMinecraftFolder=gameHome, sourceInherit=mc, processedInherit=...)`.
+   Task này bung các thư viện đóng sẵn trong installer vào `<gameHome>/libraries`, tải mọi library
+   còn thiếu và đặt lịch tải Mojang mappings (`client_mappings`) cho processor `DOWNLOAD_MOJMAPS`
+   rồi tải tất cả. `processedInherit` tách theo `processedForgeInherit` (chỉ Forge versionName dạng
+   `<mc>-<build>` mới khác inherit; khi khác, chính task gốc chép jar/json vanilla sang thư mục
+   `versions/<processedInherit>/` — là bản chép, thư mục vanilla không bị sửa). Trước bước chạy
+   processor, `ensureInstallerRuntimes()` giải nén thêm cả ba JRE 8/17/21 vì chuỗi thử của bản gốc
+   cần cả ba (xem bước 4).
+4. **Chạy installer**: `getForgeLikeInstallTask(isNew, ..., tempFolderName=loaderId,
+   tempInstaller=installer, tempGameFolder=DIR_CACHE_GAME_DOWNLOADER, tempMinecraftDir=gameHome,
+   inherit=processedInherit, logOutputHolder=MutableStateFlow mới)`. Bản mới theo đường HMCL trong
+   `Install.ForgeLike`: trích `version.json` vào `versions/<loaderId>/<loaderId>.json`, trích các
+   file mapping trong mục `data` của `install_profile.json`, rồi chạy từng processor: dựng
+   classpath từ `<gameHome>/libraries`, bỏ qua processor đã có đầu ra đúng SHA-1, chạy phần còn
+   lại **bằng JVM tiến trình con** qua `runJvmRetryRuntimes` -> `JvmService` (tiến trình `:jvm` đã
+   khai báo trong manifest) -> `JvmLauncher`, thử JRE 8 rồi 17 rồi 21 khi thoát mã khác 0, và
+   kiểm tra SHA-1 từng đầu ra sau khi chạy (sai checksum thì xoá file + ném lỗi). Processor
+   `DOWNLOAD_MOJMAPS` bị bỏ qua ở bước chạy vì mappings đã tải ở bước 3. Bản cũ (Forge trước 1.13,
+   `isLegacy`): `installOldForge` bung trực tiếp/bổ sung thư viện, không cần JVM. Cuối task gốc tự
+   vá `-DignoreList=${primary_jar_name}` cho bootstraplauncher >= 0.1.17 (`progressIgnoreList`).
+   `logOutputHolder` chỉ là hộp hứng log của JVM con để giữ nguyên chữ ký API của bản gốc (log vẫn
+   nằm ở file `latest_process.log` như cũ); Ellen chưa hiển thị log processor trên UI.
+5. **Merge JSON**: `mergeGameJson(GameDownloadInfo(mc, loaderId, forge=/neoforge=obj),
+   outputFolder=loaderDir, clientFolder=vanilla.getVersionPath(), forgeFolder=/neoForgeFolder=loaderDir)`
+   gộp JSON loader với vanilla thành `<loaderId>.json` độc lập + chép client jar vanilla
+   (thư mục vanilla chỉ đọc) — đúng trạng thái cuối của `createGameInstalledTask`. Sau đó nạp lại
+   bằng `VersionsManager.loadVersion` và chép cấu hình launch từ bản vanilla như Phase 4
+   (dùng lại `copyVersionConfig`); các bước tải assets/verify và dựng GameLauncher vẫn dùng chung
+   luồng sẵn có với phiên bản hiệu lực mới.
+
+### 3. Vá bắt buộc trong bản chép: khởi tạo tiến trình `:jvm` trong `JvmService.onCreate`
+
+Đây là điểm tắc thật sự, tìm thấy khi đối chiếu bản gốc: ở Zalith gốc, `ZLApplication.onCreate`
+(Application chạy trong **mọi** tiến trình, gồm `:jvm`) gọi `GlobalContext = ...`,
+`TLSSecurity.install()`, `refreshContext(this)` (= `PathManager.refreshPaths`) và
+`Logger.initialize(this)` trước mọi việc khác. Ellen không có lớp Application (shim Phase 1 chỉ giữ
+hằng `DEVICE_ARCHITECTURE`), nên tiến trình `:jvm` do `JvmService` mở ra **chưa từng khởi tạo**
+`PathManager`/`GlobalContext`: `LATEST_PROCESS_LOG_FILE` (đọc `PathManager.DIR_FILES_EXTERNAL`)
+và `GamePathManager` (đọc `DIR_FILES_EXTERNAL` ngay khi khởi tạo tĩnh) sẽ ném
+`UninitializedPropertyAccessException`, JVM processor luôn thoát mã 1 và mọi bản Forge/NeoForge mới
+đều cài thất bại dù tải đúng. (Đây cũng là nơi từ khoá Fishnet trong gợi ý ban đầu xuất phát:
+`ZLApplication.onCreate` gốc có gọi `Fishnet.init(...)` cho nhật ký native — nhưng toàn cây đã chép
+vào app không tham chiếu `Fishnet` ở đâu trong `game/download/**`, `game/launch/**` hay
+`jvm_server/**` (đã tìm kiếm cả thư mục giải nén gốc: không có trong đường installer), và bản Ellen
+đã chơi vanilla/Fabric không có thư viện này nên nó không phải mảnh thiếu cho installer; mảnh
+thiếu thật là phần khởi tạo nền của `ZLApplication.onCreate` như trên.)
+
+Vá tối thiểu (20 dòng, giữ nguyên header GPL, có comment ghi rõ lý do trong file):
+thêm `onCreate()` vào `JvmService` tự gọi đúng tập lệnh Ellen đang dùng ở `GameActivity.onCreate`
+tiến trình `:game` — `GlobalContext`, `refreshContext`, `TLSSecurity.install()`,
+`Logger.initialize`, thêm `NotificationManager.initManager` để kênh thông báo foreground của
+`:jvm` tồn tại ngay cả khi service này là điểm chạm đầu tiên của tiến trình. Không đổi hành vi
+nào khác của `JvmService`/`GameJVMRunner`/`Install.ForgeLike`. Lưu ý tiến trình gọi vẫn là
+`:game` (Ellen cài loader trong `GameActivity.prepare()`): mã gốc chờ các tiến trình `:jvm`/`:game`
+khác thoát trước khi chạy (`waitForJvmExclusiveProcessesStopped`) nhưng đã loại trừ pid của chính
+tiến trình đang chạy, nên gọi từ `:game` hợp lệ — chỉ các tiến trình `:jvm` của processor trước
+mới bị chờ đợi/thu hồi, đúng thiết kế gốc.
+
+### 4. Nhận diện bản đã merge để chơi offline các lần sau
+
+JSON `<loaderId>.json` được coi là "đã cài xong" khi đạt đồng thời (hàm thuần
+`ZalithMappings.isMergedForgeLikeVersion`, đã test): `id` khớp tên thư mục, không còn
+`inheritsFrom`, mục `launchFor` ghi đúng bản Minecraft, và `libraries` chứa thư viện chính của
+loader (`net.minecraftforge:forge:`/`fmlloader:` với Forge;
+`net.neoforged:neoforge:`/`net.neoforged:forge:`/`net.neoforged.fancymodloader:loader:` với
+NeoForge — cùng dấu hiệu `VersionInfoUtils.detectModLoaders` dùng). Đạt điều kiện thì bỏ qua toàn
+bộ tải installer/phân tích/processor/merge và nạp thẳng bản đó (dùng lại khi mất mạng), thư mục
+vanilla vẫn nguyên vẹn. Thư mục còn dở (JSON của installer chưa merge) không đạt điều kiện nên
+lần chơi sau tự cài lại từ đầu ngay trên thư mục đó (processor đã có đầu ra đúng SHA-1 được bỏ
+qua ở bước chạy như thiết kế gốc). Hệ quả như Phase 4: khi có mạng và hồ sơ không ghim
+`loaderVersion`, mỗi lần bấm Chơi vẫn hỏi danh sách mới nhất một lần; có bản mới hơn thì cài thêm
+thư mục loader mới (thư mục cũ không tự xoá).
+
+### 5. Hành vi khi thất bại — không launch nhầm vanilla/Fabric
+
+Mọi thất bại trong chuỗi trên (không lấy được danh sách và không có bản đã cài, tải
+installer/thư viện lỗi, JVM processor thoát mã khác 0 sau cả ba JRE -> `JvmCrashException`,
+sai checksum đầu ra, thiếu JSON sau khi chạy installer, không đọc lại được phiên bản...) đều được
+bọc thành `LoaderInstallException` với thông điệp tiếng Việt ghi rõ loader/phiên bản/MC và việc
+game **chưa** được khởi chạy; `prepare()` bắt riêng loại này, ghi `Logger.error`, hiện OSD và hộp
+thoại "Không khởi chạy được với loader đã chọn" như Phase 4 — không có đường rơi xuống vanilla.
+Hồ sơ ghi loader lạ (ngoài fabric/quilt/forge/neoforge/vanilla) vẫn báo lỗi tương tự.
+`LaunchRequest.loaderVersion` (ghim phiên bản, Phase 4) dùng luôn cho forge/neoforge theo cách
+như mục 2.1; hiện chưa có UI/hồ sơ nào đặt trường này cho các loader mới nên đường chạy thực tế là
+"bản mới nhất tương thích / bản đã cài".
+
+### 6. Kiểm chứng đợt Phase 5
+
+`./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --tests "com.ellenjoe.launcher.GameEngineTest"
+--tests "com.ellenjoe.launcher.ModelsTest" --tests "com.ellenjoe.launcher.NativeCoreFallbackTest"
+:app:lintDebug` — **BUILD SUCCESSFUL** trên máy làm việc này. `GameEngineTest`: 17 tests, 0 failures
+(11 test cũ giữ nguyên trừ kỳ vọng tên thư mục forge đổi theo mục 1; thêm 6 test thuần mới: tách
+phiên bản từ tên thư mục `forge-<ver>`/`neoforge-<ver>`; chọn installer Forge từ danh sách mẫu có
+mục null/trống/universal/recommended; chọn NeoForge bỏ beta+null; chuẩn hoá pinned +
+`processedInherit` đúng logic `createForgeLikeTask`; dựng rawVersion legacy 1.20.1; nhận diện bản
+đã merge gồm các trường hợp còn `inheritsFrom`/sai LaunchFor/sai id/thiếu thư viện loader).
+`ModelsTest` 4 + `NativeCoreFallbackTest` 3 tests đều đạt; `lintDebug` 0 error (chỉ warning cũ/tồn).
+Tất cả test mới thuần JVM, không cần mạng/Android. Không chạy `assembleDebug` native ở máy này
+(thiếu `/bin/bash` cho script NDK 25 như các phase trước — CI Ubuntu là nơi kiểm chứng).
+
+**Chưa kiểm chứng trên máy thật (rủi ro còn lại khi chạy thật):** chuỗi tải installer Forge/NeoForge
+từ mạng, chạy các processor thật qua tiến trình `:jvm` (đặc biệt các processor cần Java 17/21 bị
+thử trượt ở JRE 8 trước — đúng hành vi gốc, chỉ tốn thời gian) và launch có mod. Các điểm cần soi
+khi chạy thật lần đầu: thứ tự tải mappings so với processor `DOWNLOAD_MOJMAPS` ở bản NeoForge
+hiện đại; bản Forge legacy khác 1.12.2/1.7.10 đi đường universal/client khi API không có installer
+jar (task gốc sẽ xử lý/báo lỗi tuỳ nội dung zip); thư mục `versions/<processedInherit>/` bản chép
+vanilla sinh ra khi infer khác MC gốc được giữ lại sau khi cài; `JvmLauncher.chdir()` trong `:jvm`
+trỏ về thư mục game mặc định của `GamePathManager` (processor dùng đường dẫn tuyệt đối từ tham số
+nên không phụ thuộc cwd, nhưng cần xác nhận trên máy thật); mỗi processor chờ tối đa 15 phút trong
+`GameJVMRunner` nếu `:jvm` không gửi được mã thoát (OST/hộp thoại giữ nguyên như thiết kế gốc nếu
+điều này xảy ra).
+
+---
+
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
 đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
 đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*
