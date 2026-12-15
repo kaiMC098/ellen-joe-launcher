@@ -45,7 +45,19 @@ jobs:
         run: chmod +x gradlew
 
       - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --console=plain
+        run: |
+          for attempt in 1 2 3; do
+            echo "Unit test attempt $attempt/3"
+            if ./gradlew :app:testDebugUnitTest --console=plain; then
+              break
+            fi
+            if [ "$attempt" = "3" ]; then
+              echo "Unit tests failed after 3 attempts"
+              exit 1
+            fi
+            echo "Retrying after transient download/network failure..."
+            sleep 20
+          done
 
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --console=plain
