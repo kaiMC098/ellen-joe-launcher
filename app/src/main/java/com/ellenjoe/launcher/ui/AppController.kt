@@ -79,12 +79,17 @@ class AppController(private val context: Context) {
         loadServers()
         loadProfiles()
         readLogTail()
-        log("Ellen Joe Launcher 0.3.0 khởi động • Android ${Build.VERSION.RELEASE}")
+        log("Ellen Joe Launcher 0.3.1 khởi động • Android ${Build.VERSION.RELEASE}")
         log("Renderer đã chọn: ${settings.renderer} • RAM ${settings.ramGB}GB • Phiên bản ${settings.selectedVersion}")
     }
 
     fun toast(msg: String) {
-        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        // Toast bắt buộc hiện trên main thread; các tiến trình tải chạy ở Dispatchers.IO.
+        android.os.Handler(android.os.Looper.getMainLooper()).post {
+            try {
+                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            } catch (_: Exception) { }
+        }
     }
 
     fun updateSettings(block: AppSettings.() -> Unit) {
@@ -280,6 +285,14 @@ class AppController(private val context: Context) {
     private fun formatRamText(gb: Double): String =
         if (gb % 1.0 == 0.0) "${gb.toInt()}GB" else String.format("%.1fGB", gb)
 
+    /** Tập tên file đã chuẩn hoá trong một thư mục đích — gọi một lần cho cả một màn hình thay vì mỗi thẻ một lần. */
+    fun downloadedFileNames(tab: ContentTab): Set<String> {
+        fun norm(s: String) = s.lowercase().replace("_", "").replace("-", "").replace(" ", "").replace(".", "")
+        val dir = AppFileManager.dir(context, tab.targetFolder)
+        val files = dir.listFiles() ?: return emptySet()
+        return files.filter { it.isFile && !it.name.endsWith(".part") }.map { norm(it.name) }.toSet()
+    }
+
     /** Đã tải nội dung này chưa? Quét tên file thật trong thư mục đích (bỏ file .part). */
     fun isDownloaded(item: ContentItem, tab: ContentTab): Boolean {
         fun norm(s: String) = s.lowercase().replace("_", "").replace("-", "").replace(" ", "").replace(".", "")
@@ -313,13 +326,18 @@ class AppController(private val context: Context) {
     }
 
     // ---------- Nội dung Modrinth ----------
+    private var searchSeq = 0
+
     fun searchContent(tab: ContentTab, query: String, gameVersion: String, sortIndex: String = "relevance") {
-        if (contentLoading) return
+        // Mỗi lần tìm mới huỷ lần trước để kết quả không bao giờ lẫn giữa hai tab/bộ lọc.
+        val seq = ++searchSeq
         contentLoading = true
         contentError = ""
-        scope.launch(Dispatchers.IO) {
+        lastSearchJob?.cancel()
+        lastSearchJob = scope.launch(Dispatchers.IO) {
             try {
                 val result = ModrinthClient.search(tab, query, gameVersion, sortIndex)
+                if (seq != searchSeq) return@launch
                 contentItems.clear()
                 if (result.isEmpty()) {
                     contentItems.addAll(fallbackItems(tab))
@@ -328,16 +346,22 @@ class AppController(private val context: Context) {
                     contentItems.addAll(result)
                 }
                 log("Tìm ${tab.label}: ${result.size} kết quả từ Modrinth")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                if (seq == searchSeq) contentLoading = false
+                throw e
             } catch (e: Exception) {
+                if (seq != searchSeq) return@launch
                 contentItems.clear()
                 contentItems.addAll(fallbackItems(tab))
                 contentError = "Chưa tải được từ Modrinth (${e.message ?: "lỗi mạng"}). Đang hiển thị mục mẫu ngoại tuyến."
                 log("Lỗi tìm nội dung: ${e.message}")
             } finally {
-                contentLoading = false
+                if (seq == searchSeq) contentLoading = false
             }
         }
     }
+
+    private var lastSearchJob: Job? = null
 
     private fun fallbackItems(tab: ContentTab): List<ContentItem> = when (tab) {
         ContentTab.MOD -> listOf(

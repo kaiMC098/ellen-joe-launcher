@@ -142,9 +142,11 @@ fun VersionsScreen(controller: AppController) {
                 Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     OutlinedTextField(name, { name = it }, label = { Text("Tên hồ sơ (vd: Sinh Tồn Với Bạn Bè)") }, singleLine = true)
                     Text("Phiên bản Minecraft", fontWeight = FontWeight.Bold, fontSize = 12.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        VERSIONS.map { it.id }.forEach { v ->
-                            FilterChip(selected = version == v, onClick = { version = v }, label = { Text(v, fontSize = 11.sp) })
+                    VERSIONS.map { it.id }.chunked(3).forEach { rowVersions ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            rowVersions.forEach { v ->
+                                FilterChip(selected = version == v, onClick = { version = v }, label = { Text(v, fontSize = 11.sp) })
+                            }
                         }
                     }
                     Text("Loader", fontWeight = FontWeight.Bold, fontSize = 12.sp)

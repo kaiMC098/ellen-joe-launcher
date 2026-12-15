@@ -16,8 +16,8 @@ android {
         applicationId = "com.ellenjoe.launcher"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "0.3.0"
+        versionCode = 4
+        versionName = "0.3.1"
         vectorDrawables.useSupportLibrary = true
     }
 
@@ -49,4 +49,5 @@ dependencies {
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
     implementation(libs.androidx.material3)
+    testImplementation("junit:junit:4.13.2")
 }

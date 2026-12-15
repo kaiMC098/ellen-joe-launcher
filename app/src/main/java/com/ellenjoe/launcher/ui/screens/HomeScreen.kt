@@ -60,6 +60,10 @@ fun HomeScreen(
         it.name == "Minecraft ${settings.selectedVersion}" && it.status == "Đang tải"
     }
     val downloadsSnapshot = controller.downloads.toList()
+    val installedKey = downloadsSnapshot.joinToString("|") { it.name + it.progress + it.status }
+    val versionInstalled = remember(settings.selectedVersion, installedKey) {
+        controller.isVersionInstalled(settings.selectedVersion)
+    }
 
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
         // ---------- Cột trái: hồ sơ đang chơi + dải hồ sơ + điều khiển thử ----------
@@ -67,7 +71,7 @@ fun HomeScreen(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(252.dp)
+                    .heightIn(min = 252.dp)
                     .clip(RoundedCornerShape(18.dp))
                     .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
             ) {
@@ -86,7 +90,7 @@ fun HomeScreen(
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TagChip("● ${profile?.name ?: "Hồ sơ Ellen"} • MC ${settings.selectedVersion}")
                         TagChip("${suggestedRuntime(settings.selectedVersion)} tự động", Color(0x331F5A86))
-                        if (controller.isVersionInstalled(settings.selectedVersion)) {
+                        if (versionInstalled) {
                             TagChip("Đã tải bản game", Color(0xCC3F9C26))
                         }
                     }

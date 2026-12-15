@@ -3,7 +3,9 @@
 package com.ellenjoe.launcher.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,6 +37,7 @@ fun ContentScreen(controller: AppController) {
     var loader by remember { mutableStateOf("fabric") }
     var sortIndex by remember { mutableStateOf("relevance") }
     val downloadsSnapshot = controller.downloads.toList()
+    val downloadedNames = remember(tab, downloadsSnapshot) { controller.downloadedFileNames(tab) }
 
     LaunchedEffect(Unit) {
         controller.searchContent(tab, query, gameVersion, sortIndex)
@@ -55,7 +58,7 @@ fun ContentScreen(controller: AppController) {
     }
     Spacer(Modifier.height(10.dp))
 
-    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
         ContentTab.entries.forEach { t ->
             FilterChip(
                 selected = tab == t,
@@ -135,7 +138,7 @@ fun ContentScreen(controller: AppController) {
                     desc = item.description,
                     downloads = item.downloads,
                     source = item.source,
-                    downloaded = controller.isDownloaded(item, tab),
+                    downloaded = downloadedNames.any { it.contains(item.slug.lowercase().replace("-", "").replace("_", "")) },
                     iconUrl = item.iconUrl,
                     modifier = Modifier.weight(1f),
                     onDownload = { controller.downloadContent(item, tab, gameVersion, loader) }

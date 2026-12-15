@@ -7,7 +7,7 @@ tông đen–hồng neon. App viết bằng **Kotlin + Jetpack Compose** (Androi
 > Ellen Joe là nhân vật của HoYoverse; chỉ dùng hình ảnh nhân vật cho mục đích cá nhân nếu bạn tự thêm.
 > Minecraft là sản phẩm của Mojang/Microsoft — hãy tôn trọng EULA và chỉ tải nội dung từ nguồn hợp lệ.
 
-## Trạng thái bản 0.3.0 — giao diện “Ellen Cockpit”
+## Trạng thái bản 0.3.1 — giao diện “Ellen Cockpit”
 
 Thiết kế lại sau khi đối chiếu các launcher đang dùng nhiều nhất (PojavLauncher/Amethyst,
 Zalith Launcher 2, Fold Craft Launcher, HMCL, Prism, Modrinth App):
