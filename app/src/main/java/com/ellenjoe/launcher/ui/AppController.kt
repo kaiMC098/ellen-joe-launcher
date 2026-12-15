@@ -131,7 +131,7 @@ class AppController(private val context: Context) {
             profiles.addAll(
                 listOf(
                     PlayerProfile("Hồ sơ Ellen", "1.21.4", "fabric", 2f, "OpenGL ES", "ellen"),
-                    PlayerProfile("Nhẹ FPS", "1.20.1", "forge", 2f, "OpenGL ES", "grass"),
+                    PlayerProfile("Nhẹ FPS", "1.20.1", "fabric", 2f, "OpenGL ES", "grass"),
                     PlayerProfile("Sáng Tạo", "1.21.1", "fabric", 3f, "OpenGL ES", "diamond")
                 )
             )

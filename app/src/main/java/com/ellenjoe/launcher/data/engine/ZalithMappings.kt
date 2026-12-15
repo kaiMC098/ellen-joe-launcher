@@ -1,5 +1,6 @@
 package com.ellenjoe.launcher.data.engine
 
+import java.io.File
 import java.util.UUID
 
 /*
@@ -16,7 +17,24 @@ data class LaunchPlan(
     val ramMb: Int,
     val accountName: String,
     val accountUuid: String,
-    val serverAddress: String?
+    val serverAddress: String?,
+    /** Phiên bản loader yêu cầu; rỗng = mới nhất tương thích (xem GameActivity). */
+    val loaderVersion: String = ""
+)
+
+/** Một ứng viên đồng bộ nội dung: file nguồn, file đích và kích thước hai phía. */
+data class SyncCandidate(
+    val source: File,
+    val target: File,
+    val sourceSize: Long,
+    /** Null = đích chưa tồn tại. */
+    val targetSize: Long?
+)
+
+/** Một mục đồng bộ đã được lập kế hoạch: cần chép [source] thành [target]. */
+data class ContentCopy(
+    val source: File,
+    val target: File
 )
 
 object ZalithMappings {
@@ -94,7 +112,100 @@ object ZalithMappings {
             ramMb = ramAllocationMb(request.ramGB),
             accountName = accountName,
             accountUuid = request.offlineUuid.trim().ifBlank { offlineUuid(accountName) },
-            serverAddress = request.serverAddress?.trim()?.takeIf { it.isNotEmpty() }
+            serverAddress = request.serverAddress?.trim()?.takeIf { it.isNotEmpty() },
+            loaderVersion = request.loaderVersion.trim()
         )
     }
+
+    /**
+     * Tên thư mục/id phiên bản loader theo đúng quy ước của Zalith
+     * (`GameInstaller.createPathConfig` + regex trong `VersionInfoUtils`):
+     * fabric -> `fabric-loader-<ver>-<mc>`, quilt -> `quilt-loader-<ver>-<mc>`.
+     * Loader khác (vanilla/forge/...) trả null vì không đi đường này.
+     */
+    fun loaderVersionDirName(loader: String, loaderVersion: String, mcVersion: String): String? {
+        val version = loaderVersion.trim()
+        val mc = mcVersion.trim()
+        if (version.isEmpty() || mc.isEmpty()) return null
+        return when (loader.trim().lowercase()) {
+            "fabric" -> "fabric-loader-$version-$mc"
+            "quilt" -> "quilt-loader-$version-$mc"
+            else -> null
+        }
+    }
+
+    /**
+     * Chọn bản Fabric "mới nhất tương thích" từ danh sách API trả về:
+     * ưu tiên bản ổn định đầu tiên, không có bản ổn định thì lấy bản đầu tiên.
+     */
+    fun pickLatestFabricVersion(candidates: List<Pair<String, Boolean>>): String? =
+        candidates.firstOrNull { (_, stable) -> stable }?.first
+            ?: candidates.firstOrNull()?.first
+
+    /**
+     * Chọn bản Quilt mới nhất từ danh sách API trả về: bản đầu tiên không chứa
+     * "beta". Không dùng cờ `stable` của `QuiltVersion` vì bản chép hiện tại
+     * đặt `stable = version.contains("beta")` (ngược trực giác) — xem docs Phase 4.
+     */
+    fun pickLatestQuiltVersion(versions: List<String>): String? =
+        versions.firstOrNull { !it.contains("beta", ignoreCase = true) }
+            ?: versions.firstOrNull()
+
+    /**
+     * Hàm thuần lập kế hoạch đồng bộ nội dung (chỉ dựa trên danh sách ứng viên
+     * + kích thước, không đọc/ghi file): chép khi đích chưa có hoặc khác kích
+     * thước nguồn; không chép file `.part` đang tải dở; không chép khi nguồn
+     * và đích là cùng một file vật lý (trường hợp thư mục instance chính là
+     * filesDir của Ellen như hiện nay thì mọi mục đều tự bỏ qua).
+     */
+    fun planContentCopies(candidates: List<SyncCandidate>): List<ContentCopy> =
+        candidates.filter { candidate ->
+            !candidate.source.name.endsWith(".part", ignoreCase = true) &&
+                !isSamePath(candidate.source, candidate.target) &&
+                (candidate.targetSize == null || candidate.targetSize != candidate.sourceSize)
+        }.map { ContentCopy(source = it.source, target = it.target) }
+
+    /**
+     * Lập kế hoạch đồng bộ nội dung Ellen đã tải thật vào thư mục instance:
+     * các file jar trong `<sourceRoot>/mods`, mọi mục trong
+     * `<sourceRoot>/resourcepacks` và `<sourceRoot>/shaderpacks` (file hoặc thư
+     * mục pack) sang
+     * các thư mục cùng tên trong [instanceDir]. Chỉ liệt kê tầng trên cùng.
+     * Kích thước thư mục = tổng kích thước đệ quy. Hàm chỉ đọc trạng thái file
+     * (không chép) để unit test JVM dùng thư mục tạm được.
+     */
+    fun planInstanceContentSync(sourceRoot: File, instanceDir: File): List<ContentCopy> {
+        val candidates = mutableListOf<SyncCandidate>()
+
+        fun collect(subDir: String, accept: (File) -> Boolean) {
+            val sourceDir = File(sourceRoot, subDir)
+            sourceDir.listFiles()?.forEach { source ->
+                if (!accept(source)) return@forEach
+                val target = File(File(instanceDir, subDir), source.name)
+                candidates += SyncCandidate(
+                    source = source,
+                    target = target,
+                    sourceSize = sizeOfEntry(source),
+                    targetSize = if (target.exists()) sizeOfEntry(target) else null
+                )
+            }
+        }
+
+        collect("mods") { it.isFile && it.extension.equals("jar", ignoreCase = true) }
+        collect("resourcepacks") { it.isFile || it.isDirectory }
+        collect("shaderpacks") { it.isFile || it.isDirectory }
+
+        return planContentCopies(candidates)
+    }
+
+    private fun isSamePath(a: File, b: File): Boolean =
+        runCatching { a.canonicalFile == b.canonicalFile }
+            .getOrDefault(a.absoluteFile == b.absoluteFile)
+
+    private fun sizeOfEntry(file: File): Long =
+        if (file.isDirectory) {
+            file.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        } else {
+            file.length()
+        }
 }

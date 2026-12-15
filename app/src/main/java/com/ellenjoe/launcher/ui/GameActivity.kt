@@ -74,8 +74,10 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.ellenjoe.launcher.data.AppSettings
 import com.ellenjoe.launcher.data.SettingsStore
+import com.ellenjoe.launcher.data.engine.ZalithMappings
 import com.ellenjoe.launcher.data.suggestedJavaRuntime
 import com.ellenjoe.launcher.ui.theme.EllenJoeTheme
+import com.google.gson.JsonParser
 import com.jakewharton.processphoenix.ProcessPhoenix
 import com.movtery.inputmap.keycodes.LwjglGlfwKeycode
 import com.movtery.zalithlauncher.bridge.LoggerBridge
@@ -88,9 +90,19 @@ import com.movtery.zalithlauncher.components.jre.UnpackJnaTask
 import com.movtery.zalithlauncher.components.jre.UnpackJreTask
 import com.movtery.zalithlauncher.context.GlobalContext
 import com.movtery.zalithlauncher.context.refreshContext
+import com.movtery.zalithlauncher.coroutine.Task
 import com.movtery.zalithlauncher.coroutine.TaskFlowExecutor
 import com.movtery.zalithlauncher.coroutine.addTask
 import com.movtery.zalithlauncher.coroutine.buildPhase
+import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.FabricLikeVersion
+import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.fabric.FabricVersion
+import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.fabric.FabricVersions
+import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.quilt.QuiltVersion
+import com.movtery.zalithlauncher.game.addons.modloader.fabriclike.quilt.QuiltVersions
+import com.movtery.zalithlauncher.game.download.game.GameDownloadInfo
+import com.movtery.zalithlauncher.game.download.game.fabric.getFabricLikeCompleterTask
+import com.movtery.zalithlauncher.game.download.game.fabric.getFabricLikeDownloadTask
+import com.movtery.zalithlauncher.game.download.game.mergeGameJson
 import com.movtery.zalithlauncher.game.input.EfficientAndroidLWJGLKeycode
 import com.movtery.zalithlauncher.game.input.LWJGLCharSender
 import com.movtery.zalithlauncher.game.launch.GameLauncher
@@ -104,11 +116,14 @@ import com.movtery.zalithlauncher.game.plugin.PluginLoader
 import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
 import com.movtery.zalithlauncher.game.renderer.Renderers
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.game.version.download.BaseMinecraftDownloader
 import com.movtery.zalithlauncher.game.version.download.DownloadMode
 import com.movtery.zalithlauncher.game.version.download.MinecraftDownloader
 import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
 import com.movtery.zalithlauncher.game.version.installed.Version
+import com.movtery.zalithlauncher.game.version.installed.VersionConfig
 import com.movtery.zalithlauncher.game.version.installed.VersionInfoParser
+import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.ui.androidText
@@ -124,6 +139,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.lwjgl.glfw.CallbackBridge
+import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -132,8 +148,9 @@ import java.util.concurrent.atomic.AtomicBoolean
  * chép VMActivity nguyên văn và không kéo theo Camera/ControlManager/Terracotta.
  *
  * Luồng: khởi tạo nền (GlobalContext/PathManager/Logger) → giải nén
- * component + JRE cần thiết → tải/kiểm tra libraries+assets
- * (MinecraftDownloader VERIFY_AND_REPAIR) → dựng GameLauncher +
+ * component + JRE cần thiết → đồng bộ mod/resourcepack/shader về instance
+ * và cài loader Fabric/Quilt nếu hồ sơ yêu cầu → tải/kiểm tra
+ * libraries+assets (MinecraftDownloader VERIFY_AND_REPAIR) → dựng GameLauncher +
  * EllenGameHandler → khi TextureView sẵn sàng:
  * ZLBridge.setupBridgeWindow(surface) → MCOptions.setup →
  * GameLauncher.launch(renderSize) chặn tới khi game thoát.
@@ -144,11 +161,24 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
     companion object {
         const val EXTRA_RUN_GAME = "BUNDLE_RUN_GAME"
         const val EXTRA_CONFIG = "INTENT_GAME_CONFIG"
+        const val EXTRA_LOADER = "ELLEN_LOADER"
+        const val EXTRA_LOADER_VERSION = "ELLEN_LOADER_VERSION"
 
-        fun createIntent(context: Context, config: LaunchConfig): Intent {
+        /**
+         * [loader]/[loaderVersion] rỗng (mặc định, vd đường `RunGameShim` cũ)
+         * nghĩa là khởi chạy đúng phiên bản trong [config] như trước Phase 4.
+         */
+        fun createIntent(
+            context: Context,
+            config: LaunchConfig,
+            loader: String = "",
+            loaderVersion: String = ""
+        ): Intent {
             return Intent(context, GameActivity::class.java).apply {
                 putExtra(EXTRA_RUN_GAME, true)
                 putExtra(EXTRA_CONFIG, config)
+                putExtra(EXTRA_LOADER, loader)
+                putExtra(EXTRA_LOADER_VERSION, loaderVersion)
                 if (context !is Activity) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -175,6 +205,11 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
     private val showStatus = mutableStateOf(true)
     private val chatOpen = mutableStateOf(false)
     private val exitDialogCode = mutableStateOf<Int?>(null)
+    private val fatalErrorText = mutableStateOf<String?>(null)
+
+    // Yêu cầu loader Phase 4 từ ZalithGameEngine (rỗng = vanilla như Phase 2/3).
+    private var requestedLoader: String = ""
+    private var requestedLoaderVersion: String = ""
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -207,6 +242,8 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         config = runCatching {
             intent.extras?.getParcelableSafely(EXTRA_CONFIG, LaunchConfig::class.java)
         }.getOrNull()
+        requestedLoader = intent.getStringExtra(EXTRA_LOADER).orEmpty()
+        requestedLoaderVersion = intent.getStringExtra(EXTRA_LOADER_VERSION).orEmpty()
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -300,6 +337,31 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                     },
                     confirmButton = {
                         TextButton(onClick = { rebirthApp() }) { Text("Về màn hình chính") }
+                    }
+                )
+            }
+
+            // Lỗi cài loader / loader chưa hỗ trợ: hiện rõ nguyên nhân thay vì
+            // lặng lẽ chạy vanilla (Phase 4). Game chưa khởi chạy ở nhánh này.
+            fatalErrorText.value?.let { message ->
+                AlertDialog(
+                    onDismissRequest = { /* bắt buộc chọn nút bên dưới */ },
+                    title = { Text("Không khởi chạy được với loader đã chọn") },
+                    text = {
+                        Text(
+                            message +
+                                "\n\nGame chưa được khởi chạy. Bấm nút dưới để về " +
+                                "màn hình chính, đổi loader trong hồ sơ rồi thử lại."
+                        )
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { rebirthApp() }) { Text("Về màn hình chính") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = {
+                            fatalErrorText.value = null
+                            finish()
+                        }) { Text("Đóng") }
                     }
                 )
             }
@@ -566,13 +628,32 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                 }
             }
 
+            // Phase 4: đồng bộ nội dung Ellen đã tải (mods/resourcepacks/
+            // shaderpacks) về thư mục instance trước khi launch. Lỗi chép từng
+            // file chỉ ghi log (nội dung là cộng thêm), không chặn khởi chạy.
+            setStatus("Đang đồng bộ mod/resourcepack/shader vào thư mục instance…")
+            withContext(Dispatchers.IO) {
+                syncInstanceContent(cfg.version.getGameDir())
+            }
+
+            // Phase 4: cài loader Fabric/Quilt (nếu hồ sơ yêu cầu) và đổi sang
+            // phiên bản của loader. Thất bại thì LoaderInstallException bay ra
+            // nhánh catch riêng bên dưới — tuyệt đối không lặng lẽ chạy vanilla.
+            setStatus("Đang kiểm tra loader…")
+            val effectiveVersion = resolveEffectiveVersion(cfg.version)
+            val effectiveConfig = if (effectiveVersion === cfg.version) {
+                cfg
+            } else {
+                LaunchConfig(effectiveVersion, cfg.account)
+            }
+
             setStatus("Đang kiểm tra/tải thư viện & assets của game…")
-            downloadGameFiles(cfg.version)
+            downloadGameFiles(effectiveVersion)
 
             setStatus("Đang khởi tạo renderer…")
             val gameLauncher = GameLauncher(
                 activity = this,
-                config = cfg,
+                config = effectiveConfig,
                 onExit = { code, isSignal -> onLauncherExit(code, isSignal) },
                 openPath = { /* MVP: chưa có trình duyệt thư mục trong game */ }
             )
@@ -581,7 +662,7 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
 
             val gameHandler = EllenGameHandler(
                 activity = this,
-                config = cfg,
+                config = effectiveConfig,
                 gameLauncher = gameLauncher
             ) { code -> onLauncherExit(code, false) }
             gameHandler.onGraphicOutputAction = {
@@ -606,6 +687,13 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             tryStartGame()
         } catch (e: CancellationException) {
             throw e
+        } catch (e: LoaderInstallException) {
+            // Cài loader thất bại / loader chưa hỗ trợ: hiện lỗi rõ trên OSD
+            // (statusText) + dialog riêng, không rơi xuống hộp thoại mã -1 chung.
+            Logger.error("GameActivity", "Loader install failed", e)
+            val message = e.message ?: "Không cài được loader đã chọn."
+            setStatus(message)
+            runOnUiThread { fatalErrorText.value = message }
         } catch (e: Throwable) {
             Logger.error("GameActivity", "Prepare failed", e)
             setStatus("Lỗi chuẩn bị game: ${e.message ?: e.javaClass.simpleName}")
@@ -630,9 +718,24 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         }
     }
 
+    /**
+     * Chạy một Zalith [Task] đơn lẻ qua [TaskFlowExecutor] — cùng mẫu mà
+     * `downloadGameFiles` đã dùng từ Phase 2 (task ném lỗi thì executor bắt ở
+     * `onError` rồi hàm này ném lại cho người gọi xử lý).
+     */
+    private suspend fun runZalithTask(task: Task, title: String) {
+        val executor = TaskFlowExecutor(lifecycleScope)
+        executor.addPhase(buildPhase {
+            addTask(title = androidText(title), task = task)
+        })
+
+        var failure: Throwable? = null
+        executor.executePhases(onError = { failure = it })
+        failure?.let { throw it }
+    }
+
     /** Tải/kiểm tra libraries+assets+client bằng downloader của Zalith (chế độ VERIFY_AND_REPAIR). */
     private suspend fun downloadGameFiles(version: Version) {
-        val executor = TaskFlowExecutor(lifecycleScope)
         val task = MinecraftDownloader(
             context = this,
             version = version.getVersionInfo()?.minecraftVersion ?: version.getVersionName(),
@@ -645,13 +748,288 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             onError = { message -> setStatus("Tải file game: $message") }
         ).getDownloadTask()
 
-        executor.addPhase(buildPhase {
-            addTask(title = androidText("Kiểm tra/tải file game"), task = task)
-        })
+        runZalithTask(task, "Kiểm tra/tải file game")
+    }
 
-        var failure: Throwable? = null
-        executor.executePhases(onError = { failure = it })
-        failure?.let { throw it }
+    // ------------------------------------------------- Phase 4: đồng bộ nội dung
+
+    /**
+     * Chép các file Ellen đã tải thật (`filesDir/mods|resourcepacks|shaderpacks`)
+     * về thư mục instance ([instanceDir]) theo kế hoạch thuần
+     * [ZalithMappings.planInstanceContentSync]: chỉ chép file còn thiếu hoặc
+     * khác kích thước, bỏ qua `.part`. Với bố cục hiện tại (thư mục game chính
+     * là filesDir) nguồn và đích trùng nhau nên kế hoạch rỗng — bất biến này
+     * được bảo vệ bởi kiểm tra cùng đường dẫn trong hàm thuần. Lỗi chép từng
+     * file chỉ ghi log cảnh báo và đi tiếp (nội dung là phần cộng thêm).
+     * Gọi trên Dispatchers.IO.
+     */
+    private fun syncInstanceContent(instanceDir: File) {
+        val sourceRoot = applicationContext.filesDir
+        val plan = ZalithMappings.planInstanceContentSync(sourceRoot, instanceDir)
+        if (plan.isEmpty()) {
+            Logger.info(
+                "GameActivity",
+                "Content sync: nothing to copy (source=$sourceRoot, instance=$instanceDir)"
+            )
+            return
+        }
+        for (entry in plan) {
+            try {
+                entry.target.parentFile?.mkdirs()
+                if (entry.source.isDirectory) {
+                    entry.source.copyRecursively(entry.target, overwrite = true)
+                } else {
+                    entry.source.copyTo(entry.target, overwrite = true)
+                }
+                Logger.info("GameActivity", "Synced content ${entry.source.name} -> ${entry.target.absolutePath}")
+            } catch (e: Throwable) {
+                Logger.warning("GameActivity", "Failed to sync content ${entry.source.absolutePath}", e)
+            }
+        }
+    }
+
+    // ------------------------------------------------------- Phase 4: loader
+
+    /**
+     * Chọn phiên bản hiệu lực để launch theo loader hồ sơ yêu cầu:
+     * vanilla/trống giữ nguyên [vanilla]; fabric/quilt cài (hoặc dùng lại bản
+     * đã cài) rồi trả [Version] của loader; forge/neoforge/loader lạ ném
+     * [LoaderInstallException] với thông báo rõ — không bao giờ lặng lẽ
+     * rơi xuống vanilla.
+     */
+    private suspend fun resolveEffectiveVersion(vanilla: Version): Version {
+        val loader = requestedLoader.trim().lowercase()
+        if (loader.isEmpty() || loader == "vanilla") return vanilla
+
+        val mcVersion = vanilla.getVersionInfo()?.minecraftVersion ?: vanilla.getVersionName()
+        return when (loader) {
+            "fabric", "quilt" -> installFabricLike(loader, mcVersion, vanilla)
+            "forge", "neoforge" -> throw LoaderInstallException(
+                "Hồ sơ đang chọn loader $loader cho Minecraft $mcVersion, nhưng bản Ellen " +
+                    "này chưa hỗ trợ tự cài $loader (Forge/NeoForge cần chạy installer bằng " +
+                    "JVM tiến trình con và chạy các processor riêng, khác mẫu completer của " +
+                    "Fabric/Quilt). Game chưa được khởi chạy như vanilla để tránh nhầm loader. " +
+                    "Hãy đổi hồ sơ sang Fabric, Quilt hoặc Vanilla rồi thử lại."
+            )
+            else -> throw LoaderInstallException(
+                "Loader '$loader' trong hồ sơ chưa được hỗ trợ ở bản này " +
+                    "(chỉ hỗ trợ fabric/quilt/vanilla). Game chưa được khởi chạy. " +
+                    "Hãy đổi loader trong hồ sơ rồi thử lại."
+            )
+        }
+    }
+
+    /**
+     * Cài (hoặc dùng lại) loader fabric/quilt cho đúng MC version, theo đúng
+     * chuỗi bước của `GameInstaller` gốc ở mức tối thiểu:
+     * 1) tải profile JSON của loader (`getFabricLikeDownloadTask`) vào thư mục
+     *    `versions/<loader-id>/`,
+     * 2) completer tải libraries của loader vào `<gameHome>/libraries`
+     *    (`getFabricLikeCompleterTask`),
+     * 3) `mergeGameJson` gộp profile loader với JSON vanilla thành
+     *    `<loader-id>.json` độc lập (kế thừa nội dung vanilla, kèm client jar)
+     *    — đúng trạng thái cuối của `GameInstaller` gốc thay vì giữ
+     *    `inheritsFrom` lúc chạy (xem docs Phase 4),
+     * 4) nạp lại bằng `VersionsManager.loadVersion` và chép cấu hình phiên bản
+     *    (Java runtime/RAM/renderer/server/cách ly) từ bản vanilla sang.
+     * Bước tải file game đầy đủ (assets + verify) vẫn do [downloadGameFiles]
+     * chạy tiếp với phiên bản loader này. Mọi thất bại đều ném
+     * [LoaderInstallException] để hiện dialog rõ ràng.
+     */
+    private suspend fun installFabricLike(loader: String, mcVersion: String, vanilla: Version): Version {
+        val gameHome = vanilla.getGameHome()
+        val versionsHome = File(vanilla.getVersionsFolder())
+
+        val resolvedVersion = requestedLoaderVersion.trim().ifBlank {
+            fetchLatestLoaderVersion(loader, mcVersion)
+        } ?: fallbackInstalledLoaderVersion(loader, mcVersion, versionsHome)
+            ?: throw LoaderInstallException(
+                "Không lấy được danh sách loader $loader mới nhất cho Minecraft $mcVersion " +
+                    "(cần mạng để hỏi máy chủ Fabric/Quilt) và máy chưa có loader $loader nào " +
+                    "đã cài cho bản game này. Hãy kiểm tra kết nối mạng rồi bấm Chơi lại. " +
+                    "Game chưa được khởi chạy như vanilla."
+            )
+
+        val loaderId = ZalithMappings.loaderVersionDirName(loader, resolvedVersion, mcVersion)
+            ?: throw LoaderInstallException("Loader không hợp lệ: $loader $resolvedVersion")
+        val loaderDir = File(versionsHome, loaderId)
+        val loaderJson = File(loaderDir, "$loaderId.json")
+        val fabricLikeVersion: FabricLikeVersion = if (loader == "fabric") {
+            FabricVersion(inherit = mcVersion, version = resolvedVersion, stable = true)
+        } else {
+            QuiltVersion(inherit = mcVersion, version = resolvedVersion)
+        }
+
+        if (!isMergedLoaderJson(loaderJson, loader, resolvedVersion)) {
+            try {
+                if (!isLoaderProfileJson(loaderJson, mcVersion)) {
+                    setStatus("Đang tải loader $loader $resolvedVersion cho Minecraft $mcVersion…")
+                    runZalithTask(
+                        getFabricLikeDownloadTask(fabricLikeVersion, loaderJson),
+                        "Tải loader $loader $resolvedVersion"
+                    )
+                }
+                if (!loaderJson.isFile || loaderJson.length() == 0L) {
+                    throw IllegalStateException("file JSON của loader trống hoặc thiếu sau khi tải")
+                }
+                setStatus("Đang bổ sung thư viện của loader $loader $resolvedVersion…")
+                runZalithTask(
+                    getFabricLikeCompleterTask(
+                        downloader = BaseMinecraftDownloader(gameHome),
+                        tempMinecraftDir = File(gameHome),
+                        tempVersionJson = loaderJson
+                    ),
+                    "Bổ sung thư viện loader $loader"
+                )
+                withContext(Dispatchers.IO) {
+                    mergeGameJson(
+                        info = GameDownloadInfo(
+                            gameVersion = mcVersion,
+                            customVersionName = loaderId,
+                            fabric = fabricLikeVersion as? FabricVersion,
+                            quilt = fabricLikeVersion as? QuiltVersion
+                        ),
+                        outputFolder = loaderDir,
+                        clientFolder = vanilla.getVersionPath(),
+                        fabricFolder = fabricLikeVersion.takeIf { loader == "fabric" }?.let { loaderDir },
+                        quiltFolder = fabricLikeVersion.takeIf { loader == "quilt" }?.let { loaderDir }
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: LoaderInstallException) {
+                throw e
+            } catch (e: Throwable) {
+                throw LoaderInstallException(
+                    "Không cài được loader $loader $resolvedVersion cho Minecraft $mcVersion: " +
+                        "${e.message ?: e.javaClass.simpleName}. Hãy kiểm tra kết nối mạng rồi " +
+                        "bấm Chơi lại. Game chưa được khởi chạy như vanilla.",
+                    e
+                )
+            }
+        } else {
+            Logger.info("GameActivity", "Loader $loaderId already installed (merged), reusing it")
+        }
+
+        val loaderVersion = VersionsManager.loadVersion(gameHome, loaderId)
+            ?: throw LoaderInstallException(
+                "Đã cài loader $loader $resolvedVersion nhưng engine không đọc được phiên bản " +
+                    "$loaderId. Game chưa được khởi chạy; hãy thử lại hoặc đổi loader trong hồ sơ."
+            )
+        copyVersionConfig(from = vanilla.getVersionConfig(), to = loaderVersion.getVersionConfig())
+        Logger.info("GameActivity", "Loader ready: $loaderId (from Minecraft $mcVersion)")
+        return loaderVersion
+    }
+
+    /**
+     * Bản loader mới nhất tương thích từ API của Zalith/Fabric đã chép
+     * (`FabricVersions`/`QuiltVersions`). Trả null khi API không gọi được
+     * (mạng/máy chủ) để người gọi rơi xuống bản loader đã cài sẵn trên máy —
+     * có ghi log rõ ràng chứ không đoán phiên bản. Cài đặt nguồn tải mặc định
+     * AUTO trong shim nên ngoài Trung Quốc đại lục luôn đi đường chính thức.
+     */
+    private suspend fun fetchLatestLoaderVersion(loader: String, mcVersion: String): String? {
+        return try {
+            if (loader == "fabric") {
+                val list = FabricVersions.fetchFabricLoaderList(mcVersion) ?: return null
+                ZalithMappings.pickLatestFabricVersion(list.map { it.version to it.stable })
+            } else {
+                val list = QuiltVersions.fetchQuiltLoaderList(mcVersion) ?: return null
+                // Không dùng QuiltVersion.stable: bản chép đặt stable = contains("beta").
+                ZalithMappings.pickLatestQuiltVersion(list.map { it.version })
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            Logger.warning(
+                "GameActivity",
+                "Failed to fetch latest $loader loader list for $mcVersion; " +
+                    "falling back to an already installed loader if present",
+                e
+            )
+            null
+        }
+    }
+
+    /**
+     * Dự phòng khi không gọi được API lấy bản mới nhất: tìm thư mục loader đã
+     * cài cho đúng MC version (`fabric-loader-*-<mc>` / `quilt-loader-*-<mc>`
+     * kèm JSON) và trả lại số phiên bản của thư mục mới nhất theo thời gian
+     * sửa JSON. Không có thư mục nào hợp lệ thì trả null (người gọi báo lỗi rõ).
+     */
+    private fun fallbackInstalledLoaderVersion(
+        loader: String,
+        mcVersion: String,
+        versionsHome: File
+    ): String? {
+        val prefix = if (loader == "fabric") "fabric-loader-" else "quilt-loader-"
+        val suffix = "-$mcVersion"
+        val candidates = versionsHome.listFiles()?.filter { dir ->
+            dir.isDirectory &&
+                dir.name.startsWith(prefix) &&
+                dir.name.endsWith(suffix) &&
+                File(dir, "${dir.name}.json").isFile
+        } ?: return null
+        val best = candidates.maxWithOrNull(
+            compareBy<File> { File(it, "${it.name}.json").lastModified() }.thenBy { it.name }
+        ) ?: return null
+        val version = best.name.removePrefix(prefix).removeSuffix(suffix)
+        Logger.warning(
+            "GameActivity",
+            "Latest $loader list unavailable; using already installed loader ${best.name}"
+        )
+        return version.takeIf { it.isNotBlank() }
+    }
+
+    /** JSON profile loader vừa tải: còn `inheritsFrom` trỏ đúng bản vanilla. */
+    private fun isLoaderProfileJson(file: File, mcVersion: String): Boolean = runCatching {
+        file.isFile && file.length() > 0L &&
+            JsonParser.parseString(file.readText()).asJsonObject
+                .get("inheritsFrom")?.asString == mcVersion
+    }.getOrDefault(false)
+
+    /**
+     * JSON loader đã merge xong (trạng thái cài hoàn chỉnh của các lần trước):
+     * `id` đúng loader-id, không còn `inheritsFrom`, và libraries chứa đúng
+     * artifact loader với đúng phiên bản. Đạt điều kiện này thì các lần chơi
+     * sau dùng lại tại chỗ, không cần mạng.
+     */
+    private fun isMergedLoaderJson(
+        file: File,
+        loader: String,
+        loaderVersion: String
+    ): Boolean = runCatching {
+        if (!file.isFile || file.length() == 0L) return@runCatching false
+        val json = JsonParser.parseString(file.readText()).asJsonObject
+        if (json.get("id")?.asString != file.parentFile?.name) return@runCatching false
+        if (json.has("inheritsFrom")) return@runCatching false
+        val marker = if (loader == "fabric") {
+            "net.fabricmc:fabric-loader:$loaderVersion"
+        } else {
+            "org.quiltmc:quilt-loader:$loaderVersion"
+        }
+        val libraries = json.getAsJsonArray("libraries") ?: return@runCatching false
+        libraries.any { element ->
+            (element as? com.google.gson.JsonObject)
+                ?.get("name")?.asString?.startsWith(marker) == true
+        }
+    }.getOrDefault(false)
+
+    /** Chép cấu hình launch của bản vanilla sang bản loader (bản loader vừa load chưa có các giá trị Ellen đặt). */
+    private fun copyVersionConfig(from: VersionConfig, to: VersionConfig) {
+        to.javaRuntime = from.javaRuntime
+        to.renderer = from.renderer
+        to.ramAllocation = from.ramAllocation
+        to.serverIp = from.serverIp
+        to.isolationType = from.isolationType
+        to.skipGameIntegrityCheck = from.skipGameIntegrityCheck
+        to.jvmArgs = from.jvmArgs
+        to.gameArgs = from.gameArgs
+        to.driver = from.driver
+        to.graphicsApi = from.graphicsApi
+        to.customPath = from.customPath
+        to.customInfo = from.customInfo
+        to.control = from.control
     }
 
     private fun computeRenderSize(screen: IntSize): IntSize {
@@ -1015,6 +1393,16 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         }
     }
 }
+
+/**
+ * Lỗi cài/không hỗ trợ loader (Phase 4): thông điệp đã viết sẵn để hiện trên
+ * OSD + dialog riêng của GameActivity. Ném ra là dừng khởi chạy — không có
+ * đường rơi xuống vanilla khi hồ sơ ghi loader.
+ */
+private class LoaderInstallException(
+    message: String,
+    cause: Throwable? = null
+) : IllegalStateException(message, cause)
 
 /**
  * Handler tối giản cho GameActivity của Ellen, theo mẫu GameHandler của

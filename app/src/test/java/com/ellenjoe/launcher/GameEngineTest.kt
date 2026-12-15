@@ -2,11 +2,14 @@ package com.ellenjoe.launcher
 
 import com.ellenjoe.launcher.data.engine.LaunchRequest
 import com.ellenjoe.launcher.data.engine.LaunchResult
+import com.ellenjoe.launcher.data.engine.SyncCandidate
 import com.ellenjoe.launcher.data.engine.ZalithMappings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.nio.file.Files
 import java.util.UUID
 
 class GameEngineTest {
@@ -73,7 +76,8 @@ class GameEngineTest {
                 ramGB = 2f,
                 renderer = "OpenGL ES",
                 serverAddress = "play.example.net:25565",
-                offlineName = "EllenPlayer"
+                offlineName = "EllenPlayer",
+                loaderVersion = " 0.16.14 "
             )
         )
         assertEquals("1.21.4", plan.version)
@@ -87,6 +91,126 @@ class GameEngineTest {
             plan.accountUuid
         )
         assertEquals("play.example.net:25565", plan.serverAddress)
+        assertEquals("0.16.14", plan.loaderVersion)
+    }
+
+    @Test
+    fun loaderDirectoryNamesFollowZalithConvention() {
+        assertEquals(
+            "fabric-loader-0.16.14-1.21.4",
+            ZalithMappings.loaderVersionDirName("fabric", "0.16.14", "1.21.4")
+        )
+        assertEquals(
+            "quilt-loader-0.27.1-1.21.3",
+            ZalithMappings.loaderVersionDirName("Quilt", "0.27.1", "1.21.3")
+        )
+        // Loader không đi đường completer này / thiếu số phiên bản: không sinh tên.
+        assertEquals(null, ZalithMappings.loaderVersionDirName("vanilla", "0.16.14", "1.21.4"))
+        assertEquals(null, ZalithMappings.loaderVersionDirName("forge", "54.0.0", "1.21.4"))
+        assertEquals(null, ZalithMappings.loaderVersionDirName("fabric", " ", "1.21.4"))
+        assertEquals(null, ZalithMappings.loaderVersionDirName("fabric", "0.16.14", ""))
+    }
+
+    @Test
+    fun latestLoaderPickPrefersStableFabricAndNonBetaQuilt() {
+        // Fabric: bản ổn định đầu tiên trong danh sách API.
+        assertEquals(
+            "0.16.14",
+            ZalithMappings.pickLatestFabricVersion(
+                listOf("0.17.0" to false, "0.16.14" to true, "0.16.9" to true)
+            )
+        )
+        // Fabric: không có bản ổn định nào thì lấy bản đầu tiên; danh sách rỗng -> null.
+        assertEquals("0.17.0", ZalithMappings.pickLatestFabricVersion(listOf("0.17.0" to false)))
+        assertEquals(null, ZalithMappings.pickLatestFabricVersion(emptyList()))
+
+        // Quilt: bỏ qua bản beta đứng trước (không tin cờ stable ngược của lớp chép).
+        assertEquals(
+            "0.27.1",
+            ZalithMappings.pickLatestQuiltVersion(listOf("0.28.0-beta.1", "0.27.1", "0.27.0"))
+        )
+        assertEquals("0.28.0-beta.1", ZalithMappings.pickLatestQuiltVersion(listOf("0.28.0-beta.1")))
+        assertEquals(null, ZalithMappings.pickLatestQuiltVersion(emptyList()))
+    }
+
+    @Test
+    fun syncPlanCopiesOnlyMissingOrDifferentSizedFiles() {
+        val root = Files.createTempDirectory("ellen-sync-pure").toFile()
+        try {
+            fun candidate(name: String, sourceSize: Long, targetSize: Long?) =
+                SyncCandidate(
+                    source = File(root, name),
+                    target = File(root, "instance/$name"),
+                    sourceSize = sourceSize,
+                    targetSize = targetSize
+                )
+
+            val plan = ZalithMappings.planContentCopies(
+                listOf(
+                    candidate("missing.jar", 10, null), // đích chưa có -> chép
+                    candidate("same.jar", 10, 10), // giống hệt -> không chép đè
+                    candidate("changed.jar", 10, 4), // khác kích thước -> chép
+                    candidate("growing.jar.part", 10, null) // đang tải dở -> bỏ qua
+                )
+            )
+            assertEquals(
+                setOf("missing.jar", "changed.jar"),
+                plan.map { it.source.name }.toSet()
+            )
+
+            // Nguồn trùng đích (instance chính là filesDir như hiện nay): không bao giờ chép lên chính nó.
+            val same = File(root, "mods/a.jar")
+            val identityPlan = ZalithMappings.planContentCopies(
+                listOf(SyncCandidate(same, same, 5, 999))
+            )
+            assertTrue(identityPlan.isEmpty())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun instanceSyncGatheringUsesModsJarsAndPackFiles() {
+        val root = Files.createTempDirectory("ellen-sync-instance").toFile()
+        try {
+            val sourceRoot = File(root, "files").apply { mkdirs() }
+            val instanceDir = File(root, "instance").apply { mkdirs() }
+
+            fun write(dir: File, name: String, bytes: Int): File {
+                dir.mkdirs()
+                return File(dir, name).apply { writeBytes(ByteArray(bytes)) }
+            }
+
+            write(File(sourceRoot, "mods"), "a.jar", 3)
+            write(File(sourceRoot, "mods"), "b.jar", 5)
+            write(File(sourceRoot, "mods"), "note.txt", 4) // không phải jar -> bỏ qua
+            write(File(sourceRoot, "mods"), "dl.jar.part", 9) // tải dở -> bỏ qua
+
+            write(File(sourceRoot, "resourcepacks"), "pack.zip", 4) // chưa có ở instance -> chép
+            write(File(sourceRoot, "resourcepacks"), "same.zip", 6)
+            write(File(instanceDir, "resourcepacks"), "same.zip", 6) // cùng kích thước -> bỏ qua
+
+            write(File(sourceRoot, "shaderpacks"), "s.zip", 7)
+            write(File(instanceDir, "shaderpacks"), "s.zip", 99) // khác kích thước -> chép
+            write(File(sourceRoot, "shaderpacks"), "old.zip", 2)
+            write(File(instanceDir, "shaderpacks"), "old.zip", 2) // cùng kích thước -> bỏ qua
+
+            val plan = ZalithMappings.planInstanceContentSync(sourceRoot, instanceDir)
+            assertEquals(
+                setOf("a.jar", "b.jar", "pack.zip", "s.zip"),
+                plan.map { it.target.name }.toSet()
+            )
+            assertTrue(
+                plan.all { it.target.path.startsWith(File(instanceDir, "mods").path) ||
+                    it.target.path.startsWith(File(instanceDir, "resourcepacks").path) ||
+                    it.target.path.startsWith(File(instanceDir, "shaderpacks").path) }
+            )
+
+            // Thư mục instance trùng cây nguồn (bố cục filesDir hiện tại): không có gì để chép.
+            assertTrue(ZalithMappings.planInstanceContentSync(sourceRoot, sourceRoot).isEmpty())
+        } finally {
+            root.deleteRecursively()
+        }
     }
 
     @Test

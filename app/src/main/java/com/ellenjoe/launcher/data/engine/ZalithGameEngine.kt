@@ -82,12 +82,17 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 accountType = AccountType.LOCAL.tag
             )
 
+            // Loader được cài/điểm danh ở GameActivity (tiến trình :game, IO):
+            // adapter đồng bộ này chỉ truyền yêu cầu kèm intent, không tải mạng.
             val intent = GameActivity.createIntent(
                 appContext,
-                LaunchConfig(version, account)
+                LaunchConfig(version, account),
+                loader = plan.loader,
+                loaderVersion = plan.loaderVersion
             )
             appContext.startActivity(intent)
-            Logger.info(TAG, "Launch requested: MC ${plan.version} (${plan.loader}), " +
+            Logger.info(TAG, "Launch requested: MC ${plan.version} (${plan.loader}" +
+                "${plan.loaderVersion.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""}), " +
                 "runtime=${plan.internalJavaRuntime}, renderer=${plan.rendererUuid}, ram=${plan.ramMb}MB, " +
                 "account=${plan.accountName}")
             LaunchResult.Started

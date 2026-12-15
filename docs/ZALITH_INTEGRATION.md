@@ -901,6 +901,132 @@ thêm `allowNativeHeapPointerTagging="false"` và `uses-feature glEsVersion
 
 ---
 
+## Phase 4 wiring (đã làm) — Loader Fabric/Quilt + đồng bộ nội dung vào instance
+
+Ngày làm: 15/12/2026 · Nền: commit `8023766` (0.4.0 Phase 2+3). Phạm vi sửa đúng danh sách được giao:
+`ui/GameActivity.kt`, `data/engine/GameEngine.kt`, `data/engine/ZalithMappings.kt`,
+`data/engine/ZalithGameEngine.kt`, `app/src/test/.../GameEngineTest.kt` và mục này.
+**Không** sửa `AppController.kt`/`HomeScreen.kt` (không cần — lý do ở mục 3 dưới đây),
+không sửa mã lõi Zalith đã chép, không xoá `zalith-engine/`, giữ nguyên header GPL mọi file đã đụng.
+Không commit/push.
+
+### 1. Nối loader ở `GameActivity`, không nối ở `ZalithGameEngine`
+
+`ZalithGameEngine.launch()` là hàm đồng bộ ở tiến trình chính (đã ghi nhận ở Phase 3 là có đọc/ghi
+file trên main thread); cài loader cần gọi mạng + tải libraries nên không đặt ở đó. `GameActivity.prepare()`
+(tiến trình `:game`) vốn đã có sẵn thread IO, OSD trạng thái và đường báo lỗi — nối vào đó là chỗ sửa
+ít nhất và đúng nơi chuẩn bị instance trước launch. `ZalithGameEngine` chỉ thêm hai extra vào intent
+(`ELLEN_LOADER`/`ELLEN_LOADER_VERSION`, qua tham số mặc định rỗng của `GameActivity.createIntent` nên
+đường `RunGameShim` cũ không đổi hành vi: không extra thì launch đúng `Version` trong `LaunchConfig` như Phase 2/3).
+
+### 2. Luồng cài Fabric/Quilt (theo đúng các bước của `GameInstaller` gốc, ở mức tối thiểu tự chứa)
+
+Trong `prepare()`, sau bước giải nén component/JRE/JNA và đồng bộ nội dung (mục 4), trước bước
+`downloadGameFiles()` hiện có:
+
+1. **Chọn phiên bản loader** cho đúng MC version (`VersionInfo.minecraftVersion` của bản vanilla,
+   không có thì tên thư mục phiên bản): (a) `loaderVersion` hồ sơ truyền xuống nếu có; (b) bản mới nhất
+   tương thích từ API đã chép — `FabricVersions.fetchFabricLoaderList` (chọn bản ổn định đầu tiên) /
+   `QuiltVersions.fetchQuiltLoaderList` (chọn bản đầu tiên không chứa `beta`); (c) thư mục loader đã cài
+   sẵn trên máy cho đúng MC version (quét `versions/fabric-loader-*-<mc>` / `quilt-loader-*-<mc>`, lấy JSON
+   mới sửa nhất) khi API không gọi được; (d) không có cả hai thì ném lỗi rõ (mục 5).
+   Về `MirrorSourceType`/shim: đã kiểm tra — shim Phase 1 có thật, mặc định `AUTO`, ngoài Trung Quốc
+   đại lục `FabricLikeVersions` đi thẳng đường chính thức (`meta.fabricmc.net` / `meta.quiltmc.org`),
+   nên API dùng được trong bối cảnh máy Việt Nam; `getFabricLikeDownloadTask` cũng chỉ trả URL chính thức
+   khi không phải đại lục. Trong cây đã chép **không tồn tại** danh sách phiên bản loader đóng cứng
+   (`FabricVersions` chỉ chứa URL máy chủ), nên phương án dự phòng (c) là thư mục đã cài thay vì bịa một
+   phiên bản cố định — giới hạn này được ghi log warning mỗi lần rơi xuống dự phòng.
+   Lưu ý một lỗi ngược trực giác trong bản chép: `QuiltVersion` đặt `stable = version.contains("beta")`;
+   Ellen chủ động **không** dùng cờ này khi chọn bản Quilt (dùng kiểm tra tên chứa `beta` trực tiếp).
+2. **Tải profile JSON**: `getFabricLikeDownloadTask(FabricVersion/QuiltVersion, <gameHome>/versions/<loader-id>/<loader-id>.json)`
+   (`fabric-loader-<ver>-<mc>` / `quilt-loader-<ver>-<mc>` — đúng quy ước đặt tên của `GameInstaller` và
+   các regex nhận dạng trong `VersionInfoUtils`). Loader-id được dựng bằng hàm thuần
+   `ZalithMappings.loaderVersionDirName` (có unit test).
+3. **Completer tải libraries**: `getFabricLikeCompleterTask(BaseMinecraftDownloader(gameHome), File(gameHome), loaderJson)`
+   tải libraries của loader vào `<gameHome>/libraries` thật (thay cho thư mục tạm `.minecraft` của
+   `GameInstaller`). Các task được chạy bằng helper `runZalithTask` mới trong `GameActivity` — cùng mẫu
+   `TaskFlowExecutor` mà `downloadGameFiles` dùng từ Phase 2 (helper này cũng là chỗ `downloadGameFiles` rút gọn về).
+4. **Merge JSON**: `mergeGameJson(info = GameDownloadInfo(mc, loaderId, fabric/quilt), outputFolder = thư mục loader,
+   clientFolder = thư mục vanilla, fabricFolder/quiltFolder = thư mục loader)` gộp profile loader với JSON
+   vanilla thành `<loader-id>.json` độc lập và chép client jar vanilla thành `<loader-id>.jar` — chính là
+   trạng thái cuối mà `GameInstaller.createGameInstalledTask` tạo ra, thay vì giữ `inheritsFrom` nguyên vẹn
+   lúc chạy. Lý do chọn dạng đã merge: `MinecraftDownloader` ở chế độ `VERIFY_AND_REPAIR` với JSON còn
+   `inheritsFrom` sẽ gọi `findVersion()` → tải lại manifest phiên bản Mojang khi cache cục bộ quá 1 ngày,
+   làm lần chơi offline thứ hai phụ thuộc mạng dù mọi file đã có đủ; dạng đã merge là version độc lập,
+   không có điểm nghẽn đó (GameLauncher/VersionInfoParser vẫn xử lý được cả hai dạng, nhưng merge là
+   đường Zalith tự dùng cho bản cài của mình).
+5. **Nạp và chép cấu hình**: `VersionsManager.loadVersion(gameHome, loaderId)` rồi chép cấu hình launch từ
+   bản vanilla sang (`javaRuntime`, `renderer`, `ramAllocation`, `serverIp`, `isolationType=DISABLE`,
+   jvm/game args, driver, graphicsApi, customPath...) — bản loader vừa load sẽ có cấu hình mặc định
+   (RAM tối thiểu 256 MB, renderer trống) nếu không chép, làm mất các giá trị Ellen đặt ở
+   `ZalithGameEngine`. `LaunchConfig` mới dựng từ `Version` loader + account cũ; `downloadGameFiles`,
+   `GameLauncher` và handler đều nhận bản hiệu lực này. Thư mục vanilla không bị sửa (chỉ đọc lúc merge).
+
+Tái sử dụng khi đã cài: JSON loader được nhận diện là "đã merge xong" khi `id` đúng loader-id, không còn
+`inheritsFrom` và libraries chứa đúng artifact loader (`net.fabricmc:fabric-loader:<ver>` /
+`org.quiltmc:quilt-loader:<ver>`) — đạt điều kiện này thì bỏ qua tải/merge, kể cả khi API bản mới nhất
+không gọi được (rơi xuống dự phòng (c) ở bước 1 rồi dùng lại tại chỗ). Hệ quả cần biết: mỗi lần bấm Chơi
+khi có mạng và hồ sơ không chốt `loaderVersion`, app vẫn hỏi danh sách mới nhất một lần; nếu có bản loader
+mới hơn cho cùng MC version thì sẽ cài thêm một thư mục loader mới (thư mục cũ không tự xoá).
+
+### 3. `LaunchRequest.loaderVersion` (tuỳ chọn)
+
+Thêm trường cuối cùng `loaderVersion: String = ""` vào `LaunchRequest` (đặt cuối để không phá các điểm gọi
+positional hiện có), nối qua `LaunchPlan.loaderVersion` (trim) và hai extra của intent. Hồ sơ Ellen
+(`PlayerProfile`) hiện **chưa có** trường lưu loaderVersion và cũng không có UI chọn loaderVersion nên
+`HomeScreen`/`AppController` giữ nguyên — đường đang chạy thực tế là "bản mới nhất tương thích / bản đã cài"
+ở bước 1 trên. Khi sau này có UI chọn bản loader, chỉ cần truyền trường này từ `HomeScreen`, không phải sửa engine.
+
+### 4. Đồng bộ nội dung đã tải vào instance
+
+Trước khi cài loader/launch, `GameActivity` chép nội dung Ellen đã tải thật về các thư mục của
+`Version.getGameDir()`: `filesDir/mods/*.jar` → `<instance>/mods/`, `filesDir/resourcepacks/*` →
+`<instance>/resourcepacks/`, `filesDir/shaderpacks/*` → `<instance>/shaderpacks/` (mục thư mục chỉ lấy
+tầng trên cùng; mục là thư mục pack thì sao chép đệ quy). Kế hoạch chép là hàm thuần/hàm chỉ-đọc-trạng-thái
+trong `ZalithMappings`: lõi `planContentCopies(candidates)` chỉ nhận danh sách `SyncCandidate` (nguồn, đích,
+kích thước nguồn, kích thước đích hoặc null) và quyết định chép khi đích chưa có hoặc khác kích thước —
+không chép đè file giống hệt, bỏ qua mọi file `.part`, và bỏ qua cặp nguồn-đích trùng cùng một file vật lý.
+Lớp vỏ `planInstanceContentSync(sourceRoot, instanceDir)` thu thập ứng viên từ ba thư mục trên (kích thước
+thư mục = tổng đệ quy) rồi gọi lõi thuần; cả hai đều test được trên JVM bằng thư mục tạm. Bộ chép thật nằm
+ở `GameActivity.syncInstanceContent` (Dispatchers.IO, chạy trước launch): lỗi chép từng file chỉ ghi
+`Logger.warning` và đi tiếp vì nội dung là phần cộng thêm, không chặn khởi chạy.
+
+Điểm cần hiểu rõ: với bố cục hiện tại thư mục game của instance chính là `filesDir` (`isolationType=DISABLE`
+do `ZalithGameEngine` đặt), nên nguồn và đích của đồng bộ trùng nhau và kế hoạch luôn rỗng — đây là bất biến
+được kiểm tra cùng-đường-dẫn bảo vệ và có unit test riêng (`planInstanceContentSync(root, root)` rỗng),
+không phải lỗi. Đồng bộ chỉ thực sự chép khi sau này instance tách khỏi `filesDir` (bật cách ly phiên bản
+hoặc đặt gameDir riêng); giá trị hiện tại của nó là đảm bảo bất biến đó + sẵn sàng cho cấu hình instance riêng.
+
+### 5. Hành vi khi loader cài không được / chưa hỗ trợ — không lặng lẽ chạy vanilla
+
+Mọi thất bại trong chuỗi cài Fabric/Quilt (không lấy được phiên bản, tải JSON/completer lỗi, không đọc lại
+được phiên bản loader...) đều ném `LoaderInstallException` với thông điệp tiếng Việt chỉ rõ loader/phiên bản
+đã chọn và việc game **chưa** được khởi chạy; `prepare()` bắt riêng loại này, ghi `Logger.error`, hiện
+thông điệp trên OSD (`statusText`) và một hộp thoại riêng "Không khởi chạy được với loader đã chọn"
+(thay vì hộp thoại mã `-1` chung của lỗi chuẩn bị khác).
+
+Forge/NeoForge **chưa được nối** ở Phase 4: mẫu completer của Fabric/Quilt không áp dụng được vì
+`Download.ForgeLike` chỉ tải installer jar, còn cài đặt thật trong `Install.ForgeLike`/`Analyse.ForgeLike`
+phải chạy installer bằng JVM tiến trình con (`GameJVMRunner`/`JvmService`, `runJvmRetryRuntimes`), phân tích
+và chạy hàng loạt processor rồi mới merge — rủi ro cao trong tiến trình `:game` hiện tại. Thay vào đó hồ sơ
+ghi `forge`/`neoforge` (kể cả hồ sơ mẫu "Nhẹ FPS" dựng sẵn trong `AppController`) nhận hộp thoại lỗi rõ
+"chưa hỗ trợ tự cài forge/neoforge ở bản này..." và không vào game như vanilla. Loader lạ ngoài
+fabric/quilt/forge/neoforge/vanilla cũng báo lỗi tương tự. Đây là thay đổi hành vi có chủ đích so với
+Phase 2/3 (trước đây mọi loader đều lặng lẽ chạy vanilla): hồ sơ mẫu forge trước đây bấm Chơi là vào vanilla,
+nay dừng lại với thông báo — người dùng cần đổi hồ sơ sang Fabric/Quilt/Vanilla.
+
+### 6. Kiểm chứng đợt Phase 4
+
+`GameEngineTest` giữ nguyên 7 test cũ và thêm 4 test mới (tên thư mục loader theo quy ước Zalith; chọn bản
+Fabric ổn định đầu tiên / bản Quilt không-beta đầu tiên; hàm thuần đồng bộ chỉ chép file thiếu/khác kích
+thước và bỏ qua `.part`/cùng-đường-dẫn; thu thập ứng viên từ thư mục tạm cho mods/resourcepacks/shaderpacks
+kèm trường hợp đồng nhất nguồn-đích): **11 tests, 0 failures**. Lệnh chạy và kết quả ghi ở báo cáo đợt này
+(khối `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --tests "com.ellenjoe.launcher.GameEngineTest" :app:lintDebug`).
+Chưa kiểm chứng trên máy thật: toàn bộ chuỗi tải loader từ mạng Fabric/Quilt, merge và launch có mod
+(Máy thật + CI vẫn là nơi kiểm chứng `assembleDebug`/native như các phase trước).
+
+---
+
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
 đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
 đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*

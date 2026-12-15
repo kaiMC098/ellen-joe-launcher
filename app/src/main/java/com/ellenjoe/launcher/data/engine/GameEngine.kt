@@ -12,7 +12,13 @@ data class LaunchRequest(
     /** Tên tài khoản offline (mặc định lấy từ AppSettings.offlineName ở tầng gọi). */
     val offlineName: String = "",
     /** UUID offline; để trống thì adapter tự suy ra chuẩn OfflinePlayer:<tên>. */
-    val offlineUuid: String = ""
+    val offlineUuid: String = "",
+    /**
+     * Phiên bản loader cụ thể (vd Fabric "0.16.14"); để trống nghĩa là
+     * adapter/engine tự lấy bản mới nhất tương thích (hoặc bản đã cài sẵn
+     * cho đúng phiên bản game). Hồ sơ Ellen hiện chưa lưu trường này.
+     */
+    val loaderVersion: String = ""
 )
 
 sealed interface LaunchResult {
