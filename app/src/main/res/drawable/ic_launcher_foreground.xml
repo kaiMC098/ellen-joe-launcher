@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- fin canh mau hong neon -->
+    <path
+        android:fillColor="#FF3B6B"
+        android:pathData="M74,20 C86,30 94,40 96,52 C86,52 76,48 70,40 C68,32 70,26 74,20 Z" />
+    <!-- vet nut neon -->
+    <path
+        android:pathData="M22,30 L42,40 L33,58 L56,66 L45,84"
+        android:strokeColor="#FF5C8A"
+        android:strokeWidth="5"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000" />
+    <!-- mat do -->
+    <path
+        android:fillColor="#FF2233"
+        android:pathData="M63,34 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+    <path
+        android:strokeColor="#FFD7E2"
+        android:strokeWidth="2"
+        android:fillColor="#00000000"
+        android:pathData="M55,34 m-8,0 a8,8 0 1,0 16,0 a8,8 0 1,0 -16,0" />
+</vector>

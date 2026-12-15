@@ -1,0 +1,179 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
+package com.ellenjoe.launcher.ui.screens
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.ellenjoe.launcher.data.ContentTab
+import com.ellenjoe.launcher.data.formatCount
+import com.ellenjoe.launcher.ui.AppController
+import com.ellenjoe.launcher.ui.components.PinkButton
+import com.ellenjoe.launcher.ui.components.TagChip
+
+private val GAME_VERSIONS = listOf("", "1.21.4", "1.21.1", "1.20.1", "1.19.4")
+private val LOADERS = listOf("fabric", "forge", "quilt", "neoforge")
+
+@Composable
+fun ContentScreen(controller: AppController) {
+    var tab by remember { mutableStateOf(ContentTab.MOD) }
+    var query by remember { mutableStateOf("") }
+    var gameVersion by remember { mutableStateOf(controller.settings.selectedVersion) }
+    var loader by remember { mutableStateOf("fabric") }
+
+    LaunchedEffect(Unit) {
+        controller.searchContent(tab, query, gameVersion)
+    }
+
+    // Hàng tìm kiếm + lọc
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            label = { Text("Tìm ${tab.label.lowercase()}…") },
+            singleLine = true,
+            modifier = Modifier.weight(1f),
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { controller.searchContent(tab, query, gameVersion) })
+        )
+        PinkButton("Tìm", onClick = { controller.searchContent(tab, query, gameVersion) })
+    }
+    Spacer(Modifier.height(10.dp))
+
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), modifier = Modifier.fillMaxWidth()) {
+        ContentTab.entries.forEach { t ->
+            FilterChip(
+                selected = tab == t,
+                onClick = {
+                    tab = t
+                    controller.searchContent(t, query, gameVersion)
+                },
+                label = { Text(t.label, fontSize = 11.sp) }
+            )
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text("Game:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        GAME_VERSIONS.forEach { v ->
+            FilterChip(
+                selected = gameVersion == v,
+                onClick = {
+                    gameVersion = v
+                    controller.searchContent(tab, query, v)
+                },
+                label = { Text(if (v.isBlank()) "Mọi bản" else v, fontSize = 11.sp) }
+            )
+        }
+        if (tab == ContentTab.MOD) {
+            Spacer(Modifier.width(6.dp))
+            Text("Loader:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            LOADERS.forEach { l ->
+                FilterChip(selected = loader == l, onClick = { loader = l }, label = { Text(l, fontSize = 11.sp) })
+            }
+        }
+    }
+
+    Spacer(Modifier.height(8.dp))
+    Text(tab.description, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    if (controller.contentError.isNotBlank()) {
+        Spacer(Modifier.height(8.dp))
+        Surface(shape = RoundedCornerShape(10.dp), color = Color(0xFF3D2F08)) {
+            Text(controller.contentError, fontSize = 12.sp, color = Color(0xFFFFD96B), modifier = Modifier.padding(10.dp))
+        }
+    }
+    Spacer(Modifier.height(12.dp))
+
+    if (controller.contentLoading) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            CircularProgressIndicator(modifier = Modifier.size(22.dp))
+            Spacer(Modifier.width(10.dp))
+            Text("Đang tìm trên Modrinth…")
+        }
+        Spacer(Modifier.height(12.dp))
+    }
+
+    if (controller.contentItems.isEmpty() && !controller.contentLoading) {
+        Text("Không có kết quả. Thử đổi phiên bản game hoặc xoá từ khoá tìm kiếm.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+
+    controller.contentItems.chunked(3).forEach { rowItems ->
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+            rowItems.forEach { item ->
+                ContentCard(
+                    controller = controller,
+                    title = item.title,
+                    desc = item.description,
+                    downloads = item.downloads,
+                    source = item.source,
+                    modifier = Modifier.weight(1f),
+                    onDownload = { controller.downloadContent(item, tab, gameVersion, loader) }
+                )
+            }
+            repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun ContentCard(
+    controller: AppController,
+    title: String,
+    desc: String,
+    downloads: Long,
+    source: String,
+    modifier: Modifier = Modifier,
+    onDownload: () -> Unit
+) {
+    val hueColors = listOf(
+        Color(0xFFFF3B6B) to Color(0xFF2B111C),
+        Color(0xFF54C8FF) to Color(0xFF0F2B3D),
+        Color(0xFFFFCA3A) to Color(0xFF3D2F08),
+        Color(0xFF67D63F) to Color(0xFF173D10),
+        Color(0xFFC99AFF) to Color(0xFF2A144D)
+    )
+    val (c1, c2) = hueColors[(title.hashCode() and 0x7fffffff) % hueColors.size]
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
+        shape = RoundedCornerShape(14.dp)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Box(
+                modifier = Modifier.fillMaxWidth().height(64.dp)
+                    .background(Brush.linearGradient(listOf(c1, c2)), RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(title.take(1).uppercase(), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+            Spacer(Modifier.height(9.dp))
+            Text(title, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                desc.ifBlank { "Chưa có mô tả." },
+                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 3, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.heightIn(min = 44.dp)
+            )
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                TagChip("⬇ " + formatCount(downloads), Color(0x331F5A86))
+                if (source != "Modrinth") TagChip(source, Color(0xFF3D2F08))
+            }
+            Spacer(Modifier.height(9.dp))
+            PinkButton("Tải xuống", onClick = onDownload, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
