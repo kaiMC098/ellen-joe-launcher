@@ -6,6 +6,10 @@ tông đen–hồng neon. App viết bằng **Kotlin + Jetpack Compose** (Androi
 > Fan project, không thuộc sở hữu và không được chứng thực bởi Mojang, Microsoft hay HoYoverse.
 > Ellen Joe là nhân vật của HoYoverse; chỉ dùng hình ảnh nhân vật cho mục đích cá nhân nếu bạn tự thêm.
 > Minecraft là sản phẩm của Mojang/Microsoft — hãy tôn trọng EULA và chỉ tải nội dung từ nguồn hợp lệ.
+>
+> **Giấy phép:** Toàn bộ dự án phát hành theo **GPL-3.0** (xem `LICENSE`) vì lõi chạy game
+> được tích hợp từ Zalith Launcher 2 (MovTery Team, GPL-3.0 + điều khoản §7). Đây là
+> **bản sửa không chính thức** — xem `NOTICE.md` và `docs/ZALITH_INTEGRATION.md`.
 
 ## Trạng thái bản 0.3.3 — giao diện “Ellen Cockpit”
 

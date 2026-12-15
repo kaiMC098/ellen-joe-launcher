@@ -12,3 +12,5 @@ captures/
 native-core/target/
 app/src/main/jniLibs/*.so
 dist-github/
+# Thư mục engine Zalith chép tạm ở máy phát triển (236MB) — chỉ đưa vào repo khi đã nối dây thành module thật.
+zalith-engine/

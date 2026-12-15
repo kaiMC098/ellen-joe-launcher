@@ -101,6 +101,10 @@ fun HomeScreen(
                         "${profile?.loader?.uppercase() ?: "FABRIC"} • RAM ${formatRamGB(settings.ramGB)} • ${settings.renderer} • ${settings.resolutionScale}% phân giải • ${settings.renderDistance} chunk",
                         fontSize = 12.sp, color = Color(0xFFECD3DC)
                     )
+                    Text(
+                        "Bản sửa không chính thức dựa trên Zalith Launcher 2 • GPL-3.0",
+                        fontSize = 10.sp, color = Color(0xFFFFB3C6)
+                    )
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(

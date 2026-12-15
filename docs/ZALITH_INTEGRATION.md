@@ -1,0 +1,621 @@
+# Tích hợp lõi Zalith Launcher 2 vào Ellen Joe Launcher — đối chiếu, file đã chép và các bước nối dây
+
+Ngày lập: 15/12/2026 · Phạm vi repo đích: `/data/user/0/ai.antigem/files/home/projects/ellen-joe-launcher`
+
+> **Trạng thái của đợt việc này:** chỉ chép file vào cây mới `zalith-engine/` + chép
+> `zalith-engine/LICENSE-ZALITH` + viết tài liệu này. **Không sửa** bất kỳ file Kotlin/Gradle/AndroidManifest
+> hiện có nào của Ellen, **không build thử**, **không chạy thử trên máy thật**, không commit/push.
+> Mọi nhận định về API đều dựa trên mã nguồn đã đọc trực tiếp; chỗ chưa đọc kỹ/chưa chắc chắn được ghi rõ ở mục 6.
+> Tài liệu này không phải tư vấn pháp lý.
+
+---
+
+## 0. Nguồn và đầu ra (số liệu đã đo)
+
+| Hạng mục | Giá trị |
+|---|---|
+| File zip nguồn | `/data/user/0/ai.antigem/files/home/.antigem/uploads/9d2ef1a3942e4ba0/ZalithLauncher2-main.zip` (389 MB trên đĩa; `unzip -l`: 2395 entries, 599.673.595 byte giải nén) |
+| Thư mục giải nén phân tích | `/data/user/0/ai.antigem/files/usr/tmp/opencode/zalith-src/ZalithLauncher2-main` (579 MB, 1850 file) |
+| Cây đích trong Ellen | `zalith-engine/` ở gốc repo — **613 file, 235,9 MB** (247.343.773 byte), giữ nguyên đường dẫn tương đối so với gói nguồn (xem Phụ lục A) |
+| Giấy phép nguồn | `LICENSE` ở gốc zip là **GPL-3.0**; đã chép nguyên văn (đã kiểm chứng byte-identical) thành `zalith-engine/LICENSE-ZALITH` |
+
+Cấu trúc module nguồn (từ `settings.gradle.kts` của Zalith, đã đọc trực tiếp):
+`:ZalithLauncher` (app), `:LWJGL` + `:LWJGL:patches` (`LWJGL/patches`) + `:LWJGL:lwjgl-3.3.3` (`LWJGL/3.3.3`) +
+`:LWJGL:lwjgl-3.4.1` (`LWJGL/3.4.1`), `:LayerController`, `:ColorPicker`, `:CardGrid`, `:Terracotta`,
+`:InputMap`, `:Guide`, `:PetLib`. Dung lượng từng module khi giải nén: ZalithLauncher 516,7 MB (1555 file),
+Terracotta 30,1 MB, LWJGL 23,3 MB, PetLib 1,0 MB, LayerController 0,3 MB, còn lại ≤0,1 MB mỗi module.
+
+---
+
+## 1. Ellen hiện tại thiếu gì để chạy được Minecraft Java trên Android
+
+Ellen (đã đọc trực tiếp bản hiện tại) mới có: giao diện Compose, tải `client.jar` + lưu `<version>.json`
+(`MojangClient.resolveClientJar` trong `data/NetworkClients.kt`, thư mục `filesDir/versions/<id>/<id>.jar`),
+tải modpack/mod từ Modrinth, hồ sơ + cài đặt lưu thật, nhân Rust `ejcore` kiểm SHA-1
+(`data/NativeCore.kt`). Nút **CHƠI NGAY** ở `ui/screens/HomeScreen.kt` chỉ mở dialog giai đoạn 2;
+`data/engine/GameEngine.kt` chỉ là interface + bản giả `AmethystGameEngine` trả `EngineNotReady`
+(chưa nơi nào gọi `gameEngine.launch(...)` — đã kiểm chứng bằng tìm kiếm toàn repo).
+`AppController` đã giữ sẵn `val gameEngine` (dòng 56–57) để nối vào mà không đổi UI.
+
+Thiếu toàn bộ tầng "chuẩn bị instance → nạp JRE → dựng classpath/args → mở cửa sổ GL → bơm input → chạy main class":
+
+| # | Nhóm thiếu | Hiện trạng Ellen | Zalith có gì (đường dẫn trong zip) |
+|---|---|---|---|
+| 1 | Lớp khởi chạy phiên bản: đọc version JSON, tải libraries/assets, dựng classpath + JVM/game args | Chỉ tải client.jar + version json; chưa tải libraries, chưa tải assets, chưa có rules-filter, chưa dựng args | `game/launch/*` (Launcher, GameLauncher, LaunchArgs, GameLaunchFlow…), `game/version/**`, `game/versioninfo/models/GameManifest.java`, `game/version/download/*`, `game/download/game/*` + `game/download/engine/*` |
+| 2 | Quản lý JRE runtime (nhiều đời Java cho Android) + JNA natives | Không có JRE nào; `suggestedJavaRuntime()` (`data/Models.kt`) mới chỉ map chuỗi "Java 8/17/21" | `assets/runtimes/jre-{8,17,21,25}/` (universal + bin-<arch>.tar.xz), `assets/runtimes/jna/*/natives/`, `game/multirt/*`, `components/jre/*` |
+| 3 | LWJGL Android natives + patches (GLFW stub, CallbackBridge, merged jars) | Không có; không thể dùng LWJGL desktop natives trên Android | `LWJGL/3.3.3`, `LWJGL/3.4.1`, `LWJGL/patches`, đầu ra đóng gói sẵn ở `assets/app_runtime/lwjgl/{3.3.3,3.4.1}/` |
+| 4 | Thư viện native renderer (gl4es, ANGLE, OSMesa/Mesa, VirGL, shaderconv, Vulkan freedreno…) | Không có `.so` renderer nào (`app/src` không có `jniLibs/` hay `assets/`) | `ZalithLauncher/src/main/jniLibs/<abi>/*.so` + các AAR trong `ZalithLauncher/libs/*.aar` |
+| 5 | Cầu nối native khởi chạy JVM + EGL + input (C/C++) | Không có; `NativeCore` (Rust) chỉ làm SHA-1 | `ZalithLauncher/src/main/jni/**` (egl_bridge, jre_launcher, input_bridge_v3, ctxbridges…) — **build ra `.so` bằng NDK, không có sẵn trong zip** (xem mục 4.1) |
+| 6 | Cầu nối input: ánh xạ phím Android↔GLFW, gửi chuột/phím/gamepad xuống game, IME chat | Ellen có dữ liệu cấu hình cảm ứng/bàn phím/tay cầm trong `AppSettings` + `TouchPreview` xem thử, chưa phát sự kiện vào game | `InputMap/` (bảng mã phím), `game/input/*`, `game/keycodes/*`, `org/lwjgl/glfw/CallbackBridge.java` (phía app) + `input_bridge_v3.c` (native), `game/sdl/*` + `org/libsdl/**` cho đường LWJGL 3.4.1/SDL |
+| 7 | GameActivity / GL surface toàn màn hình | Chỉ có `MainActivity` Compose duy nhất (`app/src/main/AndroidManifest.xml`) | `ui/activities/VMActivity.kt` (TextureView + SurfaceTextureListener, **không chép** — phải viết lại bản Ellen, xem mục 4.6) gọi `ZLBridge.setupBridgeWindow(surface)` rồi `launcher.launch(screenSize)` |
+| 8 | Thành phần phụ trợ lúc chạy: CacioCavallo (AWT giả lập), authlib-injector, MioLaunchWrapper/LibPatcher, forge_installer, log4j mặc định | Không có | `assets/components/{caciocavallo,caciocavallo17,auth_libs,launcher}/` + `assets/components/log4j-1.7.xml`, `log4j-1.12.xml`, `assets/game/options.txt` |
+| 9 | Tiến trình game riêng + giữ tiến trình + các quyền Android của game | Không có | Manifest của Zalith: VMActivity `android:process=":game"`, `GameService` foreground `specialUse`, quyền `FOREGROUND_SERVICE*`, `allowNativeHeapPointerTagging="false"`… (mục 4.2) |
+
+---
+
+## 2. (a) Bảng đối chiếu: Ellen thiếu → đã chép file nào, từ đường dẫn nguồn nào
+
+Mọi đường dẫn cột "Nguồn (zip)" tính từ gốc `ZalithLauncher2-main/`; cột "Đích" tính từ gốc repo Ellen
+(tất cả nằm trong `zalith-engine/`, giữ nguyên cấu trúc tương đối). Chỉ chép `arm64-v8a` cho `jniLibs`
+và lọc `arm64` cho các bin-pack JRE/JNA (lý do ở từng dòng).
+
+### 2.1 Lớp khởi chạy phiên bản
+
+| Ellen thiếu | Đã chép (đích) | Nguồn (zip) | Ghi chú |
+|---|---|---|---|
+| Toàn bộ luồng launch (env → dlopen JRE/engine → `VMLauncher.launchJVM`) | `zalith-engine/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/game/launch/**` (15 file gồm `handler/`) | `ZalithLauncher/src/main/java/com/movtery/zalithlauncher/game/launch/**` | Chép nguyên văn. `GameLaunchFlow.kt`/`handler/GameHandler.kt` còn tham chiếu UI đã loại trừ — xem Rủi ro R5 |
+| Quản lý nhiều JRE (chọn/giải nén/kiểm tương thích) | `…/game/multirt/**` (`Runtime.kt`, `RuntimesManager.kt` — 2 file) | `…/game/multirt/**` | Cùng cây với hàng trên; hằng số ở mục 4.4 |
+| Điểm gọi JNI vào JVM nhúng | `zalith-engine/ZalithLauncher/src/main/java/com/oracle/dalvik/VMLauncher.java` | `ZalithLauncher/src/main/java/com/oracle/dalvik/VMLauncher.java` | Một `native int launchJVM(String[] args)`, cài đặt thật ở `jni/jre_launcher.c` |
+| Cầu nối Java↔native (dlopen, cửa sổ GL, input, clipboard, exit hook) | `zalith-engine/ZalithLauncher/src/main/java/com/movtery/zalithlauncher/bridge/**` (6 file: ZLBridge, NativeLibraryLoader, LoggerBridge, ZLNativeInvoker, ZLBridgeStates, FliteTts) | `…/bridge/**` | `ZLBridge` static-load 3 lib: `exithook`, `pojavexec`, `pojavexec_awt` |
+| Mô hình phiên bản, parse manifest, quy tắc libraries, tải libraries/assets | `…/game/version/**` (82 file), `…/game/versioninfo/**` (8 file gồm `models/GameManifest.java`), `…/game/download/game/**` (20), `…/game/download/engine/**` (7), `…/game/addons/**` (36, enum ModLoader…) | các thư mục cùng tên trong `ZalithLauncher/src/main/java/…` | Chép nguyên văn. Chưa đọc kỹ thân các downloader — Rủi ro R7. Lưu ý trùng tên khái niệm với `DownloadEngine` sẵn có của Ellen (`data/NetworkClients.kt`, package khác — chọn một khi nối dây) |
+| Giải nén/kiểm tra thành phần (JRE, LWJGL, cacio…) kèm SHA-1 | `…/components/**` (11 file gồm `components/jre/*`: Jre, UnpackJreTask, UnpackJnaTask, JnaNatives, JnaNativeDownloader) | `…/components/**` | Phụ thuộc `manifest.json` do bước build sinh ra — Rủi ro R1 |
+| Hằng số đường dẫn trong máy | `…/path/**` (PathManager, LibPath, UrlManager), `…/game/path/**` (4 file) | `…/path/**`, `…/game/path/**` | Giá trị cụ thể ở mục 4.4 |
+
+### 2.2 JRE runtime + JNA
+
+| Ellen thiếu | Đã chép | Nguồn | Ghi chú |
+|---|---|---|---|
+| JRE 8/17/21 cho Android (aarch64) | `zalith-engine/ZalithLauncher/src/main/assets/runtimes/jre-8/{universal.tar.xz,bin-arm64.tar.xz,version}` (13,3 MB), `jre-17/…` (20,7 MB), `jre-21/…` (22,8 MB) | `ZalithLauncher/src/main/assets/runtimes/jre-{8,17,21}/` | Chỉ lấy `universal` + `bin-arm64` + `version` (đúng bộ mà `UnpackJreTask` mở: `assets/<jrePath>/version`, `universal.tar.xz`, `bin-<arch>.tar.xz` với arch arm64). JRE-25 **hoãn** (mục 5.2) |
+| JNA natives theo phiên bản thư viện của game | `…/assets/runtimes/jna/{5.13.0,5.14.0,5.15.0,5.16.0,5.17.0,5.18.0,5.19.1}/natives/arm64-v8a/libjnidispatch.so` (7 file, ~1,1 MB) | `…/assets/runtimes/jna/*/natives/arm64-v8a/` | Bản `arm64-v8a` trong APK `jniLibs` cũng đã chép (dòng dưới) — hai nơi phục vụ hai đường nạp khác nhau |
+| Logic chọn/giải nén JRE | `…/game/multirt/**`, `…/components/jre/**` (đã liệt kê ở 2.1) | — | Hằng số ở mục 4.4 |
+
+Nội dung các file `version`: jre-8 = `1.8.0_482`, jre-17 = `17.0.21.1`, jre-21 = `21.0.13.1`, jre-25 = `25.0.5.1` (đã đọc trực tiếp).
+
+### 2.3 LWJGL natives + patches
+
+| Ellen thiếu | Đã chép | Nguồn | Ghi chú |
+|---|---|---|---|
+| Jar LWJGL đã vá cho Android (đầu vào classpath lúc chạy) | `zalith-engine/ZalithLauncher/src/main/assets/app_runtime/lwjgl/3.3.3/**` (12 jar, gồm `lwjgl-3.3.3-merged-modules.jar`) và `3.4.1/**` (13 jar, gồm `lwjgl-3.4.1-merged-modules.jar`) — tổng 25 file, 21,7 MB | `ZalithLauncher/src/main/assets/app_runtime/lwjgl/{3.3.3,3.4.1}/` | Đây là đầu ra đã build sẵn; `Components.kt` khai báo `assetsDir = "app_runtime/lwjgl/3.3.3"` / `"…/3.4.1"` |
+| Native `.so` của LWJGL từng bản | Nằm **bên trong** hai AAR đã chép ở 2.4: `assets/app_runtime/lwjgl/<ver>/natives/<abi>/liblwjgl.so, liblwjgl_opengl.so, libfreetype.so, liblwjgl_stb.so, liblwjgl_vma.so, liblwjgl_nanovg.so, libshaderc.so` | `ZalithLauncher/libs/lwjgl-3.3.3-natives-release.aar`, `lwjgl-3.4.1-natives-release.aar` (đã mở liệt kê bằng `unzip -l`) | Khi build APK, assets của AAR hợp nhất vào assets của app rồi mới giải nén ra `components/lwjgl/<ver>/` — cơ chế ở mục 4.1/Rủi ro R11 |
+| Mã nguồn vá GLFW/CallbackBridge + script build merged-jar | `zalith-engine/LWJGL/build.gradle.kts`, `LWJGL/patches/**` (3 file: `CursorRegistry.java`, `SdlCursorRegistry.java`, build file), `LWJGL/3.3.3/{build.gradle.kts,src/**}` (36 file), `LWJGL/3.4.1/{build.gradle.kts,src/**}` (21), `LWJGL/compileOnly/asm-debug-all.jar` | `LWJGL/**` (trừ `*/libs/*.jar` — xem mục 5.1) | Cần khi muốn tự build lại merged-jar hoặc vá tiếp; MVP dùng jar đóng gói sẵn ở trên là đủ |
+| CallbackBridge phía app (563 dòng: giữ chuột, clipboard, gamepad buffer, listener xuất hình…) | `zalith-engine/ZalithLauncher/src/main/java/org/lwjgl/glfw/{CallbackBridge.java,GraphicOutputListener.java}` | `ZalithLauncher/src/main/java/org/lwjgl/glfw/` | **Lưu ý:** tồn tại tới 3 bản CallbackBridge (bản app 563 dòng; bản trong `LWJGL/3.3.3/src` 52 dòng; bản `3.4.1/src` 67 dòng) — Rủi ro R3 |
+
+### 2.4 Native renderer trong jniLibs (chỉ arm64-v8a) + thư viện AAR
+
+Đã chép toàn bộ `ZalithLauncher/src/main/jniLibs/arm64-v8a/` (12 file, 77,9 MB) sang cùng đường dẫn trong
+`zalith-engine/`:
+
+| File `.so` (arm64-v8a) | Dung lượng | Backend/vai trò (theo mã renderer đã đọc) |
+|---|---|---|
+| `libgl4es_114.so` | 2,53 MB | GL4ES (Holy) — `GL4ESRenderer.getRendererLibrary()` |
+| `libEGL_angle.so` + `libGLESv2_angle.so` | 0,28 + 5,45 MB | ANGLE — tùy chọn driver của MobileGlues (`enableANGLE`) |
+| `libOSMesa_2121.so` | 18,05 MB | VirGL — `VirGLRenderer` |
+| `libOSMesa_8.so` | 14,52 MB | Freedreno (Gallium) — `FreedrenoRenderer` |
+| `libOSMesa_2300d.so` | 15,03 MB | Panfrost (Gallium) — `PanfrostRenderer` |
+| `libvirgl_test_server.so` | 3,97 MB | Máy chủ VirGL test (đi cùng VirGLRenderer) |
+| `libvulkan_freedreno.so` | 9,91 MB | Driver Vulkan Turnip cho Adreno (đường `CUSTOM_VKDRIVER_POSSIBLE` ở bản arm64) |
+| `libshaderconv.so` | 7,65 MB | Chuyển đổi shader (đường Zink/MobileGlues phía native `egl_bridge`) |
+| `libVkLayer_khronos_timeline_semaphore.so` | 0,20 MB | Vulkan layer phục vụ đường Zink |
+| `libjnidispatch.so` | 0,16 MB | JNA phía APK (đường `jna.boot.library.path` dự phòng) |
+| `libunpack200.so` | 0,17 MB | Giải nén pack200 khi cài JRE (`RuntimesManager.unpack200`) |
+
+Đã chép kèm 7 AAR renderer/natives trong `ZalithLauncher/libs/` (9 file trong thư mục đích gồm cả OpenNBT,
+tổng 71,7 MB) — đây là các file **atomic** theo cơ chế Gradle `fileTree(libs/*.aar)` của Zalith; bên trong mỗi
+AAR chứa cả 4 ABI, việc lọc ABI diễn ra lúc đóng APK chứ không nằm trong repo (Rủi ro R11):
+
+| AAR đã chép | Dung lượng AAR | Chứa (arm64-v8a, đã liệt kê bằng `unzip -l`) |
+|---|---|---|
+| `lwjgl-3.3.3-natives-release.aar` | 15,5 MB | `assets/app_runtime/lwjgl/3.3.3/natives/arm64-v8a/*.so` |
+| `lwjgl-3.4.1-natives-release.aar` | 16,3 MB | `assets/app_runtime/lwjgl/3.4.1/natives/arm64-v8a/*.so` (bổ sung `liblwjgl_spng.so`) |
+| `openal-soft-release.aar` | 3,5 MB | `jni/arm64-v8a/libopenal.so` — `Launcher.kt` dlopen `DIR_NATIVE_LIB/libopenal.so` và đặt `-Dorg.lwjgl.openal.libname` |
+| `NG-GL4ES-release.aar` | 8,8 MB | `jni/arm64-v8a/libng_gl4es.so` — `NGGL4ESRenderer` (**mặc định dự phòng** `renderers[0]`) |
+| `MobileGlues-release.aar` | 8,1 MB | `jni/arm64-v8a/libmobileglues.so` — `MobileGluesRenderer` (`LIBGL_EGL=libmobileglues.so`) |
+| `kopper-zink-release.aar` | 15,3 MB | `libglxshim.so`, `libEGL_mesa.so`, `libzink_dri.so`, `libglapi.so`, `libcutils.so` — `KopperZinkRenderer` |
+| `SDL-release.aar` | 4,0 MB | `libSDL2.so`, `libSDL3.so` — đường LWJGL 3.4.1/SDL |
+
+Hoãn (không chép, chi tiết ở mục 5.2): `spirv-cross-natives.aar` (30,4 MB),
+`SimpleFPEWrapper-release.aar` (8,2 MB). Đã chép bổ sung `opennbt-1.6.jar` + `opennbt-1.6-sources.jar`
+(0,11 MB) vì mã đã chép (`utils/` NBT, bộ đọc metadata mod) import thật `com.github.steveice10.opennbt…`.
+
+### 2.5 Cầu nối input
+
+| Ellen thiếu | Đã chép | Nguồn | Ghi chú |
+|---|---|---|---|
+| Bảng ánh xạ phím Android ↔ LWJGL2/GLFW/AWT + mapper Minecraft keybinding | `zalith-engine/InputMap/**` toàn module (11 file: build file, AndroidManifest, `keycodes/*`, `AWTInputEvent.java`, keep rules) | `InputMap/` | Module thuần bảng mã, **không có UI**. Lý do chép: `VMActivity` (mẫu GameActivity), `game/input/LWJGLCharSender.kt`, `game/keycodes/_MinecraftKeyBindingMapper.kt`, `handler/GameHandler.kt` đều dùng `com.movtery.inputmap.keycodes.*` — đã kiểm chứng bằng tìm kiếm import |
+| Bộ gửi ký tự/sự kiện phía Kotlin | `…/game/input/**` (6 file: AWTCharSender, LWJGLCharSender, EfficientAndroidLWJGLKeycode, AWTInputEvent, CriticalNativeTest…), `…/game/keycodes/**` (1), `…/game/sdl/**` (4: SdlBridge, SdlTextSender, DirectGamepad…) | `game/input/`, `game/keycodes/`, `game/sdl/` | Đường SDL chỉ dùng cho game LWJGL 3.4.1 — Rủi ro R2 |
+| Lớp Java SDL của app (SDLActivity/SDLSurface/SDLInputConnection…) | `…/java/org/libsdl/app/**` (13 file) | `ZalithLauncher/src/main/java/org/libsdl/app/` | Cần cho đường SDL ở trên; không cần cho MVP GLFW |
+| Lớp chuyển phím của LWJGL fork (phía game JVM) | Đã có trong merged-jar ở mục 2.3 + mã nguồn ở `LWJGL/3.3.3/src/**`, `LWJGL/3.4.1/src/**` (`org/lwjgl/glfw/GLFW.java`, `CallbackBridge.java`…) | `LWJGL/**` | Natives tương ứng nằm trong AAR natives (mục 2.3) |
+
+**Không chép `LayerController`** (58 file, 0,3 MB): sau khi tìm kiếm, `layer_controller` chỉ được dùng bởi
+UI biên tập điều khiển cảm ứng (`ui/screens/main/control_editor/**`, editor activity) và `setting/GameUiSettings.kt`;
+**không file nào trong `game/launch`, `game/renderer`, `bridge` import nó**. Ngoại lệ duy nhất là
+`game/control/ControlData.kt` import `ObservableControlLayout` — vì vậy cả `game/control/**` cũng không chép
+(handler sẽ thành tham chiếu treo, ghi ở Rủi ro R5). Ellen đã có cấu hình cảm ứng riêng trong `AppSettings`;
+overlay điều khiển lúc chơi là việc viết mới ở GameActivity (mục 4.6), không cần thư viện editor của Zalith cho MVP.
+
+### 2.6 GameActivity / GL surface
+
+| Ellen thiếu | Đã chép | Nguồn | Ghi chú |
+|---|---|---|---|
+| Activity chứa GL surface: tạo `TextureView`, gắn `Surface` qua `ZLBridge.setupBridgeWindow()`, vòng đời surface, khởi động lại tiến trình khi thoát game | **Không chép file nào** — chỉ chép các lớp dưới nó: `bridge/ZLBridge.setupBridgeWindow/releaseBridgeWindow/moveWindow` (trong `bridge/**`), `game/launch/handler/**` (AbstractHandler/GameHandler/JVMHandler/HandlerType), `game/launch/GameService.kt` | Mẫu gốc: `ui/activities/VMActivity.kt` (1348 dòng, nằm trong phần **không chép**) | VMActivity dính chặt theme/settings/NoteWeaver/Terracotta menu của Zalith (58 import) nên không chép nguyên văn; Ellen viết `GameActivity` mới theo đúng mẫu đã đọc (checklist chi tiết ở mục 4.6). Đây là khoảng việc nối dây lớn nhất còn lại |
+
+### 2.7 Native `.so` khác (build từ mã C, không có sẵn trong zip)
+
+| Ellen thiếu | Đã chép | Nguồn | Ghi chú |
+|---|---|---|---|
+| Toàn bộ nhân native: `libpojavexec.so` (JVM launcher + EGL bridge + input bridge), `libexithook.so`, `libdriver_helper.so`, `libpojavexec_awt.so`, `libawt_xawt.so`, `libjsound.so`, `liblinkerhook.so`, `libflite*.so`, `libvulkan_check.so` | `zalith-engine/ZalithLauncher/src/main/jni/**` (85 file C/C++/header, 1,3 MB gồm `Android.mk`, `Application.mk`) | `ZalithLauncher/src/main/jni/**` | Zip **không chứa** các `.so` này trong `jniLibs` (đã liệt kê toàn bộ `jniLibs/arm64-v8a` ở mục 2.4 — không có `libpojavexec.so`); phải build bằng NDK theo `Android.mk` (mục 4.1). Chi tiết module native trong Android.mk đã đọc: `pojavexec`, `vulkan_check`, `exithook` (phụ thuộc `bytehook` prefab + `pojavexec`), `driver_helper`, `linkerhook`, `pojavexec_awt`, `awt_headless` (giả, bị xóa khỏi jniLibs lúc build), `awt_xawt`, `jsound`, `flite`/`fliteWrapper`/`flite_cmu_us_kal16` |
+
+### 2.8 Thành phần phụ trợ trong assets
+
+| Ellen thiếu | Đã chép | Nguồn | Ghi chú |
+|---|---|---|---|
+| CacioCavallo cho Java 8 và Java 17+ (trao đổi AWT) | `…/assets/components/caciocavallo/**` (3 jar), `caciocavallo17/**` (3 jar gồm `cacio-agent.jar`) | `ZalithLauncher/src/main/assets/components/caciocavallo*/` | `LibPath.CACIO_8/CACIO_17/CACIO_17_AGENT`; args dựng ở `Launcher.getCacioJavaArgs()` |
+| authlib-injector + nide8auth (tài khoản ngoại vi) | `…/assets/components/auth_libs/{authlib-injector.jar,nide8auth.jar}` | `…/assets/components/auth_libs/` | Chỉ kích hoạt khi tài khoản local có skin/auth-server (trong `LaunchArgs.getJavaArgs()`) |
+| MioLaunchWrapper (main class `mio.Wrapper`), MioLibPatcher, forge_installer, HMCLTransformerDiscoveryService | `…/assets/components/launcher/{MioLaunchWrapper.jar,MioLibPatcher.jar,forge_installer.jar,HMCLTransformerDiscoveryService-1.0.jar}` | `…/assets/components/launcher/` | `LaunchArgs` luôn chèn `mio.Wrapper` trước mainClass thật và `-javaagent:MioLibPatcher.jar` |
+| Log4j mặc định | `…/assets/components/log4j-1.7.xml`, `log4j-1.12.xml` | `…/assets/components/` | Ghi ra `log4j2.xml` cạnh version nếu chưa có |
+| Mẫu options.txt | `…/assets/game/options.txt` | `…/assets/game/options.txt` | Dùng bởi `MCOptions` phía launch |
+
+### 2.9 Mã Kotlin/Java nền tảng đã chép kèm (để các mục trên tự tham chiếu được)
+
+Chép nguyên văn (đường đích giữ nguyên tiền tố `zalith-engine/ZalithLauncher/src/main/java/`):
+`com/movtery/zalithlauncher/bridge/**` (6), `components/**` (11), `context/**` (2), `coroutine/**` (9),
+`database/**` (2 — Room; `game/account/Account.kt` là `@Entity`), `notification/**` (4 — `GameService` dùng),
+`path/**` (3), `game/launch/**` (15), `game/multirt/**` (2), `game/input/**` (6), `game/keycodes/**` (1),
+`game/sdl/**` (4), `game/renderer/**` (19), `game/version/**` (82), `game/versioninfo/**` (8),
+`game/download/game/**` (20), `game/download/engine/**` (7), `game/account/**` (35),
+`game/plugin/**` (17), `game/path/**` (4), `game/addons/**` (36), `game/support/**` (4), `utils/**` (48),
+cộng `com/oracle/**` (1), `org/lwjgl/**` (2), `org/libsdl/**` (13), `org/jackhuang/**` (12 — dùng bởi
+`LaunchArgs`/`UniqueLibraries`/`VersionComparator`). Tổng cộng 373 file mã trong `zalith-engine/ZalithLauncher/src/main/java/`.
+
+Chép kèm 2 file tham chiếu build (không phải để include nguyên trạng, xem mục 4.1):
+`zalith-engine/ZalithLauncher/build.gradle.kts`, `zalith-engine/ZalithLauncher/proguard-rules.pro`.
+
+---
+
+## 3. (b) Giấy phép và cách tuân thủ khi phân phối Ellen
+
+### 3.1 Hệ quả chính — đọc trước khi nối dây
+
+Mã nguồn Zalith Launcher 2 cấp phép **GPL-3.0** (file `LICENSE` trong zip; từng file nguồn đã chép giữ nguyên
+header bản quyền GPL ở đầu file). Đây là copyleft mạnh: **nếu Ellen phân phối APK có chứa mã/đoạn mã phái sinh
+từ Zalith (toàn bộ `zalith-engine/` ở trên), toàn bộ bản phân phối đó phải cấp phép GPL-3.0** — bao gồm cả phần
+giao diện Kotlin/Compose hiện có của Ellen khi đóng chung một APK — kèm mã nguồn tương ứng của đúng bản phát hành
+và toàn văn giấy phép. Không thể vừa dùng lõi GPL này vừa giữ Ellen là mã đóng/ẩn nguồn khi phát hành.
+
+Việc chép file ở đợt này (chưa nối vào build, chưa phát hành) chưa tạo nghĩa vụ phân phối; nghĩa vụ phát sinh
+khi phân phối bản build có engine. Cần chốt quyết định này với người chịu trách nhiệm dự án **trước** khi nối dây
+ở mục 4 — giống khuyến nghị ở `docs/ENGINE_RESEARCH.md` mục 2.3/6 (đường dùng mã GPL thì chấp nhận mở toàn bộ
+theo GPL-3.0 từ đầu).
+
+### 3.2 Điều khoản bổ sung §7 của Zalith (đã đọc trực tiếp trong README của zip, mục License)
+
+Ngoài GPL-3.0 gốc, Zalith áp thêm (trích nội dung):
+
+1. **Đổi tên để phân biệt (§7c):** bản sửa phân phối phải đổi tên/phiên bản một cách hợp lý để phân biệt với bản gốc;
+   **tên không được chứa "ZalithLauncher" hay viết tắt "ZL"**, cũng không dùng tên tương tự gây nhầm lẫn với chính thức;
+   đồng thời **phải ghi rõ ở trang khởi động hoặc màn hình chính rằng đây là "bản sửa không chính thức"**
+   ("非官方修改版" — unofficial modified version). Ellen Joe Launcher thỏa tên (không chứa Zalith/ZL) nhưng
+   **chưa có dòng ghi "bản sửa không chính thức"** — cần bổ sung khi phát hành bản có engine.
+2. **Không xóa thông báo bản quyền (§7b):** giữ nguyên các thông báo bản quyền hiển thị của chương trình
+   (header trong mã nguồn đã giữ khi chép nguyên văn; không gỡ dòng copyright khi sửa).
+3. **Tài liệu pháp lý riêng:**《用户协议》/《隐私政策》(thỏa thuận người dùng/chính sách bảo mật) là văn kiện
+   sở hữu riêng, **không thuộc GPL-3.0**, chỉ đi kèm bản build chính thức; bản sửa không được đóng gói/sao chép/
+   bắt chước các file này. (Trong zip, cơ chế fetch legal-docs nằm ở `ZalithLauncher/build.gradle.kts` +
+   `legal-docs.sha256` — phần này **không chép**; Ellen dùng văn kiện của chính mình.)
+
+### 3.3 Giấy phép thành phần đi kèm (theo bảng trong README của zip + kiểm chứng file)
+
+| Thành phần | Giấy phép (theo README nguồn) | Ghi chú cho Ellen |
+|---|---|---|
+| Zalith Launcher 2 (mã nguồn, native C) | GPL-3.0 (+ điều khoản §7 ở 3.2) | Toàn văn ở `zalith-engine/LICENSE-ZALITH` |
+| LWJGL (+ fork Android/patches) | BSD-3-Clause | Giữ thông báo trong APK |
+| Mesa (.so OSMesa/Zink/Kopper) | MIT | |
+| ANGLE (`libEGL_angle/libGLESv2_angle`) | BSD-3-Clause | |
+| gl4es (`libgl4es_114.so`, gl4es_extra_extra) + NG-GL4ES | MIT (cả hai) | |
+| MobileGlues | LGPL-2.1 | Phải cho phép thay thế thư viện (relink) — trên Android nghĩa là để `.so` tách bạch + công bố nguồn phần LGPL |
+| SimpleFPEWrapper *(hoãn chép)* | LGPL-3.0 | Khi chép phải kèm nguồn của nó |
+| OpenAL-Soft (trong `openal-soft-release.aar`) | **Chưa xác minh** trong đợt này (không nằm trong bảng đã đọc; tài liệu cũ của Ellen ghi LGPL-2.1, một số fork ghi GPL-2.0) | Phải kiểm tra LICENSE đi kèm đúng bản AAR trước khi phát hành |
+| SDL3 / sdl2-compat | Zlib License | |
+| OpenJDK (JRE tarball) + mã `jsound` vendor trong `jni/` | GPL-2.0 + Classpath Exception (ghi chú trong `Android.mk`) | Không lan truyền sang mã Ellen phần Classpath Exception |
+| ByteHook (prefab khi build native), Apache Commons/Gson/Ktor/OkHttp, Process Phoenix, OpenNBT, XZ for Java (0BSD), MMKV (BSD-3, nếu dùng) | MIT / Apache-2.0 / 0BSD như bảng README | Thêm vào danh mục giấy phép trong app |
+
+Giấy phép mã nguồn **không** cấp quyền phân phối `client.jar`, assets hay mod của Mojang/Microsoft/Modrinth —
+các file đó vẫn do người dùng tự tải như hiện nay (`docs/ENGINE_RESEARCH.md` mục 2.4).
+
+### 3.4 Checklist tuân thủ tối thiểu khi phát hành bản có `zalith-engine/`
+
+- [ ] Toàn bộ repo Ellen công khai theo GPL-3.0 tại tag trùng `versionName` của APK phát hành (kèm `zalith-engine/` đúng trạng thái đã build); tên/phiên bản phân biệt bản sửa, có dòng "bản sửa không chính thức" ở màn hình chính/khởi động; không dùng tên "Zalith/ZL".
+- [ ] Giữ `zalith-engine/LICENSE-ZALITH` nguyên văn + header bản quyền trong từng file; danh mục giấy phép thành phần (bảng 3.3) đưa vào APK (`assets/licenses/`) và màn hình Cài đặt → Giấy phép.
+- [ ] Công bố "nguồn tương ứng" đủ để build lại: Gradle wrapper, cấu hình NDK (`Android.mk`), danh sách phiên bản JRE/LWJGL/AAR đã dùng; với phần LGPL (MobileGlues, proxy-client nếu dùng) giữ cơ chế thay thế thư viện.
+- [ ] Không đóng gói văn kiện thỏa thuận/chính sách của Zalith; Ellen dùng văn kiện riêng.
+- [ ] Kiểm tra lại LICENSE của từng file `.so`/AAR (đặc biệt OpenAL-Soft, ANGLE đóng gói lại) theo đúng bản binary thực phát hành.
+- [ ] **Tuyệt đối không** đưa khóa ký riêng của Zalith vào repo/phát hành (hai file `.jks` trong zip đã **không** chép — xem mục 5.1).
+
+> Đây là phân tích kỹ thuật để lập kế hoạch, không phải tư vấn pháp lý; trước khi phát hành công khai nên nhờ
+> người có chuyên môn pháp lý xem lại.
+
+---
+
+## 4. (c) Các bước nối dây chính còn lại để app chơi được
+
+Thứ tự dưới đây sắp xếp theo mức độ chặn đường (làm từ trên xuống). Mã hiện có của Ellen không bị sửa ở đợt này;
+mọi thay đổi đều do lượt nối dây thực hiện sau.
+
+### 4.1 Bước 1 — Đưa `zalith-engine/` vào build (Gradle + NDK)
+
+**Khuyến nghị — Phương án A (MVP, ít phẫu thuật nhất): gộp nguồn vào chính module `:app` hiện có.**
+Không include `:ZalithLauncher` của Zalith như một module độc lập (nó đòi Hilt/KSP/Room/MMKV/BuildKeys/legal-docs
+đầy đủ — xem `zalith-engine/ZalithLauncher/build.gradle.kts` đã chép kèm làm tham chiếu). Thay vào đó:
+
+1. Trong `ellen-joe-launcher/settings.gradle.kts` chỉ thêm đúng 2 include có remap `projectDir` (giữ nguyên cơ chế
+   Zalith dùng cho các submodule con):
+   ```kotlin
+   include(":InputMap")
+   project(":InputMap").projectDir = file("zalith-engine/InputMap")
+   // Chỉ cần :LWJGL:patches + hai module con khi muốn TỰ BUILD LẠI merged-jar (xem bước 3);
+   // MVP dùng jar đóng gói sẵn trong assets thì có thể bỏ qua ba dòng này:
+   include(":LWJGL:patches")
+   project(":LWJGL:patches").projectDir = file("zalith-engine/LWJGL/patches")
+   include(":LWJGL:lwjgl-3.3.3")
+   project(":LWJGL:lwjgl-3.3.3").projectDir = file("zalith-engine/LWJGL/3.3.3")
+   include(":LWJGL:lwjgl-3.4.1")
+   project(":LWJGL:lwjgl-3.4.1").projectDir = file("zalith-engine/LWJGL/3.4.1")
+   ```
+   Đồng thời thêm `maven("https://jitpack.io")` vào `dependencyResolutionManagement` nếu chọn giữ plugin BuildKeys;
+   **khuyến nghị bỏ qua plugin BuildKeys** và tự định nghĩa một `object BuildKeys` hằng số tương đương
+   (`LAUNCHER_NAME`, `LAUNCHER_IDENTIFIER`, `LAUNCHER_SHORT_NAME`, `URL_HOME`, `OAUTH_CLIENT_ID`, `CURSEFORGE_API`,
+   `BUILD_ARCH`) để khỏi kéo jitpack/buildscript — các hằng số này được mã đã chép tham chiếu ở 13 file (đã kiểm đếm).
+2. Trong `app/build.gradle.kts` (lượt nối dây mới sửa file này):
+   - `android.defaultConfig.ndk { abiFilters += "arm64-v8a" }` (và/hoặc `splits.abi` như Zalith) — bắt buộc để APK không phình và đúng giả định arm64-only của cây đã chép.
+   - `packaging.jniLibs { useLegacyPackaging = true; pickFirsts += "**/libbytehook.so" }` — Zalith đặt như vậy vì `Launcher` dlopen theo `applicationInfo.nativeLibraryDir` và `PathManager.DIR_NATIVE_LIB`.
+   - `externalNativeBuild.ndkBuild { path = file("zalith-engine/ZalithLauncher/src/main/jni/Android.mk") }`, `ndkVersion = "25.2.9519653"` (đúng số Zalith dùng), `buildFeatures.prefab = true` (cho `bytehook`).
+   - Chép (hoặc trỏ `sourceSets`) các cây sau vào app: `zalith-engine/ZalithLauncher/src/main/java/com/movtery/**`,
+     `com/oracle/**`, `org/lwjgl/**`, `org/libsdl/**`, `org/jackhuang/**` → `app/src/main/java/`;
+     `zalith-engine/ZalithLauncher/src/main/jniLibs/arm64-v8a/` → `app/src/main/jniLibs/arm64-v8a/`;
+     `zalith-engine/ZalithLauncher/src/main/assets/{app_runtime,runtimes,components}/` + `assets/game/options.txt` → `app/src/main/assets/…`;
+     `zalith-engine/ZalithLauncher/libs/*.aar` giữ nguyên vị trí và khai báo
+     `implementation(fileTree(mapOf("dir" to "zalith-engine/ZalithLauncher/libs", "include" to listOf("*.jar", "*.aar"))))`
+     (đúng cơ chế Zalith: `fileTree(mapOf("dir" to "libs", …))`).
+   - **Sinh `manifest.json` cho từng component** (Rủi ro R1): port hàm `writeAssetManifest`/`writeComponentAssetManifests`
+     từ `zalith-engine/ZalithLauncher/build.gradle.kts` (tham chiếu) vào một task sau `mergeAssets`, hoặc tự giải nén
+     thủ công và bỏ qua bước kiểm SHA-1 của `UnpackComponentsTask`.
+   - Dependencies tối thiểu (đã kiểm chứng import thật trong 438 file mã đã chép; phiên bản lấy từ
+     `gradle/libs.versions.toml` của Zalith): `project(":InputMap")`; 7 AAR ở trên; `com.bytedance:bytehook:1.0.10` (prefab);
+     `commons-io:2.22.0`, `commons-compress:1.28.0`, `commons-codec:1.23.0`, `org.tukaani:xz:1.12`,
+     `com.google.code.gson:2.15.0`, `kotlinx-serialization-json` + plugin `kotlin-parcelize` (11 file dùng `@Parcelize`),
+     `org.jetbrains:annotations`, `org.jspecify:jspecify`, `androidx.room:room-runtime/ktx` (+ compiler KSP nếu giữ `database/**`),
+     `io.ktor:ktor-client-core/okhttp/content-negotiation` + `com.squareup.okhttp3:okhttp:5.5.1` (auth/downloader),
+     `com.google.android.material:material` (chỉ cho `MaterialAlertDialogBuilder` trong `JvmLauncher` — có thể thay dialog),
+     `com.jakewharton:process-phoenix:3.0.0` (khởi động lại tiến trình), `top.fifthlight.touchcontroller:proxy-client-android:0.0.5`
+     (chỉ cho `ControllerProxy` — bỏ được nếu cắt tính năng touch-proxy).
+     Cần cân nhắc **shim thay vì thêm**: `com.tencent:mmkv:1.3.14` chỉ phục vụ hệ `setting/**` đã loại trừ —
+     khuyến nghị viết shim `GameSettings`/`RendererSettings`… trên nền `AppSettings`/SharedPreferences sẵn có
+     (danh sách thành viên phải có ở Phụ lục B) và không kéo MMKV.
+3. LWJGL merged-jar: MVP dùng jar đóng gói sẵn trong `assets/app_runtime/` (đã chép). Chỉ khi muốn vá/build lại
+   mới cần thêm `LWJGL/*/libs/*.jar` upstream (chưa chép, mục 5.1) rồi chạy task `:LWJGL:buildLwjgl`
+   (nó ghi đầu ra thẳng vào `ZalithLauncher/src/main/assets/app_runtime/lwjgl/<ver>/`).
+
+**Phương án B (đường dài, merge upstream dễ hơn):** tạo một Gradle module thư viện riêng đóng gói toàn bộ
+`zalith-engine/ZalithLauncher` (kèm `build.gradle.kts` tham chiếu đã chép) và cho `:app` phụ thuộc vào nó,
+giữ nguyên package `com.movtery.zalithlauncher.*`. Đổi lại phải giải quyết toàn bộ phần còn tham chiếu treo
+ở Phụ lục C (R/BuildKeys/setting/UI helper…) trong module đó. Chỉ nên chọn khi xác định đi theo hướng GPL toàn dự án.
+
+### 4.2 Bước 2 — AndroidManifest của Ellen
+
+Thêm (đối chiếu trực tiếp `ZalithLauncher/src/main/AndroidManifest.xml` trong zip):
+
+- Activity game (bản Ellen viết mới ở mục 4.6) khai báo kiểu VMActivity: `android:process=":game"`,
+  `launchMode="standard"`, `screenOrientation="sensorLandscape"`,
+  `configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation"`.
+  Việc tách tiến trình `:game` là thiết kế gốc: JVM nhúng chạy trong tiến trình game, thoát game = kết thúc
+  tiến trình đó (xem mục 4.6).
+- `GameService` (`game/launch/GameService.kt` đã chép): foreground `specialUse`, `android:process=":game"`,
+  kèm quyền `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SPECIAL_USE` (và `POST_NOTIFICATIONS` nếu bật thông báo).
+  Service này chỉ giữ tiến trình khỏi bị giết nền; có thể bỏ qua ở MVP nếu chấp nhận rủi ro bị hệ thống dọn — nhưng
+  khi bỏ thì phải bỏ luôn lời gọi `startGameService()` trong mẫu `runGame()`.
+- Thuộc tính application nên khớp Zalith ở các điểm ảnh hưởng engine: `allowNativeHeapPointerTagging="false"`,
+  `uses-feature android:glEsVersion="0x00020000"`. Cân nhắc `usesCleartextTraffic`: Ellen hiện tại đặt `false`;
+  Zalith đặt `true` một phần vì authlib-injector chạy server localhost trong lúc chơi — nếu giữ `false` phải
+  dùng network-security-config chỉ mở localhost (quyết định khi nối dây, ghi vào cấu hình chứ không bật toàn cục bừa).
+- Quyền lưu trữ rộng (`MANAGE_EXTERNAL_STORAGE`, legacy storage…) của Zalith **không** cần thiết với mô hình
+  `filesDir` của Ellen — giữ mô hình thư mục riêng hiện có.
+
+### 4.3 Bước 3 — Điểm gọi từ `GameEngine` của Ellen tới API khởi chạy của Zalith
+
+Chuỗi gọi thật của Zalith (đã đọc mã): màn hình chơi gọi hàm tiện ích
+
+```kotlin
+// ui/activities/VMActivity.kt (phần KHÔNG chép — chỉ là mẫu để viết GameActivity cho Ellen)
+fun runGame(context: Context, version: Version, account: Account) {
+    startGameService(context)              // mở GameService (tiến trình :game)
+    context.startActivity(Intent(context, VMActivity::class.java).apply {
+        putExtra(INTENT_RUN_GAME, true)
+        putExtra(INTENT_GAME_CONFIG, LaunchConfig(version, account)) // @Parcelize
+    })
+}
+```
+
+`VMActivity` dựng `GameLauncher(activity, config, onExit, openPath)` → `initRendererConfig()` →
+`GameHandler(...)`; khi surface sẵn sàng: `handler.execute(surface, screenSize, scope)` trong đó
+`GameHandler.execute` gọi `ZLBridge.setupBridgeWindow(surface)` + `MCOptions.setup(...)` rồi
+`AbstractHandler.execute` chạy nền:
+
+```kotlin
+scope.launch(Dispatchers.Default) { val code = launcher.launch(screenSize); onExit(code) }
+```
+
+`GameLauncher.launch(screenSize: IntSize): Int` (điểm vào lõi, chặn đến khi game thoát và trả exit code) làm:
+đọc `<version>.json` → `GameManifest` (có kế thừa `inheritsFrom`) → dò JNA (`findJnaLibraryVersion`…) →
+`CallbackBridge.nativeSetUseInputStackQueue(gameManifest.arguments != null)` → chọn JRE (`getRuntime()`) →
+`initLwjglComponent(activity, detectLwjglVersion(gameManifest))` (kiểm SHA-1/giải nén LWJGL) →
+`LaunchArgs(...).getAllArgs()` → `Launcher.launchJvm(...)` gồm: `ZLBridge.setLdLibraryPath(getRuntimeLibraryPath())`,
+`Os.setenv` toàn bộ env map, `dlopenJavaRuntime()` (libjli/libjvm/libfreetype/libverify/libjava/libnet/libnio/
+libawt/libawt_headless/libfontmanager + mọi `.so` trong runtime home), `dlopenEngine()` (libopenal + thư viện
+renderer), cuối cùng `VMLauncher.launchJVM(args)` với `args[0] = "$runtimeHome/bin/java"`.
+`LaunchArgs.getAllArgs()` dựng theo thứ tự: Java args (authlib/injector nếu cần, Cacio, `-javaagent:MioLibPatcher`,
+log4j config, `-Dminecraft.client.jar`…) → JVM args của version (thay `${classpath}` bằng
+`LWJGL jars : MioLaunchWrapper.jar : libraries (đã lọc rules, bỏ natives desktop) : client.jar`;
+đổi `-Djava.library.path` trỏ về thư mục natives hợp lệ trên Android) → env plugin → `--add-exports` →
+`"mio.Wrapper"` + mainClass thật → game args (thay `${auth_access_token}`, `${auth_player_name}`, `${auth_uuid}`
+bỏ dấu gạch, `${assets_root}`, `${assets_index_name}`, `${game_directory}`, `${user_type}`…) → quick-play
+(`--quickPlayMultiplayer <host:port>` hoặc `--server/--port`) → game args tùy chỉnh của hồ sơ.
+`Launcher.getJavaArgs()` cộng các `-D` bắt buộc (`java.home`, `jna.boot.library.path`, `user.home`, `os.name=Linux`,
+`org.lwjgl.librarypath=<thư mục natives LWJGL>`, `glfwstub.windowWidth/Height`, `ext.net.resolvPath`…)
+và `progressFinalUserArgs()` ép `-Xms/-Xmx<RAM>M`, `-Dorg.lwjgl.openal.libname`, `-Dorg.lwjgl.freetype.libname`,
+`-Dorg.lwjgl.spvc.libname=spirv-cross-c-shared`, `-Dorg.lwjgl.system.allocator=system` (chi tiết đã đọc ở
+`Launcher.kt`/`LaunchArgs.kt` của cây đã chép).
+
+**Ánh xạ `LaunchRequest` (Ellen) → tham số Zalith — và phần interface phải mở rộng:**
+
+| Trường `LaunchRequest` hiện tại (`data/engine/GameEngine.kt`) | Đích Zalith | Việc phải làm ở lượt nối dây |
+|---|---|---|
+| `profileName`, `version`, `loader` | `Version` (mô hình `game/version/installed/Version.kt`) + `LaunchConfig(version, account)` | Viết adapter Ellen→`Version`: trỏ đúng `filesDir/versions/<id>/<id>.jar|json` hiện có vào `Version.getVersionPath()/getClientJar()` (phải đọc kỹ `Version.kt`/`VersionInfoParser` — Rủi ro R6). Loader (Fabric/Forge…) đi qua `VersionInfoParser.setInheriting()` + `GameManifest` kế thừa — chưa được kiểm chứng thân mã (R7) |
+| `javaRuntime` (chuỗi "Java 8/17/21" của Ellen) | Tên runtime nội bộ `Internal-8` / `Internal-17` / `Internal-21` (mục 4.4) | Map chuỗi UI → tên runtime; **xóa khái niệm "Java 16"** còn sót trong chip UI `RamRenderSettings.kt` (dòng 68, 71) vì Android không có JRE 16 — bản 1.17 chạy bằng Java 17 (xem mục 4.5) |
+| `ramGB` | `GameSettings.ramAllocation` (MB) → `-Xms/-Xmx` trong `progressFinalUserArgs` | Shim settings truyền `ramGB*1024` |
+| `renderer` (chuỗi nhãn UI) | UUID renderer (mục 4.5) qua `Renderers.setCurrentRenderer(uuid)` + `GameLauncher.initRendererConfig()` | Bảng map nhãn Ellen → UUID ở mục 4.5 |
+| `serverAddress` | Quick-play trong `LaunchArgs` (`version.quickPlaySingle` / `version.getServerIp()`) | Gán vào `Version` tương ứng khi dựng adapter |
+| *(thiếu)* tài khoản (tên, UUID, token, userType), gameDir riêng, `Surface`, `screenSize`, loaderVersion, jvmArgs riêng | `Account` + `GameLaunchFlow` kiểm tra/tải trước khi `runGame()`; `handler.execute(surface, screenSize, scope)` | **Mở rộng `GameEngine`/`LaunchRequest`** (việc của lượt nối dây, đợt này không sửa): bổ sung account offline (tên từ `AppSettings.offlineName`, UUID offline chuẩn, token rỗng/`0`, `user_type` khi dựng args), thư mục instance theo hồ sơ, và đổi `launch()` đồng bộ hiện tại thành hợp đồng bất đồng bộ có `Surface` (Zalith `launch()` là `suspend` chặn tới lúc game thoát). MVP offline vanilla trước, Microsoft thật sau (chuỗi auth đã có trong `game/account/microsoft/**` đã chép nhưng Ellen chưa có luồng nhận callback — `docs/ENGINE_RESEARCH.md` mục 3.7) |
+| *(thiếu)* chuẩn bị instance trước khi mở GameActivity | `GameLaunchFlow.launch(...)` (kiểm tra tài khoản, kiểm tra renderer/Vulkan, tải libraries/assets qua `MinecraftDownloader`/`GameLibDownloader`, vá lwjgl3ify nếu cần) rồi mới `runGame()` | Ellen hiện chỉ tải client.jar — phải nối resolver đầy đủ (libraries + assets + kiểm SHA-1 bằng `NativeCore` sẵn có) trước bước này; nếu không, game mở được menu nhưng thiếu texture/âm thanh. Đây là phần việc lớn thứ hai sau GameActivity |
+
+Trước khi launch lần đầu, app phải khởi tạo nền theo mẫu `ZLApplication` (phần không chép): gọi
+`PathManager.refreshPaths(context)` và đặt `GlobalContext.applicationContext` (`context/Contexts.kt` đã chép,
+hàm `refreshContext`) — nếu không, mọi đường dẫn/`LibPath` phía trên đều chưa khởi tạo. Đồng thời giải nén sẵn:
+JRE qua `UnpackJreTask`/`RuntimesManager.installRuntimeBinPack`, các component qua `UnpackComponentsTask`
+(đòi `manifest.json` — R1).
+
+### 4.4 Bước 4 — Hằng số và đường dẫn runtime JRE (đã đọc trực tiếp)
+
+Định nghĩa runtime nội bộ (`components/jre/Jre.kt`):
+`JRE_8("Internal-8", "runtimes/jre-8", 8)`, `JRE_17("Internal-17", "runtimes/jre-17", 17)`,
+`JRE_21("Internal-21", "runtimes/jre-21", 21)`, `JRE_25("Internal-25", "runtimes/jre-25", 25)` (JRE-25 chưa chép assets — mục 5.2).
+Chuỗi `version` đóng gói: 8→`1.8.0_482`, 17→`17.0.21.1`, 21→`21.0.13.1`, 25→`25.0.5.1`.
+
+Đường dẫn trong máy (`path/PathManager.kt`, hàm `refreshPaths`): `DIR_GAME = filesDir/games`,
+`DIR_MULTIRT = DIR_GAME/runtimes` (JRE đã giải nén nằm ở `filesDir/games/runtimes/<Internal-xx>/`),
+`DIR_JNA = DIR_GAME/jna_dir`, `DIR_COMPONENTS = filesDir/components` (LWJGL giải nén ở
+`components/lwjgl/<3.3.3|3.4.1>/`, natives ở `…/natives/<abi>/`), `DIR_NATIVE_LIB = applicationInfo.nativeLibraryDir`,
+`DIR_RUNTIME_MOD = getDir("runtime_mod")`. `LibPath` trỏ tiếp: `JNA = DIR_JNA/jna`, `JNA_DOWNLOADS = DIR_JNA/downloads`,
+`CACIO_8 = DIR_COMPONENTS/caciocavallo`, `CACIO_17 = DIR_COMPONENTS/caciocavallo17` (+agent),
+`MIO_LIB_PATCHER/MIO_LAUNCH_WRAPPER/FORGE_INSTALLER/TRANSFORMER_DISCOVERY_SERVICE` trong `components/launcher/`,
+`AUTHLIB_INJECTOR/NIDE_8_AUTH` trong `components/auth_libs/`.
+
+Cài đặt JRE: `RuntimesManager.installRuntimeBinPack(universal.tar.xz, bin-arm64.tar.xz, name, version)`
+giải nén 2 gói tar.xz chồng lên nhau vào `DIR_MULTIRT/<name>`, chạy `unpack200` (dùng `libunpack200.so`),
+ghi file `version`; sau đó `postPrepare()` đổi tên `libfreetype.so.6→libfreetype.so` và chép
+`libawt_xawt.so` (cả `libjsound.so` nếu có) từ `nativeLibraryDir` vào thư mục lib của runtime
+(đường `/jre/lib/<arch>` riêng cho JDK8). Đọc trạng thái: `loadRuntime()` parse file `<runtime>/release`
+(`JAVA_VERSION="…"`, `OS_ARCH="…"`) — runtime chỉ "tương thích" khi có version string và kiến trúc khớp thiết bị.
+Chọn runtime lúc chạy (`GameLauncher.getRuntime()`): ưu tiên runtime riêng của hồ sơ (`Version.getJavaRuntime()`)
+→ `GameSettings.javaRuntime`; nếu tên đó không tồn tại thì rớt về `Internal-8`; khi bật tự động chọn,
+đích là `gameManifest.javaVersion.majorVersion` (mặc định 8; Babric→17) và lấy qua `getNearestJreName()`.
+Lưu ý hệ quả: bản 1.17 khai `javaVersion=16` sẽ chọn runtime 17 gần nhất theo cơ chế này — khớp chủ trương bỏ JRE 16.
+
+JNA: `GameLauncher` dò phiên bản JNA từ thư viện của game (`findJnaLibraryVersion`), bỏ hậu tố `-mojang`
+(`resolveJnaNativeVersion`), tìm thư mục `<version>/libjnidispatch.so` trong `LibPath.JNA` trước,
+`LibPath.JNA_DOWNLOADS/<abi>` sau; có thì chèn vào `LD_LIBRARY_PATH` và đặt
+`-Djna.boot.library.path` ghi đè, không có thì giữ đường mặc định `DIR_NATIVE_LIB`.
+
+LWJGL: `detectLwjglVersion()` đọc tọa độ `org.lwjgl:lwjgl:X.Y.Z` trong manifest → số nguyên (3.3.3→333,
+3.4.1→341, 2.9.x→299); `lwjglVersionDir()`: `>=341` dùng component `3.4.1`, còn lại dùng `3.3.3`
+(kể cả nhánh LWJGL2 ≤299, khi đó classpath còn thêm `lwjgl-lwjglx.jar` để tương thích ngược).
+
+### 4.5 Bước 5 — Renderer: map nhãn Ellen → UUID Zalith
+
+Ellen định danh renderer bằng chuỗi hiển thị trong `AppSettings.renderer` (mặc định `"OpenGL ES"`);
+danh sách nhãn hiện tại xem `ui/screens/settings/RamRenderSettings.kt` (đã liệt kê trong
+`docs/ENGINE_RESEARCH.md` mục 0/1.3). Zalith định danh bằng UUID + `getRendererLibrary()` + env (đã đọc toàn bộ
+`game/renderer/renderers/*.kt`). Bảng map đề xuất (đổi nhãn "Vulkan Native"/"Phần mềm (CPU)" cho đúng bản chất như
+ENGINE_RESEARCH đã khuyến nghị):
+
+| Nhãn Ellen (hiện tại/đề xuất) | Renderer Zalith | UUID | Thư viện nạp | Env chính | Ghi chú |
+|---|---|---|---|---|---|
+| OpenGL ES (mặc định an toàn cho MVP) | GL4ES (`opengles2`) | `8b52d82d-8f6d-4d3a-a767-dc93f8b72fc7` | `libgl4es_114.so` (jniLibs) | — | Tối đa khuyến nghị tới MC 1.21.4 theo khai báo |
+| (ngầm khi UUID lạ) | NG-GL4ES "Krypton Wrapper" (`opengles3`) | `e7b90ed6-e518-4d4e-93dc-5c7133cd5b31` | `libng_gl4es.so` (AAR) | `LIBGL_ES=3, LIBGL_GL=31, LIBGL_NOERROR=1…` | Là `renderers[0]` — `Renderers.setCurrentRenderer()` rớt về đây khi không tìm thấy UUID |
+| Vulkan (Zink) | Kopper Zink | `0fa435e2-46df-45c9-906c-b29606aaef00` | `libglxshim.so` + EGL `libEGL_mesa.so` (AAR) | `LIBGL_ES=3` + override driver (`needsZinkDriverOverride`) | Cần Vulkan hợp lệ; có Turnip (`libvulkan_freedreno.so`) cho Adreno tương thích |
+| ANGLE | MobileGlues | (đọc từ `MobileGluesRenderer.getUniqueIdentifier()` khi nối dây) | `libmobileglues.so` (AAR) + ANGLE `.so` nếu bật tùy chọn | `LIBGL_ES=3, LIBGL_EGL=libmobileglues.so` + switch SFPEW mặc định bật | Tùy chọn ANGLE (`enableANGLE`) dùng hai file angle trong jniLibs |
+| VirGL | VirGLRenderer (`gallium_virgl`) | `a3ccc1fe-de3f-4a51-8c45-2485181b63b3` | `libOSMesa_2121.so` | `VTEST_SOCKET_NAME=<cache>/.virgl_test` | Phương án dự phòng |
+| Vulkan Native *(đề xuất đổi tên: Zink/Turnip)* | Freedreno (`gallium_freedreno`) / Panfrost (`gallium_panfrost`) tùy GPU | `1ad7249f-…` / `9b2808c4-…` (đầy đủ trong file renderer) | `libOSMesa_8.so` / `libOSMesa_2300d.so` | Mesa-based | Chọn theo loại GPU lúc chạy như Zalith (`Version.getRenderer()` + kiểm Vulkan) |
+| Phần mềm (CPU) *(đề xuất: giữ làm chế độ chẩn đoán)* | Không có backend CPU riêng trong danh sách 7 renderer trên | — | — | — | Zalith không có lựa chọn llvmpipe đóng gói sẵn trong nhóm này; nếu giữ nhãn thì map xuống VirGL/OSMesa và ghi rõ "chẩn đoán" (chưa kiểm chứng đường CPU — R9) |
+
+Ánh xạ Java: `≤1.16.5→Internal-8`, `1.17–1.20.4→Internal-17` (gồm cả 1.17 vốn cần 16),
+`≥1.20.5 (gồm 1.21.x)→Internal-21`, đúng `suggestedJavaRuntime()` hiện có của Ellen — chỉ cần đổi cách hiểu
+"Java 16" trong UI như đã nêu ở mục 4.3, `Models.kt` không cần sửa ở đợt này (và đợt này cũng không sửa).
+
+### 4.6 Bước 6 — Viết `GameActivity` cho Ellen (phần việc mới lớn nhất)
+
+Không chép `VMActivity.kt`; viết activity mới bám đúng các điểm chạm đã đọc:
+
+1. `TextureView` + `SurfaceTextureListener`: khi `onSurfaceTextureAvailable` → `Surface(surfaceTexture)` →
+   `SdlBridge.prepareSurface(...)` (đường SDL) **và** `ZLBridge.setupBridgeWindow(nativeSurface)` →
+   `handler.execute(surface, screenSize, scope)` (trong đó `execute` gọi `MCOptions.setup` ghi
+   `overrideWidth/Height`, `fullscreen=false`, `touchscreen=false`, khóa phím F11/stream ở bản <1.13, rồi mới `launch()`).
+   Khi surface bị hủy/gián đoạn: `releaseBridgeWindow()` + đánh dấu `mIsSurfaceDestroyed` để chặn resize race
+   (mẫu Zalith có xử lý này — giữ lại ý tưởng, không nhất thiết chép nguyên văn).
+2. Kích thước render: tính từ tỉ lệ phân giải trong `AppSettings.resolutionScale` (mẫu Zalith dùng
+   `RendererSettings.resolutionRule/resolutionRatio` + `computeGameRenderSize` trong `utils/GameResolution.kt` đã chép)
+   rồi báo xuống game qua `CallbackBridge.sendUpdateWindowSize()` khi đổi kích thước.
+3. Input: chuyển `KeyEvent`/`MotionEvent`/gamepad tới (a) `handler.shouldIgnoreKeyEvent(event)` để quyết định nuốt/huyển,
+   (b) `CallbackBridge.putMouseEvent/sendCursorPos/sendKeycode/nativeSetUseInputStackQueue…` và
+   `ZLBridge.sendInputData/sendChar/sendKey` cho đường AWT, (c) chiến lược gửi ký tự (`LWJGLCharSender` cho game,
+   `AWTCharSender` cho chạy jar) kèm IME cho ô chat (Zalith dùng `ui/control/input/HidableInputLayout` +
+   `TextInputMode` — **không chép**; Ellen tự dựng IME bằng `InputConnection` của riêng mình, dữ liệu phím lấy từ
+   `InputMap` đã chép và `AppSettings.keyMap`).
+4. Lắng nghe xuất hình đầu tiên (`CallbackBridge.setGraphicOutputListener` → `handler.onGraphicOutput()`) để ẩn
+   màn hình chờ và đổi `logState` tương ứng (log lấy từ `LoggerBridge.setListener`).
+5. Thoát game: `ZLNativeInvoker.jvmExit(exitCode, isSignal)` (gọi từ native qua exit hook) → `launcher.exit()` +
+   `onExit` → **kết thúc tiến trình `:game` và khởi động lại app** (mẫu Zalith dùng `ProcessPhoenix.triggerRebirth`).
+   Đây là đánh đổi đã biết của mô hình JVM-nhúng-cùng-tiến-trình (`docs/ENGINE_RESEARCH.md` mục 5.5):
+   ghi rõ cho người dùng là thiết kế, không phải lỗi văng app. Kết nối mạng/host ngầm của Zalith
+   (Terracotta menu trong VMActivity) **không** đưa vào bản Ellen.
+6. Nút CHƠI NGAY: thay dialog giai đoạn 2 bằng `AppController.launchSelected()` — kiểm tra `isVersionInstalled`
+   (nên mở rộng tiêu chí như mục 4.3) → chuẩn bị instance/runtime → mở `GameActivity` với `LaunchConfig` tương đương.
+
+---
+
+## 5. (d) Những phần CHƯA chép và vì sao
+
+### 5.1 Không chép (có chủ đích)
+
+| Phần chưa chép | Nguồn | Lý do |
+|---|---|---|
+| Giao diện Zalith: module `CardGrid` (16 file), `ColorPicker` (11), `Guide` (26), `PetLib` (49) | `CardGrid/`, `ColorPicker/`, `Guide/`, `PetLib/` | UI trang chủ/editor/thú cưng thuần túy, không liên quan đường launch |
+| `LayerController` (58 file) + `game/control/**` (3 file) | `LayerController/`, `…/game/control/` | Editor + overlay điều khiển cảm ứng của Zalith. Launch không phụ thuộc (đã kiểm chứng import); ngoại lệ `ControlData.kt` import `ObservableControlLayout` nên `game/control` bị loại theo — Ellen dùng cấu hình cảm ứng riêng sẵn có. Chỉ chép sau này nếu quyết định dùng editor điều khiển của Zalith |
+| `Terracotta` (module 30,1 MB gồm `libterracotta.so` arm64 7,4 MB) + glue Kotlin `terracotta/**`, `game/version/multiplayer/**` vẫn được chép kèm theo `game/version/**` nhưng không có module native đi kèm | `Terracotta/`, `…/terracotta/` | VPN multiplayer LAN (EasyTier). Không cần để khởi động/chơi đơn. `GameHandler`/`VMActivity` gốc có tham chiếu menu Terracotta — bản Ellen không đưa vào |
+| `ui/**` (screens, theme, `ui/activities/` gồm `VMActivity.kt`/`ControlEditorActivity`, `ui/control/` overlay+IME, `filemanager/ui/**`), `filemanager/**` (trừ các file logic nằm trong `utils`) | `ZalithLauncher/src/main/java/.../ui/**`, `.../filemanager/**` | Giao diện/quản lý file của Zalith. Ellen đã có giao diện riêng; `GameActivity` viết mới theo mục 4.6. Hệ quả: một số file đã chép còn tham chiếu treo về `ui.*` (Phụ lục C) |
+| `viewmodel/**`, `setting/**` (33 file), `library/**` (danh sách giấy phép UI), `crashlogs/**`, `sponsor/**`, `upgrade/**`, `keepalive/**`, `note_weaver/**` | các thư mục cùng tên trong app | Tầng ứng dụng của Zalith (lưu cài đặt MMKV, điều hướng, quảng cáo/hỗ trợ…). Ellen thay bằng shim trên `AppSettings`/`SettingsStore` sẵn có (Phụ lục B) và `AppController` hiện tại. `keepalive` được thay bằng `GameService` tối thiểu nếu cần |
+| `res/**` (297 file), `ic_launcher-playstore.png`, cơ chế `legal-docs` (`legal-docs.sha256`, task fetch) | `ZalithLauncher/src/main/res/**` | Tài nguyên giao diện + văn kiện pháp lý sở hữu riêng của Zalith (không thuộc GPL — mục 3.2) |
+| **Khóa ký** `zalith_launcher.jks`, `zalith_launcher_debug.jks` | `ZalithLauncher/*.jks` | **Bảo mật:** khóa ký riêng tư của dự án khác — tuyệt đối không chép vào repo/phát hành. Ellen ký bằng khóa của chính mình |
+| `jniLibs` các ABI `armeabi-v7a` (58,0 MB), `x86` (15,1 MB), `x86_64` (66,6 MB) | `ZalithLauncher/src/main/jniLibs/<abi>/` | Chỉ arm64-v8a theo yêu cầu tối thiểu (Ellen CI cũng chỉ build arm64) |
+| Bin-pack JRE/JNA không phải arm64: `bin-arm/bin-x86/bin-x86_64.tar.xz` của từng JRE; JNA natives của 3 ABI còn lại | `assets/runtimes/**` | Thừa dung lượng, máy đích là arm64. Lấy lại từ zip gốc bằng đúng tên file khi cần đa kiến trúc |
+| `LWJGL/*/libs/*.jar` (jar upstream đầu vào, ~20 MB) | `LWJGL/3.3.3/libs/**`, `LWJGL/3.4.1/libs/**` (kể cả `jsr305.jar` vốn bị loại khỏi runtime) | Đầu ra đã build sẵn nằm trong `assets/app_runtime/` (đã chép) nên không cần cho MVP; thiếu chúng thì chưa tự build lại merged-jar được (hướng dẫn bổ sung ở mục 4.1 bước 3) |
+| Assets editor/UI: `assets/addon/**` (Sora/textmate, 2,1 MB), `assets/skin/**`, `assets/textmate/**`, các file danh sách phiên bản `assets/game/{versions.txt,unlist_versions.json,version-alias.csv}` | `ZalithLauncher/src/main/assets/…` | Chỉ phục vụ trình soạn thảo/danh sách phiên bản trong UI Zalith; Ellen lấy danh sách từ Mojang như hiện nay. (Riêng `assets/game/options.txt` **đã chép** vì `MCOptions` dùng) |
+| `gradle/**`, `gradlew*`, `settings.gradle.kts`, `build.gradle.kts` gốc của Zalith, `.github/**` | gốc zip | Hạ tầng build/CI của dự án nguồn; `build.gradle.kts` của module app đã chép làm tham chiếu còn lại thì không cần. Ellen giữ build hiện có (chỉ thêm các dòng ở mục 4.1 khi nối dây) |
+
+### 5.2 Hoãn chép vì quá lớn/chưa rõ cần (chép sau khi xác định nhu cầu — đường dẫn nguồn chính xác)
+
+| File hoãn | Nguồn chính xác | Dung lượng | Khi nào cần chép |
+|---|---|---|---|
+| `spirv-cross-natives.aar` | `ZalithLauncher/libs/spirv-cross-natives.aar` | 30,4 MB (bên trong `jni/arm64-v8a/libspirv-cross-c-shared.so` một mình 38,6 MB) | Khi LWJGL SPVC thực sự được nạp (một số mod/đường Vulkan). `Launcher` luôn đặt `-Dorg.lwjgl.spvc.libname=spirv-cross-c-shared` nhưng vanilla OpenGL không khởi tạo SPVC — cần kiểm chứng trên máy thật; nếu thiếu mà game vẫn chạy thì không cần chép file lớn nhất này |
+| `SimpleFPEWrapper-release.aar` | `ZalithLauncher/libs/SimpleFPEWrapper-release.aar` | 8,2 MB (`libSimpleFPEWrapper.so` arm64 5,6 MB) | Chỉ khi bật lớp SFPEW (switch mặc định **bật** trong cấu hình MobileGlues; `GameLauncher` có dò mod FPE và `checkAndUsedJSPH`). Bản arm64 native không tự cần giả lập float — tắt switch này ở MVP là được; mã Kotlin `game/renderer/SimpleFPEWrapper.kt` **đã chép** nhưng sẽ trỏ tới thư viện chưa có |
+| Toàn bộ `assets/runtimes/jre-25/` | `ZalithLauncher/src/main/assets/runtimes/jre-25/{universal.tar.xz 31,4 MB, bin-arm64.tar.xz 5,2 MB, version}` (cả thư mục 46,8 MB đủ 4 ABI) | 36,6 MB nếu lọc arm64 | Chỉ khi hỗ trợ các bản Minecraft dùng Java 25 (dòng 26.x). `suggestedJavaRuntime()` của Ellen hiện không có nhánh 25; enum `Jre.JRE_25` trong mã đã chép sẽ báo thiếu asset nếu được chọn — giữ mặc định không chọn cho đến khi chép |
+| Module `Terracotta` (arm64) | `Terracotta/src/main/jniLibs/arm64-v8a/libterracotta.so` + mã nguồn module | 7,4 MB (+ mã) | Chỉ khi làm multiplayer LAN qua VPN |
+
+---
+
+## 6. (e) Rủi ro và điểm chưa chắc chắn
+
+Các điểm sau **chưa được kiểm chứng bằng build/chạy thật** trong đợt này (đợt này chỉ chép file + đọc mã):
+
+- **R1 — `manifest.json` sinh lúc build:** `UnpackComponentsTask`/`AbstractUnpackTask` kiểm tra trạng thái component
+  bằng SHA-1 trong `manifest.json`, nhưng các file này **không có trong assets nguồn** (đã xác minh: không tồn tại
+  `assets/**/manifest.json` trong zip) — chúng do task `writeComponentAssetManifests` trong
+  `ZalithLauncher/build.gradle.kts` sinh sau bước gộp assets. Không port task này thì bước kiểm tra/giải nén sẽ hỏng.
+- **R2 — Điều kiện rẽ nhánh SDL vs GLFW chưa đọc kỹ:** `VMActivity`/`SdlBridge` có hai đường surface (TextureView+
+  CallbackBridge cho GLFW; `SDLActivity`/`SDLSurface` cho SDL). Thân hàm `SdlBridge.prepareSurface` và điều kiện
+  `sdlEnabled` chưa được đọc hết; chỉ khẳng định được các điểm gọi. MVP nên khóa ở đường GLFW/LWJGL 3.3.3
+  (MC ≤1.21.x) và đọc kỹ `SdlBridge.kt` + `VMActivity.kt` (bản gốc trong zip) trước khi bật đường 3.4.1.
+- **R3 — Ba bản `CallbackBridge`:** bản phía app (`org/lwjgl/glfw/CallbackBridge.java` 563 dòng, đã chép),
+  bản stub trong `LWJGL/3.3.3/src` (52 dòng) và `LWJGL/3.4.1/src` (67 dòng) cùng tên class ở hai classloader
+  (app dex vs game JVM). Chữ ký `native` giữa các bản và `libpojavexec` chưa được đối chiếu bằng `nm`/đọc C —
+  nguy cơ `UnsatisfiedLinkError`/`NoSuchMethodError` khi chuyển bản LWJGL, cần kiểm tra ở lượt nối dây.
+- **R4 — Build native chưa thử:** chưa chạy NDK build trong môi trường này. Các điểm dễ vấp: prefab `bytehook`
+  (cần cấu hình `prefab`) phát sinh `libbytehook.so` (Zalith có `pickFirsts`); `Android.mk` có lệnh
+  `$(shell rm …/jniLibs/*/libawt_headless.so)` tự sửa cây nguồn lúc build; phải ghim `APP_ABI=arm64-v8a`
+  nếu không sẽ build cả 4 ABI; `flite`/`vulkan_check`/`linkerhook` có thể không cần ở MVP nhưng Android.mk vẫn build tất cả.
+- **R5 — Tham chiếu treo sau khi loại UI:** một số file đã chép vẫn import các gói đã loại trừ (kiểm đếm tự động:
+  `setting.*` ~30 thành viên ở Phụ lục B, `ui.androidText`/`ui.theme.showThemed`, `viewmodel.ErrorViewModel`,
+  `terracotta.Terracotta` trong GameHandler, `game.control.ControlManager`). File có mức độ ảnh hưởng cao nhất là
+  `game/launch/GameLaunchFlow.kt` và `game/launch/handler/GameHandler.kt` — hoặc shim các đối tượng đó lại,
+  hoặc viết lại flow mỏng hơn trong adapter của Ellen. 40 file đã chép tham chiếu `R.*` (tài nguyên) — Ellen cần
+  bổ sung các string/drawable tối thiểu hoặc thay hằng số.
+- **R6 — Mô hình `Version`/thư mục instance chưa đọc kỹ:** cách `Version.getVersionPath()/getClientJar()/getGameDir()/getGameHome()`
+  quy định vị trí file trên đĩa chưa được đọc trong `Version.kt` (file lớn) đợt này. Đây là điểm chạm quan trọng nhất
+  với cây thư mục hiện có của Ellen (`filesDir/versions/<id>/…` toàn cục) và với `GamePathManager` (đang dùng
+  `StateFlow` đường dẫn hiện tại + DAO). Phải đối chiếu trước khi viết adapter, tránh phá dữ liệu người dùng đã tải.
+- **R7 — Downloader chưa đọc thân:** `MinecraftDownloader`/`BaseMinecraftDownloader`/`GameLibDownloader` và bộ lọc
+  thư viện (`filterLibrary`, `getLibraryReplacement`, `GameJsonMerger`) mới được xác minh ở mức tên file + các điểm gọi
+  từ `LaunchArgs` (đã đọc: bỏ thư viện `isNative`, sửa thư mục tạm của netty/JNA về cache, chuyển hướng `java.library.path`).
+  Chưa xác minh: chúng tải assets tới đâu, xử lý `inheritsFrom` của loader (Fabric/Forge) ra sao, có tải natives desktop
+  thừa không. Đừng giả định "chép là dùng được ngay" cho loader — MVP vanilla trước.
+- **R8 — Tài khoản/args offline:** `LaunchArgs.getMinecraftClientArgs()` đặt `user_type=msa` cố định trong bản đồ
+  thay thế (đã đọc) kể cả khi tài khoản là local (có nhánh đổi `accountType` thành LOCAL ở `GameLauncher`).
+  Giá trị token rỗng/offline và UUID dạng nào sẽ được game chấp nhận phải kiểm chứng khi nối — Ellen hiện lưu
+  `offlineName` thuần, chưa có UUID/token trong hồ sơ. Chuỗi Microsoft đầy đủ (device-code → Xbox → XSTS) có sẵn
+  trong `game/account/microsoft/**` đã chép, nhưng tầng lưu tài khoản của nó dựa vào Room + `MiscSettings`
+  (chưa chép `setting/**`) nên cũng nằm trong bài toán shim ở R5.
+- **R9 — Renderer chi tiết còn thiếu:** thân `setRendererEnv()`, `getGameRendererLibrary()` và toàn bộ
+  `ConfigurableRenderer`/`prepareRendererLaunchConfig()` (MobileGlues) chưa đọc hết — bảng 4.5 chỉ dựa trên phần
+  khai báo trong từng file renderer (đã đọc trọn). Nhãn "Phần mềm (CPU)" không có backend tương ứng rõ ràng trong
+  7 renderer — chưa kiểm chứng đường OSMesa phần mềm có dùng được như CPU fallback không.
+- **R10 — Mô hình tiến trình:** VMActivity + GameService chạy ở tiến trình `:game` riêng; `LaunchConfig` là
+  `@Parcelize` chứa `Version` + `Account` — tính Parcelable của hai lớp này khi chuyển qua Intent ở tiến trình
+  Ellen chưa được xác minh (chưa đọc phần khai báo). Nếu không parcelable được thì phải truyền qua cơ chế khác
+  (file cấu hình tạm / singleton trong cùng tiến trình) và đánh đổi mô hình khởi động lại khi thoát.
+- **R11 — Lọc ABI trong AAR/assets:** AAR đã chép chứa cả 4 ABI. `abiFilters` chỉ lọc `jni/` trong AAR;
+  natives của LWJGL nằm ở `assets/` **bên trong** AAR nên phụ thuộc bước dọn dẹp non-target-arch trong task
+  `merge<Variant>Assets` của Zalith (đã đọc trong build.gradle.kts tham chiếu). Không port bước đó, APK sẽ phình
+  thêm ~33 MB natives thừa và `manifest.json` (R1) phải sinh **sau** khi dọn — đúng thứ tự Zalith (dọn trước, ghi manifest sau).
+- **R12 — Dung lượng & repo:** `zalith-engine/` hiện tại 235,9 MB nhị phân trong git (JRE nén 58,0 MB + jniLibs 77,9 MB +
+  AAR 71,7 MB + merged-jar 21,7 MB…). Cần quyết định chính sách (Git LFS? tách khỏi lịch sử git bằng thư mục ngoài
+  repo?) cùng người chịu trách nhiệm dự án — quyết định này nằm ngoài đợt chép này. APK đầu ra cũng sẽ lớn tương ứng
+  nếu đóng mọi thứ vào assets; phương án tải JRE lúc chạy (kiểu Runtime Manager) là việc tối ưu sau MVP.
+- **R13 — Giấy phép từng binary:** mục 3.3 dựa trên bảng README của zip; chưa kiểm tra chuỗi license nhúng trong từng
+  `.so` (đặc biệt OpenAL-Soft và ANGLE đóng gói lại), chưa xác minh các thư viện AAR có kèm NOTICE riêng không.
+  Cần rà lại tại thời điểm phát hành (checklist 3.4).
+
+---
+
+## Phụ lục A — Cây `zalith-engine/` đã chép (số liệu đo sau khi chép)
+
+```
+zalith-engine/
+  LICENSE-ZALITH                      1 file — nguyên văn LICENSE (GPL-3.0) của Zalith
+  InputMap/                          11 files   0,1 MB — module bảng mã phím (giữ nguyên)
+  LWJGL/                             64 files   1,7 MB — patches + src 3.3.3/3.4.1 + build files (+ compileOnly jar)
+  ZalithLauncher/
+    build.gradle.kts, proguard-rules.pro        — THAM CHIẾU build của Zalith (không include nguyên trạng)
+    libs/                            9 files  71,7 MB — 7 AAR renderer/natives + opennbt (sources kèm)
+    src/main/
+      java/                        373 files   1,9 MB — tập hợp engine thuần liệt kê ở mục 2.9
+      jni/                          85 files   1,3 MB — mã C nhân native + Android.mk/Application.mk
+      jniLibs/arm64-v8a/            12 files  77,9 MB — renderer .so arm64
+      assets/                       56 files  81,3 MB — app_runtime 21,7 + runtimes 58,0 (gồm JNA) + components 1,6 + options.txt
+  TỔNG:                            613 files 235,9 MB
+```
+
+## Phụ lục B — Các thành viên `setting` mà mã đã chép tham chiếu (để viết shim thay `setting/**`)
+
+Đếm tự động toàn bộ mã đã chép: `GameSettings.autoPickJavaRuntime, disableNativeLibPlugins, javaRuntime, jvmArgs,
+ramAllocation, skipGameIntegrityCheck, versionCustomInfo, versionIsolation`;
+`RendererSettings.customResolutionHeight/Width, dumpShaders, graphicsApi, renderer, resolutionRatio,
+resolutionRule, sfpewPluginLayer, sfpewRelaxedContext, vsyncInZink, vulkanDriver, zinkPreferSystemDriver`;
+`ControlSettings.controlLayout, gamepadControl, gamepadInputMode, sdlAutoShowIme`;
+`GameUiSettings.showMenuBall`; `LauncherSettings.gameDownloadSource, launcherAnimateSpeedLevel,
+launcherLogRetentionDays, launcherSwapAnimEnabled`; `MiscSettings.currentAccount, currentGamePathId`.
+Các shim này cần trả về kiểu `.flow`/`StateFlow` và `.getValue()`/`.save()` như bản gốc (đối chiếu
+`setting/GameSettings.kt` trong zip khi viết).
+
+## Phụ lục C — Tham chiếu treo còn lại (phải shim/loại bỏ khi nối dây)
+
+- Sinh sẵn bởi build: `R` (40 file), `BuildConfig` (5 file; Ellen có sẵn), `BuildKeys` (13 file — xem mục 4.1).
+- Thuộc lớp đã loại trừ: `com.movtery.zalithlauncher.setting.*` (Phụ lục B), `ui.androidText`, `ui.AndroidStringText`,
+  `ui.theme.showThemed`, `viewmodel.ErrorViewModel`, `terracotta.*` (trong GameHandler/VMActivity gốc),
+  `game.control.*` (ControlManager/ControlData), `library.*`, `crashlogs.*` (nếu điểm gọi nào chạm tới).
+- Phụ thuộc Maven ngoài cần thêm hoặc cắt file (mục 4.1): Ktor/OkHttp (auth/downloader), Room (database),
+  kotlinx-serialization + parcelize, Material dialog, Process Phoenix, touchcontroller proxy-client, ByteHook.
+
+---
+
+*Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
+đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
+đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*
