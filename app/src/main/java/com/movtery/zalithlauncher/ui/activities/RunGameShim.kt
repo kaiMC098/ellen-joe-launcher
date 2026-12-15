@@ -19,22 +19,26 @@
 package com.movtery.zalithlauncher.ui.activities
 
 import android.content.Context
+import com.ellenjoe.launcher.ui.GameActivity
 import com.movtery.zalithlauncher.game.account.Account
+import com.movtery.zalithlauncher.game.launch.LaunchConfig
 import com.movtery.zalithlauncher.game.version.installed.Version
 import java.io.File
 
 /**
- * Ellen Phase 1 shim: in the original app these started VMActivity.
- * Ellen's GameActivity does not exist yet (Phase 2), so launching is a
- * deliberate no-op for now — GameLaunchFlow/JvmLauncher compile and their
- * download/preparation steps still run.
+ * Ellen Phase 1 shim, wired in Phase 2: in the original app these started
+ * VMActivity; here they start Ellen's GameActivity (process `:game`) with
+ * the same extras contract (BUNDLE_RUN_GAME / INTENT_GAME_CONFIG).
+ * GameLaunchFlow calls [runGame] after its download/verify phases.
  */
 fun runGame(
     context: Context,
     version: Version,
     account: Account,
 ) {
-    // Phase 2: start Ellen GameActivity with LaunchConfig(version, account).
+    context.startActivity(
+        GameActivity.createIntent(context, LaunchConfig(version, account))
+    )
 }
 
 fun runJar(
@@ -43,5 +47,6 @@ fun runJar(
     jreName: String? = null,
     customArgs: String? = null
 ) {
-    // Phase 2: start Ellen GameActivity in JVM mode.
+    // JVM-jar mode is not part of the Ellen MVP; GameActivity currently
+    // only implements the Minecraft GAME handler. Deliberate no-op.
 }

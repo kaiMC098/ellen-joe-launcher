@@ -737,6 +737,170 @@ Sửa 1 chỗ trong bản chép: bỏ `AllModReader.readAllForRemote()` (chỉ p
 
 ---
 
+## Phase 2 wiring (đã làm) — nối lõi để vào được game (MVP vanilla 1.21.x offline)
+
+Ngày làm: 15/12/2026 · Mục tiêu đợt này: app mở được Minecraft Java vanilla 1.21.x offline
+trên arm64 (Java 21 + gl4es/NG + tài khoản offline). **Không** commit/push.
+`zalith-engine/` giữ nguyên không sửa/xoá; **không** chép khoá ký `.jks`.
+
+### 1. Native build
+
+- Toàn bộ cây C `zalith-engine/ZalithLauncher/src/main/jni/` (85 file, 1,6 MB, gồm
+  `Android.mk`/`Application.mk`) chép nguyên văn vào `app/src/main/jni/`
+  (đã kiểm chứng `diff -rq` hai cây giống hệt).
+- `app/build.gradle.kts`: thêm `ndkVersion = "25.2.9519653"` và
+  `externalNativeBuild.ndkBuild { path = file("src/main/jni/Android.mk") }`
+  (prefab bytehook đã có từ Phase 1). CI đã cài đúng NDK này
+  (`.github/workflows/build-apk.yml`), không cần sửa workflow.
+
+### 2. Thư viện + assets cho APK
+
+- `jniLibs/arm64-v8a/` 12 file `.so` chép vào `app/src/main/jniLibs/arm64-v8a/`.
+  Không trùng tên với Rust `libejcore.so` (file đó hiện chưa có ở cây làm việc —
+  CI sinh và chép vào đúng thư mục này trước khi build; lần chạy local không xoá nó).
+- Assets `app_runtime/` + `runtimes/` (JRE 8/17/21 lọc sẵn arm64 + JNA 7 bản) +
+  `components/` + `game/options.txt` chép vào `app/src/main/assets/`
+  (82 MB; đã kiểm chứng `diff -rq` giống hệt cây nguồn).
+- 7 file AAR trong `app/libs/`; `fileTree` trong `app/build.gradle.kts` nay gồm
+  cả `*.aar` (giữ nguyên `*.jar` OpenNBT).
+  **Sửa 1 chỗ trong bản sao AAR ở `app/libs/`:** hai AAR natives LWJGL 3.3.3 và
+  3.4.1 cùng khai báo namespace `org.angelauramc.lwjgl3x` (chỉ có `package=` +
+  `uses-sdk`, classes.jar/R.txt rỗng) khiến AGP 9 lỗi manifest-merger
+  "namespace used in multiple modules". Đã đổi namespace trong
+  `AndroidManifest.xml` của bản sao `lwjgl-3.4.1-natives-release.aar` thành
+  `org.angelauramc.lwjgl3x341` (giữ nguyên toàn bộ assets/jni). Bản trong
+  `zalith-engine/` không đổi. Cách tái tạo: giải nén AAR, sửa `package=`,
+  đóng gói lại (xem báo cáo đợt Phase 2).
+
+### 3. Manifest SHA-1 cho component
+
+- Port `writeAssetManifest`/`writeComponentAssetManifests` từ
+  `zalith-engine/ZalithLauncher/build.gradle.kts` vào `app/build.gradle.kts`
+  (kèm hàm `File.sha1Hex` + attribution GPL). Một `MergeSourceSetFolders.doLast`
+  đăng ký qua `androidComponents.onVariants` + `afterEvaluate` sẽ: dọn thư mục
+  natives khác arm64-v8a trong `app_runtime/lwjgl/*/natives/` và
+  `runtimes/jna/*/natives/`, rồi sinh `manifest.json` cho
+  `components/{auth_libs,caciocavallo,caciocavallo17,launcher}`, `runtimes/jna`
+  và từng `app_runtime/lwjgl/<ver>/`. Định dạng khớp đúng
+  `parseAssetManifest` trong `components/AssetManifest.kt` đã chép:
+  `{formatVersion:1, component:<đường dẫn assets>, algorithm:"SHA-1",
+  files:[{path,size,sha1}]}` (bỏ file `version`/`manifest.json`).
+- Kiểm chứng: chạy `:app:mergeDebugAssets` xanh; 7 file manifest được sinh trong
+  thư mục merged-assets (`app_runtime/lwjgl/3.3.3` 20 file, `3.4.1` 22 file,
+  auth_libs 2, caciocavallo 3, caciocavallo17 3, launcher 4, jna 7).
+  Manifest **không** nằm trong `src/main/assets` — tái tạo bằng cách chạy lại
+  bất kỳ build nào thực thi mergeAssets (vd `./gradlew :app:mergeDebugAssets`).
+- Lưu ý hành vi: `Launcher.verifyLwjglNatives` tự giải nén LWJGL bằng chính
+  manifest này khi khởi chạy; các component còn lại
+  (`auth_libs`/`caciocavallo*`/`launcher`) được `GameActivity` giải nén sẵn
+  trước khi launch (xem mục 4), cùng JRE cần thiết — nếu không, `-javaagent:MioLibPatcher`
+  trỏ tới file chưa tồn tại sẽ làm JVM không khởi động được.
+
+### 4. GameActivity (viết mới cho Ellen)
+
+`app/src/main/java/com/ellenjoe/launcher/ui/GameActivity.kt` (không chép VMActivity):
+`TextureView` toàn màn hình chờ surface + text trạng thái/OSD nhỏ; khi cả
+chuẩn bị xong lẫn surface sẵn sàng thì dựng `GameLauncher` theo mẫu mục 4.6:
+`ZLBridge.setupBridgeWindow(surface)` → `EllenGameHandler` (bản tối giản của
+`AbstractHandler`/`GameHandler`, ghi `MCOptions` như upstream) →
+`GameLauncher.launch(renderSize)`. Trước đó, trong tiến trình `:game`:
+đặt `GlobalContext`, `PathManager.refreshPaths` + `Logger.initialize` +
+`TLSSecurity.install` (thay `ZLApplication.onCreate`), giải nén components +
+JRE đúng loại (theo `VersionConfig.javaRuntime`, không thì theo
+`suggestedJavaRuntime`), rồi tải/kiểm tra libraries+assets bằng
+`MinecraftDownloader` chế độ `VERIFY_AND_REPAIR` qua `TaskFlowExecutor`
+(gameHome = filesDir). Renderer: `Renderers.init()` + `initRendererConfig()`
+như VMActivity; `LoggerBridge.start(logFile)` trên main thread;
+`CallbackBridge.setGraphicOutputListener` để ẩn màn hình chờ.
+Đường SDL: gọi `SdlBridge.prepareSurface(...)` trong `runCatching` như gốc
+(không để lỗi SDL chặn đường GLFW của MVP).
+
+Input tối thiểu tự vẽ (không dùng `ControlManager`/Camera của Zalith):
+lớp chạm toàn màn hình (chạm = click trái tại toạ độ game, kéo = nhìn quanh,
+giữ lâu = giữ chuột trái), joystick ảo → WASD, các nút giữ Đập/Đặt/Nhảy +
+nút bấm Túi đồ/Chat; ô chat Compose (IME hệ thống) gửi ký tự qua
+`LWJGLCharSender`; phím cứng/gamepad qua `dispatchKeyEvent` +
+`EfficientAndroidLWJGLKeycode` (InputMap) và trục tay cầm qua
+`dispatchGenericMotionEvent`. BACK = ESC. Thoát game mã 0 →
+`ProcessPhoenix.triggerRebirth` khởi động lại app rồi `finish()`;
+mã khác 0 → dialog báo mã lỗi + đường dẫn log, nút khởi động lại app.
+
+Manifest: khai báo `.ui.GameActivity` với `process=":game"`,
+`launchMode="standard"`, `sensorLandscape`, configChanges đầy đủ như mục 4.2;
+thêm `allowNativeHeapPointerTagging="false"` và `uses-feature glEsVersion
+0x00020000`. `GameService` đã khai báo từ Phase 1 nên không thêm service nào nữa.
+
+### 5. Adapter ZalithGameEngine
+
+- Mở rộng `LaunchRequest` (`data/engine/GameEngine.kt`): thêm `offlineName`,
+  `offlineUuid` (mặc định rỗng); thêm `LaunchResult.Started`; bỏ `AmethystGameEngine`.
+- `data/engine/ZalithMappings.kt` — hàm map **thuần** (test JVM được):
+  nhãn "Java 21/17/16/8…" → `Internal-21/17/8` (16→17); nhãn renderer →
+  UUID Zalith (OpenGL ES→GL4ES, Vulkan (Zink)→KopperZink, VirGL→VirGL,
+  ANGLE→MobileGlues, Vulkan Native→Freedreno, Phần mềm (CPU)→VirGL dự phòng,
+  lạ→GL4ES); RAM GB→MB (sàn 256); lọc tên tài khoản `[A-Za-z0-9_]` tối đa 16;
+  UUID offline chuẩn `OfflinePlayer:<tên>`.
+- `data/engine/ZalithGameEngine.kt` (thay stub): dựng `LaunchPlan` → khởi tạo nền
+  tối thiểu ở tiến trình chính → `VersionsManager.loadVersion(filesDir, version)`
+  (dùng lại cây `versions/<id>/<id>.jar|json` của Ellen) → ghi đè
+  `VersionConfig` (runtime/renderer UUID/RAM/serverIp, tắt isolation để
+  thư mục game là `filesDir`) → `Account` LOCAL (token "0") → mở
+  `GameActivity` bằng Intent từ applicationContext. Thiếu jar/json thì trả
+  `LaunchResult.Failed` kèm lý do để UI báo người dùng thay vì mở màn hình trống.
+- `AppController.gameEngine = ZalithGameEngine(context)`.
+- `HomeScreen`: nhánh CHƠI NGAY khi **đã tải bản game** nay gọi `launch()` thật
+  (thành công thì chỉ ghi log vì GameActivity đã mở); khi **chưa tải** giữ nguyên
+  dialog hướng dẫn tải. Nội dung nhánh "đã tải" trong dialog cũ được đổi cho khỏi
+  sai sự thật (nay engine đã nối).
+- `RunGameShim.runGame` (được `GameLaunchFlow` gọi) nay mở GameActivity thật
+  với đúng hợp đồng extras của upstream; `runJar` giữ no-op có ghi chú
+  (ngoài phạm vi MVP).
+- `GameEngineTest` viết lại theo hàm map thuần + `buildPlan`.
+
+### 6. Kết quả kiểm chứng (máy làm việc này, ARM/Termux)
+
+- `./gradlew :app:compileDebugKotlin` — **BUILD SUCCESSFUL**.
+- `./gradlew :app:mergeDebugAssets` — **BUILD SUCCESSFUL**, 7 manifest sinh đúng
+  (chi tiết mục 3); natives không-arm64 bị dọn khỏi merged assets như thiết kế.
+- `./gradlew :app:testDebugUnitTest` (GameEngineTest + ModelsTest +
+  NativeCoreFallbackTest; bỏ Robolectric smoke theo yêu cầu vì máy ARM không
+  chạy được) — **BUILD SUCCESSFUL**.
+- `./gradlew :app:lintDebug` — **BUILD SUCCESSFUL** (90 warning cũ/tồn đọng,
+  0 error; 9 lỗi RestrictedApi ở `dispatchKeyEvent` được xử lý bằng
+  `@SuppressLint("RestrictedApi")` như VMActivity gốc).
+- `./gradlew :app:assembleDebug` — **chưa qua ở máy này, chỉ vì môi trường**:
+  Gradle tìm đúng NDK `25.2.9519653`, đúng `app/src/main/jni/Android.mk`,
+  `APP_ABI=arm64-v8a`, thư mục prefab bytehook sinh đúng; lỗi duy nhất là
+  `ndk-build[3]: .../build/ndk-build: No such file or directory` do script
+  `build/ndk-build` của NDK 25 là `#!/bin/bash` mà máy không có `/bin/bash`.
+  Chạy tay bằng bash của Termux đi tiếp được một bước nữa rồi dừng ở
+  `ERROR: Unknown host CPU architecture: aarch64` (script NDK 25 không nhận
+  host ARM). Đây là giới hạn máy kiểm chứng local, không phải lỗi cấu hình;
+  **CI Ubuntu (x86_64, có /bin/bash) là nơi kiểm chứng `assembleDebug` thật**.
+  APK Phase 1 (~26 MB) không thay đổi ở đợt này.
+
+### Còn thiếu để thật sự vào được game (ngoài phạm vi đã nối)
+
+1. **Chạy thử trên máy thật/CI** là bước duy nhất còn thiếu để khẳng định
+   toàn trình: NDK build C, dlopen JRE/renderer, cửa sổ GL, chạm phím đầu tiên.
+   Các điểm rủi ro đã biết từ trước vẫn nguyên: 3 bản CallbackBridge (R3),
+   tài khoản offline/token (R8), đường SDL 3.4.1 (R2) — MVP khoá ở GLFW+3.3.3.
+2. Chuẩn bị instance hiện dựa vào `MinecraftDownloader.VERIFY_AND_REPAIR`
+   trong GameActivity (cần mạng lần đầu để tải libraries/assets ~vài trăm MB);
+   chưa nối `GameLaunchFlow` đầy đủ (kiểm tra mod/renderer, vá lwjgl3ify,
+   thông báo tiến trình chi tiết) và chưa có UI tiến trình tải trong lúc chờ.
+3. Chưa hỗ trợ: loader (Fabric/Forge qua adapter này sẽ vào trò như vanilla
+   nếu bản đã dựng sẵn manifest kế thừa — chưa kiểm chứng, R7), JRE-25,
+   đường CPU renderer thật, clipboard/touch-proxy trong game
+   (`ZLNativeInvoker` cần GlobalContext là Activity), lưu bền shim settings
+   (vẫn in-memory, nhưng Phase 2 đã truyền toàn bộ cấu hình qua
+   `VersionConfig`/`LaunchConfig` nên không phụ thuộc shim ở tiến trình game).
+4. Overlay điều khiển là bản tối giản tự vẽ, chưa ăn theo
+   `AppSettings.keyMap`/cấu hình bố cục đã lưu ngoài mức cơ bản
+   (kích thước/độ mờ joystick+nút, phía joystick, deadzone tay cầm).
+
+---
+
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
 đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
 đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*

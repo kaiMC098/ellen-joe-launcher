@@ -22,6 +22,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ellenjoe.launcher.R
+import com.ellenjoe.launcher.data.engine.LaunchRequest
+import com.ellenjoe.launcher.data.engine.LaunchResult
 import com.ellenjoe.launcher.data.PlayerProfile
 import com.ellenjoe.launcher.data.formatBytes
 import com.ellenjoe.launcher.data.formatRamGB
@@ -108,7 +110,33 @@ fun HomeScreen(
                     Spacer(Modifier.height(12.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                         Button(
-                            onClick = { showPlayDialog = true },
+                            onClick = {
+                                if (versionInstalled) {
+                                    // Đã tải bản game: vào game thật qua ZalithGameEngine.
+                                    val request = LaunchRequest(
+                                        profileName = profile?.name ?: "Hồ sơ Ellen",
+                                        version = settings.selectedVersion,
+                                        loader = profile?.loader ?: "vanilla",
+                                        javaRuntime = settings.javaRuntime,
+                                        ramGB = settings.ramGB,
+                                        renderer = settings.renderer,
+                                        serverAddress = null,
+                                        offlineName = settings.offlineName
+                                    )
+                                    when (val result = controller.gameEngine.launch(request)) {
+                                        is LaunchResult.Failed -> {
+                                            controller.toast(result.reason)
+                                            controller.log("Không khởi chạy được game: ${result.reason}")
+                                        }
+                                        LaunchResult.EngineNotReady -> showPlayDialog = true
+                                        LaunchResult.Started -> controller.log(
+                                            "Đang mở game ${settings.selectedVersion} (lõi Zalith)…"
+                                        )
+                                    }
+                                } else {
+                                    showPlayDialog = true
+                                }
+                            },
                             colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                             modifier = Modifier.height(52.dp)
                         ) { Text("▶  CHƠI NGAY", fontWeight = FontWeight.Bold, fontSize = 16.sp) }
@@ -240,7 +268,7 @@ fun HomeScreen(
                 Text(
                     if (installed) {
                         "File game nằm ở ${jar.absolutePath} (${formatBytes(jar.length())}).\n\n" +
-                            "Phần lõi chạy game (Java Runtime nhúng + LWJGL/OpenGL bridge) là giai đoạn 2 của dự án và chưa tích hợp trong bản này nên chưa vào được trận. Mọi phần tải file, hồ sơ, cài đặt, điều khiển đã làm thật và sẵn sàng cho engine."
+                            "Lõi Zalith đã được nối: bấm CHƠI NGAY để vào game (lần đầu cần tải thêm thư viện/assets và giải nén Java trong lúc mở game)."
                     } else {
                         "Bấm “Tải ngay” để tải file Minecraft ${settings.selectedVersion} chính thức từ Mojang về app (có kiểm tra SHA-1 bằng Rust). Tải xong, nút Chơi sẽ chuyển sang trạng thái sẵn sàng cho engine giai đoạn 2."
                     }

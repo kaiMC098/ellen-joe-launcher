@@ -11,7 +11,7 @@ tông đen–hồng neon. App viết bằng **Kotlin + Jetpack Compose** (Androi
 > được tích hợp từ Zalith Launcher 2 (MovTery Team, GPL-3.0 + điều khoản §7). Đây là
 > **bản sửa không chính thức** — xem `NOTICE.md` và `docs/ZALITH_INTEGRATION.md`.
 
-## Trạng thái bản 0.3.3 — giao diện “Ellen Cockpit”
+## Trạng thái bản 0.4.0 — giao diện “Ellen Cockpit” + lõi Zalith
 
 Thiết kế lại sau khi đối chiếu các launcher đang dùng nhiều nhất (PojavLauncher/Amethyst,
 Zalith Launcher 2, Fold Craft Launcher, HMCL, Prism, Modrinth App):

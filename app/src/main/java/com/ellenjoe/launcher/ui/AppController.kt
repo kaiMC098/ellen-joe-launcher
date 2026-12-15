@@ -52,9 +52,9 @@ data class DeviceSnapshot(
  */
 class AppController(private val context: Context) {
 
-    /** Lõi game sẽ nối ở giai đoạn 2 qua interface này (xem docs/ENGINE_RESEARCH.md). */
+    /** Lõi game Zalith (GPL-3.0) nối qua interface này (xem docs/ZALITH_INTEGRATION.md mục 4.3). */
     val gameEngine: com.ellenjoe.launcher.data.engine.GameEngine =
-        com.ellenjoe.launcher.data.engine.AmethystGameEngine()
+        com.ellenjoe.launcher.data.engine.ZalithGameEngine(context)
 
     private val store = SettingsStore(context)
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -83,7 +83,7 @@ class AppController(private val context: Context) {
         loadServers()
         loadProfiles()
         readLogTail()
-        log("Ellen Joe Launcher 0.3.3 khởi động • Android ${Build.VERSION.RELEASE}")
+        log("Ellen Joe Launcher 0.4.0 khởi động • Android ${Build.VERSION.RELEASE}")
         log("Renderer đã chọn: ${settings.renderer} • RAM ${settings.ramGB}GB • Phiên bản ${settings.selectedVersion}")
     }
 
