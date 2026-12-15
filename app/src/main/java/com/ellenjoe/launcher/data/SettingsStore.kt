@@ -17,6 +17,7 @@ data class AppSettings(
     var wallpaperPreset: String = "ellen",
     var wallpaperDim: Int = 18,
     var hasCustomWallpaper: Boolean = false,
+    var customWallpaperStamp: Long = 0L,
     var accent: String = "Hồng Ellen",
 
     var ctlSize: Int = 58,
@@ -86,6 +87,7 @@ class SettingsStore(context: Context) {
                 wallpaperPreset = o.optString("wallpaperPreset", d.wallpaperPreset),
                 wallpaperDim = o.optInt("wallpaperDim", d.wallpaperDim),
                 hasCustomWallpaper = o.optBoolean("hasCustomWallpaper", d.hasCustomWallpaper),
+                customWallpaperStamp = o.optLong("customWallpaperStamp", d.customWallpaperStamp),
                 accent = o.optString("accent", d.accent),
                 ctlSize = o.optInt("ctlSize", d.ctlSize),
                 ctlOpacity = o.optInt("ctlOpacity", d.ctlOpacity),
@@ -136,6 +138,7 @@ class SettingsStore(context: Context) {
                 .put("wallpaperPreset", s.wallpaperPreset)
                 .put("wallpaperDim", s.wallpaperDim)
                 .put("hasCustomWallpaper", s.hasCustomWallpaper)
+                .put("customWallpaperStamp", s.customWallpaperStamp)
                 .put("accent", s.accent)
                 .put("ctlSize", s.ctlSize)
                 .put("ctlOpacity", s.ctlOpacity)

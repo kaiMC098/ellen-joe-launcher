@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -28,8 +29,14 @@ fun GeneralSettings(controller: AppController) {
     val context = LocalContext.current
 
     SettingsCard("Chung & Hệ thống") {
-        // --- Chẩn đoán máy (số liệu thật từ Android) ---
-        val snap = controller.deviceSnapshot()
+        // --- Chẩn đoán máy (số liệu thật từ Android, đọc ở luồng nền) ---
+        val snap by androidx.compose.runtime.produceState(
+            initialValue = com.ellenjoe.launcher.ui.DeviceSnapshot("", "", "", "", "", "", 0.0)
+        ) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                controller.deviceSnapshot()
+            }
+        }
         Text("Máy & Chẩn đoán", fontWeight = FontWeight.Bold, fontSize = 14.sp)
         Spacer(Modifier.height(6.dp))
         DiagRow("Thiết bị", snap.model)
@@ -110,7 +117,7 @@ fun GeneralSettings(controller: AppController) {
         HorizontalDivider()
         Spacer(Modifier.height(10.dp))
         Text("Về Ellen Joe Launcher", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        Text("Phiên bản 0.3.1 • Package com.ellenjoe.launcher", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Phiên bản 0.3.2 • Package com.ellenjoe.launcher", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Thư mục dữ liệu: ${context.filesDir.absolutePath}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             "Bản này là app thật chạy được với giao diện ngang, tải nội dung/phiên bản thật từ Modrinth và Mojang, lưu cài đặt thật. Phần lõi vào game (Java Runtime nhúng + LWJGL/OpenGL) và đăng nhập Xbox Live đầy đủ thuộc giai đoạn 2 — giao diện đã chừa sẵn vị trí nối vào, xem README trong mã nguồn dự án.",

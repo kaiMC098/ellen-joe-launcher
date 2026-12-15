@@ -82,8 +82,8 @@ fun KeyboardSettings(controller: AppController) {
         Spacer(Modifier.height(10.dp))
         PinkButton("Quét lại thiết bị", onClick = {
             scanTick++
-            controller.log("Quét bàn phím: thấy ${devices.size} thiết bị")
-            controller.toast("Đã quét: ${devices.size} bàn phím")
+            controller.log("Đã bấm quét bàn phím (đếm lại ở lần vẽ tiếp theo)")
+            controller.toast("Đã quét bàn phím")
         })
 
         Spacer(Modifier.height(16.dp))

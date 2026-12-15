@@ -64,8 +64,8 @@ fun GamepadSettings(controller: AppController) {
         Spacer(Modifier.height(10.dp))
         PinkButton("Quét lại thiết bị", onClick = {
             scanTick++
-            controller.log("Quét tay cầm: thấy ${devices.size} thiết bị")
-            controller.toast("Đã quét: ${devices.size} tay cầm")
+            controller.log("Đã bấm quét tay cầm (đếm lại ở lần vẽ tiếp theo)")
+            controller.toast("Đã quét tay cầm")
         })
 
         Spacer(Modifier.height(16.dp))

@@ -78,7 +78,7 @@ fun EllenApp(controller: AppController) {
     ) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
         WallpaperBackground(controller)
-        val compact = maxWidth < 640.dp
+        val compact = maxWidth < 900.dp
 
         if (compact) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -128,6 +128,8 @@ private fun ScreenContent(
     settingsSection: SettingsSection,
     navigate: (AppScreen, SettingsSection?) -> Unit
 ) {
+    // Mỗi màn hình giữ vị trí cuộn riêng, chuyển màn không bị mở giữa trang.
+    key(screen, settingsSection) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -145,6 +147,7 @@ private fun ScreenContent(
             AppScreen.SETTINGS -> SettingsScreen(controller, settingsSection)
         }
         Spacer(Modifier.height(24.dp))
+    }
     }
 }
 

@@ -17,7 +17,8 @@ fun EllenJoeTheme(accent: String = "Hồng Ellen", content: @Composable () -> Un
     val (primary, secondary) = accentColors(accent)
     val scheme = darkColorScheme(
         primary = primary,
-        onPrimary = Color.White,
+        // Accent sáng như cyan cần chữ tối mới đọc nổi trên nút chính.
+        onPrimary = if (accent == "Xanh Kim Cương") Color(0xFF06222B) else Color.White,
         secondary = secondary,
         onSecondary = Color.White,
         background = Color(0xFF171014),

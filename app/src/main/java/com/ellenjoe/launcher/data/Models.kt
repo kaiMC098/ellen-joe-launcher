@@ -70,13 +70,17 @@ fun formatBytes(bytes: Long): String {
     return String.format("%.1f %s", v, units[i]).replace(".0", "")
 }
 
-/** Java Runtime chính xác mà từng dòng phiên bản Minecraft cần (>=1.20.5 là Java 21, 1.17 là Java 16...). */
+/**
+ * Java đúng chuẩn cho từng dòng phiên bản (theo javaVersion trong version JSON của Mojang):
+ * <=1.16.5 dùng Java 8; 1.17 đến 1.20.4 dùng Java 17 (Android không có JRE 16 phổ biến,
+ * Pojav/Amethyst cũng chạy 1.17 bằng Java 17); từ 1.20.5 dùng Java 21.
+ */
 fun suggestedJavaRuntime(version: String): String = when {
     version.startsWith("1.21.5") || version.startsWith("1.21.4") || version.startsWith("1.21.3") ||
         version.startsWith("1.21.2") || version.startsWith("1.21.1") || version.startsWith("1.21") ||
         version.startsWith("1.20.5") || version.startsWith("1.20.6") -> "Java 21"
-    version.startsWith("1.17") -> "Java 16"
-    version.startsWith("1.18") || version.startsWith("1.19") || version.startsWith("1.20") -> "Java 17"
+    version.startsWith("1.17") || version.startsWith("1.18") || version.startsWith("1.19") ||
+        version.startsWith("1.20") -> "Java 17"
     else -> "Java 8"
 }
 

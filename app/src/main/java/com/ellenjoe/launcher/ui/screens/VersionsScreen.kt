@@ -36,6 +36,15 @@ fun VersionsScreen(controller: AppController) {
     val settings = controller.settings
     val downloadsSnapshot = controller.downloads.toList()
     var showCreate by remember { mutableStateOf(false) }
+    // Kiểm tra file trên luồng nền, chỉ tính lại khi số lượt tải hoàn tất thay đổi.
+    val doneCount = downloadsSnapshot.count { it.progress >= 1f }
+    val installedMap by produceState<Map<String, Boolean>>(
+        initialValue = emptyMap(), key1 = doneCount, key2 = downloadsSnapshot.size
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            VERSIONS.associate { it.id to controller.isVersionInstalled(it.id) }
+        }
+    }
 
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text("Hồ sơ chơi", fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
@@ -94,8 +103,7 @@ fun VersionsScreen(controller: AppController) {
     )
 
     VERSIONS.forEach { v ->
-        val jar = controller.versionJar(v.id)
-        val installed = jar.exists() && jar.length() > 0
+        val installed = installedMap[v.id] == true
         val active = downloadsSnapshot.firstOrNull { it.name == "Minecraft ${v.id}" && it.status == "Đang tải" }
         Card(
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -110,7 +118,7 @@ fun VersionsScreen(controller: AppController) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("Minecraft ${v.id}", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(
-                        "${v.desc} • ${suggestedRuntime(v.id)}" + if (installed) " • Đã tải ${formatBytes(jar.length())}" else " • Chưa tải",
+                        "${v.desc} • ${suggestedRuntime(v.id)}" + if (installed) " • Đã tải" else " • Chưa tải",
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (active != null) {

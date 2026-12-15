@@ -79,7 +79,7 @@ class AppController(private val context: Context) {
         loadServers()
         loadProfiles()
         readLogTail()
-        log("Ellen Joe Launcher 0.3.1 khởi động • Android ${Build.VERSION.RELEASE}")
+        log("Ellen Joe Launcher 0.3.2 khởi động • Android ${Build.VERSION.RELEASE}")
         log("Renderer đã chọn: ${settings.renderer} • RAM ${settings.ramGB}GB • Phiên bản ${settings.selectedVersion}")
     }
 
@@ -589,7 +589,11 @@ class AppController(private val context: Context) {
             context.contentResolver.openInputStream(uri)?.use { input ->
                 dest.outputStream().use { output -> input.copyTo(output) }
             } ?: return false
-            updateSettings { hasCustomWallpaper = true; wallpaperPreset = "custom" }
+            updateSettings {
+                hasCustomWallpaper = true
+                wallpaperPreset = "custom"
+                customWallpaperStamp = System.currentTimeMillis()
+            }
             log("Đã đặt ảnh tuỳ chọn làm hình nền")
             true
         } catch (_: Exception) { false }

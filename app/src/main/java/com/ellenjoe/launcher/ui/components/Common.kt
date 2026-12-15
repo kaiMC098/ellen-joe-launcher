@@ -111,7 +111,7 @@ fun WallpaperBackground(controller: AppController) {
     val customBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
         initialValue = null,
         key1 = settings.hasCustomWallpaper,
-        key2 = customFile.lastModified()
+        key2 = settings.customWallpaperStamp
     ) {
         value = if (settings.hasCustomWallpaper && customFile.exists()) {
             withContext(Dispatchers.IO) { decodeSampled(customFile) }
@@ -119,10 +119,10 @@ fun WallpaperBackground(controller: AppController) {
     }
 
     val presetRes = when (settings.wallpaperPreset) {
-        "ellen" -> R.drawable.wp_ellen
-        "grass" -> R.drawable.wp_grass
-        "diamond" -> R.drawable.wp_diamond
-        "ender" -> R.drawable.wp_ender
+        "ellen" -> R.drawable.art2_ellen
+        "grass" -> R.drawable.art2_grass
+        "diamond" -> R.drawable.art2_diamond
+        "ender" -> R.drawable.art2_ender
         else -> null
     }
     Box(modifier = Modifier.fillMaxSize()) {
@@ -162,12 +162,12 @@ fun TouchPreview(controller: AppController, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(196.dp)
+            .heightIn(min = 196.dp)
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
     ) {
         Image(
-            painter = painterResource(R.drawable.wp_ellen),
+            painter = painterResource(R.drawable.art2_ellen),
             contentDescription = null,
             modifier = Modifier.fillMaxSize(),
             contentScale = ContentScale.Crop
@@ -269,7 +269,7 @@ fun SliderRow(
             Text(label, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
             Text(valueText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
-        Slider(value = value, onValueChange = onValueChange, valueRange = valueRange, steps = steps)
+        Slider(value = value.coerceIn(valueRange), onValueChange = onValueChange, valueRange = valueRange, steps = steps)
     }
 }
 
@@ -335,7 +335,20 @@ fun AsyncModIcon(url: String?, letter: String, modifier: Modifier = Modifier) {
                     setRequestProperty("User-Agent", "ellen-joe-launcher/0.2.0")
                 }
                 try {
-                    val bytes = conn.inputStream.use { it.readBytes() }
+                    // Giới hạn cứng 512KB cho một icon: file lớn bất thường sẽ bị bỏ qua thay vì nạp hết vào RAM.
+                    val bytes = conn.inputStream.use { ins ->
+                        val out = java.io.ByteArrayOutputStream()
+                        val buf = ByteArray(16 * 1024)
+                        var total = 0
+                        while (true) {
+                            val n = ins.read(buf)
+                            if (n <= 0) break
+                            total += n
+                            if (total > 512 * 1024) return@use null
+                            out.write(buf, 0, n)
+                        }
+                        out.toByteArray()
+                    } ?: return@withContext null
                     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
                     BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
                     var sample = 1

@@ -37,12 +37,12 @@ fun TouchControlSettings(controller: AppController) {
             FilterChip(selected = settings.joySide == "right", onClick = {
                 controller.updateSettings { joySide = "right"; ctlSize = 66 }
             }, label = { Text("Thuận tay phải") })
-            FilterChip(selected = settings.ctlSize == 44, onClick = {
-                controller.updateSettings { ctlSize = 44; ctlOpacity = 75 }
+            FilterChip(selected = settings.ctlSize == 48, onClick = {
+                controller.updateSettings { ctlSize = 48; ctlOpacity = 75 }
             }, label = { Text("Gọn màn hình nhỏ") })
         }
 
-        SliderRow("Kích thước nút", "${settings.ctlSize}px", settings.ctlSize.toFloat(), 40f..84f, steps = 21) { v ->
+        SliderRow("Kích thước nút (tối thiểu 48px để chạm chuẩn)", "${settings.ctlSize}px", settings.ctlSize.toFloat(), 48f..84f, steps = 12) { v ->
             controller.updateSettings { ctlSize = v.toInt() }
         }
         SliderRow("Độ trong suốt nút", "${settings.ctlOpacity}%", settings.ctlOpacity.toFloat(), 30f..100f, steps = 13) { v ->

@@ -37,7 +37,9 @@ fun ContentScreen(controller: AppController) {
     var loader by remember { mutableStateOf("fabric") }
     var sortIndex by remember { mutableStateOf("relevance") }
     val downloadsSnapshot = controller.downloads.toList()
-    val downloadedNames = remember(tab, downloadsSnapshot) { controller.downloadedFileNames(tab) }
+    val downloadedNames = remember(tab, downloadsSnapshot.size, downloadsSnapshot.count { it.progress >= 1f }) {
+        controller.downloadedFileNames(tab)
+    }
 
     LaunchedEffect(Unit) {
         controller.searchContent(tab, query, gameVersion, sortIndex)
@@ -71,7 +73,7 @@ fun ContentScreen(controller: AppController) {
         }
     }
     Spacer(Modifier.height(6.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
         Text("Game:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
         GAME_VERSIONS.forEach { v ->
             FilterChip(
@@ -106,6 +108,9 @@ fun ContentScreen(controller: AppController) {
         }
     }
 
+    if (tab == ContentTab.MOD) {
+        Text("Loader chỉ áp dụng khi bấm Tải (Modrinth lọc theo phiên bản game khi tìm).", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
+    }
     Spacer(Modifier.height(8.dp))
     Text(tab.description, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (controller.contentError.isNotBlank()) {

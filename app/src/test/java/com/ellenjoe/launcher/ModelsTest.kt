@@ -18,7 +18,7 @@ class ModelsTest {
         assertEquals("Java 17", suggestedJavaRuntime("1.20.1"))
         assertEquals("Java 17", suggestedJavaRuntime("1.19.4"))
         assertEquals("Java 17", suggestedJavaRuntime("1.18.2"))
-        assertEquals("Java 16", suggestedJavaRuntime("1.17.1"))
+        assertEquals("Java 17", suggestedJavaRuntime("1.17.1"))
         assertEquals("Java 8", suggestedJavaRuntime("1.16.5"))
         assertEquals("Java 8", suggestedJavaRuntime("1.12.2"))
     }

@@ -34,10 +34,10 @@ import com.ellenjoe.launcher.ui.components.TouchPreview
 fun suggestedRuntime(version: String): String = suggestedJavaRuntime(version)
 
 private fun presetImage(preset: String): Int? = when (preset) {
-    "grass" -> R.drawable.wp_grass
-    "diamond" -> R.drawable.wp_diamond
-    "ender" -> R.drawable.wp_ender
-    "ellen", "neon" -> R.drawable.wp_ellen
+    "grass" -> R.drawable.art2_grass
+    "diamond" -> R.drawable.art2_diamond
+    "ender" -> R.drawable.art2_ender
+    "ellen", "neon" -> R.drawable.art2_ellen
     else -> null
 }
 
@@ -60,7 +60,7 @@ fun HomeScreen(
         it.name == "Minecraft ${settings.selectedVersion}" && it.status == "Đang tải"
     }
     val downloadsSnapshot = controller.downloads.toList()
-    val installedKey = downloadsSnapshot.joinToString("|") { it.name + it.progress + it.status }
+    val installedKey = downloadsSnapshot.filter { it.progress >= 1f }.joinToString("|") { it.name } + "#" + downloadsSnapshot.size
     val versionInstalled = remember(settings.selectedVersion, installedKey) {
         controller.isVersionInstalled(settings.selectedVersion)
     }

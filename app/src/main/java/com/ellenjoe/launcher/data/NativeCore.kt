@@ -23,6 +23,13 @@ object NativeCore {
     @JvmStatic
     external fun verifySha1(data: ByteArray, expectedHex: String): Boolean
 
+    /** Đọc file theo chunk ngay trong Rust, không nạp cả file vào RAM như cách cũ. */
+    @JvmStatic
+    external fun sha1File(path: String): String
+
+    @JvmStatic
+    external fun verifyFile(path: String, expectedHex: String): Boolean
+
     fun sha1HexWithFallback(data: ByteArray): String {
         if (isAvailable) {
             try {
@@ -49,8 +56,29 @@ object NativeCore {
 
     fun verifyFile(file: File, expectedHex: String): Boolean {
         if (expectedHex.isBlank()) return true
-        val bytes = file.readBytes()
-        return verifyWithFallback(bytes, expectedHex)
+        if (isAvailable) {
+            try {
+                return verifyFile(file.absolutePath, expectedHex)
+            } catch (_: Throwable) {
+                // Rơi xuống dự phòng streaming bên dưới.
+            }
+        }
+        // Dự phòng cũng đọc theo chunk để không nạp cả file game (hàng chục MB) vào RAM.
+        return try {
+            val digest = MessageDigest.getInstance("SHA-1")
+            file.inputStream().use { input ->
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = input.read(buf)
+                    if (n <= 0) break
+                    digest.update(buf, 0, n)
+                }
+            }
+            val hex = digest.digest().joinToString("") { "%02x".format(it) }
+            hex.equals(expectedHex.trim(), ignoreCase = true)
+        } catch (_: Exception) {
+            false
+        }
     }
 
     /** Tên lớp kiểm tra đã dùng để ghi log/dễ chẩn đoán trên máy người dùng. */

@@ -31,11 +31,11 @@ import com.ellenjoe.launcher.ui.theme.accentColors
 data class WallpaperPreset(val key: String, val label: String, val colors: List<Color>, val resId: Int = 0)
 
 private val PRESETS = listOf(
-    WallpaperPreset("ellen", "Ellen Hồng Đen", listOf(Color(0xFF2B111C), Color(0xFF171014), Color(0xFFFF3B6B)), R.drawable.wp_ellen),
+    WallpaperPreset("ellen", "Ellen Hồng Đen", listOf(Color(0xFF2B111C), Color(0xFF171014), Color(0xFFFF3B6B)), R.drawable.art2_ellen),
     WallpaperPreset("neon", "Neon Crack Tím Hồng", listOf(Color(0xFF2A1030), Color(0xFF170A12), Color(0xFFFF7AA2))),
-    WallpaperPreset("grass", "Minecraft Ban Ngày", listOf(Color(0xFF4DA534), Color(0xFF3F7D2C), Color(0xFF7A4A28)), R.drawable.wp_grass),
-    WallpaperPreset("diamond", "Hang Kim Cương", listOf(Color(0xFF16425A), Color(0xFF0B1E28), Color(0xFF22D3EE)), R.drawable.wp_diamond),
-    WallpaperPreset("ender", "Ender Tím", listOf(Color(0xFF2A144D), Color(0xFF12081F), Color(0xFFA855F7)), R.drawable.wp_ender),
+    WallpaperPreset("grass", "Minecraft Ban Ngày", listOf(Color(0xFF4DA534), Color(0xFF3F7D2C), Color(0xFF7A4A28)), R.drawable.art2_grass),
+    WallpaperPreset("diamond", "Hang Kim Cương", listOf(Color(0xFF16425A), Color(0xFF0B1E28), Color(0xFF22D3EE)), R.drawable.art2_diamond),
+    WallpaperPreset("ender", "Ender Tím", listOf(Color(0xFF2A144D), Color(0xFF12081F), Color(0xFFA855F7)), R.drawable.art2_ender),
     WallpaperPreset("plain", "Đen Trơn", listOf(Color(0xFF161616), Color(0xFF111111), Color(0xFF222222)))
 )
 
