@@ -1,104 +1,225 @@
 package com.ellenjoe.launcher.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ellenjoe.launcher.R
+import com.ellenjoe.launcher.data.PlayerProfile
 import com.ellenjoe.launcher.data.formatBytes
+import com.ellenjoe.launcher.data.formatRamGB
+import com.ellenjoe.launcher.data.suggestedJavaRuntime
 import com.ellenjoe.launcher.ui.AppController
-import com.ellenjoe.launcher.ui.components.ChipSelector
+import com.ellenjoe.launcher.ui.AppScreen
 import com.ellenjoe.launcher.ui.components.PinkButton
 import com.ellenjoe.launcher.ui.components.TagChip
 import com.ellenjoe.launcher.ui.components.TouchPreview
 
-private val HOME_VERSIONS = listOf("1.21.4", "1.20.1", "1.19.4", "1.16.5")
-private val HOME_RUNTIMES = listOf("Java 21", "Java 17", "Java 16")
+fun suggestedRuntime(version: String): String = suggestedJavaRuntime(version)
 
-fun suggestedRuntime(version: String): String = when (version) {
-    "1.21.4", "1.21.1" -> "Java 21"
-    "1.20.1", "1.19.4", "1.18.2" -> "Java 17"
-    "1.16.5" -> "Java 16"
-    else -> "Java 17"
+private fun presetImage(preset: String): Int? = when (preset) {
+    "grass" -> R.drawable.wp_grass
+    "diamond" -> R.drawable.wp_diamond
+    "ender" -> R.drawable.wp_ender
+    "ellen", "neon" -> R.drawable.wp_ellen
+    else -> null
 }
 
+/**
+ * Màn hình Chơi kiểu "buồng lái": hồ sơ đang chọn phủ ảnh lớn ở giữa,
+ * cột phải là thông tin máy thật + tự tối ưu + lối tắt. Khác hẳn bố cục
+ * sidebar-danh sách của các launcher hiện nay.
+ */
 @Composable
-fun HomeScreen(controller: AppController) {
+fun HomeScreen(
+    controller: AppController,
+    onNavigate: (AppScreen, SettingsSection?) -> Unit = { _, _ -> }
+) {
     val settings = controller.settings
+    val profile = controller.selectedProfile
     var showPlayDialog by remember { mutableStateOf(false) }
+    var snapshotTick by remember { mutableIntStateOf(0) }
+    val snapshot = remember(snapshotTick) { controller.deviceSnapshot() }
     val activeTask = controller.downloads.firstOrNull {
         it.name == "Minecraft ${settings.selectedVersion}" && it.status == "Đang tải"
     }
+    val downloadsSnapshot = controller.downloads.toList()
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF2B111C).copy(alpha = 0.88f)),
-        shape = RoundedCornerShape(16.dp)
-    ) {
-        Row(modifier = Modifier.padding(18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Column(modifier = Modifier.weight(1.6f)) {
-                TagChip("● Minecraft ${settings.selectedVersion} • ${suggestedRuntime(settings.selectedVersion)} tự động")
-                Spacer(Modifier.height(10.dp))
-                Text("Chào mừng đến Ellen Joe Launcher", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Chơi Minecraft Java ở màn hình ngang với điều khiển cảm ứng, bàn phím và tay cầm. Tải mod, shader, resource pack và map ngay trong app.",
-                    fontSize = 13.sp, color = Color(0xFFECD3DC)
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {
+        // ---------- Cột trái: hồ sơ đang chơi + dải hồ sơ + điều khiển thử ----------
+        Column(modifier = Modifier.weight(1.5f)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(252.dp)
+                    .clip(RoundedCornerShape(18.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
+            ) {
+                val img = presetImage(profile?.wallpaperPreset ?: settings.wallpaperPreset)
+                if (img != null) {
+                    Image(painterResource(img), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                } else {
+                    Box(modifier = Modifier.fillMaxSize().background(Brush.linearGradient(listOf(Color(0xFF2B111C), Color(0xFF171014)))))
+                }
+                Box(
+                    modifier = Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.82f)))
+                    )
                 )
-                Spacer(Modifier.height(12.dp))
-                Text("Phiên bản Java", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF0B9C9))
-                ChipSelector(HOME_VERSIONS, settings.selectedVersion) { v ->
-                    controller.updateSettings {
-                        selectedVersion = v
-                        javaRuntime = suggestedRuntime(v)
+                Column(modifier = Modifier.fillMaxSize().padding(18.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TagChip("● ${profile?.name ?: "Hồ sơ Ellen"} • MC ${settings.selectedVersion}")
+                        TagChip("${suggestedRuntime(settings.selectedVersion)} tự động", Color(0x331F5A86))
+                        if (controller.isVersionInstalled(settings.selectedVersion)) {
+                            TagChip("Đã tải bản game", Color(0xCC3F9C26))
+                        }
                     }
-                    controller.log("Đổi phiên bản chọn: $v (${suggestedRuntime(v)})")
-                }
-                Text("Java Runtime", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF0B9C9))
-                ChipSelector(HOME_RUNTIMES, settings.javaRuntime) { r ->
-                    controller.updateSettings { javaRuntime = r }
-                }
-                Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    PinkButton("Tải phiên bản này", onClick = { controller.downloadVersionJar(settings.selectedVersion) })
-                    Button(
-                        onClick = { showPlayDialog = true },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
-                    ) { Text("▶  CHƠI NGAY", fontWeight = FontWeight.Bold, fontSize = 15.sp) }
-                }
-                if (activeTask != null) {
+                    Spacer(Modifier.weight(1f))
+                    Text(profile?.name ?: "Hồ sơ Ellen", fontSize = 27.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    Text(
+                        "${profile?.loader?.uppercase() ?: "FABRIC"} • RAM ${formatRamGB(settings.ramGB)} • ${settings.renderer} • ${settings.resolutionScale}% phân giải • ${settings.renderDistance} chunk",
+                        fontSize = 12.sp, color = Color(0xFFECD3DC)
+                    )
                     Spacer(Modifier.height(12.dp))
-                    Text("${activeTask.name}: ${(activeTask.progress * 100).toInt()}% — xem ở mục Tải xuống", fontSize = 12.sp)
-                    LinearProgressIndicator(progress = { activeTask.progress }, modifier = Modifier.fillMaxWidth().padding(top = 4.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Button(
+                            onClick = { showPlayDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                            modifier = Modifier.height(52.dp)
+                        ) { Text("▶  CHƠI NGAY", fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                        OutlinedButton(
+                            onClick = { controller.downloadVersionJar(settings.selectedVersion) },
+                            modifier = Modifier.height(52.dp)
+                        ) { Text("Tải bản này") }
+                        TextButton(onClick = { onNavigate(AppScreen.VERSIONS, null) }) {
+                            Text("Hồ sơ & phiên bản →", color = Color(0xFFFFB3C6))
+                        }
+                    }
+                    if (activeTask != null) {
+                        Spacer(Modifier.height(10.dp))
+                        Text("${activeTask.name}: ${(activeTask.progress * 100).toInt()}% — xem ở Tải xuống", fontSize = 12.sp, color = Color.White)
+                        LinearProgressIndicator(progress = { activeTask.progress }, modifier = Modifier.fillMaxWidth())
+                    }
                 }
             }
-            Box(modifier = Modifier.weight(1f)) {
-                TouchPreview(controller)
+
+            Spacer(Modifier.height(14.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text("Hồ sơ của bạn", fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+                Text("Mỗi hồ sơ giữ riêng phiên bản, loader, RAM và renderer như Prism — nhưng bấm vào là áp ngay.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+            ) {
+                controller.profiles.forEach { p ->
+                    ProfileMiniCard(controller, p, selected = p.name == controller.selectedProfileName) {
+                        controller.selectProfile(p)
+                    }
+                }
+                Box(
+                    modifier = Modifier.width(150.dp).height(118.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                        .clickable { onNavigate(AppScreen.VERSIONS, null) },
+                    contentAlignment = Alignment.Center
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("+", fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFFB3C6))
+                        Text("Tạo hồ sơ", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            Spacer(Modifier.height(14.dp))
+            TouchPreview(controller)
+        }
+
+        // ---------- Cột phải: máy thật + tối ưu + lối tắt ----------
+        Column(modifier = Modifier.width(326.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("Máy của bạn", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Spacer(Modifier.height(8.dp))
+                    InfoRow("Thiết bị", snapshot.model)
+                    InfoRow("Hệ điều hành", snapshot.androidVersion)
+                    InfoRow("RAM máy", "${snapshot.totalRamText} • trống ${snapshot.availRamText}")
+                    InfoRow("Bộ nhớ trống", snapshot.freeStorageText)
+                    InfoRow("Kiến trúc", snapshot.abi)
+                    InfoRow("Đang đặt cho game", "${formatRamGB(settings.ramGB)} • ${settings.renderer}")
+                    Spacer(Modifier.height(10.dp))
+                    PinkButton("Tự tối ưu theo máy này", onClick = {
+                        controller.applyAutoOptimize()
+                        snapshotTick++
+                    }, modifier = Modifier.fillMaxWidth())
+                }
+            }
+
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("Chế độ hiệu năng", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Áp dụng ngay RAM/phân giải/renderer/FPS. Tiết kiệm pin chỉ bật khi bạn muốn.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        OutlinedButton(onClick = { controller.applyPerformancePreset("battery"); snapshotTick++ }, modifier = Modifier.weight(1f)) { Text("Pin", fontSize = 12.sp) }
+                        OutlinedButton(onClick = { controller.applyPerformancePreset("balanced"); snapshotTick++ }, modifier = Modifier.weight(1f)) { Text("Cân bằng", fontSize = 12.sp) }
+                        PinkButton("Hiệu năng", onClick = { controller.applyPerformancePreset("performance"); snapshotTick++ }, modifier = Modifier.weight(1f))
+                    }
+                }
+            }
+
+            Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))) {
+                Column(modifier = Modifier.padding(14.dp)) {
+                    Text("Đi nhanh", fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                    Spacer(Modifier.height(10.dp))
+                    val actions = listOf(
+                        Triple("⬇", "Tải nội dung", AppScreen.CONTENT to null),
+                        Triple("☁", "Máy chủ", AppScreen.SERVERS to null),
+                        Triple("⇩", "Đang tải (${downloadsSnapshot.count { it.status == "Đang tải" }})", AppScreen.DOWNLOADS to null),
+                        Triple("🎮", "Điều khiển", AppScreen.SETTINGS to SettingsSection.CONTROL),
+                        Triple("⌨", "Bàn phím", AppScreen.SETTINGS to SettingsSection.KEYBOARD),
+                        Triple("📁", "Quản lý file", AppScreen.SETTINGS to SettingsSection.FILES)
+                    )
+                    actions.chunked(3).forEach { rowActions ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                            rowActions.forEach { (glyph, label, target) ->
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(Color.White.copy(alpha = 0.05f))
+                                        .clickable { onNavigate(target.first, target.second) }
+                                        .padding(vertical = 10.dp, horizontal = 4.dp)
+                                ) {
+                                    Text(glyph, fontSize = 19.sp)
+                                    Text(label, fontSize = 10.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
-
-    Spacer(Modifier.height(12.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-        StatCard("Phiên bản", settings.selectedVersion, Modifier.weight(1f))
-        StatCard("RAM cấp game", "${settings.ramGB} GB", Modifier.weight(1f))
-        StatCard("Trình kết xuất", settings.renderer, Modifier.weight(1f))
-        StatCard("Màn hình", if (settings.lockLandscape) "Ngang khoá 16:9" else "Tự xoay", Modifier.weight(1f))
-    }
-
-    Spacer(Modifier.height(18.dp))
-    Text("Hồ sơ chơi gần đây", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-    Spacer(Modifier.height(8.dp))
-    ProfileRow(controller, "Hồ sơ Ellen — Sinh tồn", "1.21.4 • Fabric • Sodium + Iris", "1.21.4", true)
-    Spacer(Modifier.height(8.dp))
-    ProfileRow(controller, "Hồ sơ Nhẹ FPS", "1.20.1 • Forge • Cho máy yếu", "1.20.1", false, "1.20.1")
-    Spacer(Modifier.height(8.dp))
-    ProfileRow(controller, "Hồ sơ Modpack Bí Ẩn", "1.19.4 • Quilt • Nhiều mod", "1.19.4", false, "84 mod")
 
     if (showPlayDialog) {
         val jar = controller.versionJar(settings.selectedVersion)
@@ -110,9 +231,9 @@ fun HomeScreen(controller: AppController) {
                 Text(
                     if (installed) {
                         "File game nằm ở ${jar.absolutePath} (${formatBytes(jar.length())}).\n\n" +
-                            "Phần lõi chạy game (Java Runtime nhúng + LWJGL/OpenGL bridge) là giai đoạn 2 của dự án và chưa tích hợp trong bản 0.1 này nên chưa vào được trận. Mọi phần tải file, cài đặt, điều khiển đã làm thật và sẵn sàng cho engine."
+                            "Phần lõi chạy game (Java Runtime nhúng + LWJGL/OpenGL bridge) là giai đoạn 2 của dự án và chưa tích hợp trong bản này nên chưa vào được trận. Mọi phần tải file, hồ sơ, cài đặt, điều khiển đã làm thật và sẵn sàng cho engine."
                     } else {
-                        "Bấm “Tải ngay” để tải file Minecraft ${settings.selectedVersion} chính thức từ Mojang về app. Tải xong, nút Chơi sẽ chuyển sang trạng thái sẵn sàng cho engine giai đoạn 2."
+                        "Bấm “Tải ngay” để tải file Minecraft ${settings.selectedVersion} chính thức từ Mojang về app (có kiểm tra SHA-1 bằng Rust). Tải xong, nút Chơi sẽ chuyển sang trạng thái sẵn sàng cho engine giai đoạn 2."
                     }
                 )
             },
@@ -132,38 +253,39 @@ fun HomeScreen(controller: AppController) {
 }
 
 @Composable
-private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))) {
-        Column(modifier = Modifier.padding(12.dp)) {
-            Text(value, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
+private fun InfoRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
+        Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(112.dp))
+        Text(value, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
-private fun ProfileRow(controller: AppController, name: String, desc: String, version: String, current: Boolean, tag: String? = null) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+private fun ProfileMiniCard(controller: AppController, profile: PlayerProfile, selected: Boolean, onClick: () -> Unit) {
+    val primary = MaterialTheme.colorScheme.primary
+    Box(
+        modifier = Modifier
+            .width(204.dp)
+            .height(118.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .border(if (selected) 2.dp else 1.dp, if (selected) primary else Color.White.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
+            .clickable { onClick() }
     ) {
-        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier.size(46.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.45f), RoundedCornerShape(10.dp)),
-                contentAlignment = Alignment.Center
-            ) { Text(version.take(2), fontWeight = FontWeight.Bold, color = Color.White) }
-            Spacer(Modifier.width(12.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(name, fontWeight = FontWeight.Bold, fontSize = 13.sp)
-                Text(desc, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val img = presetImage(profile.wallpaperPreset)
+        if (img != null) {
+            Image(painterResource(img), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        } else {
+            Box(modifier = Modifier.fillMaxSize().background(Color(0xFF301826)))
+        }
+        Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))))
+        Column(modifier = Modifier.fillMaxSize().padding(10.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                TagChip(profile.loader.uppercase(), Color(0x99000000))
+                if (selected) TagChip("Đang dùng", Color(0xCC3F9C26))
             }
-            if (current) TagChip("⏵ Đang dùng", Color(0xCC3F9C26))
-            else if (tag != null) TagChip(tag, Color(0x331F5A86))
-            Spacer(Modifier.width(8.dp))
-            PinkButton(if (current) "Chơi tiếp" else "Chơi", onClick = {
-                controller.updateSettings { selectedVersion = version; javaRuntime = suggestedRuntime(version) }
-                controller.toast("Đã chọn hồ sơ $name")
-            })
+            Spacer(Modifier.weight(1f))
+            Text(profile.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
+            Text("MC ${profile.version} • ${formatRamGB(profile.ramGB)} • ${profile.renderer}", fontSize = 10.sp, color = Color(0xFFECD3DC))
         }
     }
 }

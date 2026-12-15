@@ -34,8 +34,8 @@ enum class SettingsSection(val label: String, val glyph: String) {
 }
 
 @Composable
-fun SettingsScreen(controller: AppController) {
-    var section by remember { mutableStateOf(SettingsSection.WALLPAPER) }
+fun SettingsScreen(controller: AppController, initialSection: SettingsSection = SettingsSection.WALLPAPER) {
+    var section by remember(initialSection) { mutableStateOf(initialSection) }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(
             modifier = Modifier

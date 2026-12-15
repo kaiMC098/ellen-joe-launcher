@@ -2,6 +2,9 @@
 
 package com.ellenjoe.launcher.ui.screens.settings
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,13 +28,36 @@ fun GeneralSettings(controller: AppController) {
     val context = LocalContext.current
 
     SettingsCard("Chung & Hệ thống") {
+        // --- Chẩn đoán máy (số liệu thật từ Android) ---
+        val snap = controller.deviceSnapshot()
+        Text("Máy & Chẩn đoán", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Spacer(Modifier.height(6.dp))
+        DiagRow("Thiết bị", snap.model)
+        DiagRow("Hệ điều hành", snap.androidVersion)
+        DiagRow("RAM máy", "${snap.totalRamText} • đang trống ${snap.availRamText}")
+        DiagRow("Bộ nhớ trống", snap.freeStorageText)
+        DiagRow("Nhân Rust ejcore", if (com.ellenjoe.launcher.data.NativeCore.isAvailable) "Đã nạp (.so arm64)" else "Chưa có .so — đang dùng Kotlin dự phòng")
+        DiagRow("Hồ sơ đang dùng", controller.selectedProfile?.name ?: "—")
+        Spacer(Modifier.height(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PinkButton("Tự tối ưu theo máy", onClick = { controller.applyAutoOptimize() })
+            OutlinedButton(onClick = {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("ellen-joe-log", controller.logLines.joinToString("\n")))
+                controller.toast("Đã sao chép nhật ký vào bộ nhớ tạm")
+            }) { Text("Sao chép nhật ký") }
+        }
+        Spacer(Modifier.height(12.dp))
+        HorizontalDivider()
+        Spacer(Modifier.height(12.dp))
+
         Text("Màu nhấn giao diện", fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-            listOf("Hồng Ellen", "Tím Ender", "Đỏ TNT", "Xanh Kim Cương").forEach { accent ->
+            listOf("Hồng Ellen" to "Hồng", "Tím Ender" to "Tím Ender", "Đỏ TNT" to "Đỏ TNT", "Xanh Kim Cương" to "Kim Cương").forEach { (accent, label) ->
                 FilterChip(
                     selected = settings.accent == accent,
                     onClick = { controller.updateSettings { this.accent = accent } },
-                    label = { Text(accent, fontSize = 11.sp) }
+                    label = { Text(label, fontSize = 11.sp) }
                 )
             }
         }
@@ -84,11 +110,19 @@ fun GeneralSettings(controller: AppController) {
         HorizontalDivider()
         Spacer(Modifier.height(10.dp))
         Text("Về Ellen Joe Launcher", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        Text("Phiên bản 0.1.0 • Package com.ellenjoe.launcher", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Phiên bản 0.3.0 • Package com.ellenjoe.launcher", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Thư mục dữ liệu: ${context.filesDir.absolutePath}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             "Bản này là app thật chạy được với giao diện ngang, tải nội dung/phiên bản thật từ Modrinth và Mojang, lưu cài đặt thật. Phần lõi vào game (Java Runtime nhúng + LWJGL/OpenGL) và đăng nhập Xbox Live đầy đủ thuộc giai đoạn 2 — giao diện đã chừa sẵn vị trí nối vào, xem README trong mã nguồn dự án.",
             fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp)
         )
+    }
+}
+
+@Composable
+private fun DiagRow(label: String, value: String) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        Text(label, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(150.dp))
+        Text(value, fontSize = 11.sp, fontWeight = FontWeight.Bold)
     }
 }

@@ -70,6 +70,29 @@ fun formatBytes(bytes: Long): String {
     return String.format("%.1f %s", v, units[i]).replace(".0", "")
 }
 
+/** Java Runtime chính xác mà từng dòng phiên bản Minecraft cần (>=1.20.5 là Java 21, 1.17 là Java 16...). */
+fun suggestedJavaRuntime(version: String): String = when {
+    version.startsWith("1.21.5") || version.startsWith("1.21.4") || version.startsWith("1.21.3") ||
+        version.startsWith("1.21.2") || version.startsWith("1.21.1") || version.startsWith("1.21") ||
+        version.startsWith("1.20.5") || version.startsWith("1.20.6") -> "Java 21"
+    version.startsWith("1.17") -> "Java 16"
+    version.startsWith("1.18") || version.startsWith("1.19") || version.startsWith("1.20") -> "Java 17"
+    else -> "Java 8"
+}
+
+/** Một hồ sơ chơi độc lập kiểu Prism: phiên bản + loader + RAM + renderer + hình nền riêng. */
+data class PlayerProfile(
+    val name: String,
+    val version: String,
+    val loader: String = "fabric",
+    val ramGB: Float = 2f,
+    val renderer: String = "OpenGL ES",
+    val wallpaperPreset: String = "ellen"
+)
+
+fun formatRamGB(v: Float): String =
+    if (v % 1f == 0f) "${v.toInt()} GB" else String.format("%.1f GB", v)
+
 fun formatCount(n: Long): String = when {
     n >= 1_000_000 -> String.format("%.1ftr", n / 1_000_000.0).replace(".0", "")
     n >= 1_000 -> String.format("%.1fk", n / 1000.0).replace(".0", "")

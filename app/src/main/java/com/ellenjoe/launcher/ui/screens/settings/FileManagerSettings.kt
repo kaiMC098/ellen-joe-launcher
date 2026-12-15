@@ -64,22 +64,23 @@ fun FileManagerSettings(controller: AppController) {
             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PinkButton("⇪ Nhập file .zip/.jar/.mrpack", onClick = {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            PinkButton("⇪ Nhập file", onClick = {
                 importTarget = "downloads"
                 importLauncher.launch(arrayOf("*/*"))
-            })
+            }, modifier = Modifier.weight(1f))
             OutlinedButton(onClick = {
                 val f = controller.backupConfig()
                 controller.toast(if (f != null) "Đã sao lưu: ${f.name}" else "Sao lưu thất bại")
                 refreshTick++
-            }) { Text("Sao lưu cấu hình") }
+            }, modifier = Modifier.weight(1f)) { Text("Sao lưu", fontSize = 12.sp) }
             OutlinedButton(onClick = {
                 val freed = controller.clearCache()
                 controller.toast("Đã dọn ${formatBytes(freed)} cache tạm")
                 refreshTick++
-            }) { Text("Dọn cache") }
+            }, modifier = Modifier.weight(1f)) { Text("Dọn cache", fontSize = 12.sp) }
         }
+        Text("Nhập file hỗ trợ .zip / .jar / .mrpack — chọn thư mục đích ở từng dòng bên dưới.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
 
         Spacer(Modifier.height(14.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {

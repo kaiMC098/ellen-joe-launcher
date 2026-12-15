@@ -22,9 +22,12 @@ import com.ellenjoe.launcher.ui.components.ToggleRow
 private data class RendererOption(val name: String, val desc: String)
 
 private val RENDERERS = listOf(
-    RendererOption("OpenGL ES", "Tương thích nhất, chạy ổn định trên mọi máy. Khuyên dùng khi mới bắt đầu."),
-    RendererOption("Vulkan (Zink)", "Mới hơn, máy mạnh thường được FPS cao hơn. Một số shader cũ có thể lỗi."),
-    RendererOption("VirGL", "Đồ hoạ kiểu PC, đẹp nhưng nặng máy và hao pin. Chỉ cho máy khoẻ.")
+    RendererOption("OpenGL ES", "Qua gl4es — tương thích nhất, ổn định trên mọi máy. Khuyên dùng khi mới bắt đầu."),
+    RendererOption("Vulkan (Zink)", "Qua Mesa Zink — mới hơn, máy mạnh thường được FPS cao hơn. Một số shader cũ có thể lỗi."),
+    RendererOption("VirGL", "virtio-gpu kiểu PC — đẹp nhưng nặng máy và hao pin. Chỉ cho máy khoẻ."),
+    RendererOption("ANGLE", "OpenGL ES theo chuẩn Google qua Vulkan/Direct3D — ổn định, hợp một số máy lạ driver."),
+    RendererOption("Vulkan Native", "Gọi Vulkan trực tiếp bằng Mesa native — tiềm năng FPS cao nhất, cần máy hỗ trợ tốt."),
+    RendererOption("Phần mềm (CPU)", "Chạy bằng CPU (llvmpipe/Lavapipe) — chậm, chỉ dùng để mở game khi GPU lỗi.")
 )
 
 @Composable
@@ -39,27 +42,43 @@ fun RamRenderSettings(controller: AppController) {
 
         SliderRow(
             label = "RAM cấp cho game",
-            valueText = String.format("%.1f GB", settings.ramGB).replace(".0", "") + " GB",
+            valueText = com.ellenjoe.launcher.data.formatRamGB(settings.ramGB),
             value = settings.ramGB,
             valueRange = 1f..8f,
             steps = 13
         ) { v -> controller.updateSettings { ramGB = v } }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
-            listOf(2f to "Máy 4GB → 2GB", 3f to "Máy 6GB → 3GB", 4f to "Máy 8GB → 4GB", 6f to "Máy 12GB+ → 6GB").forEach { (v, label) ->
-                FilterChip(
-                    selected = settings.ramGB == v,
-                    onClick = { controller.updateSettings { ramGB = v } },
-                    label = { Text(label, fontSize = 11.sp) }
-                )
+        listOf(2f to "Máy 4GB → 2GB", 3f to "Máy 6GB → 3GB", 4f to "Máy 8GB → 4GB", 6f to "Máy 12GB+ → 6GB")
+            .chunked(2).forEach { pair ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
+                    pair.forEach { (v, label) ->
+                        FilterChip(
+                            selected = settings.ramGB == v,
+                            onClick = { controller.updateSettings { ramGB = v } },
+                            label = { Text(label, fontSize = 11.sp) },
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
             }
+
+        Spacer(Modifier.height(6.dp))
+        Text("Java Runtime mặc định", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(
+            "Tự động theo phiên bản khi đổi bản ở trang Chơi: ≤1.16 dùng Java 8 • 1.17 dùng Java 16 • 1.18–1.20.4 dùng Java 17 • 1.20.5+ dùng Java 21.",
+            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        ChipSelector(listOf("Java 8", "Java 16", "Java 17", "Java 21"), settings.javaRuntime) { r ->
+            controller.updateSettings { javaRuntime = r }
+            controller.toast("Runtime mặc định: $r")
         }
 
         Spacer(Modifier.height(10.dp))
         Text("TRÌNH KẾT XUẤT ĐỒ HOẠ", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-            RENDERERS.forEach { r ->
+        RENDERERS.chunked(3).forEach { rowRenderers ->
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+            rowRenderers.forEach { r ->
                 val selected = settings.renderer == r.name
                 Card(
                     modifier = Modifier
@@ -82,6 +101,7 @@ fun RamRenderSettings(controller: AppController) {
                     }
                 }
             }
+        }
         }
 
         Spacer(Modifier.height(14.dp))

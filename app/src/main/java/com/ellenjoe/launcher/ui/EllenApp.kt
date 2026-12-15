@@ -31,17 +31,18 @@ import com.ellenjoe.launcher.ui.screens.DownloadsScreen
 import com.ellenjoe.launcher.ui.screens.HomeScreen
 import com.ellenjoe.launcher.ui.screens.ServersScreen
 import com.ellenjoe.launcher.ui.screens.SettingsScreen
+import com.ellenjoe.launcher.ui.screens.SettingsSection
 import com.ellenjoe.launcher.ui.screens.VersionsScreen
 import com.ellenjoe.launcher.ui.theme.accentColors
 
-enum class AppScreen(val label: String, val glyph: String, val subtitle: String) {
-    HOME("Chơi ngay", "▶", "Minecraft Java trên Android, tối ưu màn hình ngang — chọn phiên bản, bấm Play."),
-    VERSIONS("Phiên bản & Hồ sơ", "▦", "Quản lý bản Java đã tải và từng hồ sơ chơi riêng mod/shader."),
-    CONTENT("Tải nội dung", "⬇", "Mod • Modpack • Thế giới/Map • Resource Pack • Shader — tải đúng phiên bản game."),
-    SERVERS("Máy chủ", "☁", "Chơi chung qua mạng với bạn bè. Đo thời gian phản hồi cổng server thật."),
-    DOWNLOADS("Tải xuống", "⇩", "Hàng đợi tải của bạn — có thể tạm dừng và chạy lại từ chỗ dở dang."),
-    ACCOUNT("Tài khoản", "👤", "Microsoft bản quyền hoặc Offline bằng tên tự đặt."),
-    SETTINGS("Cài đặt", "⚙", "Hình nền, điều khiển, bàn phím, tay cầm, RAM/trình kết xuất, quản lý file.")
+enum class AppScreen(val label: String, val shortLabel: String, val glyph: String, val subtitle: String) {
+    HOME("Chơi ngay", "Chơi", "▶", "Minecraft Java trên Android, tối ưu màn hình ngang — chọn phiên bản, bấm Play."),
+    VERSIONS("Phiên bản & Hồ sơ", "Hồ sơ", "▦", "Quản lý bản Java đã tải và từng hồ sơ chơi riêng mod/shader."),
+    CONTENT("Tải nội dung", "Nội dung", "⬇", "Mod • Modpack • Thế giới/Map • Resource Pack • Shader — tải đúng phiên bản game."),
+    SERVERS("Máy chủ", "Server", "☁", "Chơi chung qua mạng với bạn bè. Đo thời gian phản hồi cổng server thật."),
+    DOWNLOADS("Tải xuống", "Tải xuống", "⇩", "Hàng đợi tải của bạn — có thể tạm dừng và chạy lại từ chỗ dở dang."),
+    ACCOUNT("Tài khoản", "Tài khoản", "👤", "Microsoft bản quyền hoặc Offline bằng tên tự đặt."),
+    SETTINGS("Cài đặt", "Cài đặt", "⚙", "Hình nền, điều khiển, bàn phím, tay cầm, RAM/trình kết xuất, quản lý file.")
 }
 
 @Composable
@@ -49,6 +50,11 @@ fun EllenApp(controller: AppController) {
     val settings = controller.settings
     val context = LocalContext.current
     var screen by remember { mutableStateOf(AppScreen.HOME) }
+    var settingsSection by remember { mutableStateOf(SettingsSection.WALLPAPER) }
+    val navigate: (AppScreen, SettingsSection?) -> Unit = { target, section ->
+        if (section != null) settingsSection = section
+        screen = target
+    }
 
     // Khoá xoay ngang + giữ sáng màn hình theo cài đặt.
     LaunchedEffect(settings.lockLandscape, settings.keepScreenOn) {
@@ -65,7 +71,12 @@ fun EllenApp(controller: AppController) {
         }
     }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onBackground
+    ) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
         WallpaperBackground(controller)
         val compact = maxWidth < 640.dp
 
@@ -85,7 +96,7 @@ fun EllenApp(controller: AppController) {
                     }
                 }
                 Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                    ScreenContent(controller, screen)
+                    ScreenContent(controller, screen, settingsSection, navigate)
                 }
             }
         } else {
@@ -94,11 +105,12 @@ fun EllenApp(controller: AppController) {
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                     TopBar(controller, screen) { screen = it }
                     Box(modifier = Modifier.weight(1f)) {
-                        ScreenContent(controller, screen)
+                        ScreenContent(controller, screen, settingsSection, navigate)
                     }
                 }
             }
         }
+    }
     }
 }
 
@@ -110,7 +122,12 @@ private fun badgeFor(controller: AppController, screen: AppScreen): String? = wh
 }
 
 @Composable
-private fun ScreenContent(controller: AppController, screen: AppScreen) {
+private fun ScreenContent(
+    controller: AppController,
+    screen: AppScreen,
+    settingsSection: SettingsSection,
+    navigate: (AppScreen, SettingsSection?) -> Unit
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -119,13 +136,13 @@ private fun ScreenContent(controller: AppController, screen: AppScreen) {
             .padding(16.dp)
     ) {
         when (screen) {
-            AppScreen.HOME -> HomeScreen(controller)
+            AppScreen.HOME -> HomeScreen(controller, navigate)
             AppScreen.VERSIONS -> VersionsScreen(controller)
             AppScreen.CONTENT -> ContentScreen(controller)
             AppScreen.SERVERS -> ServersScreen(controller)
             AppScreen.DOWNLOADS -> DownloadsScreen(controller)
             AppScreen.ACCOUNT -> AccountScreen(controller)
-            AppScreen.SETTINGS -> SettingsScreen(controller)
+            AppScreen.SETTINGS -> SettingsScreen(controller, settingsSection)
         }
         Spacer(Modifier.height(24.dp))
     }
@@ -137,64 +154,73 @@ private fun Sidebar(controller: AppController, screen: AppScreen, onSelect: (App
     val (primary) = accentColors(settings.accent)
     Column(
         modifier = Modifier
-            .width(224.dp)
+            .width(86.dp)
             .fillMaxHeight()
-            .background(Color(0xFF100A0D).copy(alpha = 0.9f))
-            .border(0.dp, Color.Transparent)
-            .padding(12.dp)
+            .background(Color(0xFF100A0D).copy(alpha = 0.92f))
+            .padding(horizontal = 7.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            EJLogo(50.dp, primary)
-            Spacer(Modifier.width(10.dp))
-            Column {
-                Text("Ellen Joe", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.White)
-                Text("Launcher", fontWeight = FontWeight.Bold, fontSize = 16.sp, color = primary)
-                Text("ellen-joe-launcher", fontSize = 9.sp, fontFamily = FontFamily.Monospace, color = Color(0xFFC9A9B4))
-            }
-        }
+        EJLogo(46.dp, primary)
+        Spacer(Modifier.height(4.dp))
+        Text("ELLEN", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        Text("JOE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = primary)
         HorizontalDivider(modifier = Modifier.padding(vertical = 12.dp), color = Color.White.copy(alpha = 0.14f))
         Column(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(5.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
             AppScreen.entries.forEach { s ->
                 val selected = screen == s
-                Row(
+                val badge = badgeFor(controller, s)
+                Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(if (selected) primary.copy(alpha = 0.26f) else Color.Transparent)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(if (selected) primary.copy(alpha = 0.3f) else Color.Transparent)
                         .border(
                             if (selected) 1.dp else 0.dp,
-                            if (selected) primary.copy(alpha = 0.6f) else Color.Transparent,
-                            RoundedCornerShape(10.dp)
+                            if (selected) primary.copy(alpha = 0.65f) else Color.Transparent,
+                            RoundedCornerShape(14.dp)
                         )
                         .clickable { onSelect(s) }
-                        .padding(horizontal = 10.dp, vertical = 9.dp),
-                    verticalAlignment = Alignment.CenterVertically
+                        .padding(vertical = 8.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(s.glyph, fontSize = 15.sp, color = Color.White, modifier = Modifier.width(24.dp))
-                    Text(s.label, fontSize = 13.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, color = Color(0xFFF3DBE2))
-                    badgeFor(controller, s)?.let { badge ->
-                        Spacer(Modifier.weight(1f))
-                        Surface(shape = RoundedCornerShape(99.dp), color = primary) {
-                            Text(badge, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp))
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(contentAlignment = Alignment.TopEnd) {
+                            Text(s.glyph, fontSize = 20.sp, color = Color.White)
+                            if (badge != null) {
+                                Surface(shape = RoundedCornerShape(99.dp), color = primary) {
+                                    Text(badge, fontSize = 8.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp))
+                                }
+                            }
                         }
+                        Text(
+                            s.shortLabel, fontSize = 8.5.sp, lineHeight = 10.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = Color(0xFFF3DBE2), maxLines = 2,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                        )
                     }
                 }
             }
         }
-        Column {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
             HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
             Spacer(Modifier.height(8.dp))
-            Text("Đang dùng: ${settings.selectedVersion}", fontSize = 11.sp, color = Color(0xFFC9A9B4))
-            Text("${settings.renderer} • RAM ${settings.ramGB}GB", fontSize = 11.sp, color = Color(0xFFC9A9B4))
-            LinearProgressIndicator(
-                progress = { 0.34f },
-                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
-                color = primary
-            )
-            Text("Bản 0.1 — khung app thật, engine game ở giai đoạn 2", fontSize = 10.sp, color = Color(0xFF8F7280), modifier = Modifier.padding(top = 4.dp))
+            Surface(
+                shape = CircleShape,
+                color = primary.copy(alpha = 0.6f),
+                modifier = Modifier.size(42.dp).clickable { onSelect(AppScreen.ACCOUNT) }
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Text("EJ", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            }
+            Spacer(Modifier.height(4.dp))
+            Text(settings.selectedVersion, fontSize = 9.sp, color = Color(0xFFC9A9B4))
+            Text("v0.3", fontSize = 8.sp, color = Color(0xFF8F7280))
         }
     }
 }

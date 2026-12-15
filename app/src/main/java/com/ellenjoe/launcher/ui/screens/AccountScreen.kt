@@ -36,10 +36,10 @@ fun AccountScreen(controller: AppController) {
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                TagChip("1. Điền Client ID")
-                TagChip("2. Đăng nhập web", Color(0x331F5A86))
-                TagChip("3. Về app", Color(0x33173D10))
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("1. Điền Client ID ở ô dưới", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("2. Đăng nhập trên trình duyệt Microsoft", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("3. Tự quay lại app khi đăng nhập xong", fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(

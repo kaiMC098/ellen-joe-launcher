@@ -6,6 +6,8 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
@@ -16,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -24,10 +27,12 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ellenjoe.launcher.R
 import com.ellenjoe.launcher.data.AppSettings
 import com.ellenjoe.launcher.ui.AppController
 import com.ellenjoe.launcher.ui.theme.accentColors
@@ -113,10 +118,24 @@ fun WallpaperBackground(controller: AppController) {
         } else null
     }
 
+    val presetRes = when (settings.wallpaperPreset) {
+        "ellen" -> R.drawable.wp_ellen
+        "grass" -> R.drawable.wp_grass
+        "diamond" -> R.drawable.wp_diamond
+        "ender" -> R.drawable.wp_ender
+        else -> null
+    }
     Box(modifier = Modifier.fillMaxSize()) {
         if (settings.hasCustomWallpaper && customBitmap != null) {
             Image(
                 bitmap = customBitmap!!,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop
+            )
+        } else if (presetRes != null) {
+            Image(
+                painter = painterResource(presetRes),
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop
@@ -144,12 +163,16 @@ fun TouchPreview(controller: AppController, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .height(196.dp)
-            .background(
-                Brush.linearGradient(listOf(Color(0xFF301826), Color(0xFF171014))),
-                RoundedCornerShape(16.dp)
-            )
+            .clip(RoundedCornerShape(16.dp))
             .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
     ) {
+        Image(
+            painter = painterResource(R.drawable.wp_ellen),
+            contentDescription = null,
+            modifier = Modifier.fillMaxSize(),
+            contentScale = ContentScale.Crop
+        )
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
         Text(
             "MÀN HÌNH NGANG • ĐIỀU KHIỂN THỬ — KÉO JOYSTICK",
             color = Color(0xFFF3B8CA), fontSize = 9.sp, fontWeight = FontWeight.Bold,
@@ -253,7 +276,7 @@ fun SliderRow(
 @Composable
 fun ChipSelector(options: List<String>, selected: String, onSelect: (String) -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEach { opt ->
@@ -300,3 +323,35 @@ fun SettingsCard(title: String, modifier: Modifier = Modifier, content: @Composa
 }
 
 fun <T> simpleText(v: T): String = v.toString()
+
+/** Tải icon thật của dự án từ Modrinth; lỗi mạng hoặc chưa có icon thì hiện chữ cái đầu dự phòng. */
+@Composable
+fun AsyncModIcon(url: String?, letter: String, modifier: Modifier = Modifier) {
+    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, key1 = url) {
+        value = if (url.isNullOrBlank()) null else withContext(Dispatchers.IO) {
+            try {
+                val conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
+                    connectTimeout = 10_000; readTimeout = 15_000
+                    setRequestProperty("User-Agent", "ellen-joe-launcher/0.2.0")
+                }
+                try {
+                    val bytes = conn.inputStream.use { it.readBytes() }
+                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+                    var sample = 1
+                    var w = bounds.outWidth; var h = bounds.outHeight
+                    while ((w > 256 || h > 256) && w > 0 && h > 0) { sample *= 2; w /= 2; h /= 2 }
+                    val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)?.asImageBitmap()
+                } finally { conn.disconnect() }
+            } catch (_: Exception) { null }
+        }
+    }
+    if (bitmap != null) {
+        Image(bitmap!!, contentDescription = null, modifier = modifier, contentScale = ContentScale.Crop)
+    } else {
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Text(letter, fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        }
+    }
+}

@@ -34,12 +34,12 @@ private fun httpGetText(urlStr: String): String {
 
 object ModrinthClient {
 
-    suspend fun search(tab: ContentTab, query: String, gameVersion: String): List<ContentItem> =
+    suspend fun search(tab: ContentTab, query: String, gameVersion: String, sortIndex: String = "relevance"): List<ContentItem> =
         withContext(Dispatchers.IO) {
             val facets = JSONArray()
             facets.put(JSONArray().put("project_type:${tab.apiType}"))
             if (gameVersion.isNotBlank()) facets.put(JSONArray().put("versions:$gameVersion"))
-            val params = StringBuilder("https://api.modrinth.com/v2/search?limit=18")
+            val params = StringBuilder("https://api.modrinth.com/v2/search?limit=18&index=").append(sortIndex)
             if (query.isNotBlank()) params.append("&query=").append(URLEncoder.encode(query, "UTF-8"))
             params.append("&facets=").append(URLEncoder.encode(facets.toString(), "UTF-8"))
 
@@ -60,7 +60,7 @@ object ModrinthClient {
             out
         }
 
-    data class ResolvedFile(val url: String, val fileName: String, val size: Long)
+    data class ResolvedFile(val url: String, val fileName: String, val size: Long, val sha1: String = "")
 
     suspend fun resolveDownload(
         item: ContentItem,
@@ -91,7 +91,8 @@ object ModrinthClient {
         ResolvedFile(
             url = f.optString("url"),
             fileName = f.optString("filename", "${item.slug}.jar"),
-            size = f.optLong("size", 0)
+            size = f.optLong("size", 0),
+            sha1 = f.optJSONObject("hashes")?.optString("sha1") ?: ""
         )
     }
 }

@@ -31,8 +31,10 @@ fun KeyboardSettings(controller: AppController) {
     val focusRequester = remember { FocusRequester() }
 
     val devices = remember(scanTick) {
+        val blocked = listOf("gpio", "headset", "touchscreen", "uinput", "pmic", "virtual", "goodix", "ft5x", "synaptics", "acc_det")
         InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }
-            .filter { (it.sources and InputDevice.SOURCE_KEYBOARD) != 0 }
+            .filter { !it.isVirtual && (it.sources and InputDevice.SOURCE_KEYBOARD) != 0 }
+            .filter { dev -> blocked.none { dev.name.lowercase().contains(it) } }
             .distinctBy { it.descriptor }
     }
 

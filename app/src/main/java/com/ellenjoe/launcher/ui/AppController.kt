@@ -1,7 +1,10 @@
 package com.ellenjoe.launcher.ui
 
+import android.app.ActivityManager
 import android.content.Context
 import android.net.Uri
+import android.os.Build
+import android.os.StatFs
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -15,8 +18,11 @@ import com.ellenjoe.launcher.data.DownloadEngine
 import com.ellenjoe.launcher.data.DownloadTask
 import com.ellenjoe.launcher.data.ModrinthClient
 import com.ellenjoe.launcher.data.MojangClient
+import com.ellenjoe.launcher.data.PlayerProfile
 import com.ellenjoe.launcher.data.ServerItem
 import com.ellenjoe.launcher.data.SettingsStore
+import com.ellenjoe.launcher.data.formatBytes
+import com.ellenjoe.launcher.data.suggestedJavaRuntime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -28,8 +34,19 @@ import java.io.File
 import java.net.InetSocketAddress
 import java.net.Socket
 
+/** Ảnh chụp cấu hình máy thật để màn hình tự gợi ý RAM/renderer phù hợp. */
+data class DeviceSnapshot(
+    val model: String,
+    val androidVersion: String,
+    val abi: String,
+    val totalRamText: String,
+    val availRamText: String,
+    val freeStorageText: String,
+    val totalRamGB: Double
+)
+
 /**
- * Bộ điều khiển trung tâm của bản 0.1: giữ trạng thái cài đặt, danh sách tải và
+ * Bộ điều khiển trung tâm của bản 0.2: giữ trạng thái cài đặt, danh sách tải và
  * điều phối mạng/file. Giai đoạn sau sẽ tách Repository/ViewModel khi engine game
  * (JRE + LWJGL) được tích hợp, nhưng giao diện không phải đổi.
  */
@@ -46,6 +63,11 @@ class AppController(private val context: Context) {
 
     val servers = mutableStateListOf<ServerItem>()
 
+    val profiles = mutableStateListOf<PlayerProfile>()
+    var selectedProfileName by mutableStateOf("")
+    val selectedProfile: PlayerProfile?
+        get() = profiles.firstOrNull { it.name == selectedProfileName } ?: profiles.firstOrNull()
+
     var contentItems = mutableStateListOf<ContentItem>()
     var contentLoading by mutableStateOf(false)
     var contentError by mutableStateOf("")
@@ -55,8 +77,9 @@ class AppController(private val context: Context) {
     init {
         AppFileManager.ensureAll(context)
         loadServers()
+        loadProfiles()
         readLogTail()
-        log("Ellen Joe Launcher 0.1 khởi động • Android ${android.os.Build.VERSION.RELEASE}")
+        log("Ellen Joe Launcher 0.3.0 khởi động • Android ${Build.VERSION.RELEASE}")
         log("Renderer đã chọn: ${settings.renderer} • RAM ${settings.ramGB}GB • Phiên bản ${settings.selectedVersion}")
     }
 
@@ -69,6 +92,204 @@ class AppController(private val context: Context) {
         copy.block()
         settings = copy
         store.save(copy)
+    }
+
+    // ---------- Hồ sơ chơi (Profiles) ----------
+    private fun profilesPrefs() = context.getSharedPreferences("ellen_joe_profiles", Context.MODE_PRIVATE)
+
+    private fun loadProfiles() {
+        profiles.clear()
+        val raw = profilesPrefs().getString("profiles_json", null)
+        if (!raw.isNullOrBlank()) {
+            try {
+                val arr = JSONArray(raw)
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    profiles.add(
+                        PlayerProfile(
+                            name = o.optString("name"),
+                            version = o.optString("version", "1.21.4"),
+                            loader = o.optString("loader", "fabric"),
+                            ramGB = o.optDouble("ramGB", 2.0).toFloat(),
+                            renderer = o.optString("renderer", "OpenGL ES"),
+                            wallpaperPreset = o.optString("wallpaperPreset", "ellen")
+                        )
+                    )
+                }
+            } catch (_: Exception) { }
+        }
+        if (profiles.isEmpty()) {
+            profiles.addAll(
+                listOf(
+                    PlayerProfile("Hồ sơ Ellen", "1.21.4", "fabric", 2f, "OpenGL ES", "ellen"),
+                    PlayerProfile("Nhẹ FPS", "1.20.1", "forge", 2f, "OpenGL ES", "grass"),
+                    PlayerProfile("Sáng Tạo", "1.21.1", "fabric", 3f, "OpenGL ES", "diamond")
+                )
+            )
+            saveProfiles()
+        }
+        selectedProfileName = profilesPrefs().getString("selected_profile", null)
+            ?.takeIf { n -> profiles.any { it.name == n } }
+            ?: profiles.first().name
+    }
+
+    private fun saveProfiles() {
+        try {
+            val arr = JSONArray()
+            for (p in profiles) {
+                arr.put(
+                    JSONObject()
+                        .put("name", p.name).put("version", p.version).put("loader", p.loader)
+                        .put("ramGB", p.ramGB.toDouble()).put("renderer", p.renderer)
+                        .put("wallpaperPreset", p.wallpaperPreset)
+                )
+            }
+            profilesPrefs().edit()
+                .putString("profiles_json", arr.toString())
+                .putString("selected_profile", selectedProfileName)
+                .apply()
+        } catch (_: Exception) { }
+    }
+
+    fun selectProfile(profile: PlayerProfile) {
+        selectedProfileName = profile.name
+        saveProfiles()
+        updateSettings {
+            selectedVersion = profile.version
+            javaRuntime = suggestedJavaRuntime(profile.version)
+            ramGB = profile.ramGB
+            renderer = profile.renderer
+            wallpaperPreset = profile.wallpaperPreset
+            hasCustomWallpaper = false
+        }
+        log("Chọn hồ sơ ${profile.name}: MC ${profile.version} • ${profile.loader}")
+    }
+
+    fun createProfile(name: String, version: String, loader: String): PlayerProfile {
+        val clean = name.trim().ifBlank { "Hồ sơ ${profiles.size + 1}" }
+        val profile = PlayerProfile(
+            name = clean,
+            version = version,
+            loader = loader.lowercase(),
+            ramGB = settings.ramGB,
+            renderer = settings.renderer,
+            wallpaperPreset = if (settings.hasCustomWallpaper) "ellen" else settings.wallpaperPreset
+        )
+        val idx = profiles.indexOfFirst { it.name.equals(clean, ignoreCase = true) }
+        if (idx >= 0) profiles[idx] = profile else profiles.add(profile)
+        saveProfiles()
+        log("Đã tạo hồ sơ $clean (MC $version • $loader)")
+        return profile
+    }
+
+    fun deleteProfile(profile: PlayerProfile) {
+        if (profiles.size <= 1) {
+            toast("Cần giữ ít nhất một hồ sơ")
+            return
+        }
+        val wasSelected = selectedProfileName == profile.name
+        profiles.remove(profile)
+        if (wasSelected) {
+            selectedProfileName = profiles.first().name
+        }
+        saveProfiles()
+        if (wasSelected) selectProfile(profiles.first())
+        log("Đã xoá hồ sơ ${profile.name}")
+    }
+
+    fun saveCurrentIntoSelectedProfile() {
+        val current = selectedProfile ?: return
+        val updated = current.copy(
+            version = settings.selectedVersion,
+            ramGB = settings.ramGB,
+            renderer = settings.renderer,
+            wallpaperPreset = if (settings.hasCustomWallpaper) current.wallpaperPreset else settings.wallpaperPreset
+        )
+        val idx = profiles.indexOf(current)
+        if (idx >= 0) profiles[idx] = updated
+        saveProfiles()
+        toast("Đã lưu cấu hình hiện tại vào ${updated.name}")
+        log("Lưu cấu hình vào hồ sơ ${updated.name}")
+    }
+
+    // ---------- Thông tin máy & tự tối ưu ----------
+    fun deviceSnapshot(): DeviceSnapshot {
+        val am = context.getSystemService(ActivityManager::class.java)
+        val mi = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(mi)
+        val stat = try { StatFs(context.filesDir.path) } catch (_: Exception) { null }
+        return DeviceSnapshot(
+            model = listOfNotNull(Build.MANUFACTURER, Build.MODEL).distinct().joinToString(" "),
+            androidVersion = "Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})",
+            abi = Build.SUPPORTED_ABIS.firstOrNull() ?: "unknown",
+            totalRamText = formatBytes(mi.totalMem),
+            availRamText = formatBytes(mi.availMem),
+            freeStorageText = formatBytes(stat?.availableBytes ?: 0L),
+            totalRamGB = mi.totalMem / 1_073_741_824.0
+        )
+    }
+
+    fun applyAutoOptimize() {
+        val total = deviceSnapshot().totalRamGB
+        updateSettings {
+            when {
+                total <= 4.0 -> {
+                    ramGB = 2f; resolutionScale = 70; renderDistance = 6
+                    renderer = "OpenGL ES"; fastGraphics = true; fpsLimit = "60 FPS"
+                }
+                total <= 8.0 -> {
+                    ramGB = 3f; resolutionScale = 90; renderDistance = 10
+                    renderer = "OpenGL ES"; fastGraphics = false; fpsLimit = "60 FPS"
+                }
+                else -> {
+                    ramGB = 4f; resolutionScale = 100; renderDistance = 12
+                    renderer = "Vulkan (Zink)"; fastGraphics = false; fpsLimit = "120 FPS"
+                }
+            }
+            batterySaver = false
+        }
+        log("Tự tối ưu theo máy ${total.toInt()}GB RAM: RAM ${settings.ramGB}GB • ${settings.renderer}")
+        toast("Đã áp cấu hình tối ưu cho máy ${formatRamText(total)}")
+    }
+
+    fun applyPerformancePreset(kind: String) {
+        val total = deviceSnapshot().totalRamGB
+        updateSettings {
+            when (kind) {
+                "battery" -> {
+                    ramGB = 2f; resolutionScale = 60; renderDistance = 5
+                    fpsLimit = "30 FPS"; fastGraphics = true
+                    renderer = "OpenGL ES"; batterySaver = true
+                }
+                "performance" -> {
+                    ramGB = if (total > 8) 6f else if (total > 4) 3.5f else 2f
+                    resolutionScale = 100; renderDistance = if (total > 8) 14 else 10
+                    fpsLimit = "120 FPS"; fastGraphics = false
+                    renderer = if (total > 8) "Vulkan Native" else "OpenGL ES"
+                    batterySaver = false
+                }
+                else -> { // balanced -> auto theo máy
+                    batterySaver = false
+                }
+            }
+        }
+        if (kind == "balanced") applyAutoOptimize()
+        log("Preset hiệu năng: $kind")
+    }
+
+    private fun formatRamText(gb: Double): String =
+        if (gb % 1.0 == 0.0) "${gb.toInt()}GB" else String.format("%.1fGB", gb)
+
+    /** Đã tải nội dung này chưa? Quét tên file thật trong thư mục đích (bỏ file .part). */
+    fun isDownloaded(item: ContentItem, tab: ContentTab): Boolean {
+        fun norm(s: String) = s.lowercase().replace("_", "").replace("-", "").replace(" ", "").replace(".", "")
+        val slug = norm(item.slug)
+        if (slug.isBlank()) return false
+        val dir = AppFileManager.dir(context, tab.targetFolder)
+        val files = dir.listFiles() ?: return false
+        return files.any { f ->
+            f.isFile && !f.name.endsWith(".part") && norm(f.name).contains(slug)
+        }
     }
 
     // ---------- Log ----------
@@ -92,13 +313,13 @@ class AppController(private val context: Context) {
     }
 
     // ---------- Nội dung Modrinth ----------
-    fun searchContent(tab: ContentTab, query: String, gameVersion: String) {
+    fun searchContent(tab: ContentTab, query: String, gameVersion: String, sortIndex: String = "relevance") {
         if (contentLoading) return
         contentLoading = true
         contentError = ""
         scope.launch(Dispatchers.IO) {
             try {
-                val result = ModrinthClient.search(tab, query, gameVersion)
+                val result = ModrinthClient.search(tab, query, gameVersion, sortIndex)
                 contentItems.clear()
                 if (result.isEmpty()) {
                     contentItems.addAll(fallbackItems(tab))
@@ -155,7 +376,9 @@ class AppController(private val context: Context) {
                 }
                 val task = DownloadTask(item.title, "Thư mục /${tab.targetFolder} • ${resolved.fileName}", dest.absolutePath)
                 downloads.add(0, task)
-                startDownloadJob(task, resolved.url, dest)
+                startDownloadJob(task, resolved.url, dest) { file ->
+                    verifyDownloadedFile(file, resolved.sha1, item.title)
+                }
             } catch (e: Exception) {
                 toast("Không tải được ${item.title}: ${e.message}")
                 log("Lỗi tải ${item.title}: ${e.message}")
@@ -193,7 +416,9 @@ class AppController(private val context: Context) {
                 } catch (_: Exception) { }
                 val task = DownloadTask("Minecraft $versionId", "Phiên bản game chính thức • ${com.ellenjoe.launcher.data.formatBytes(client.size)}", dest.absolutePath)
                 downloads.add(0, task)
-                startDownloadJob(task, client.url, dest)
+                startDownloadJob(task, client.url, dest) { file ->
+                    verifyDownloadedFile(file, client.sha1, "Minecraft $versionId")
+                }
             } catch (e: Exception) {
                 toast("Không tải được bản $versionId: ${e.message}")
                 log("Lỗi tải phiên bản $versionId: ${e.message}")
@@ -201,11 +426,31 @@ class AppController(private val context: Context) {
         }
     }
 
-    private fun startDownloadJob(task: DownloadTask, url: String, dest: File) {
+    /** Kiểm tra SHA-1 sau tải bằng nhân Rust ejcore (hoặc Kotlin dự phòng). Sai hash thì xoá file hỏng. */
+    private fun verifyDownloadedFile(file: File, expectedSha1: String, label: String) {
+        if (expectedSha1.isBlank()) {
+            log("Bỏ qua kiểm tra SHA-1 cho $label (nguồn không cấp hash)")
+            return
+        }
+        val ok = com.ellenjoe.launcher.data.NativeCore.verifyFile(file, expectedSha1)
+        log("Kiểm tra SHA-1 $label bằng ${com.ellenjoe.launcher.data.NativeCore.engineName()}: ${if (ok) "OK" else "KHÔNG KHỚP"}")
+        if (!ok) {
+            try { file.delete() } catch (_: Exception) { }
+            throw IllegalStateException("File $label không đúng SHA-1, đã xoá file hỏng")
+        }
+    }
+
+    private fun startDownloadJob(
+        task: DownloadTask,
+        url: String,
+        dest: File,
+        onSuccess: (suspend (File) -> Unit)? = null
+    ) {
         jobs[task.name]?.cancel()
         val job = scope.launch(Dispatchers.IO) {
             try {
                 DownloadEngine.downloadFile(url, dest, task)
+                onSuccess?.invoke(dest)
                 log("Tải xong: ${dest.name} (${com.ellenjoe.launcher.data.formatBytes(dest.length())})")
                 toast("${task.name}: tải xong")
             } catch (e: kotlinx.coroutines.CancellationException) {

@@ -9,3 +9,6 @@ captures/
 .cxx/
 *.apk
 !gradle/wrapper/gradle-wrapper.jar
+native-core/target/
+app/src/main/jniLibs/*.so
+dist-github/

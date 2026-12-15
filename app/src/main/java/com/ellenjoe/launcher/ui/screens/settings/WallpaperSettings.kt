@@ -2,6 +2,7 @@ package com.ellenjoe.launcher.ui.screens.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -13,6 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.ellenjoe.launcher.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,14 +28,14 @@ import com.ellenjoe.launcher.ui.components.SliderRow
 import com.ellenjoe.launcher.ui.components.TagChip
 import com.ellenjoe.launcher.ui.theme.accentColors
 
-data class WallpaperPreset(val key: String, val label: String, val colors: List<Color>)
+data class WallpaperPreset(val key: String, val label: String, val colors: List<Color>, val resId: Int = 0)
 
 private val PRESETS = listOf(
-    WallpaperPreset("ellen", "Ellen Hồng Đen", listOf(Color(0xFF2B111C), Color(0xFF171014), Color(0xFFFF3B6B))),
+    WallpaperPreset("ellen", "Ellen Hồng Đen", listOf(Color(0xFF2B111C), Color(0xFF171014), Color(0xFFFF3B6B)), R.drawable.wp_ellen),
     WallpaperPreset("neon", "Neon Crack Tím Hồng", listOf(Color(0xFF2A1030), Color(0xFF170A12), Color(0xFFFF7AA2))),
-    WallpaperPreset("grass", "Minecraft Ban Ngày", listOf(Color(0xFF4DA534), Color(0xFF3F7D2C), Color(0xFF7A4A28))),
-    WallpaperPreset("diamond", "Hang Kim Cương", listOf(Color(0xFF16425A), Color(0xFF0B1E28), Color(0xFF22D3EE))),
-    WallpaperPreset("ender", "Ender Tím", listOf(Color(0xFF2A144D), Color(0xFF12081F), Color(0xFFA855F7))),
+    WallpaperPreset("grass", "Minecraft Ban Ngày", listOf(Color(0xFF4DA534), Color(0xFF3F7D2C), Color(0xFF7A4A28)), R.drawable.wp_grass),
+    WallpaperPreset("diamond", "Hang Kim Cương", listOf(Color(0xFF16425A), Color(0xFF0B1E28), Color(0xFF22D3EE)), R.drawable.wp_diamond),
+    WallpaperPreset("ender", "Ender Tím", listOf(Color(0xFF2A144D), Color(0xFF12081F), Color(0xFFA855F7)), R.drawable.wp_ender),
     WallpaperPreset("plain", "Đen Trơn", listOf(Color(0xFF161616), Color(0xFF111111), Color(0xFF222222)))
 )
 
@@ -59,6 +64,7 @@ fun WallpaperSettings(controller: AppController) {
                         modifier = Modifier
                             .weight(1f)
                             .height(72.dp)
+                            .clip(RoundedCornerShape(11.dp))
                             .background(Brush.linearGradient(p.colors), RoundedCornerShape(11.dp))
                             .border(if (selected) 2.5.dp else 1.dp, if (selected) primary else Color.White.copy(alpha = 0.2f), RoundedCornerShape(11.dp))
                             .clickable {
@@ -67,6 +73,9 @@ fun WallpaperSettings(controller: AppController) {
                             },
                         contentAlignment = Alignment.BottomStart
                     ) {
+                        if (p.resId != 0) {
+                            Image(painterResource(p.resId), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        }
                         Text(
                             p.label, fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Color.White,
                             modifier = Modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 7.dp, vertical = 5.dp)

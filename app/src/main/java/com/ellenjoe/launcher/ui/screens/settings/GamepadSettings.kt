@@ -33,10 +33,16 @@ fun GamepadSettings(controller: AppController) {
     val settings = controller.settings
     var scanTick by remember { mutableIntStateOf(0) }
     val devices = remember(scanTick) {
+        val blocked = listOf("touchscreen", "virtual", "uinput", "gpio", "headset", "goodix", "ft5x", "synaptics")
+        val looksLikeGamepad = listOf("xbox", "playstation", "dual", "nintendo", "controller", "gamepad", "8bitdo", "gamesir")
         InputDevice.getDeviceIds().toList().mapNotNull { InputDevice.getDevice(it) }
-            .filter {
-                (it.sources and InputDevice.SOURCE_GAMEPAD) != 0 ||
-                    (it.sources and InputDevice.SOURCE_JOYSTICK) != 0
+            .filter { dev ->
+                if (dev.isVirtual) return@filter false
+                val lower = dev.name.lowercase()
+                if (blocked.any { lower.contains(it) }) return@filter false
+                val src = dev.sources
+                (src and InputDevice.SOURCE_GAMEPAD) != 0 ||
+                    ((src and InputDevice.SOURCE_JOYSTICK) != 0 && looksLikeGamepad.any { lower.contains(it) })
             }
             .distinctBy { it.descriptor }
     }

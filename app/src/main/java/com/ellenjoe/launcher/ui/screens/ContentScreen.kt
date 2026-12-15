@@ -33,9 +33,11 @@ fun ContentScreen(controller: AppController) {
     var query by remember { mutableStateOf("") }
     var gameVersion by remember { mutableStateOf(controller.settings.selectedVersion) }
     var loader by remember { mutableStateOf("fabric") }
+    var sortIndex by remember { mutableStateOf("relevance") }
+    val downloadsSnapshot = controller.downloads.toList()
 
     LaunchedEffect(Unit) {
-        controller.searchContent(tab, query, gameVersion)
+        controller.searchContent(tab, query, gameVersion, sortIndex)
     }
 
     // Hàng tìm kiếm + lọc
@@ -47,9 +49,9 @@ fun ContentScreen(controller: AppController) {
             singleLine = true,
             modifier = Modifier.weight(1f),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { controller.searchContent(tab, query, gameVersion) })
+            keyboardActions = KeyboardActions(onSearch = { controller.searchContent(tab, query, gameVersion, sortIndex) })
         )
-        PinkButton("Tìm", onClick = { controller.searchContent(tab, query, gameVersion) })
+        PinkButton("Tìm", onClick = { controller.searchContent(tab, query, gameVersion, sortIndex) })
     }
     Spacer(Modifier.height(10.dp))
 
@@ -59,7 +61,7 @@ fun ContentScreen(controller: AppController) {
                 selected = tab == t,
                 onClick = {
                     tab = t
-                    controller.searchContent(t, query, gameVersion)
+                    controller.searchContent(t, query, gameVersion, sortIndex)
                 },
                 label = { Text(t.label, fontSize = 11.sp) }
             )
@@ -73,7 +75,7 @@ fun ContentScreen(controller: AppController) {
                 selected = gameVersion == v,
                 onClick = {
                     gameVersion = v
-                    controller.searchContent(tab, query, v)
+                    controller.searchContent(tab, query, v, sortIndex)
                 },
                 label = { Text(if (v.isBlank()) "Mọi bản" else v, fontSize = 11.sp) }
             )
@@ -84,6 +86,20 @@ fun ContentScreen(controller: AppController) {
             LOADERS.forEach { l ->
                 FilterChip(selected = loader == l, onClick = { loader = l }, label = { Text(l, fontSize = 11.sp) })
             }
+        }
+    }
+    Spacer(Modifier.height(6.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text("Sắp xếp:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        listOf("relevance" to "Liên quan", "downloads" to "Nhiều lượt tải", "newest" to "Mới nhất").forEach { (idx, label) ->
+            FilterChip(
+                selected = sortIndex == idx,
+                onClick = {
+                    sortIndex = idx
+                    controller.searchContent(tab, query, gameVersion, idx)
+                },
+                label = { Text(label, fontSize = 11.sp) }
+            )
         }
     }
 
@@ -119,6 +135,8 @@ fun ContentScreen(controller: AppController) {
                     desc = item.description,
                     downloads = item.downloads,
                     source = item.source,
+                    downloaded = controller.isDownloaded(item, tab),
+                    iconUrl = item.iconUrl,
                     modifier = Modifier.weight(1f),
                     onDownload = { controller.downloadContent(item, tab, gameVersion, loader) }
                 )
@@ -135,6 +153,8 @@ private fun ContentCard(
     desc: String,
     downloads: Long,
     source: String,
+    downloaded: Boolean = false,
+    iconUrl: String? = null,
     modifier: Modifier = Modifier,
     onDownload: () -> Unit
 ) {
@@ -157,7 +177,11 @@ private fun ContentCard(
                     .background(Brush.linearGradient(listOf(c1, c2)), RoundedCornerShape(10.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(title.take(1).uppercase(), fontSize = 26.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                com.ellenjoe.launcher.ui.components.AsyncModIcon(
+                    url = iconUrl,
+                    letter = title.take(1).uppercase(),
+                    modifier = Modifier.fillMaxSize()
+                )
             }
             Spacer(Modifier.height(9.dp))
             Text(title, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -170,10 +194,11 @@ private fun ContentCard(
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 TagChip("⬇ " + formatCount(downloads), Color(0x331F5A86))
+                if (downloaded) TagChip("Đã có trong máy", Color(0xCC3F9C26))
                 if (source != "Modrinth") TagChip(source, Color(0xFF3D2F08))
             }
             Spacer(Modifier.height(9.dp))
-            PinkButton("Tải xuống", onClick = onDownload, modifier = Modifier.fillMaxWidth())
+            PinkButton(if (downloaded) "Tải lại bản này" else "Tải xuống", onClick = onDownload, modifier = Modifier.fillMaxWidth())
         }
     }
 }
