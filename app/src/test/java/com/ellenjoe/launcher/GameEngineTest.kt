@@ -5,6 +5,9 @@ import com.ellenjoe.launcher.data.engine.LaunchRequest
 import com.ellenjoe.launcher.data.engine.LaunchResult
 import com.ellenjoe.launcher.data.engine.SyncCandidate
 import com.ellenjoe.launcher.data.engine.ZalithMappings
+import com.movtery.zalithlauncher.game.account.AccountType
+import com.movtery.zalithlauncher.game.account.yggdrasil.PlayerProfile
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -438,6 +441,127 @@ class GameEngineTest {
         } finally {
             root.deleteRecursively()
         }
+    }
+
+    @Test
+    fun microsoftAccountFromSampleMinecraftProfile() {
+        // Response hồ sơ Minecraft mẫu đúng dạng api.minecraftservices.com/profile.
+        val profileJson = """{"id":"069a79f444e94726a5befca90e38aaf5","name":"EllenPlayer",""" +
+            """"skins":[{"id":"skin1","state":"ACTIVE","url":"https://example.invalid/skin.png",""" +
+            """"textureKey":"key1","variant":"CLASSIC"}],"capes":[]}"""
+        val profile = Json { ignoreUnknownKeys = true }
+            .decodeFromString<PlayerProfile>(profileJson)
+        val now = 1_700_000_000_000L
+        val stored = ZalithMappings.microsoftAccountFromAuth(
+            username = profile.name,
+            profileId = profile.id,
+            accessToken = "sample-access-token",
+            expiresInSeconds = 86_400,
+            nowMillis = now,
+            refreshToken = "sample-refresh-token",
+            xUid = "xuid-sample",
+            clientToken = "client-sample",
+            uniqueUUID = "unique-1"
+        )
+        assertEquals("EllenPlayer", stored.username)
+        assertEquals("069a79f444e94726a5befca90e38aaf5", stored.profileId)
+        assertEquals(now + 86_400_000L, stored.expiresAt)
+        assertEquals("sample-refresh-token", stored.refreshToken)
+        assertEquals("unique-1", stored.uniqueUUID)
+        // toString phục vụ log/debug không được lộ access/refresh token.
+        assertTrue(!stored.toString().contains("sample-access-token"))
+        assertTrue(!stored.toString().contains("sample-refresh-token"))
+        // Còn hạn + đúng chế độ Microsoft -> dùng thẳng để chơi online.
+        assertEquals(stored, ZalithMappings.usableMicrosoftAccount("Microsoft", stored, now))
+    }
+
+    @Test
+    fun usableMicrosoftAccountRejectsExpiredBlankAndWrongMode() {
+        val now = 1_700_000_000_000L
+        val base = ZalithMappings.StoredMicrosoftAccount(
+            uniqueUUID = "unique-1",
+            username = "EllenPlayer",
+            profileId = "069a79f444e94726a5befca90e38aaf5",
+            accessToken = "real-looking-access-token",
+            expiresAt = now + 3_600_000L,
+            clientToken = "client-sample",
+            refreshToken = "refresh-sample",
+            xUid = "xuid-sample"
+        )
+        assertEquals(base, ZalithMappings.usableMicrosoftAccount("Microsoft", base, now))
+        // Sát hạn (trong biên an toàn 60 giây) / hết hạn / không có hạn -> không dùng thẳng.
+        assertEquals(null, ZalithMappings.usableMicrosoftAccount("Microsoft", base.copy(expiresAt = now + 30_000L), now))
+        assertEquals(null, ZalithMappings.usableMicrosoftAccount("Microsoft", base.copy(expiresAt = now - 1L), now))
+        assertEquals(null, ZalithMappings.usableMicrosoftAccount("Microsoft", base.copy(expiresAt = 0L), now))
+        // Token rỗng/giả kiểu LOCAL.
+        assertEquals(null, ZalithMappings.usableMicrosoftAccount("Microsoft", base.copy(accessToken = "0"), now))
+        assertEquals(null, ZalithMappings.usableMicrosoftAccount("Microsoft", base.copy(accessToken = "  "), now))
+        // profileId/tên sai định dạng Minecraft.
+        assertEquals(null, ZalithMappings.usableMicrosoftAccount("Microsoft", base.copy(profileId = "not-a-uuid"), now))
+        assertEquals(null, ZalithMappings.usableMicrosoftAccount("Microsoft", base.copy(username = "tên xấu!"), now))
+        // Sai chế độ / chưa có hồ sơ.
+        assertEquals(null, ZalithMappings.usableMicrosoftAccount("Offline", base, now))
+        assertEquals(null, ZalithMappings.usableMicrosoftAccount("Microsoft", null, now))
+        // Chuỗi chế độ cũ thời đăng nhập web vẫn được nhận diện là Microsoft.
+        assertTrue(ZalithMappings.isMicrosoftAccountMode("Microsoft (đang đăng nhập web)"))
+        assertTrue(ZalithMappings.isMicrosoftAccountMode("Microsoft"))
+        assertTrue(!ZalithMappings.isMicrosoftAccountMode("Offline"))
+        assertEquals(
+            base,
+            ZalithMappings.usableMicrosoftAccount("Microsoft (đang đăng nhập web)", base, now)
+        )
+    }
+
+    @Test
+    fun resolveLaunchAccountUsesMicrosoftWhenUsableElseOffline() {
+        val now = 1_700_000_000_000L
+        val stored = ZalithMappings.StoredMicrosoftAccount(
+            uniqueUUID = "unique-1",
+            username = "EllenPlayer",
+            profileId = "069a79f444e94726a5befca90e38aaf5",
+            accessToken = "real-looking-access-token",
+            expiresAt = now + 3_600_000L,
+            clientToken = "client-sample",
+            refreshToken = "refresh-sample",
+            xUid = "xuid-sample"
+        )
+        val ms = ZalithMappings.resolveLaunchAccount("Microsoft", stored, now, "Steve_2026")
+        assertTrue(ms.isMicrosoft)
+        assertEquals(AccountType.MICROSOFT.tag, ms.accountTypeTag)
+        assertEquals("EllenPlayer", ms.username)
+        assertEquals("069a79f444e94726a5befca90e38aaf5", ms.profileId)
+        assertEquals("real-looking-access-token", ms.accessToken)
+        assertEquals("refresh-sample", ms.refreshToken)
+        assertEquals("xuid-sample", ms.xUid)
+        assertTrue(!ms.toString().contains("real-looking-access-token"))
+
+        // Chế độ Offline thắng hồ sơ Microsoft đã lưu: LOCAL token "0" + UUID offline chuẩn.
+        val local = ZalithMappings.resolveLaunchAccount("Offline", stored, now, "Steve_2026")
+        assertTrue(!local.isMicrosoft)
+        assertEquals(AccountType.LOCAL.tag, local.accountTypeTag)
+        assertEquals("Steve_2026", local.username)
+        assertEquals(ZalithMappings.offlineUuid("Steve_2026"), local.profileId)
+        assertEquals("0", local.accessToken)
+        assertEquals(null, local.xUid)
+
+        // Microsoft nhưng token hết hạn / chưa có hồ sơ -> LOCAL (engine thử refresh trước).
+        assertTrue(
+            !ZalithMappings.resolveLaunchAccount(
+                "Microsoft", stored.copy(expiresAt = now - 1_000L), now, "Steve_2026"
+            ).isMicrosoft
+        )
+        assertTrue(
+            !ZalithMappings.resolveLaunchAccount("Microsoft", null, now, "Steve_2026").isMicrosoft
+        )
+    }
+
+    @Test
+    fun pickStoredMicrosoftAccountChoosesLatestExpiry() {
+        val older = ZalithMappings.StoredMicrosoftAccount(username = "OldName", expiresAt = 100L)
+        val newer = ZalithMappings.StoredMicrosoftAccount(username = "NewName", expiresAt = 200L)
+        assertEquals(newer, ZalithMappings.pickStoredMicrosoftAccount(listOf(older, newer)))
+        assertEquals(newer, ZalithMappings.pickStoredMicrosoftAccount(listOf(newer, older)))
+        assertEquals(null, ZalithMappings.pickStoredMicrosoftAccount(emptyList()))
     }
 
     @Test

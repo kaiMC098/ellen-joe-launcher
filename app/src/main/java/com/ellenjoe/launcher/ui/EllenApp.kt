@@ -250,6 +250,11 @@ private fun NavPill(screen: AppScreen, selected: Boolean, badge: String?, onClic
 private fun TopBar(controller: AppController, screen: AppScreen, onSelect: (AppScreen) -> Unit) {
     val settings = controller.settings
     val activeDownloads = controller.downloads.count { it.status == "Đang tải" }
+    val displayName = if (settings.accountMode.startsWith("Microsoft")) {
+        controller.microsoftAccount?.username ?: settings.offlineName
+    } else {
+        settings.offlineName
+    }
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
         verticalAlignment = Alignment.Top
@@ -284,7 +289,7 @@ private fun TopBar(controller: AppController, screen: AppScreen, onSelect: (AppS
             }
             Spacer(Modifier.width(8.dp))
             Column {
-                Text(settings.offlineName, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(displayName, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Text(settings.accountMode, fontSize = 10.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(6.dp))

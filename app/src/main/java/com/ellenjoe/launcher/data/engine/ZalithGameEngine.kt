@@ -17,16 +17,66 @@
 package com.ellenjoe.launcher.data.engine
 
 import android.content.Context
+import com.ellenjoe.launcher.data.SettingsStore
 import com.ellenjoe.launcher.ui.GameActivity
+import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.context.GlobalContext
+import com.movtery.zalithlauncher.database.AppDatabase
 import com.movtery.zalithlauncher.game.account.Account
 import com.movtery.zalithlauncher.game.account.AccountType
+import com.movtery.zalithlauncher.game.account.AccountsManager
+import com.movtery.zalithlauncher.game.account.microsoft.AuthType
+import com.movtery.zalithlauncher.game.account.microsoft.microsoftAuthAsync
+import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
 import com.movtery.zalithlauncher.game.launch.LaunchConfig
 import com.movtery.zalithlauncher.game.version.installed.SettingState
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.utils.logging.Logger
+import com.movtery.zalithlauncher.utils.network.TLSSecurity
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
+import java.util.UUID
+
+/**
+ * Khởi tạo nền tối thiểu của Zalith ở tiến trình chính (khớp
+ * ZLApplication.onCreate của bản gốc ở mức cần cho adapter + đăng nhập):
+ * GlobalContext + PathManager + TLSSecurity + Logger +
+ * AccountsManager/Room (Phase 6). GameActivity tự khởi tạo lại độc lập
+ * trong tiến trình :game. Mọi bước tự chạy lại an toàn (idempotent).
+ */
+internal fun ensureZalithMainProcessInit(appContext: Context) {
+    try {
+        @Suppress("UNUSED_EXPRESSION")
+        GlobalContext
+    } catch (_: IllegalStateException) {
+        runCatching { GlobalContext = appContext }
+    }
+    runCatching { PathManager.refreshPaths(appContext) }
+    runCatching { TLSSecurity.install() }
+    runCatching { Logger.initialize(appContext) }
+    runCatching { AccountsManager.initialize(appContext) }
+}
+
+/**
+ * Chụp nhanh một Account Microsoft trong Room thành bản thuần cho
+ * [ZalithMappings]. Dùng chung bởi engine (tiến trình chính) và AppController
+ * (đăng nhập/đăng xuất) để hai nơi chọn cùng một tài khoản "mới nhất".
+ */
+internal fun Account.toStoredMicrosoftSnapshot(): ZalithMappings.StoredMicrosoftAccount =
+    ZalithMappings.StoredMicrosoftAccount(
+        uniqueUUID = uniqueUUID,
+        username = username,
+        profileId = profileId,
+        accessToken = accessToken,
+        expiresAt = expiresAt,
+        clientToken = clientToken,
+        refreshToken = refreshToken,
+        xUid = xUid,
+        skinModelTypeName = skinModelType.name
+    )
 
 /**
  * Adapter Ellen -> lõi Zalith: dựng Version/Account/LaunchConfig từ
@@ -46,7 +96,7 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
         return try {
             val plan = ZalithMappings.buildPlan(request)
             val appContext = context.applicationContext
-            ensureZalithInit(appContext)
+            ensureZalithMainProcessInit(appContext)
 
             val gameHome = appContext.filesDir.absolutePath
             val version = VersionsManager.loadVersion(gameHome, plan.version)
@@ -73,13 +123,23 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 isolationType = SettingState.DISABLE
             }
 
-            val account = Account(
-                username = plan.accountName,
-                profileId = plan.accountUuid,
-                accessToken = "0",
-                clientToken = "0",
-                refreshToken = "0",
-                accountType = AccountType.LOCAL.tag
+            // Phase 6 wiring: accountMode/Client ID đọc trực tiếp từ
+            // SettingsStore (HomeScreen chỉ truyền offlineName trong
+            // LaunchRequest như cũ — không sửa HomeScreen). Chế độ Microsoft
+            // + hồ sơ đã lưu còn hạn thì dựng Account kiểu Microsoft với
+            // token thật để GameLauncher dùng ${auth_access_token} chơi
+            // online; thiếu/hết hạn (kể cả thử refresh thất bại) thì rơi về
+            // LOCAL offline đúng như trước Phase 6.
+            val appSettings = runCatching { SettingsStore(appContext).load() }.getOrNull()
+            val clientId = appSettings?.microsoftClientId?.trim().orEmpty()
+            if (clientId.isNotEmpty()) {
+                BuildKeys.OAUTH_CLIENT_ID = clientId
+            }
+            val account = buildLaunchAccount(
+                appContext = appContext,
+                accountMode = appSettings?.accountMode.orEmpty(),
+                clientId = clientId,
+                plan = plan
             )
 
             // Loader được cài/điểm danh ở GameActivity (tiến trình :game, IO):
@@ -94,7 +154,7 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
             Logger.info(TAG, "Launch requested: MC ${plan.version} (${plan.loader}" +
                 "${plan.loaderVersion.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""}), " +
                 "runtime=${plan.internalJavaRuntime}, renderer=${plan.rendererUuid}, ram=${plan.ramMb}MB, " +
-                "account=${plan.accountName}")
+                "account=${account.username} type=${account.accountType}")
             LaunchResult.Started
         } catch (e: Throwable) {
             Logger.error(TAG, "Failed to start Zalith engine", e)
@@ -103,21 +163,143 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
     }
 
     /**
-     * Khởi tạo nền tối thiểu của Zalith ở tiến trình chính (khớp
-     * ZLApplication.onCreate của bản gốc ở mức cần cho adapter):
-     * GlobalContext + PathManager + Logger. GameActivity tự khởi tạo
-     * lại độc lập trong tiến trình :game.
+     * Dựng Account khởi chạy theo Phase 6: chế độ Microsoft + hồ sơ Room
+     * còn hạn -> Account Microsoft dùng token thật (uniqueUUID giữ nguyên
+     * để thư mục skin của Zalith khớp); hết hạn nhưng còn refresh token và
+     * Client ID -> thử làm mới một lần (giới hạn 15 giây, đồng bộ vì
+     * `launch()` là hợp đồng đồng bộ sẵn có) rồi mới quyết định; mọi
+     * trường hợp còn lại -> LOCAL offline như trước, kèm log (không log
+     * token: chỉ ghi tên tài khoản + loại lỗi).
      */
-    private fun ensureZalithInit(appContext: Context) {
-        try {
-            @Suppress("UNUSED_EXPRESSION")
-            GlobalContext
-        } catch (_: IllegalStateException) {
-            runCatching { GlobalContext = appContext }
+    private fun buildLaunchAccount(
+        appContext: Context,
+        accountMode: String,
+        clientId: String,
+        plan: LaunchPlan
+    ): Account {
+        val now = System.currentTimeMillis()
+        val stored = if (ZalithMappings.isMicrosoftAccountMode(accountMode)) {
+            loadStoredMicrosoftAccount(appContext)
+        } else {
+            null
         }
-        runCatching { PathManager.refreshPaths(appContext) }
-        runCatching { Logger.initialize(appContext) }
+        val usable = ZalithMappings.usableMicrosoftAccount(accountMode, stored, now)
+        val resolvedStored = usable ?: if (
+            stored != null && clientId.isNotBlank() && stored.refreshToken.isUsableRefreshToken()
+        ) {
+            Logger.info(
+                TAG,
+                "Microsoft access token expired/expiring for ${stored.username}; " +
+                    "trying refresh-token renewal before launch"
+            )
+            refreshStoredMicrosoftAccount(stored)
+        } else {
+            null
+        }
+        val resolved = ZalithMappings.resolveLaunchAccount(
+            accountMode = accountMode,
+            stored = resolvedStored,
+            nowMillis = System.currentTimeMillis(),
+            offlineName = plan.accountName,
+            offlineUuid = plan.accountUuid
+        )
+        if (ZalithMappings.isMicrosoftAccountMode(accountMode) && !resolved.isMicrosoft) {
+            Logger.warning(
+                TAG,
+                "Microsoft mode but no usable stored account " +
+                    "(stored=${stored != null}, renewed=${resolvedStored != null}); " +
+                    "falling back to offline LOCAL ${plan.accountName}. " +
+                    "Log in again on the Account screen if this persists."
+            )
+        }
+        return if (resolved.isMicrosoft) {
+            Account(
+                uniqueUUID = resolvedStored?.uniqueUUID?.takeIf { it.isNotBlank() }
+                    ?: UUID.randomUUID().toString().lowercase(),
+                username = resolved.username,
+                profileId = resolved.profileId,
+                accessToken = resolved.accessToken,
+                expiresAt = resolved.expiresAt,
+                clientToken = resolved.clientToken,
+                refreshToken = resolved.refreshToken,
+                xUid = resolved.xUid,
+                accountType = AccountType.MICROSOFT.tag,
+                skinModelType = parseSkinModelType(resolvedStored?.skinModelTypeName)
+            )
+        } else {
+            Account(
+                username = plan.accountName,
+                profileId = plan.accountUuid,
+                accessToken = "0",
+                clientToken = "0",
+                refreshToken = "0",
+                accountType = AccountType.LOCAL.tag
+            )
+        }
     }
+
+    /** Đọc tài khoản Microsoft đã lưu mới nhất từ Room (chạy IO, có timeout ngắn). */
+    private fun loadStoredMicrosoftAccount(
+        appContext: Context
+    ): ZalithMappings.StoredMicrosoftAccount? = try {
+        runBlocking(Dispatchers.IO) {
+            withTimeoutOrNull(3_000) {
+                val all = AppDatabase.getInstance(appContext).accountDao().getAllAccounts()
+                ZalithMappings.pickStoredMicrosoftAccount(
+                    all.filter { it.accountType == AccountType.MICROSOFT.tag }
+                        .map { it.toStoredMicrosoftSnapshot() }
+                )
+            }
+        }
+    } catch (e: Throwable) {
+        Logger.warning(
+            TAG,
+            "Could not read stored Microsoft account (${e.javaClass.simpleName}); offline fallback"
+        )
+        null
+    }
+
+    /**
+     * Làm mới access token bằng refresh token qua đúng chuỗi Zalith đã chép
+     * (Microsoft -> XBL -> XSTS -> Minecraft -> hồ sơ) rồi lưu lại Room.
+     * Chỉ gọi khi token cũ đã hết hạn/sắp hết; thất bại thì trả null để
+     * tầng trên rơi về LOCAL, không xoá hồ sơ đã lưu.
+     */
+    private fun refreshStoredMicrosoftAccount(
+        stored: ZalithMappings.StoredMicrosoftAccount
+    ): ZalithMappings.StoredMicrosoftAccount? = try {
+        runBlocking(Dispatchers.IO) {
+            withTimeoutOrNull(15_000) {
+                val refreshed = microsoftAuthAsync(
+                    AuthType.Refresh,
+                    stored.refreshToken,
+                    stored.accessToken
+                ) { _ -> }
+                runCatching { AccountsManager.suspendSaveAccount(refreshed) }
+                    .onFailure {
+                        Logger.warning(
+                            TAG,
+                            "Refreshed Microsoft token but Room save failed: ${it.javaClass.simpleName}"
+                        )
+                    }
+                refreshed.toStoredMicrosoftSnapshot()
+            }
+        }
+    } catch (e: Throwable) {
+        Logger.warning(
+            TAG,
+            "Microsoft token refresh before launch failed (${e.javaClass.simpleName}); offline fallback"
+        )
+        null
+    }
+
+    private fun String.isUsableRefreshToken(): Boolean =
+        isNotBlank() && !equals("0") && !equals("None", ignoreCase = true) &&
+            !equals("NULL", ignoreCase = true)
+
+    private fun parseSkinModelType(name: String?): SkinModelType =
+        runCatching { SkinModelType.valueOf(name.orEmpty().uppercase()) }
+            .getOrDefault(SkinModelType.NONE)
 
     private companion object {
         const val TAG = "ZalithGameEngine"

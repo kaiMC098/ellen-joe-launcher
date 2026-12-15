@@ -21,8 +21,27 @@ import com.ellenjoe.launcher.data.MojangClient
 import com.ellenjoe.launcher.data.PlayerProfile
 import com.ellenjoe.launcher.data.ServerItem
 import com.ellenjoe.launcher.data.SettingsStore
+import com.ellenjoe.launcher.data.engine.ZalithGameEngine
+import com.ellenjoe.launcher.data.engine.ZalithMappings
+import com.ellenjoe.launcher.data.engine.ensureZalithMainProcessInit
+import com.ellenjoe.launcher.data.engine.toStoredMicrosoftSnapshot
 import com.ellenjoe.launcher.data.formatBytes
 import com.ellenjoe.launcher.data.suggestedJavaRuntime
+import com.movtery.zalithlauncher.BuildKeys
+import com.movtery.zalithlauncher.database.AppDatabase
+import com.movtery.zalithlauncher.game.account.AccountType
+import com.movtery.zalithlauncher.game.account.AccountsManager
+import com.movtery.zalithlauncher.game.account.LoginError
+import com.movtery.zalithlauncher.game.account.LoginFailureReason
+import com.movtery.zalithlauncher.game.account.LoginStage
+import com.movtery.zalithlauncher.game.account.microsoft.AsyncStatus
+import com.movtery.zalithlauncher.game.account.microsoft.AuthType
+import com.movtery.zalithlauncher.game.account.microsoft.fetchDeviceCodeResponse
+import com.movtery.zalithlauncher.game.account.microsoft.getTokenResponse
+import com.movtery.zalithlauncher.game.account.microsoft.microsoftAuthAsync
+import com.movtery.zalithlauncher.game.account.toLoginError
+import com.movtery.zalithlauncher.path.PathManager
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -33,6 +52,32 @@ import org.json.JSONObject
 import java.io.File
 import java.net.InetSocketAddress
 import java.net.Socket
+
+/** Các bước của luồng đăng nhập Microsoft device-code ở màn Tài khoản (Phase 6). */
+enum class MicrosoftLoginPhase {
+    IDLE,
+    FETCHING_CODE,
+    WAITING_APPROVAL,
+    AUTHENTICATING,
+    SUCCESS,
+    FAILED,
+    CANCELLED
+}
+
+/**
+ * Trạng thái đăng nhập Microsoft để AccountScreen hiển thị từng bước.
+ * Chỉ chứa mã thiết bị (userCode) để người dùng nhập duyệt — không chứa
+ * access/refresh token ở bất kỳ trường nào.
+ */
+data class MicrosoftLoginState(
+    val phase: MicrosoftLoginPhase = MicrosoftLoginPhase.IDLE,
+    val userCode: String = "",
+    val verificationUrl: String = "",
+    val expiresInSeconds: Int = 0,
+    val message: String = "",
+    val username: String = "",
+    val profileId: String = ""
+)
 
 /** Ảnh chụp cấu hình máy thật để màn hình tự gợi ý RAM/renderer phù hợp. */
 data class DeviceSnapshot(
@@ -78,11 +123,25 @@ class AppController(private val context: Context) {
 
     val logLines = mutableStateListOf<String>()
 
+    // ---------- Đăng nhập Microsoft device-code (Phase 6) ----------
+    var microsoftLoginState by mutableStateOf(MicrosoftLoginState())
+        private set
+
+    /** Hồ sơ Microsoft đã lưu trong Room của Zalith (null = chưa liên kết). */
+    var microsoftAccount by mutableStateOf<ZalithMappings.StoredMicrosoftAccount?>(null)
+        private set
+
+    private var microsoftLoginJob: Job? = null
+
     init {
         AppFileManager.ensureAll(context)
         loadServers()
         loadProfiles()
         readLogTail()
+        if (settings.microsoftClientId.isNotBlank()) {
+            BuildKeys.OAUTH_CLIENT_ID = settings.microsoftClientId.trim()
+        }
+        loadStoredMicrosoftAccount()
         log("Ellen Joe Launcher 0.4.0 khởi động • Android ${Build.VERSION.RELEASE}")
         log("Renderer đã chọn: ${settings.renderer} • RAM ${settings.ramGB}GB • Phiên bản ${settings.selectedVersion}")
     }
@@ -101,6 +160,307 @@ class AppController(private val context: Context) {
         copy.block()
         settings = copy
         store.save(copy)
+    }
+
+    // ---------- Đăng nhập Microsoft bằng device-code (Phase 6) ----------
+
+    /**
+     * Đọc tài khoản Microsoft đã lưu trong Room của Zalith ở tiến trình
+     * chính — chỉ cần đúng tập khởi tạo của ZLApplication gốc (GlobalContext
+     * + PathManager + TLSSecurity + Logger + AccountsManager.initialize qua
+     * ensureZalithMainProcessInit ở ZalithGameEngine), không cần ZLApplication đầy đủ.
+     * Lỗi đọc chỉ ghi log tên lỗi, UI giữ trạng thái "chưa liên kết".
+     */
+    private fun loadStoredMicrosoftAccount() {
+        scope.launch(Dispatchers.IO) {
+            try {
+                ensureZalithMainProcessInit(context.applicationContext)
+                val all = AppDatabase.getInstance(context.applicationContext)
+                    .accountDao().getAllAccounts()
+                microsoftAccount = ZalithMappings.pickStoredMicrosoftAccount(
+                    all.filter { it.accountType == AccountType.MICROSOFT.tag }
+                        .map { it.toStoredMicrosoftSnapshot() }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log("Chưa đọc được tài khoản Microsoft đã lưu: ${e.javaClass.simpleName}")
+            }
+        }
+    }
+
+    /**
+     * Bắt đầu luồng đăng nhập Microsoft **device-code** của Zalith đã chép:
+     * xin mã thiết bị -> người dùng nhập mã duyệt trên trang Microsoft ->
+     * polling token đúng interval/expires của device code -> chuỗi
+     * XBL/XSTS/Minecraft -> lưu hồ sơ vào Room. Chạy trên IO trong scope
+     * của controller; huỷ bằng [cancelMicrosoftLogin] hoặc khi rời màn
+     * Tài khoản (AccountScreen huỷ qua DisposableEffect).
+     *
+     * Client ID của người dùng (ô ở màn Tài khoản, lưu settings) được đặt
+     * vào BuildKeys.OAUTH_CLIENT_ID (shim `var`) trước khi gọi authenticator
+     * — không có client secret nào trong app.
+     */
+    fun startMicrosoftLogin(clientIdRaw: String) {
+        val clientId = clientIdRaw.trim()
+        updateSettings { microsoftClientId = clientId }
+        if (clientId.isBlank()) {
+            microsoftLoginState = MicrosoftLoginState(
+                phase = MicrosoftLoginPhase.FAILED,
+                message = "Chưa có Client ID nên chưa đăng nhập được. Hãy tạo app registration trên Azure " +
+                    "(loại tài khoản Consumers, bật public client/device-code flows, KHÔNG cần client secret), " +
+                    "rồi dán Client ID vào ô trên và bấm Đăng nhập lại."
+            )
+            log("Đăng nhập Microsoft: thiếu Client ID")
+            return
+        }
+        microsoftLoginJob?.cancel()
+        microsoftLoginJob = scope.launch(Dispatchers.IO) {
+            var deviceCodeFetched = false
+            try {
+                ensureZalithMainProcessInit(context.applicationContext)
+                BuildKeys.OAUTH_CLIENT_ID = clientId
+                microsoftLoginState = MicrosoftLoginState(
+                    phase = MicrosoftLoginPhase.FETCHING_CODE,
+                    message = "Đang xin mã thiết bị từ Microsoft…"
+                )
+                log("Bắt đầu đăng nhập Microsoft (device-code)")
+                val deviceCode = fetchDeviceCodeResponse(coroutineContext)
+                deviceCodeFetched = true
+                microsoftLoginState = MicrosoftLoginState(
+                    phase = MicrosoftLoginPhase.WAITING_APPROVAL,
+                    userCode = deviceCode.userCode,
+                    verificationUrl = deviceCode.verificationUrl,
+                    expiresInSeconds = deviceCode.expiresIn,
+                    message = "Nhập mã trên trang Microsoft để duyệt đăng nhập. " +
+                        "Mã hết hạn sau khoảng ${deviceCode.expiresIn / 60} phút nếu chưa duyệt."
+                )
+                // Polling đúng interval/expires_in của device code nằm trong
+                // getTokenResponse của Zalith; checkCancelled luôn false vì
+                // người dùng ở lại trong app (huỷ qua job cancellation).
+                val token = getTokenResponse(deviceCode, coroutineContext) { false }
+                microsoftLoginState = MicrosoftLoginState(
+                    phase = MicrosoftLoginPhase.AUTHENTICATING,
+                    message = "Đã duyệt. Đang đổi token Xbox Live → XSTS → Minecraft…"
+                )
+                val account = microsoftAuthAsync(
+                    AuthType.Access,
+                    token.refreshToken,
+                    token.accessToken
+                ) { status ->
+                    microsoftLoginState = MicrosoftLoginState(
+                        phase = MicrosoftLoginPhase.AUTHENTICATING,
+                        message = when (status) {
+                            AsyncStatus.GETTING_ACCESS_TOKEN -> "Đang lấy access token Microsoft…"
+                            AsyncStatus.GETTING_XBL_TOKEN -> "Đang xác thực với Xbox Live…"
+                            AsyncStatus.GETTING_XSTS_TOKEN -> "Đang xác thực với Xbox Security Token (XSTS)…"
+                            AsyncStatus.AUTHENTICATE_MINECRAFT -> "Đang đăng nhập Minecraft Services…"
+                            AsyncStatus.VERIFY_GAME_OWNERSHIP -> "Đang kiểm tra quyền sở hữu Minecraft…"
+                            AsyncStatus.GETTING_PLAYER_PROFILE -> "Đang lấy hồ sơ Minecraft (tên + UUID)…"
+                        }
+                    )
+                }
+                // Tải skin/cape về thư mục account của Zalith như luồng gốc;
+                // hỏng ở bước trang trí này không được chặn đăng nhập.
+                runCatching { account.downloadYggdrasil() }.onFailure {
+                    if (it !is CancellationException) {
+                        log("Chưa tải được skin Microsoft: ${it.javaClass.simpleName}")
+                    }
+                }
+                val saved = persistMicrosoftAccount(account)
+                AccountsManager.markSessionValidated(saved)
+                microsoftAccount = saved.toStoredMicrosoftSnapshot()
+                updateSettings { accountMode = "Microsoft" }
+                microsoftLoginState = MicrosoftLoginState(
+                    phase = MicrosoftLoginPhase.SUCCESS,
+                    username = saved.username,
+                    profileId = saved.profileId,
+                    message = "Đã đăng nhập Microsoft: ${saved.username}"
+                )
+                log("Đăng nhập Microsoft thành công: ${saved.username}")
+                toast("Đã đăng nhập Microsoft: ${saved.username}")
+            } catch (e: CancellationException) {
+                microsoftLoginState = MicrosoftLoginState(
+                    phase = MicrosoftLoginPhase.CANCELLED,
+                    message = "Đã huỷ đăng nhập Microsoft. Bấm Đăng nhập để thử lại."
+                )
+                log("Huỷ đăng nhập Microsoft")
+                throw e
+            } catch (e: Throwable) {
+                val message = microsoftFailureMessage(e, deviceCodeFetched)
+                microsoftLoginState = MicrosoftLoginState(
+                    phase = MicrosoftLoginPhase.FAILED,
+                    message = message
+                )
+                log("Đăng nhập Microsoft thất bại: ${e.javaClass.simpleName}")
+                toast("Đăng nhập Microsoft thất bại, xem chi tiết ở màn Tài khoản")
+            }
+        }
+    }
+
+    /** Huỷ luồng đăng nhập đang chạy (polling dừng theo job cancellation). */
+    fun cancelMicrosoftLogin() {
+        val job = microsoftLoginJob ?: return
+        if (!job.isActive) return
+        job.cancel()
+        if (microsoftLoginState.phase in listOf(
+                MicrosoftLoginPhase.FETCHING_CODE,
+                MicrosoftLoginPhase.WAITING_APPROVAL,
+                MicrosoftLoginPhase.AUTHENTICATING
+            )
+        ) {
+            microsoftLoginState = MicrosoftLoginState(
+                phase = MicrosoftLoginPhase.CANCELLED,
+                message = "Đã huỷ đăng nhập Microsoft. Bấm Đăng nhập để thử lại."
+            )
+        }
+    }
+
+    /**
+     * Đăng xuất Microsoft: xoá hồ sơ Microsoft khỏi Room (kèm file
+     * skin/cape đã tải) và chuyển game về chế độ Offline. Token không còn
+     * ở đâu trong app sau khi xoá; muốn chơi bản quyền lại thì đăng nhập mới.
+     */
+    fun logoutMicrosoft() {
+        microsoftLoginJob?.cancel()
+        microsoftLoginJob = null
+        scope.launch(Dispatchers.IO) {
+            try {
+                ensureZalithMainProcessInit(context.applicationContext)
+                val dao = AppDatabase.getInstance(context.applicationContext).accountDao()
+                val targets = dao.getAllAccounts()
+                    .filter { it.accountType == AccountType.MICROSOFT.tag }
+                for (acc in targets) {
+                    runCatching { dao.deleteAccount(acc) }
+                    runCatching { File(PathManager.DIR_ACCOUNT_SKIN, "${acc.uniqueUUID}.png").delete() }
+                    runCatching { File(PathManager.DIR_ACCOUNT_CAPE, "${acc.uniqueUUID}.png").delete() }
+                }
+                runCatching { AccountsManager.reloadAccounts() }
+                if (targets.isNotEmpty()) {
+                    log("Đã đăng xuất Microsoft (${targets.size} hồ sơ đã xoá)")
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log("Đăng xuất Microsoft lỗi: ${e.javaClass.simpleName}")
+            }
+            microsoftAccount = null
+            microsoftLoginState = MicrosoftLoginState(phase = MicrosoftLoginPhase.IDLE)
+            updateSettings { accountMode = "Offline" }
+            toast("Đã đăng xuất Microsoft, chuyển về chơi Offline")
+        }
+    }
+
+    /**
+     * Lưu Account Microsoft vào Room qua AccountsManager như Zalith gốc.
+     * Chặn trùng hồ sơ theo profileId: nếu Room đã có tài khoản Microsoft
+     * cùng profileId (uniqueUUID khác do danh sách trong RAM chưa kịp nạp
+     * khi tạo account) thì tái dùng uniqueUUID cũ để không nhân đôi hồ sơ.
+     */
+    private suspend fun persistMicrosoftAccount(
+        account: com.movtery.zalithlauncher.game.account.Account
+    ): com.movtery.zalithlauncher.game.account.Account {
+        val dao = AppDatabase.getInstance(context.applicationContext).accountDao()
+        val existing = runCatching { dao.getAccountByProfileId(account.profileId) }.getOrNull()
+        val toSave = if (
+            existing != null &&
+            existing.accountType == AccountType.MICROSOFT.tag &&
+            existing.uniqueUUID != account.uniqueUUID
+        ) {
+            account.copy(uniqueUUID = existing.uniqueUUID)
+        } else {
+            account
+        }
+        runCatching { AccountsManager.suspendSaveAccount(toSave) }.onFailure {
+            // Phòng thủ: nếu AccountsManager chưa nạp được thì ghi thẳng DAO.
+            runCatching { dao.saveAccount(toSave) }
+        }
+        return toSave
+    }
+
+    /**
+     * Dịch lỗi đăng nhập của Zalith thành câu dễ hiểu cho AccountScreen.
+     * Chỉ dùng reason/stage/mã lỗi từ server (an toàn để hiển thị) — không
+     * bao giờ đưa token hay nguyên văn exception vào UI/log Ellen.
+     */
+    private fun microsoftFailureMessage(th: Throwable, duringDeviceCodeWait: Boolean): String {
+        val error = th.toLoginError()
+        return when (error) {
+            is LoginError.GameNotOwned ->
+                "Tài khoản Microsoft này chưa sở hữu Minecraft Java (bản quyền). " +
+                    "Hãy đăng nhập bằng tài khoản đã mua game, hoặc chơi Offline nếu chưa có."
+            is LoginError.CredentialsExpired ->
+                "Phiên đăng nhập Microsoft đã bị thu hồi/hết hạn và không tự làm mới được. " +
+                    "Hãy đăng nhập lại bằng device-code."
+            is LoginError.Network -> when (error.kind) {
+                LoginError.Network.Kind.TIMEOUT -> if (duringDeviceCodeWait) {
+                    "Mã thiết bị đã hết hạn hoặc chờ duyệt quá lâu mà chưa hoàn tất. " +
+                        "Bấm Đăng nhập để xin mã mới rồi duyệt ngay trên trang Microsoft."
+                } else {
+                    "Kết nối tới máy chủ Microsoft/Minecraft quá chậm hoặc bị timeout. " +
+                        "Kiểm tra mạng rồi thử lại."
+                }
+                LoginError.Network.Kind.HOST_NOT_FOUND ->
+                    "Không phân giải được địa chỉ máy chủ đăng nhập (DNS/mạng). Kiểm tra kết nối rồi thử lại."
+                LoginError.Network.Kind.CONNECTION_FAILED ->
+                    "Không kết nối được tới máy chủ đăng nhập. Kiểm tra mạng/Wi-Fi rồi thử lại."
+            }
+            is LoginError.Api -> {
+                val reasonText = when (error.reason) {
+                    LoginFailureReason.MICROSOFT_AUTHORIZATION_DECLINED ->
+                        "Bạn đã từ chối duyệt đăng nhập trên trang Microsoft. Hãy đăng nhập lại và bấm chấp nhận."
+                    LoginFailureReason.MICROSOFT_DEVICE_CODE_EXPIRED ->
+                        "Mã thiết bị đã hết hạn. Bấm Đăng nhập để xin mã mới rồi duyệt ngay."
+                    LoginFailureReason.MICROSOFT_DEVICE_CODE_INVALID ->
+                        "Mã thiết bị không hợp lệ/hết phiên. Bấm Đăng nhập để xin mã mới."
+                    LoginFailureReason.MICROSOFT_CREDENTIALS_EXPIRED ->
+                        "Phiên đăng nhập Microsoft đã hết hạn. Hãy đăng nhập lại."
+                    LoginFailureReason.MINECRAFT_PROFILE_NOT_FOUND ->
+                        "Tài khoản chưa có hồ sơ Minecraft (chưa tạo nhân vật). Hãy vào minecraft.net tạo hồ sơ rồi đăng nhập lại."
+                    LoginFailureReason.XBOX_PROFILE_MISSING ->
+                        "Tài khoản Xbox chưa có hồ sơ Xbox. Hãy hoàn thiện hồ sơ Xbox rồi đăng nhập lại."
+                    LoginFailureReason.MINECRAFT_ACCOUNT_SUSPENDED ->
+                        "Tài khoản Minecraft đang bị khoá/đình chỉ. Hãy xử lý trên trang tài khoản Mojang/Microsoft."
+                    LoginFailureReason.RATE_LIMITED ->
+                        "Microsoft đang giới hạn tần suất thử đăng nhập. Chờ vài phút rồi thử lại."
+                    LoginFailureReason.XBOX_BANNED ->
+                        "Tài khoản Xbox đang bị cấm dùng dịch vụ Xbox Live."
+                    LoginFailureReason.XBOX_RESTRICTED ->
+                        "Tài khoản Xbox đang bị hạn chế quyền đăng nhập Xbox Live."
+                    LoginFailureReason.XBOX_TERMS_NOT_ACCEPTED ->
+                        "Cần chấp nhận điều khoản Xbox trước khi đăng nhập Minecraft (xem trang Microsoft)."
+                    LoginFailureReason.XBOX_REGION_UNAVAILABLE ->
+                        "Dịch vụ Xbox Live không khả dụng ở khu vực của tài khoản."
+                    LoginFailureReason.XBOX_ADULT_VERIFICATION_REQUIRED ->
+                        "Tài khoản cần xác minh tuổi người lớn trên trang Microsoft trước khi chơi."
+                    LoginFailureReason.XBOX_CHILD_ACCOUNT ->
+                        "Tài khoản trẻ em cần tài khoản người lớn xác nhận trong gia đình Microsoft."
+                    else ->
+                        "Máy chủ đăng nhập từ chối ở bước ${microsoftStageText(error.stage)} " +
+                            "(HTTP ${error.httpStatus}" +
+                            (error.response.code?.takeIf { it.isNotBlank() }?.let { ", mã $it" } ?: "") +
+                            "). Kiểm tra lại Client ID/quyền sở hữu game rồi thử lại."
+                }
+                reasonText
+            }
+            is LoginError.Local -> error.message.ifBlank {
+                "Đăng nhập thất bại (lỗi cục bộ). Hãy thử lại."
+            }
+            is LoginError.Unexpected ->
+                "Đã xảy ra lỗi không mong đợi khi đăng nhập Microsoft " +
+                    "(bước ${microsoftStageText(error.stage)}). Hãy thử lại; nếu lặp lại, xem log Zalith."
+        }
+    }
+
+    private fun microsoftStageText(stage: LoginStage): String = when (stage) {
+        LoginStage.MICROSOFT_DEVICE_CODE -> "xin mã thiết bị"
+        LoginStage.MICROSOFT_TOKEN -> "chờ duyệt/đổi token Microsoft"
+        LoginStage.XBOX_LIVE -> "đăng nhập Xbox Live"
+        LoginStage.XBOX_SECURITY_TOKEN -> "đổi token XSTS"
+        LoginStage.MINECRAFT_LOGIN -> "đăng nhập Minecraft Services"
+        LoginStage.MINECRAFT_ENTITLEMENTS -> "kiểm tra quyền sở hữu game"
+        LoginStage.MINECRAFT_PROFILE -> "lấy hồ sơ Minecraft"
+        else -> "đăng nhập"
     }
 
     // ---------- Hồ sơ chơi (Profiles) ----------

@@ -30,7 +30,15 @@ object BuildKeys {
     val LAUNCHER_IDENTIFIER: String = "ellen_joe_launcher"
     val LAUNCHER_SHORT_NAME: String = "EllenJoe"
     val URL_HOME: String = ""
-    val OAUTH_CLIENT_ID: String = ""
+    // Phase 6 wiring: Ellen không có Client ID đóng cứng trong bản build.
+    // Người dùng tự nhập Client ID của Azure app registration (ô Client ID ở
+    // màn Tài khoản, lưu ở settings.microsoftClientId); trước mỗi lần gọi
+    // MicrosoftAuthenticator (device-code / đổi token / refresh) tầng Ellen
+    // đặt lại giá trị này từ settings. `var` + @Volatile để thiết lập ít xâm
+    // lấn nhất: logic gốc của authenticator và các điểm gọi BuildKeys cũ
+    // không phải đổi. Tuyệt đối không hardcode client secret nào ở đây.
+    @Volatile
+    var OAUTH_CLIENT_ID: String = ""
     val CURSEFORGE_API: String = ""
     val BUILD_ARCH: String = "arm64"
 }

@@ -132,6 +132,169 @@ object ZalithMappings {
         )
     }
 
+    // ------------------------------------------------------------------
+    // Phase 6 wiring: tài khoản Microsoft (device-code) -> Account khởi chạy.
+    // Các hàm dưới đây thuần JVM (không Android API, không mạng, không DB)
+    // để unit test dựng được từ response Minecraft mẫu. Token chỉ nằm trong
+    // các trường của hai data class này ở RAM; toString() đã được che token
+    // để lỡ ghi log cũng không lộ access/refresh token.
+    // ------------------------------------------------------------------
+
+    /** Khớp AccountType.MICROSOFT.tag / AccountType.LOCAL.tag của Zalith. */
+    const val ACCOUNT_TYPE_MICROSOFT: String = "Microsoft"
+    const val ACCOUNT_TYPE_LOCAL: String = "Local"
+
+    /** Biên an toàn: token còn hạn hơn mức này mới được dùng thẳng khi chơi. */
+    const val MICROSOFT_TOKEN_MIN_REMAINING_MS: Long = 60_000L
+
+    /**
+     * Ảnh chụp một tài khoản Microsoft đã lưu (Room `accounts` của Zalith),
+     * điệu bộ tối thiểu để dựng Account khởi chạy. `profileId` giữ nguyên
+     * dạng Minecraft API trả (32 ký tự hex không dấu gạch).
+     */
+    data class StoredMicrosoftAccount(
+        val uniqueUUID: String = "",
+        val username: String = "",
+        val profileId: String = "",
+        val accessToken: String = "",
+        val expiresAt: Long = 0L,
+        val clientToken: String = "0",
+        val refreshToken: String = "",
+        val xUid: String? = null,
+        val skinModelTypeName: String = "NONE"
+    ) {
+        /** Che token: không bao giờ để chuỗi token lọt vào log/toString. */
+        override fun toString(): String =
+            "StoredMicrosoftAccount(username=$username, profileId=$profileId, " +
+                "expiresAt=$expiresAt, hasAccessToken=${accessToken.isNotBlank() && accessToken != "0"}, " +
+                "hasRefreshToken=${refreshToken.isNotBlank()})"
+    }
+
+    /** Tài khoản khởi chạy đã phân giải xong cho ZalithGameEngine. */
+    data class ResolvedLaunchAccount(
+        val username: String,
+        val profileId: String,
+        val accessToken: String,
+        val clientToken: String,
+        val refreshToken: String,
+        val xUid: String?,
+        val expiresAt: Long,
+        /** [ACCOUNT_TYPE_MICROSOFT] hoặc [ACCOUNT_TYPE_LOCAL]. */
+        val accountTypeTag: String
+    ) {
+        val isMicrosoft: Boolean get() = accountTypeTag == ACCOUNT_TYPE_MICROSOFT
+
+        override fun toString(): String =
+            "ResolvedLaunchAccount(username=$username, profileId=$profileId, " +
+                "type=$accountTypeTag, expiresAt=$expiresAt)"
+    }
+
+    /** Chế độ Microsoft trong settings (kể cả chuỗi cũ "(đang đăng nhập web)"). */
+    fun isMicrosoftAccountMode(accountMode: String): Boolean =
+        accountMode.trim().startsWith("Microsoft", ignoreCase = true)
+
+    /**
+     * Dựng [StoredMicrosoftAccount] từ kết quả đổi token Minecraft thành công:
+     * tên + profileId lấy từ PlayerProfile, hạn token tính từ expires_in.
+     */
+    fun microsoftAccountFromAuth(
+        username: String,
+        profileId: String,
+        accessToken: String,
+        expiresInSeconds: Int,
+        nowMillis: Long,
+        refreshToken: String,
+        xUid: String?,
+        clientToken: String,
+        uniqueUUID: String = "",
+        skinModelTypeName: String = "NONE"
+    ): StoredMicrosoftAccount = StoredMicrosoftAccount(
+        uniqueUUID = uniqueUUID.trim(),
+        username = username.trim(),
+        profileId = profileId.trim().replace("-", ""),
+        accessToken = accessToken.trim(),
+        expiresAt = if (expiresInSeconds > 0) nowMillis + expiresInSeconds * 1000L else 0L,
+        clientToken = clientToken.trim().ifBlank { "0" },
+        refreshToken = refreshToken.trim(),
+        xUid = xUid?.trim()?.takeIf { it.isNotEmpty() },
+        skinModelTypeName = skinModelTypeName.trim().ifBlank { "NONE" }
+    )
+
+    /**
+     * Chọn tài khoản Microsoft đã lưu "mới nhất" (expiresAt lớn nhất) trong
+     * danh sách; rỗng -> null. Chỉ lọc theo hạn ở đây, tính hợp lệ dùng
+     * [usableMicrosoftAccount].
+     */
+    fun pickStoredMicrosoftAccount(accounts: List<StoredMicrosoftAccount>): StoredMicrosoftAccount? =
+        accounts.maxByOrNull { it.expiresAt }
+
+    /**
+     * Tài khoản đã lưu dùng thẳng để chơi online được không: đúng chế độ
+     * Microsoft, tên hợp lệ, profileId đúng dạng UUID Minecraft, access
+     * token thật (không rỗng/"0"/"NULL") và còn hạn hơn [marginMillis].
+     * Sai bất kỳ điều kiện nào -> null (tầng gọi tự làm mới bằng refresh
+     * token hoặc rơi về LOCAL offline).
+     */
+    fun usableMicrosoftAccount(
+        accountMode: String,
+        stored: StoredMicrosoftAccount?,
+        nowMillis: Long,
+        marginMillis: Long = MICROSOFT_TOKEN_MIN_REMAINING_MS
+    ): StoredMicrosoftAccount? {
+        if (stored == null || !isMicrosoftAccountMode(accountMode)) return null
+        val name = stored.username.trim()
+        if (!Regex("""[A-Za-z0-9_]{3,16}""").matches(name)) return null
+        if (!profileIdLooksValid(stored.profileId)) return null
+        val token = stored.accessToken.trim()
+        if (token.isEmpty() || token == "0" || token.equals("NULL", ignoreCase = true)) return null
+        if (stored.expiresAt <= nowMillis + marginMillis) return null
+        return stored.copy(username = name, accessToken = token)
+    }
+
+    /**
+     * Phân giải tài khoản khởi chạy cuối cùng: Microsoft hợp lệ thì dùng
+     * đúng token/UUID của nó (accountTypeTag = Microsoft), còn lại rơi về
+     * LOCAL offline như cũ (token "0", UUID OfflinePlayer chuẩn).
+     */
+    fun resolveLaunchAccount(
+        accountMode: String,
+        stored: StoredMicrosoftAccount?,
+        nowMillis: Long,
+        offlineName: String,
+        offlineUuid: String = "",
+        marginMillis: Long = MICROSOFT_TOKEN_MIN_REMAINING_MS
+    ): ResolvedLaunchAccount {
+        usableMicrosoftAccount(accountMode, stored, nowMillis, marginMillis)?.let { ms ->
+            return ResolvedLaunchAccount(
+                username = ms.username,
+                profileId = ms.profileId.trim().replace("-", ""),
+                accessToken = ms.accessToken,
+                clientToken = ms.clientToken.trim().ifBlank { "0" },
+                refreshToken = ms.refreshToken,
+                xUid = ms.xUid,
+                expiresAt = ms.expiresAt,
+                accountTypeTag = ACCOUNT_TYPE_MICROSOFT
+            )
+        }
+        val name = sanitizeAccountName(offlineName)
+        return ResolvedLaunchAccount(
+            username = name,
+            profileId = offlineUuid.trim().ifBlank { offlineUuid(name) },
+            accessToken = "0",
+            clientToken = "0",
+            refreshToken = "0",
+            xUid = null,
+            expiresAt = 0L,
+            accountTypeTag = ACCOUNT_TYPE_LOCAL
+        )
+    }
+
+    private fun profileIdLooksValid(profileId: String): Boolean {
+        val raw = profileId.trim()
+        return Regex("""[0-9a-fA-F]{32}""").matches(raw) ||
+            Regex("""[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}""").matches(raw)
+    }
+
     /**
      * Tên thư mục/id phiên bản loader theo đúng quy ước của Zalith
      * (`GameInstaller.createPathConfig` + regex trong `VersionInfoUtils`):

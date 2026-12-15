@@ -1190,6 +1190,160 @@ nên không phụ thuộc cwd, nhưng cần xác nhận trên máy thật); mỗ
 
 ---
 
+## Phase 6 wiring (đã làm) — Đăng nhập Microsoft device-code + chơi online bằng tài khoản bản quyền
+
+Ngày làm: 15/12/2026 · Nền: commit `9f9d78d` (0.4.0 Phase 5 xanh trên GitHub). Phạm vi sửa đúng danh sách
+được giao: `ui/screens/AccountScreen.kt`, `data/engine/ZalithGameEngine.kt` + `ZalithMappings.kt` (phần
+dựng account), `ui/AppController.kt` (chỉ thêm state/hàm đăng nhập), `BuildKeys.kt` (shim), và
+`GameEngineTest.kt`; mục này. **Không** sửa `game/account/microsoft/**` (logic gốc giữ nguyên từng dòng),
+không sửa `SettingsStore.kt` (không cần — lý do ở mục 3), không sửa `GameActivity`/`HomeScreen`, không xoá
+`zalith-engine/`, giữ nguyên header GPL mọi file đã đụng. Không commit/push.
+
+### 1. Client ID: đổi shim `BuildKeys.OAUTH_CLIENT_ID` thành `var` thay vì thêm tham số vào authenticator
+
+`MicrosoftAuthenticator.kt` đã chép đọc `BuildKeys.OAUTH_CLIENT_ID` ở đúng ba chỗ: xin device code
+(dòng 96), polling đổi token (dòng 141) và refresh token qua `login.live.com` (dòng 286). Hai phương án:
+
+- **Thêm tham số `clientId`** vào `fetchDeviceCodeResponse`/`getTokenResponse`/`microsoftAuthAsync`:
+  phải sửa chữ ký 4 hàm (kể cả `refreshAccessToken` private) và mọi điểm gọi trong bản chép khác
+  (`AccountUtils.microsoftLogin`/`microsoftRefresh`) — xâm lấn mã chép nhiều nhất.
+- **Đổi shim thành `@Volatile var`** (đã chọn): một dòng ở `BuildKeys.kt`, tầng Ellen đặt giá trị từ
+  `settings.microsoftClientId` trước mỗi lần gọi (`AppController.startMicrosoftLogin`, lúc khởi tạo
+  controller, và `ZalithGameEngine.launch` trước cả đường refresh). Logic authenticator không đổi một
+  dòng; các điểm gọi `BuildKeys` khác (Java `CallbackBridge` đọc `LAUNCHER_IDENTIFIER`) không bị ảnh hưởng.
+
+Device-code là public-client flow: chỉ cần `client_id`, **không có client secret nào** trong app hay repo.
+Người dùng tạo Azure app registration loại tài khoản Consumers, bật public client flows, dán Client ID
+vào ô sẵn có ở màn Tài khoản — không cần redirect URI như luồng authorization_code cũ.
+
+### 2. Luồng đăng nhập trong AccountScreen + polling
+
+Luồng cũ (mở trình duyệt `authorization_code` rồi bỏ ngỏ) được thay bằng đúng device-code flow của
+`AccountUtils.microsoftLogin` gốc, rút gọn vào `AppController` (job IO trong scope của controller):
+
+1. `startMicrosoftLogin(clientId)`: lưu Client ID vào settings, trống thì FAILED với hướng dẫn tạo Azure app.
+2. Trạng thái `FETCHING_CODE`: `fetchDeviceCodeResponse(coroutineContext)` xin mã từ
+   `login.microsoftonline.com/consumers/oauth2/v2.0/devicecode` (scope `XboxLive.signin offline_access
+   openid profile email` như bản gốc).
+3. Trạng thái `WAITING_APPROVAL`: màn hình hiện `userCode` cỡ lớn (chọn/sao chép được) + `verificationUrl`
+   + số phút hết hạn (`expiresIn`), nút **Sao chép mã** (clipboard), nút **Mở trang Microsoft**
+   (`ACTION_VIEW` verificationUrl) và nút **Huỷ đăng nhập**. Polling nằm trong `getTokenResponse` đã chép:
+   đúng `interval` của device code, tự tăng interval khi `slow_down`, chịu tối đa 5 lỗi mạng liên tiếp rồi
+   bỏ, hết `expiresIn` thì timeout — `checkCancelled` luôn `false` (người dùng ở lại trong app; huỷ qua job).
+4. Trạng thái `AUTHENTICATING`: `microsoftAuthAsync(AuthType.Access, refreshToken, accessToken)` với
+   callback `AsyncStatus` dịch từng bước sang tiếng Việt (Xbox Live → XSTS → Minecraft Services → kiểm
+   tra sở hữu game → lấy hồ sơ). Tải skin/cape qua `downloadYggdrasil()` như luồng gốc nhưng là
+   best-effort: lỗi ở bước trang trí không chặn đăng nhập.
+5. Thành công: lưu hồ sơ (mục 3), `accountMode="Microsoft"`, màn hình hiện tên Minecraft + UUID
+   (định dạng gạch cho dễ đọc) và nút **Đăng xuất Microsoft**.
+
+Job chạy trên `Dispatchers.IO`; dừng khi bấm Huỷ (`cancelMicrosoftLogin`) hoặc **rời màn Tài khoản**
+(`DisposableEffect.onDispose` trong `AccountScreen` huỷ job) — polling trong `getTokenResponse` kiểm tra
+`ensureActive()` từng vòng và `delay(interval)` huỷ được; các bước HTTP còn lại dừng ở điểm kiểm tra job
+kế tiếp (OkHttp đang thực thi không ngắt giữa chừng, đúng thiết kế gốc). Bấm Android Home (app nền) không
+dispose màn hình nên polling chạy tiếp tới khi được duyệt hoặc mã hết hạn.
+
+Lỗi được dịch thành câu dễ hiểu (`microsoftFailureMessage` trong `AppController`, dựa trên
+`LoginError`/`LoginFailureReason` có sẵn của Zalith): từ chối duyệt, mã hết hạn/sai, phiên hết hạn cần
+đăng nhập lại, chưa sở hữu Minecraft (`GameNotOwned`), chưa có hồ sơ Minecraft/Xbox, tài khoản bị khoá,
+bị giới hạn tần suất, các trạng thái Xbox (cấm/hạn chế/chưa chấp nhận điều khoản/không khả dụng vùng/
+xác minh tuổi/tài khoản trẻ em), lỗi mạng (timeout khi chờ duyệt sẽ nói rõ "mã hết hạn — xin mã mới").
+Mọi lỗi đều có nút Đăng nhập lại; UI/log chỉ nhận **mã lỗi/kiểu lỗi và tên tài khoản** — không bao giờ
+nhận token hay nguyên văn exception.
+
+### 3. Lưu token/hồ sơ: Room qua `AccountsManager` của Zalith (khởi tạo được ở tiến trình chính)
+
+Đã đối chiếu `ZLApplication.onCreate` gốc (bản giải nén): `GlobalContext` + `TLSSecurity.install()` +
+`refreshContext` (= `PathManager.refreshPaths`) + `MMKV.initialize` + `Logger.initialize`, rồi
+`AccountsManager.initialize(this)` trong `initializeData()`. Ellen thay bằng đúng tập lệnh tối thiểu đó
+trong `ensureZalithMainProcessInit` (top-level dùng chung ở `ZalithGameEngine.kt`, gọi từ cả engine lẫn
+`AppController`): bỏ MMKV vì shim `setting/*` Phase 1 vốn in-memory. Hệ quả cần biết: `MiscSettings.
+currentAccount` của shim **không bền qua restart app** — nhưng Ellen không dùng `currentAccountFlow`:
+controller và engine luôn đọc thẳng `AppDatabase.getInstance(context).accountDao()`, lọc
+`accountType = Microsoft` rồi chọn hồ sơ `expiresAt` lớn nhất (`ZalithMappings.pickStoredMicrosoftAccount`).
+Vì vậy Room dùng được thật mà không cần `ZLApplication` đầy đủ, và `SettingsStore.kt` không phải đụng gì
+(token **không** vào `settings_json_v1`, không vào file log/UI/profile JSON nào).
+
+Lưu như Zalith gốc: `Account` do `createAccount` của authenticator dựng (tên/`profileId` từ
+`PlayerProfile`, `accessToken` Minecraft + `expiresAt`, `clientToken` suy từ tên launcher, `refreshToken`,
+`xUid`, `skinModelType`) được `AccountsManager.suspendSaveAccount` ghi vào Room `launcher_data.db` bảng
+`accounts` (REPLACE theo `uniqueUUID`). Trước khi lưu có tra `getAccountByProfileId`: nếu Room đã có hồ sơ
+Microsoft cùng `profileId` mà `uniqueUUID` khác (danh sách trong RAM của `AccountsManager` chưa kịp nạp
+lúc `createAccount` tra cứu) thì tái dùng `uniqueUUID` cũ để không nhân đôi hồ sơ. Đăng xuất = xoá mọi
+hàng Microsoft khỏi Room + xoá file skin/cape theo `uniqueUUID` + `accountMode="Offline"`.
+
+**Giới hạn bảo mật (ghi rõ):** access/refresh token nằm dạng plaintext trong SQLite riêng của app
+(`databases/launcher_data.db`), không mã hoá at-rest (không EncryptedSharedPreferences/Keystore) — đúng
+mô hình Zalith gốc. Máy đã root hoặc trích được dữ liệu app thì lộ token (token Minecraft sống ~24h,
+refresh token sống lâu hơn và tự đổi mới được). Ngoài ra manifest hiện đặt `allowBackup="true"` nên DB
+có thể bị cuốn vào Auto Backup — đợt sau nên loại `launcher_data.db` khỏi backup rules (manifest nằm
+ngoài phạm vi được sửa đợt này). Bù lại: token không xuất hiện trong settings chung, log Ellen, log
+Zalith của tầng Ellen (chỉ class lỗi + tên tài khoản), `toString()` của các data class snapshot đã che
+token, hay bất kỳ file hồ sơ game nào; bản thân game chỉ nhận token qua tham số khởi chạy trong RAM của
+tiến trình `:game` như mọi launcher.
+
+### 4. Đấu vào game: `ZalithGameEngine` dựng Account Microsoft (hoặc rơi về LOCAL)
+
+`HomeScreen` giữ nguyên (chỉ truyền `offlineName` trong `LaunchRequest` như cũ, ngoài phạm vi sửa):
+engine tự đọc `SettingsStore` trong `launch()` để lấy `accountMode` + `microsoftClientId` (đặt lại
+`BuildKeys.OAUTH_CLIENT_ID` tại đây trước mọi đường refresh). Thuật toán `buildLaunchAccount`:
+
+1. Chế độ không phải Microsoft → LOCAL như trước Phase 6, không chạm DB.
+2. Chế độ Microsoft → đọc hồ sơ Microsoft mới nhất từ Room (IO, `withTimeoutOrNull(3s)`), kiểm tra bằng
+   hàm thuần `ZalithMappings.usableMicrosoftAccount`: tên `[A-Za-z0-9_]{3,16}`, `profileId` đúng dạng
+   32-hex/UUID gạch, access token thật (không rỗng/`0`/`NULL`), `expiresAt > now + 60s`.
+3. Còn hạn → dựng `Account` kiểu Microsoft để mở game: `accountType = AccountType.MICROSOFT.tag` ("Microsoft"),
+   `uniqueUUID` giữ nguyên của hồ sơ đã lưu (thư mục skin khớp), `profileId` không dấu gạch,
+   `accessToken`/`expiresAt`/`clientToken`/`refreshToken`/`xUid`/`skinModelType` đúng hồ sơ. Qua
+   `LaunchConfig` (Parcelable) sang tiến trình `:game` như cũ; phía game không đổi một dòng:
+   `LaunchArgs.getMinecraftClientArgs()` đặt `auth_access_token = account.accessToken`,
+   `auth_uuid = profileId` bỏ gạch, `user_type = "msa"` (cố định ở bản gốc), và tài khoản Microsoft
+   không đi qua authlib-injector/offline-server như tài khoản Local có skin.
+4. Hết hạn/sát hạn nhưng còn refresh token + Client ID → thử làm mới **một lần** bằng đúng chuỗi đã chép
+   `microsoftAuthAsync(AuthType.Refresh, ...)` (`runBlocking` IO, `withTimeoutOrNull(15s)` vì hợp đồng
+   `launch()` là đồng bộ sẵn có từ Phase 2 — đánh đổi: lần bấm Chơi đầu tiên sau khi token hết hạn
+   (thường ~24h/lần) có thể thấy nút Chơi đứng vài giây; mạng tốt thường xong trong 1–3 giây), lưu kết
+   quả mới lại Room rồi dùng. Thất bại/timeout → bỏ qua, không xoá hồ sơ đã lưu.
+5. Mọi trường hợp còn lại (chưa đăng nhập, chưa có Client ID, refresh hỏng, DB lỗi) → LOCAL offline đúng
+   như trước Phase 6 (token `"0"`, UUID `OfflinePlayer:<tên>`) kèm `Logger.warning` chỉ ghi tên tài
+   khoản + loại lỗi. Lưu tên offline ở màn Tài khoản đặt `accountMode="Offline"` nên game chơi offline
+   ngay cả khi đã có hồ sơ Microsoft đã lưu.
+
+Hai lưu ý hành vi kế thừa từ bản gốc, không đổi đợt này: `GameActivity` không tự refresh/validate tài
+khoản (nó không dùng `GameLaunchFlow` như VMActivity gốc) — việc làm mới nằm ở tiến trình chính lúc
+`launch()` như trên; và cờ `Version.offlineAccountLogin` (mặc định `false`, Ellen không đặt `true` ở
+đâu) nếu bị bật sẽ khiến `GameLauncher` ép tài khoản thành LOCAL trước khi dựng args.
+
+### 5. Hàm thuần + unit test
+
+`ZalithMappings` thêm (thuần JVM, không Android API): `StoredMicrosoftAccount`/`ResolvedLaunchAccount`
+(`toString()` che token), `microsoftAccountFromAuth` (dựng từ tên + profileId + `expires_in`),
+`pickStoredMicrosoftAccount` (mới nhất theo `expiresAt`), `usableMicrosoftAccount` +
+`resolveLaunchAccount` (Microsoft hợp lệ thắng, còn lại LOCAL), `isMicrosoftAccountMode`, và hai hằng
+tag khóa với `AccountType` của Zalith. `GameEngineTest` thêm 4 test (tổng 21): dựng hồ sơ từ
+`PlayerProfile` JSON mẫu của Minecraft Services + kiểm `toString()` không lộ token; từ chối token
+hết hạn/sát hạn/giả, `profileId`/tên sai định dạng, sai chế độ; `resolveLaunchAccount` chọn Microsoft
+khi còn hạn và LOCAL khi hết hạn/không có hồ sơ/chế độ Offline (khóa với `AccountType.MICROSOFT.tag` /
+`LOCAL.tag`); chọn hồ sơ mới nhất.
+
+### 6. Kiểm chứng đợt Phase 6
+
+`./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --tests "com.ellenjoe.launcher.GameEngineTest"
+--tests "com.ellenjoe.launcher.ModelsTest" --tests "com.ellenjoe.launcher.NativeCoreFallbackTest"
+:app:lintDebug` — **BUILD SUCCESSFUL** trên máy làm việc này: `GameEngineTest` 21 tests + `ModelsTest` 4
++ `NativeCoreFallbackTest` 3 đều 0 failures; `lintDebug` 0 error (90 warning tồn đọng như các phase trước).
+
+**Chưa kiểm chứng được trên máy này (điểm tắc nghiệm thu thật):** toàn bộ luồng Microsoft thật — xin
+mã/duyệt trên thiết bị thật, chuỗi XBL→XSTS→Minecraft, vào máy chủ premium bằng token thật, refresh khi
+token hết hạn thật, và đăng xuất/đăng nhập lại trên máy thật — vì máy kiểm chứng không có Client ID thật
+của người dùng. Cần một Azure app registration (Consumers + public client flows) để nghiệm thu; ngoài
+ra không phát hiện blocker nào trong code ở phạm vi được giao. Nhãn nhỏ còn sót ngoài phạm vi sửa:
+header của `EllenApp` vẫn hiện `offlineName` dù `accountMode="Microsoft"` (chỉ là nhãn hiển thị,
+`GameActivity`/`HomeScreen`/`EllenApp` không thuộc danh sách được sửa đợt này); `assembleDebug` native
+vẫn chỉ kiểm chứng được trên CI như các phase trước.
+
+---
+
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
 đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
 đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*
