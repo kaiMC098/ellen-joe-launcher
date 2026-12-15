@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,7 +33,8 @@ class MainActivitySmokeTest {
 
     @Test
     fun settingsNavigationWorks() {
-        composeRule.onNodeWithText("Cài đặt").performClick()
+        // Nút Cài đặt ở cuối rail có thể khuất dưới mép màn hình 460dp: cuộn tới rồi mới bấm.
+        composeRule.onNodeWithText("Cài đặt").performScrollTo().performClick()
         composeRule.onNodeWithText("Hình nền tuỳ chỉnh").assertExists()
         composeRule.onNodeWithText("RAM & Kết xuất").performClick()
         composeRule.onNodeWithText("RAM cấp cho game").assertExists()
