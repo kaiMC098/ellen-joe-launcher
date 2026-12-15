@@ -19,7 +19,14 @@ data class LaunchPlan(
     val accountUuid: String,
     val serverAddress: String?,
     /** Phiên bản loader yêu cầu; rỗng = mới nhất tương thích (xem GameActivity). */
-    val loaderVersion: String = ""
+    val loaderVersion: String = "",
+    // Phase 7: cài đặt overlay cảm ứng đã phân giải xong (không null) để engine
+    // truyền sang GameActivity qua intent. Mặc định khớp AppSettings.
+    val ctlSize: Int = 58,
+    val ctlOpacity: Int = 100,
+    val joySide: String = "left",
+    val showJoystick: Boolean = true,
+    val showCtlButtons: Boolean = true
 )
 
 /** Một ứng viên đồng bộ nội dung: file nguồn, file đích và kích thước hai phía. */
@@ -128,9 +135,81 @@ object ZalithMappings {
             accountName = accountName,
             accountUuid = request.offlineUuid.trim().ifBlank { offlineUuid(accountName) },
             serverAddress = request.serverAddress?.trim()?.takeIf { it.isNotEmpty() },
-            loaderVersion = request.loaderVersion.trim()
+            loaderVersion = request.loaderVersion.trim(),
+            // Phase 7: overlay cảm ứng — giá trị tầng gọi truyền thắng; null/không
+            // hợp lệ rơi về mặc định của AppSettings (engine điền giá trị đã lưu
+            // vào các trường này trước khi gọi buildPlan khi tầng gọi để null).
+            ctlSize = request.ctlSize?.coerceIn(24, 200) ?: 58,
+            ctlOpacity = request.ctlOpacity?.coerceIn(10, 100) ?: 100,
+            joySide = if (request.joySide?.trim()?.equals("right", ignoreCase = true) == true) {
+                "right"
+            } else {
+                "left"
+            },
+            showJoystick = request.showJoystick ?: true,
+            showCtlButtons = request.showCtlButtons ?: true
         )
     }
+
+    /**
+     * Phase 7: chọn bản loader ghim hay mới nhất.
+     * - [requestedLoaderVersion] (từ `LaunchRequest`) không rỗng thì dùng đúng
+     *   bản đó — đường "đã ghim tại điểm gọi" thắng mọi nguồn khác.
+     * - Rỗng thì dùng bản ghim trong hồ sơ ([profileLoaderVersion]) **chỉ khi**
+     *   loader của yêu cầu trùng loader của hồ sơ (không ghim nhầm Fabric cho
+     *   hồ sơ Forge cùng tên). Trống/không khớp -> rỗng = GameActivity lấy bản
+     *   mới nhất tương thích / bản đã cài như trước.
+     */
+    fun resolvePinnedLoaderVersion(
+        requestedLoaderVersion: String,
+        profileLoaderVersion: String?,
+        requestLoader: String,
+        profileLoader: String?
+    ): String {
+        requestedLoaderVersion.trim().takeIf { it.isNotEmpty() }?.let { return it }
+        val pinned = profileLoaderVersion?.trim().orEmpty()
+        if (pinned.isEmpty()) return ""
+        val requested = requestLoader.trim().lowercase()
+        val profile = profileLoader?.trim()?.lowercase().orEmpty()
+        return if (requested.isNotEmpty() && requested == profile) pinned else ""
+    }
+
+    /**
+     * Phase 7: dòng trạng thái OSD ngắn gọn từ tiến độ thật của một `Task`
+     * Zalith (`progress` -1..1, `message` đã giải mã, tốc độ B/s).
+     * Chỉ trình bày dữ liệu có thật: không có message thì bỏ qua, progress
+     * không xác định (-1/NaN) thì không bịa phần trăm, tốc độ 0/null thì ẩn.
+     */
+    fun formatDownloadProgress(
+        title: String,
+        progress: Float,
+        message: String?,
+        speedBytesPerSec: Long?
+    ): String {
+        val parts = mutableListOf<String>()
+        title.trim().takeIf { it.isNotEmpty() }?.let { parts.add(it) }
+        val text = message?.trim().orEmpty()
+        if (text.isNotEmpty()) {
+            parts.add(if (text.length > 110) text.take(109) + "…" else text)
+        }
+        if (progress.isFinite() && progress >= 0f) {
+            parts.add("${(progress.coerceAtMost(1f) * 100f).toInt()}%")
+        }
+        val speed = speedBytesPerSec ?: 0L
+        if (speed > 0L) parts.add(formatSpeedPerSec(speed))
+        return parts.joinToString(" • ").ifBlank { "Đang tải…" }
+    }
+
+    private fun formatSpeedPerSec(bytesPerSec: Long): String = when {
+        bytesPerSec >= 1024L * 1024L ->
+            trimOneDecimal(bytesPerSec / (1024.0 * 1024.0)) + " MB/s"
+        bytesPerSec >= 1024L ->
+            trimOneDecimal(bytesPerSec / 1024.0) + " KB/s"
+        else -> "$bytesPerSec B/s"
+    }
+
+    private fun trimOneDecimal(v: Double): String =
+        String.format("%.1f", v).replace(".0", "")
 
     // ------------------------------------------------------------------
     // Phase 6 wiring: tài khoản Microsoft (device-code) -> Account khởi chạy.

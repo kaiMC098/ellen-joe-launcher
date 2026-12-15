@@ -1344,6 +1344,107 @@ vẫn chỉ kiểm chứng được trên CI như các phase trước.
 
 ---
 
+## Phase 7 wiring (đã làm) — Ghim loader theo hồ sơ, tiến độ tải trên OSD, overlay theo cài đặt đã lưu
+
+Ngày làm: 15/12/2026 · Nền: commit `318421b` (0.4.0 Phase 6 xanh trên GitHub). Phạm vi sửa đúng danh sách
+được giao: `data/Models.kt`, `data/engine/GameEngine.kt` + `ZalithMappings.kt` + `ZalithGameEngine.kt`,
+`ui/AppController.kt` (chỉ phần hồ sơ), `ui/screens/VersionsScreen.kt` (chỉ thẻ hồ sơ + dialog tạo hồ sơ),
+`ui/GameActivity.kt`, `GameEngineTest.kt` + `ModelsTest.kt`, mục này. **Không** sửa `HomeScreen.kt`
+(nút Chơi giữ nguyên điểm gọi cũ — lý do ở mục 1), không sửa `zalith-engine/` hay mã lõi Zalith đã chép,
+giữ nguyên header GPL mọi file đã đụng. Không commit/push.
+
+### 1. Ghim phiên bản loader theo hồ sơ (`PlayerProfile.loaderVersion`)
+
+- `PlayerProfile` thêm trường cuối `loaderVersion: String = ""` (đặt cuối để không phá các điểm dựng
+  hồ sơ theo vị trí). Lưu bền trong JSON hồ sơ bằng encode/decode **thuần JVM** ở `Models.kt`
+  (`encodePlayerProfiles`/`decodePlayerProfiles`, kotlinx.serialization với DTO mặc định từng trường):
+  `AppController.loadProfiles/saveProfiles` chuyển sang dùng hai hàm này (bỏ org.json ở riêng phần hồ sơ),
+  tên prefs/khoá gom về `PlayerProfileStore`. **Tương thích ngược:** JSON cũ thiếu `loaderVersion` (hay
+  thiếu trường khác) đọc ra mặc định tương ứng — thiếu `loaderVersion` nghĩa là rỗng = "mới nhất", đúng
+  hành vi trước Phase 7. `saveCurrentIntoSelectedProfile` dùng `copy()` nên bản ghim được giữ nguyên.
+- `createProfile(name, version, loader, loaderVersion = "")`: tham số mới đặt cuối với mặc định rỗng,
+  các điểm gọi cũ không đổi; giá trị được trim, rỗng = mới nhất. UI: dialog tạo hồ sơ ở `VersionsScreen`
+  thêm ô tuỳ chọn **“Phiên bản loader (để trống = mới nhất)”**; thẻ hồ sơ hiện thêm `= <loaderVersion>`
+  ngay sau tên loader khi đã ghim (vd `FABRIC = 0.16.14`). Không thêm màn hình mới.
+- Đường truyền xuống game: `HomeScreen` (ngoài phạm vi sửa) dựng `LaunchRequest(loader = profile.loader)`
+  nhưng chưa truyền `loaderVersion`. Theo đúng mẫu Phase 6 (engine tự đọc `SettingsStore` vì HomeScreen
+  chỉ truyền `offlineName`), `ZalithGameEngine.launch()` khi `request.loaderVersion` trống sẽ tra kho hồ sơ
+  đã lưu theo `profileName`, rồi hàm thuần `ZalithMappings.resolvePinnedLoaderVersion` quyết định:
+  request đã ghim thì thắng; trống thì lấy bản ghim của hồ sơ **chỉ khi loader trùng** (tránh ghim nhầm
+  loader cho hồ sơ cùng tên khác loader); còn lại rỗng. Kết quả vào `LaunchPlan.loaderVersion` rồi intent
+  như Phase 4/5. Ở `GameActivity` đường ghim đã có sẵn từ Phase 4/5 và giữ nguyên: Fabric/Quilt dùng
+  `requestedLoaderVersion.trim().ifBlank { fetchLatest… }` (có dự phòng bản đã cài khi mất mạng),
+  Forge/NeoForge chọn trong `resolveForgeLikeVersionObject` (bản ghim tìm trong danh sách API, không khớp
+  thì tự dựng đối tượng từ bản ghim; không có thì mới nhất/đã cài). Rỗng ở mọi tầng đều nghĩa là “mới nhất
+  tương thích”, không đổi hành vi cũ.
+- **Cách người dùng ghim đúng số phiên bản:** lấy ở trang tải chính thức của loader — Fabric:
+  fabricmc.net (trang tải Fabric Loader, chọn dòng phiên bản loader vd `0.16.14` cho MC tương ứng);
+  Quilt: quiltmc.org; Forge: files.minecraftforge.net (phần **versionName** của bản installer cho đúng MC,
+  vd MC 1.20.1 thì `47.2.0` — dạng đầy đủ `1.20.1-47.2.0` cũng được chấp nhận nhờ
+  `normalizeForgePinnedVersion`); NeoForge: neoforged.net (vd `21.1.77` cho MC 1.21.1; riêng đời legacy
+  1.20.1 là dạng đã rút prefix như `47.1.99`, mã tự dựng lại rawVersion). Cách khác hoàn toàn nội bộ:
+  chơi một lần để trống rồi mở thư mục `versions/` của app (trong `files/` của ứng dụng) — tên thư mục
+  loader cho sẵn số đã cài: `fabric-loader-<ver>-<mc>`, `quilt-loader-<ver>-<mc>`, `forge-<ver>`,
+  `neoforge-<ver>`; chép phần `<ver>` vào ô ghim của hồ sơ là lần sau dùng đúng bản đó (và chơi offline
+  được vì thư mục đã cài+merge sẵn). Ghim một bản không tồn tại cho MC đã chọn thì bước cài loader báo
+  lỗi rõ như Phase 4/5, không lặng lẽ rơi xuống vanilla/bản khác.
+
+### 2. Tiến độ tải trên OSD trong `GameActivity`
+
+Đối chiếu mã đã chép cho thấy mọi bước tải/cài đều là một `com.movtery.zalithlauncher.coroutine.Task`
+phơi `StateFlow`: `progress` (-1 = không xác định, 0..1), `message` (`AndroidStringText?`) và
+`rateBytesPerSec`. `runZalithTask()` (điểm chạy chung của tải game + cài mọi loader) nay thu thập ba flow
+này song song với `TaskFlowExecutor`, giải mã message bằng `toAndroidString(context)` có sẵn và hiện lên
+OSD qua hàm thuần `ZalithMappings.formatDownloadProgress` (tiêu đề bước • thông điệp task • phần trăm •
+tốc độ, cắt thông điệp dài) cộng thêm thanh tiến độ ngang xác định khi `progress >= 0`; không xác định
+giữ vòng xoay như cũ. Lỗi vẫn dừng ở game đúng như trước (collector bị huỷ trong `finally`, lỗi ném cho
+`prepare()` hiện hộp thoại).
+
+Các bước **nối được** với dữ liệu thật: tải/kiểm tra game (`MinecraftDownloader` + `TaskBatch`:
+progress theo byte/số file, message “đang tải X/Y file …”, tốc độ), bổ sung thư viện Fabric/Quilt
+(`Completer.FabricLike` qua `GameLibDownloader`/`runBatchDownloads` — cùng cơ chế), phân tích installer
+Forge/NeoForge (progress theo mốc 0.2/0.4/0.8/1.0 của task gốc), cài Forge/NeoForge (các mốc progress
+của `Install.ForgeLike`), tải installer Forge (chỉ tốc độ — task gốc chỉ gọi `updateSpeed`).
+
+Các bước **chưa nối được tiến độ chi tiết và vì sao** (OSD giữ dòng trạng thái theo tên bước như trước,
+không bịa số giả): (a) tải JSON loader Fabric/Quilt (`Download.FabricLike`) — bản chép chỉ fetch chuỗi rồi
+ghi file, không gọi `updateProgress`/`updateMessage` lần nào; (b) giải nén components/JRE/JNA ở đầu
+`prepare()` — chạy `InstallableItem.run()` trực tiếp chứ không qua `Task`, không có callback tiến độ;
+(c) lấy danh sách bản mới nhất (`FabricVersions`/`QuiltVersions`/`ForgeVersions`/`NeoForgeVersions`) —
+là lệnh gọi mạng đồng bộ, không có tiến độ; (d) `mergeGameJson` — thao tác file cục bộ tức thì, không có
+callback. Muốn chi tiết hơn cho (a)/(b) phải sửa mã lõi đã chép (ngoài phạm vi) hoặc tự chế flow mới
+(đề bài cấm), nên đợt này dừng ở dữ liệu task có sẵn.
+
+### 3. Overlay cảm ứng theo cài đặt đã lưu
+
+Trước Phase 7, `TouchOverlay` tự vẽ trong `GameActivity` đọc `ctlSize/ctlOpacity/joySide/showJoystick/
+showCtlButtons` (và các setting khác) từ `SettingsStore` **trong tiến trình `:game`** — SharedPreferences
+đa tiến trình có thể đọc phải giá trị cũ ngay sau khi người dùng vừa đổi ở Cài đặt rồi bấm Chơi (đã ghi
+nhận ở audit Phase 3 mục 3.6). Phase 7 đổi đường truyền: `LaunchRequest` thêm năm trường nullable
+`ctlSize/ctlOpacity/joySide/showJoystick/showCtlButtons` (null = tầng gọi không truyền, đúng mẫu
+`offlineUuid` sẵn có); `ZalithGameEngine` điền null từ `AppSettings` đã lưu (đọc một lần ở tiến trình
+chính như Phase 6), `ZalithMappings.buildPlan` chuẩn hoá/kẹp biên (kích thước 24..200, độ đậm 10..100,
+`joySide` về `right`/`left`, mặc định khớp `AppSettings`: 58/100/left/true/true) thành `LaunchPlan`, rồi
+`GameActivity.createIntent` đưa qua intent extras. `GameActivity` đọc extras trong `onCreate` và
+`TouchOverlay` dùng các giá trị đó; thiếu extra (điểm gọi cũ không truyền) thì rơi về `SettingsStore` như
+trước. Hệ quả: chỉnh ở **Cài đặt → Điều khiển** là có tác dụng trong lần chơi kế tiếp, không phụ thuộc
+độ tươi của SharedPreferences đa tiến trình. Không làm editor kéo thả mới; `touchSensitivity`/gamepad
+giữ nguyên đường cũ (ngoài danh sách đợt này).
+
+### 4. Kiểm chứng đợt Phase 7
+
+`ModelsTest` thêm 3 test thuần JVM: round-trip hồ sơ có ghim + tên có dấu ngoặc kép, JSON cũ trước Phase 7
+thiếu `loaderVersion` -> rỗng và thiếu trường khác -> mặc định cũ, JSON rác/trống -> danh sách rỗng.
+`GameEngineTest` thêm 3 test: `resolvePinnedLoaderVersion` (ghim ở request thắng, ghim hồ sơ khi trùng
+loader, không ghim nhầm khi lệch loader/thiếu hồ sơ), `buildPlan` phân giải overlay (mặc định khớp
+AppSettings, giá trị truyền thắng, kẹp biên/chuẩn hoá joySide), `formatDownloadProgress` (đủ dữ kiện,
+không bịa phần trăm khi -1/NaN, chỉ tốc độ, cắt thông điệp dài). Lệnh chạy và kết quả ghi ở báo cáo đợt
+này (`:app:compileDebugKotlin :app:testDebugUnitTest` ba lớp test nêu trong đề + `:app:lintDebug`).
+Chưa kiểm chứng trên máy thật: ghim loader thật từ mạng cho từng loader, tốc độ cập nhật OSD khi tải
+thật lần đầu, và overlay đổi kích thước/phía joystick thật trong game — cần máy thật + mạng như các phase trước.
+
+---
+
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
 đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
 đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*

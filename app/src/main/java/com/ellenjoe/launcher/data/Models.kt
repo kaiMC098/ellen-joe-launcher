@@ -4,6 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 
 enum class ContentTab(
     val apiType: String,
@@ -84,15 +86,93 @@ fun suggestedJavaRuntime(version: String): String = when {
     else -> "Java 8"
 }
 
-/** Một hồ sơ chơi độc lập kiểu Prism: phiên bản + loader + RAM + renderer + hình nền riêng. */
+/**
+ * Một hồ sơ chơi độc lập kiểu Prism: phiên bản + loader + RAM + renderer + hình nền riêng.
+ *
+ * [loaderVersion] (Phase 7): phiên bản loader cụ thể người dùng ghim trong hồ sơ
+ * (vd Fabric "0.16.14", Forge "47.2.0"); rỗng nghĩa là mỗi lần chơi lấy bản mới
+ * nhất tương thích (hoặc bản đã cài sẵn) như trước Phase 7. Đặt cuối để không
+ * phá các điểm dựng hồ sơ theo vị trí hiện có.
+ */
 data class PlayerProfile(
     val name: String,
     val version: String,
     val loader: String = "fabric",
     val ramGB: Float = 2f,
     val renderer: String = "OpenGL ES",
-    val wallpaperPreset: String = "ellen"
+    val wallpaperPreset: String = "ellen",
+    val loaderVersion: String = ""
 )
+
+/** Tên SharedPreferences + khoá lưu hồ sơ (dùng chung bởi AppController và engine). */
+object PlayerProfileStore {
+    const val PREFS_NAME = "ellen_joe_profiles"
+    const val KEY_PROFILES_JSON = "profiles_json"
+    const val KEY_SELECTED_PROFILE = "selected_profile"
+}
+
+/**
+ * Dạng JSON trên đĩa của một hồ sơ. Mọi trường đều có giá trị mặc định để JSON
+ * cũ (từ trước Phase 7, chưa có `loaderVersion`) đọc được nguyên vẹn — trường
+ * thiếu rơi về mặc định, tức `loaderVersion = ""` = "mới nhất".
+ */
+@Serializable
+private data class PlayerProfileJson(
+    val name: String = "",
+    val version: String = "1.21.4",
+    val loader: String = "fabric",
+    val ramGB: Float = 2f,
+    val renderer: String = "OpenGL ES",
+    val wallpaperPreset: String = "ellen",
+    val loaderVersion: String = ""
+)
+
+private val playerProfilesJson = Json {
+    ignoreUnknownKeys = true
+    encodeDefaults = true
+}
+
+/**
+ * Mã hoá danh sách hồ sơ thành một chuỗi JSON để lưu bền (hàm thuần JVM,
+ * không chạm Android API — test được trực tiếp). Luôn ghi cả `loaderVersion`
+ * (kể cả khi rỗng) để JSON trên đĩa tự mô tả rõ ràng.
+ */
+fun encodePlayerProfiles(profiles: List<PlayerProfile>): String =
+    playerProfilesJson.encodeToString(
+        profiles.map {
+            PlayerProfileJson(
+                name = it.name,
+                version = it.version,
+                loader = it.loader,
+                ramGB = it.ramGB,
+                renderer = it.renderer,
+                wallpaperPreset = it.wallpaperPreset,
+                loaderVersion = it.loaderVersion.trim()
+            )
+        }
+    )
+
+/**
+ * Giải mã chuỗi JSON hồ sơ đã lưu. Tương thích ngược: JSON cũ thiếu
+ * `loaderVersion` (hoặc thiếu bất kỳ trường nào) dùng mặc định tương ứng.
+ * Chuỗi hỏng/blank/trống -> danh sách rỗng để người gọi dựng hồ sơ mặc định.
+ */
+fun decodePlayerProfiles(raw: String?): List<PlayerProfile> {
+    if (raw.isNullOrBlank()) return emptyList()
+    return runCatching {
+        playerProfilesJson.decodeFromString<List<PlayerProfileJson>>(raw).map {
+            PlayerProfile(
+                name = it.name,
+                version = it.version,
+                loader = it.loader,
+                ramGB = it.ramGB,
+                renderer = it.renderer,
+                wallpaperPreset = it.wallpaperPreset,
+                loaderVersion = it.loaderVersion.trim()
+            )
+        }
+    }.getOrDefault(emptyList())
+}
 
 fun formatRamGB(v: Float): String =
     if (v % 1f == 0f) "${v.toInt()} GB" else String.format("%.1f GB", v)

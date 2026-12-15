@@ -565,6 +565,112 @@ class GameEngineTest {
     }
 
     @Test
+    fun pinnedLoaderVersionWinsElseProfilePinElseLatest() {
+        // Request đã ghim: dùng đúng bản đó, thắng bản ghim trong hồ sơ.
+        assertEquals(
+            "0.16.14",
+            ZalithMappings.resolvePinnedLoaderVersion(" 0.16.14 ", "0.15.0", "fabric", "fabric")
+        )
+        // Request trống: lấy bản ghim của hồ sơ khi loader trùng (không phân biệt hoa/thường).
+        assertEquals(
+            "47.2.0",
+            ZalithMappings.resolvePinnedLoaderVersion("", "47.2.0", "Forge", "forge")
+        )
+        assertEquals(
+            "21.1.77",
+            ZalithMappings.resolvePinnedLoaderVersion("  ", "21.1.77", "neoforge", "NeoForge")
+        )
+        // Loader không trùng / thiếu phía nào: không ghim nhầm -> "" = mới nhất.
+        assertEquals(
+            "",
+            ZalithMappings.resolvePinnedLoaderVersion("", "47.2.0", "fabric", "forge")
+        )
+        assertEquals(
+            "",
+            ZalithMappings.resolvePinnedLoaderVersion("", "0.16.14", "", "fabric")
+        )
+        assertEquals(
+            "",
+            ZalithMappings.resolvePinnedLoaderVersion("", "0.16.14", "fabric", null)
+        )
+        // Hồ sơ chưa ghim / chưa có hồ sơ: "" = mới nhất như trước Phase 7.
+        assertEquals("", ZalithMappings.resolvePinnedLoaderVersion("", null, "fabric", "fabric"))
+        assertEquals("", ZalithMappings.resolvePinnedLoaderVersion("", "  ", "fabric", "fabric"))
+        assertEquals("", ZalithMappings.resolvePinnedLoaderVersion("", "", "vanilla", "vanilla"))
+    }
+
+    @Test
+    fun buildPlanResolvesTouchOverlayControls() {
+        // Tầng gọi không truyền gì (null): mặc định khớp AppSettings.
+        val defaults = ZalithMappings.buildPlan(
+            LaunchRequest("P", "1.21.4", "fabric", "Java 21", 2f, "OpenGL ES")
+        )
+        assertEquals(58, defaults.ctlSize)
+        assertEquals(100, defaults.ctlOpacity)
+        assertEquals("left", defaults.joySide)
+        assertEquals(true, defaults.showJoystick)
+        assertEquals(true, defaults.showCtlButtons)
+
+        // Giá trị truyền rõ ràng thắng; joySide chuẩn hoá về right/left.
+        val custom = ZalithMappings.buildPlan(
+            LaunchRequest(
+                "P", "1.21.4", "fabric", "Java 21", 2f, "OpenGL ES",
+                ctlSize = 72, ctlOpacity = 55, joySide = " Right ",
+                showJoystick = false, showCtlButtons = false
+            )
+        )
+        assertEquals(72, custom.ctlSize)
+        assertEquals(55, custom.ctlOpacity)
+        assertEquals("right", custom.joySide)
+        assertEquals(false, custom.showJoystick)
+        assertEquals(false, custom.showCtlButtons)
+
+        // Ngoài biên an toàn thì kẹp lại; joySide lạ -> left.
+        val clamped = ZalithMappings.buildPlan(
+            LaunchRequest(
+                "P", "1.21.4", "fabric", "Java 21", 2f, "OpenGL ES",
+                ctlSize = 5, ctlOpacity = 250, joySide = "ở đâu đó"
+            )
+        )
+        assertEquals(24, clamped.ctlSize)
+        assertEquals(100, clamped.ctlOpacity)
+        assertEquals("left", clamped.joySide)
+    }
+
+    @Test
+    fun downloadProgressTextUsesRealTaskDataOnly() {
+        // Đủ dữ kiện thật: tiêu đề • thông điệp task • phần trăm • tốc độ.
+        val full = ZalithMappings.formatDownloadProgress(
+            title = "Kiểm tra/tải file game",
+            progress = 0.42f,
+            message = "Đang tải 12/30 file",
+            speedBytesPerSec = 2L * 1024L * 1024L
+        )
+        assertTrue(full.contains("Kiểm tra/tải file game"))
+        assertTrue(full.contains("Đang tải 12/30 file"))
+        assertTrue(full.contains("42%"))
+        assertTrue(full.contains("2 MB/s"))
+
+        // Tiến độ không xác định (-1/NaN): không bịa phần trăm.
+        val indeterminate = ZalithMappings.formatDownloadProgress("Tải loader", -1f, null, null)
+        assertEquals("Tải loader", indeterminate)
+        val nan = ZalithMappings.formatDownloadProgress("Tải loader", Float.NaN, "  ", 0L)
+        assertEquals("Tải loader", nan)
+
+        // Chỉ có tốc độ (vd tải installer Forge): hiện tốc độ, không phần trăm.
+        val speedOnly = ZalithMappings.formatDownloadProgress(
+            "Tải installer forge 47.2.0", -1f, null, 512L * 1024L
+        )
+        assertTrue(speedOnly.contains("512 KB/s"))
+        assertTrue(!speedOnly.contains("%"))
+
+        // Hoàn tất -> 100%; thông điệp quá dài bị cắt gọn cho OSD.
+        val done = ZalithMappings.formatDownloadProgress("Xong", 1f, "x".repeat(200), null)
+        assertTrue(done.contains("100%"))
+        assertTrue(done.length < 140)
+    }
+
+    @Test
     fun startedResultExistsAlongsideFailedAndNotReady() {
         val results: List<LaunchResult> = listOf(
             LaunchResult.Started,

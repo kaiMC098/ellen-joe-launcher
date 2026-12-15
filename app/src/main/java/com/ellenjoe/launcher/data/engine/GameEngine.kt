@@ -16,9 +16,26 @@ data class LaunchRequest(
     /**
      * Phiên bản loader cụ thể (vd Fabric "0.16.14"); để trống nghĩa là
      * adapter/engine tự lấy bản mới nhất tương thích (hoặc bản đã cài sẵn
-     * cho đúng phiên bản game). Hồ sơ Ellen hiện chưa lưu trường này.
+     * cho đúng phiên bản game). Từ Phase 7 `PlayerProfile` lưu trường này;
+     * khi để trống ở đây, `ZalithGameEngine` tự tra bản ghim của hồ sơ theo
+     * [profileName] trong kho hồ sơ đã lưu (cùng mẫu với accountMode ở Phase 6).
      */
-    val loaderVersion: String = ""
+    val loaderVersion: String = "",
+    // ---- Phase 7: cài đặt overlay cảm ứng trong game (Cài đặt → Điều khiển) ----
+    // null = tầng gọi không truyền; ZalithGameEngine điền từ cài đặt đã lưu
+    // trước khi truyền sang GameActivity qua intent, để chỉnh ở Cài đặt có
+    // tác dụng ngay trong game mà không phụ thuộc đọc SharedPreferences đa
+    // tiến trình ở tiến trình :game.
+    /** Kích thước nút điều khiển (dp); null = dùng giá trị đã lưu. */
+    val ctlSize: Int? = null,
+    /** Độ đậm nút điều khiển (%), 10..100; null = dùng giá trị đã lưu. */
+    val ctlOpacity: Int? = null,
+    /** Phía joystick: "left"/"right"; null = dùng giá trị đã lưu. */
+    val joySide: String? = null,
+    /** Hiện joystick ảo hay không; null = dùng giá trị đã lưu. */
+    val showJoystick: Boolean? = null,
+    /** Hiện cụm nút Đập/Đặt/Nhảy/... hay không; null = dùng giá trị đã lưu. */
+    val showCtlButtons: Boolean? = null
 )
 
 sealed interface LaunchResult {

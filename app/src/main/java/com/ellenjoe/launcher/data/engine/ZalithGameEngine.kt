@@ -17,7 +17,9 @@
 package com.ellenjoe.launcher.data.engine
 
 import android.content.Context
+import com.ellenjoe.launcher.data.PlayerProfileStore
 import com.ellenjoe.launcher.data.SettingsStore
+import com.ellenjoe.launcher.data.decodePlayerProfiles
 import com.ellenjoe.launcher.ui.GameActivity
 import com.movtery.zalithlauncher.BuildKeys
 import com.movtery.zalithlauncher.context.GlobalContext
@@ -94,9 +96,23 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
 
     override fun launch(request: LaunchRequest): LaunchResult {
         return try {
-            val plan = ZalithMappings.buildPlan(request)
             val appContext = context.applicationContext
             ensureZalithMainProcessInit(appContext)
+
+            // Cài đặt đã lưu đọc một lần ở tiến trình chính (Phase 6 đã làm vậy
+            // cho tài khoản): Phase 7 dùng tiếp để điền các trường overlay cảm
+            // ứng còn null trong request và tra bản loader ghim của hồ sơ khi
+            // request để trống — HomeScreen giữ nguyên không sửa.
+            val appSettings = runCatching { SettingsStore(appContext).load() }.getOrNull()
+            val effectiveRequest = request.copy(
+                loaderVersion = resolvePinnedLoaderVersion(appContext, request),
+                ctlSize = request.ctlSize ?: appSettings?.ctlSize,
+                ctlOpacity = request.ctlOpacity ?: appSettings?.ctlOpacity,
+                joySide = request.joySide ?: appSettings?.joySide,
+                showJoystick = request.showJoystick ?: appSettings?.showJoystick,
+                showCtlButtons = request.showCtlButtons ?: appSettings?.showCtlButtons
+            )
+            val plan = ZalithMappings.buildPlan(effectiveRequest)
 
             val gameHome = appContext.filesDir.absolutePath
             val version = VersionsManager.loadVersion(gameHome, plan.version)
@@ -130,7 +146,7 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
             // token thật để GameLauncher dùng ${auth_access_token} chơi
             // online; thiếu/hết hạn (kể cả thử refresh thất bại) thì rơi về
             // LOCAL offline đúng như trước Phase 6.
-            val appSettings = runCatching { SettingsStore(appContext).load() }.getOrNull()
+            // (appSettings đã đọc ở đầu launch() cho cả Phase 7.)
             val clientId = appSettings?.microsoftClientId?.trim().orEmpty()
             if (clientId.isNotEmpty()) {
                 BuildKeys.OAUTH_CLIENT_ID = clientId
@@ -148,7 +164,12 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 appContext,
                 LaunchConfig(version, account),
                 loader = plan.loader,
-                loaderVersion = plan.loaderVersion
+                loaderVersion = plan.loaderVersion,
+                ctlSize = plan.ctlSize,
+                ctlOpacity = plan.ctlOpacity,
+                joySide = plan.joySide,
+                showJoystick = plan.showJoystick,
+                showCtlButtons = plan.showCtlButtons
             )
             appContext.startActivity(intent)
             Logger.info(TAG, "Launch requested: MC ${plan.version} (${plan.loader}" +
@@ -160,6 +181,42 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
             Logger.error(TAG, "Failed to start Zalith engine", e)
             LaunchResult.Failed("Không mở được game: ${e.message ?: e.javaClass.simpleName}")
         }
+    }
+
+    /**
+     * Phase 7: bản loader ghim của hồ sơ được chọn, để truyền xuống
+     * GameActivity. Request đã có `loaderVersion` thì giữ nguyên; trống thì
+     * tra kho hồ sơ đã lưu (`PlayerProfileStore`) theo `profileName` — đúng
+     * hồ sơ HomeScreen đang chọn — rồi để hàm thuần
+     * [ZalithMappings.resolvePinnedLoaderVersion] quyết định (chỉ ghim khi
+     * loader trùng). Tra không được/lỗi thì giữ nguyên request (rỗng = bản
+     * mới nhất ở GameActivity như trước), chỉ ghi log tên lỗi.
+     */
+    private fun resolvePinnedLoaderVersion(appContext: Context, request: LaunchRequest): String {
+        if (request.loaderVersion.isNotBlank()) return request.loaderVersion.trim()
+        val profileName = request.profileName.trim()
+        if (profileName.isEmpty()) return ""
+        return runCatching {
+            val prefs = appContext.getSharedPreferences(
+                PlayerProfileStore.PREFS_NAME, Context.MODE_PRIVATE
+            )
+            val profiles = decodePlayerProfiles(
+                prefs.getString(PlayerProfileStore.KEY_PROFILES_JSON, null)
+            )
+            val profile = profiles.firstOrNull { it.name == profileName } ?: return ""
+            ZalithMappings.resolvePinnedLoaderVersion(
+                requestedLoaderVersion = request.loaderVersion,
+                profileLoaderVersion = profile.loaderVersion,
+                requestLoader = request.loader,
+                profileLoader = profile.loader
+            )
+        }.onFailure {
+            Logger.warning(
+                TAG,
+                "Could not resolve pinned loader version for profile $profileName " +
+                    "(${it.javaClass.simpleName}); using latest"
+            )
+        }.getOrDefault("")
     }
 
     /**

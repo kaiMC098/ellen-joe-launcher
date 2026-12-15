@@ -48,6 +48,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -140,6 +141,7 @@ import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.ui.toAndroidString
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.utils.getDisplayFriendlyRes
 import com.movtery.zalithlauncher.utils.getParcelableSafely
@@ -149,7 +151,9 @@ import com.movtery.zalithlauncher.viewmodel.ErrorViewModel
 import com.movtery.zalithlauncher.viewmodel.EventViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.lwjgl.glfw.CallbackBridge
@@ -177,22 +181,42 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         const val EXTRA_CONFIG = "INTENT_GAME_CONFIG"
         const val EXTRA_LOADER = "ELLEN_LOADER"
         const val EXTRA_LOADER_VERSION = "ELLEN_LOADER_VERSION"
+        // Phase 7: cài đặt overlay cảm ứng (Cài đặt → Điều khiển) do
+        // ZalithGameEngine truyền sang từ LaunchRequest/SettingsStore, để
+        // tránh đọc SharedPreferences đa tiến trình ở :game.
+        const val EXTRA_CTL_SIZE = "ELLEN_CTL_SIZE"
+        const val EXTRA_CTL_OPACITY = "ELLEN_CTL_OPACITY"
+        const val EXTRA_JOY_SIDE = "ELLEN_JOY_SIDE"
+        const val EXTRA_SHOW_JOYSTICK = "ELLEN_SHOW_JOYSTICK"
+        const val EXTRA_SHOW_CTL_BUTTONS = "ELLEN_SHOW_CTL_BUTTONS"
 
         /**
          * [loader]/[loaderVersion] rỗng (mặc định, vd đường `RunGameShim` cũ)
          * nghĩa là khởi chạy đúng phiên bản trong [config] như trước Phase 4.
+         * Các extra `ctl*` null (mặc định) nghĩa là điểm gọi không truyền —
+         * overlay khi đó rơi về cấu hình đọc từ SettingsStore như trước Phase 7.
          */
         fun createIntent(
             context: Context,
             config: LaunchConfig,
             loader: String = "",
-            loaderVersion: String = ""
+            loaderVersion: String = "",
+            ctlSize: Int? = null,
+            ctlOpacity: Int? = null,
+            joySide: String? = null,
+            showJoystick: Boolean? = null,
+            showCtlButtons: Boolean? = null
         ): Intent {
             return Intent(context, GameActivity::class.java).apply {
                 putExtra(EXTRA_RUN_GAME, true)
                 putExtra(EXTRA_CONFIG, config)
                 putExtra(EXTRA_LOADER, loader)
                 putExtra(EXTRA_LOADER_VERSION, loaderVersion)
+                ctlSize?.let { putExtra(EXTRA_CTL_SIZE, it) }
+                ctlOpacity?.let { putExtra(EXTRA_CTL_OPACITY, it) }
+                joySide?.let { putExtra(EXTRA_JOY_SIDE, it) }
+                showJoystick?.let { putExtra(EXTRA_SHOW_JOYSTICK, it) }
+                showCtlButtons?.let { putExtra(EXTRA_SHOW_CTL_BUTTONS, it) }
                 if (context !is Activity) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -224,6 +248,18 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
     // Yêu cầu loader Phase 4 từ ZalithGameEngine (rỗng = vanilla như Phase 2/3).
     private var requestedLoader: String = ""
     private var requestedLoaderVersion: String = ""
+
+    // Phase 7: overlay cảm ứng đọc từ intent extras (ZalithGameEngine truyền
+    // từ LaunchRequest/cài đặt đã lưu); thiếu extra thì giữ giá trị
+    // SettingsStore đã nạp ở onCreate. Giá trị khởi tạo trùng mặc định AppSettings.
+    private var requestedCtlSize: Int = 58
+    private var requestedCtlOpacity: Int = 100
+    private var requestedJoySide: String = "left"
+    private var requestedShowJoystick: Boolean = true
+    private var requestedShowCtlButtons: Boolean = true
+
+    // Phase 7: tiến độ tải/cài thật của Task Zalith đang chạy (-1 = không xác định).
+    private val downloadProgress = mutableFloatStateOf(-1f)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -258,6 +294,29 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         }.getOrNull()
         requestedLoader = intent.getStringExtra(EXTRA_LOADER).orEmpty()
         requestedLoaderVersion = intent.getStringExtra(EXTRA_LOADER_VERSION).orEmpty()
+        // Phase 7: overlay theo cài đặt đã lưu qua intent; thiếu extra (đường
+        // gọi cũ không truyền) thì dùng giá trị SettingsStore vừa nạp ở trên.
+        requestedCtlSize = if (intent.hasExtra(EXTRA_CTL_SIZE)) {
+            intent.getIntExtra(EXTRA_CTL_SIZE, appSettings.ctlSize)
+        } else {
+            appSettings.ctlSize
+        }
+        requestedCtlOpacity = if (intent.hasExtra(EXTRA_CTL_OPACITY)) {
+            intent.getIntExtra(EXTRA_CTL_OPACITY, appSettings.ctlOpacity)
+        } else {
+            appSettings.ctlOpacity
+        }
+        requestedJoySide = intent.getStringExtra(EXTRA_JOY_SIDE) ?: appSettings.joySide
+        requestedShowJoystick = if (intent.hasExtra(EXTRA_SHOW_JOYSTICK)) {
+            intent.getBooleanExtra(EXTRA_SHOW_JOYSTICK, appSettings.showJoystick)
+        } else {
+            appSettings.showJoystick
+        }
+        requestedShowCtlButtons = if (intent.hasExtra(EXTRA_SHOW_CTL_BUTTONS)) {
+            intent.getBooleanExtra(EXTRA_SHOW_CTL_BUTTONS, appSettings.showCtlButtons)
+        } else {
+            appSettings.showCtlButtons
+        }
 
         onBackPressedDispatcher.addCallback(
             this,
@@ -316,12 +375,25 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                     androidx.compose.foundation.layout.Column(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        CircularProgressIndicator(color = Color(0xFFFF8FAB))
+                        // Phase 7: task có tiến độ xác định thì thanh ngang theo
+                        // phần trăm thật; không xác định giữ vòng xoay như cũ.
+                        val progress = downloadProgress.value
+                        if (progress >= 0f) {
+                            LinearProgressIndicator(
+                                progress = { progress.coerceIn(0f, 1f) },
+                                color = Color(0xFFFF8FAB),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 48.dp)
+                            )
+                        } else {
+                            CircularProgressIndicator(color = Color(0xFFFF8FAB))
+                        }
                         Text(
                             text = statusText.value ?: "Đang tải…",
                             color = Color.White,
                             fontSize = 14.sp,
-                            modifier = Modifier.padding(top = 12.dp)
+                            modifier = Modifier.padding(top = 12.dp, start = 24.dp, end = 24.dp)
                         )
                         Text(
                             text = "Ellen Joe Launcher • vào game lần đầu có thể mất vài phút",
@@ -382,11 +454,16 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         }
     }
 
-    /** Overlay điều khiển cảm ứng tối giản tự vẽ (không dùng ControlManager của Zalith). */
+    /**
+     * Overlay điều khiển cảm ứng tối giản tự vẽ (không dùng ControlManager của Zalith).
+     * Phase 7: kích thước/độ đậm/phía joystick/ẩn-hiện đọc từ intent extras do
+     * ZalithGameEngine truyền (giá trị đã lưu ở tiến trình chính), không đọc
+     * lại SettingsStore ở :game — xem `requestedCtl*` trong onCreate.
+     */
     @Composable
     private fun androidx.compose.foundation.layout.BoxScope.TouchOverlay() {
-        val btnAlpha = (appSettings.ctlOpacity.coerceIn(10, 100) / 100f * 0.9f + 0.1f)
-        val btnSize = with(LocalDensity.current) { appSettings.ctlSize.dp }
+        val btnAlpha = (requestedCtlOpacity.coerceIn(10, 100) / 100f * 0.9f + 0.1f)
+        val btnSize = with(LocalDensity.current) { requestedCtlSize.dp }
 
         // Lớp nhìn quanh/chạm toàn màn hình (nằm dưới joystick/nút).
         Box(
@@ -404,8 +481,8 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                 .alpha(btnAlpha)
         ) { Text("✕ Thoát", fontSize = 12.sp) }
 
-        if (appSettings.showJoystick) {
-            val joyAlign = if (appSettings.joySide == "right") Alignment.BottomEnd else Alignment.BottomStart
+        if (requestedShowJoystick) {
+            val joyAlign = if (requestedJoySide == "right") Alignment.BottomEnd else Alignment.BottomStart
             Box(
                 modifier = Modifier
                     .align(joyAlign)
@@ -415,8 +492,8 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             }
         }
 
-        if (appSettings.showCtlButtons) {
-            val btnAlign = if (appSettings.joySide == "right") Alignment.BottomStart else Alignment.BottomEnd
+        if (requestedShowCtlButtons) {
+            val btnAlign = if (requestedJoySide == "right") Alignment.BottomStart else Alignment.BottomEnd
             Box(
                 modifier = Modifier
                     .align(btnAlign)
@@ -737,6 +814,13 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
      * Chạy một Zalith [Task] đơn lẻ qua [TaskFlowExecutor] — cùng mẫu mà
      * `downloadGameFiles` đã dùng từ Phase 2 (task ném lỗi thì executor bắt ở
      * `onError` rồi hàm này ném lại cho người gọi xử lý).
+     *
+     * Phase 7: thu thập tiến độ thật mà mã đã chép tự phát lên `Task`
+     * (`progress` -1..1, `message`, `rateBytesPerSec` — xem `MinecraftDownloader`/
+     * `TaskBatch.runBatchDownloads`/`GameLibDownloader`) và hiện lên OSD qua
+     * [ZalithMappings.formatDownloadProgress] + thanh tiến độ xác định khi có.
+     * Task nào không tự cập nhật gì (vd tải JSON loader Fabric/Quilt) thì OSD
+     * giữ nguyên dòng trạng thái theo tiêu đề bước — không bịa số.
      */
     private suspend fun runZalithTask(task: Task, title: String) {
         val executor = TaskFlowExecutor(lifecycleScope)
@@ -745,7 +829,33 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         })
 
         var failure: Throwable? = null
-        executor.executePhases(onError = { failure = it })
+        try {
+            coroutineScope {
+                val collector = launch {
+                    combine(task.progress, task.message, task.rateBytesPerSec) { progress, message, speed ->
+                        Triple(
+                            progress,
+                            message?.let {
+                                runCatching { it.toAndroidString(this@GameActivity) }.getOrNull()
+                            },
+                            speed
+                        )
+                    }.collect { (progress, message, speed) ->
+                        downloadProgress.value = progress
+                        setStatus(
+                            ZalithMappings.formatDownloadProgress(title, progress, message, speed)
+                        )
+                    }
+                }
+                try {
+                    executor.executePhases(onError = { failure = it })
+                } finally {
+                    collector.cancel()
+                }
+            }
+        } finally {
+            downloadProgress.value = -1f
+        }
         failure?.let { throw it }
     }
 

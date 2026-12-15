@@ -19,12 +19,15 @@ import com.ellenjoe.launcher.data.DownloadTask
 import com.ellenjoe.launcher.data.ModrinthClient
 import com.ellenjoe.launcher.data.MojangClient
 import com.ellenjoe.launcher.data.PlayerProfile
+import com.ellenjoe.launcher.data.PlayerProfileStore
 import com.ellenjoe.launcher.data.ServerItem
 import com.ellenjoe.launcher.data.SettingsStore
 import com.ellenjoe.launcher.data.engine.ZalithGameEngine
 import com.ellenjoe.launcher.data.engine.ZalithMappings
 import com.ellenjoe.launcher.data.engine.ensureZalithMainProcessInit
 import com.ellenjoe.launcher.data.engine.toStoredMicrosoftSnapshot
+import com.ellenjoe.launcher.data.decodePlayerProfiles
+import com.ellenjoe.launcher.data.encodePlayerProfiles
 import com.ellenjoe.launcher.data.formatBytes
 import com.ellenjoe.launcher.data.suggestedJavaRuntime
 import com.movtery.zalithlauncher.BuildKeys
@@ -464,29 +467,15 @@ class AppController(private val context: Context) {
     }
 
     // ---------- Hồ sơ chơi (Profiles) ----------
-    private fun profilesPrefs() = context.getSharedPreferences("ellen_joe_profiles", Context.MODE_PRIVATE)
+    // Encode/decode thuần nằm ở Models.kt (encodePlayerProfiles/decodePlayerProfiles,
+    // test JVM được); JSON cũ thiếu loaderVersion đọc thành "" = mới nhất.
+    private fun profilesPrefs() =
+        context.getSharedPreferences(PlayerProfileStore.PREFS_NAME, Context.MODE_PRIVATE)
 
     private fun loadProfiles() {
         profiles.clear()
-        val raw = profilesPrefs().getString("profiles_json", null)
-        if (!raw.isNullOrBlank()) {
-            try {
-                val arr = JSONArray(raw)
-                for (i in 0 until arr.length()) {
-                    val o = arr.optJSONObject(i) ?: continue
-                    profiles.add(
-                        PlayerProfile(
-                            name = o.optString("name"),
-                            version = o.optString("version", "1.21.4"),
-                            loader = o.optString("loader", "fabric"),
-                            ramGB = o.optDouble("ramGB", 2.0).toFloat(),
-                            renderer = o.optString("renderer", "OpenGL ES"),
-                            wallpaperPreset = o.optString("wallpaperPreset", "ellen")
-                        )
-                    )
-                }
-            } catch (_: Exception) { }
-        }
+        val raw = profilesPrefs().getString(PlayerProfileStore.KEY_PROFILES_JSON, null)
+        profiles.addAll(decodePlayerProfiles(raw))
         if (profiles.isEmpty()) {
             profiles.addAll(
                 listOf(
@@ -497,25 +486,16 @@ class AppController(private val context: Context) {
             )
             saveProfiles()
         }
-        selectedProfileName = profilesPrefs().getString("selected_profile", null)
+        selectedProfileName = profilesPrefs().getString(PlayerProfileStore.KEY_SELECTED_PROFILE, null)
             ?.takeIf { n -> profiles.any { it.name == n } }
             ?: profiles.first().name
     }
 
     private fun saveProfiles() {
         try {
-            val arr = JSONArray()
-            for (p in profiles) {
-                arr.put(
-                    JSONObject()
-                        .put("name", p.name).put("version", p.version).put("loader", p.loader)
-                        .put("ramGB", p.ramGB.toDouble()).put("renderer", p.renderer)
-                        .put("wallpaperPreset", p.wallpaperPreset)
-                )
-            }
             profilesPrefs().edit()
-                .putString("profiles_json", arr.toString())
-                .putString("selected_profile", selectedProfileName)
+                .putString(PlayerProfileStore.KEY_PROFILES_JSON, encodePlayerProfiles(profiles))
+                .putString(PlayerProfileStore.KEY_SELECTED_PROFILE, selectedProfileName)
                 .apply()
         } catch (_: Exception) { }
     }
@@ -534,20 +514,32 @@ class AppController(private val context: Context) {
         log("Chọn hồ sơ ${profile.name}: MC ${profile.version} • ${profile.loader}")
     }
 
-    fun createProfile(name: String, version: String, loader: String): PlayerProfile {
+    /**
+     * [loaderVersion] (Phase 7): phiên bản loader ghim cho hồ sơ mới; để trống
+     * (mặc định, giữ tương thích điểm gọi cũ) nghĩa là mỗi lần chơi lấy bản mới
+     * nhất tương thích.
+     */
+    fun createProfile(
+        name: String,
+        version: String,
+        loader: String,
+        loaderVersion: String = ""
+    ): PlayerProfile {
         val clean = name.trim().ifBlank { "Hồ sơ ${profiles.size + 1}" }
+        val pinned = loaderVersion.trim()
         val profile = PlayerProfile(
             name = clean,
             version = version,
             loader = loader.lowercase(),
             ramGB = settings.ramGB,
             renderer = settings.renderer,
-            wallpaperPreset = if (settings.hasCustomWallpaper) "ellen" else settings.wallpaperPreset
+            wallpaperPreset = if (settings.hasCustomWallpaper) "ellen" else settings.wallpaperPreset,
+            loaderVersion = pinned
         )
         val idx = profiles.indexOfFirst { it.name.equals(clean, ignoreCase = true) }
         if (idx >= 0) profiles[idx] = profile else profiles.add(profile)
         saveProfiles()
-        log("Đã tạo hồ sơ $clean (MC $version • $loader)")
+        log("Đã tạo hồ sơ $clean (MC $version • $loader${pinned.takeIf { it.isNotEmpty() }?.let { " = $it" } ?: ""})")
         return profile
     }
 

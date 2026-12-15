@@ -76,7 +76,9 @@ fun VersionsScreen(controller: AppController) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(profile.name, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                     Text(
-                        "MC ${profile.version} • ${profile.loader.uppercase()} • ${suggestedRuntime(profile.version)} • RAM ${formatRamGB(profile.ramGB)} • ${profile.renderer}",
+                        "MC ${profile.version} • ${profile.loader.uppercase()}" +
+                            profile.loaderVersion.trim().takeIf { it.isNotEmpty() }?.let { " = $it" }.orEmpty() +
+                            " • ${suggestedRuntime(profile.version)} • RAM ${formatRamGB(profile.ramGB)} • ${profile.renderer}",
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -160,6 +162,7 @@ fun VersionsScreen(controller: AppController) {
         var name by remember { mutableStateOf("") }
         var version by remember { mutableStateOf(settings.selectedVersion) }
         var loader by remember { mutableStateOf("fabric") }
+        var loaderVersion by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { showCreate = false },
             title = { Text("Tạo hồ sơ chơi mới") },
@@ -180,6 +183,19 @@ fun VersionsScreen(controller: AppController) {
                             FilterChip(selected = loader == l, onClick = { loader = l }, label = { Text(l, fontSize = 11.sp) })
                         }
                     }
+                    OutlinedTextField(
+                        value = loaderVersion,
+                        onValueChange = { loaderVersion = it },
+                        label = { Text("Phiên bản loader (để trống = mới nhất)") },
+                        supportingText = {
+                            Text(
+                                "Tuỳ chọn: ghim đúng một bản, ví dụ Fabric 0.16.14, Forge 47.2.0 (cho MC 1.20.1), NeoForge 21.1.77. " +
+                                    "Lấy số này ở fabricmc.net / forge.net / neoforged.net hoặc từ tên thư mục trong thư mục versions/ của app."
+                            )
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Text(
                         "Hồ sơ mới sẽ dùng RAM (${formatRamGB(settings.ramGB)}), renderer (${settings.renderer}) và hình nền hiện tại. Đổi sau trong Cài đặt rồi bấm “Lưu cấu hình vào hồ sơ”.",
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -188,7 +204,7 @@ fun VersionsScreen(controller: AppController) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val p = controller.createProfile(name, version, loader)
+                    val p = controller.createProfile(name, version, loader, loaderVersion)
                     controller.selectProfile(p)
                     controller.toast("Đã tạo & dùng hồ sơ ${p.name}")
                     showCreate = false
