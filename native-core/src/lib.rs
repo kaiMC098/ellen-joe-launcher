@@ -5,8 +5,8 @@
 //! Bản này đã nối thật vào app: kiểm tra SHA-1 của file tải từ Mojang/Modrinth
 //! bằng Rust qua JNI, có Kotlin `MessageDigest` dự phòng khi máy không có `.so`.
 
-use jni::objects::{JClass, JString};
-use jni::sys::{jboolean, jbyteArray, jstring, JNI_TRUE};
+use jni::objects::{JByteArray, JClass, JString};
+use jni::sys::{jboolean, jstring, JNI_TRUE};
 use jni::JNIEnv;
 use std::ptr::null_mut;
 
@@ -85,7 +85,7 @@ fn sha1_digest(data: &[u8]) -> [u8; 20] {
     out
 }
 
-fn bytes_from_jarray(env: &mut JNIEnv, input: jbyteArray) -> Vec<u8> {
+fn bytes_from_jarray(env: &mut JNIEnv, input: JByteArray) -> Vec<u8> {
     match env.convert_byte_array(input) {
         Ok(v) => v.iter().map(|b| *b as u8).collect(),
         Err(_) => Vec::new(),
@@ -97,7 +97,7 @@ fn bytes_from_jarray(env: &mut JNIEnv, input: jbyteArray) -> Vec<u8> {
 pub extern "system" fn Java_com_ellenjoe_launcher_NativeCore_sha1Hex(
     mut env: JNIEnv,
     _class: JClass,
-    input: jbyteArray,
+    input: JByteArray,
 ) -> jstring {
     let data = bytes_from_jarray(&mut env, input);
     match env.new_string(sha1_hex(&data)) {
@@ -111,7 +111,7 @@ pub extern "system" fn Java_com_ellenjoe_launcher_NativeCore_sha1Hex(
 pub extern "system" fn Java_com_ellenjoe_launcher_NativeCore_verifySha1(
     mut env: JNIEnv,
     _class: JClass,
-    input: jbyteArray,
+    input: JByteArray,
     expected: JString,
 ) -> jboolean {
     let data = bytes_from_jarray(&mut env, input);
