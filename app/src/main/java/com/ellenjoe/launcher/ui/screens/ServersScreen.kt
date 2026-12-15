@@ -22,6 +22,7 @@ import com.ellenjoe.launcher.ui.components.TagChip
 fun ServersScreen(controller: AppController) {
     var showAdd by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<ServerItem?>(null) }
+    var pendingDeleteServer by remember { mutableStateOf<ServerItem?>(null) }
 
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text("Máy chủ chơi chung", fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
@@ -54,12 +55,25 @@ fun ServersScreen(controller: AppController) {
                 OutlinedButton(onClick = { controller.pingServer(server) }) { Text("Đo cổng") }
                 Spacer(Modifier.width(8.dp))
                 PinkButton("Chơi", onClick = { selected = server })
-                IconButton(onClick = {
-                    controller.removeServer(server)
-                    controller.toast("Đã xoá ${server.name}")
-                }) { Text("🗑", fontSize = 16.sp) }
+                IconButton(onClick = { pendingDeleteServer = server }) { Text("🗑", fontSize = 16.sp) }
             }
         }
+    }
+
+    pendingDeleteServer?.let { s ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteServer = null },
+            title = { Text("Xoá máy chủ “${s.name}”?") },
+            text = { Text("Địa chỉ ${s.ip}:${s.port} sẽ bị gỡ khỏi danh sách. Bạn thêm lại được bất cứ lúc nào bằng nút Thêm máy chủ.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDeleteServer = null
+                    controller.removeServer(s)
+                    controller.toast("Đã xoá ${s.name}")
+                }) { Text("Xoá máy chủ") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteServer = null }) { Text("Huỷ") } }
+        )
     }
 
     if (showAdd) {

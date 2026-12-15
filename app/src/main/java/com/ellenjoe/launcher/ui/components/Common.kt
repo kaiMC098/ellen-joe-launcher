@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
@@ -247,7 +248,7 @@ fun ToggleRow(title: String, desc: String, checked: Boolean, onChange: (Boolean)
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f).clickable { onChange(!checked) }) {
             Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             if (desc.isNotBlank()) Text(desc, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }

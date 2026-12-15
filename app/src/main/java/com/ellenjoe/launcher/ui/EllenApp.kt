@@ -19,6 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -133,7 +135,7 @@ private fun ScreenContent(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color.Black.copy(alpha = 0.28f))
+            .background(Color.Black.copy(alpha = 0.38f))
             .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
@@ -187,6 +189,7 @@ private fun Sidebar(controller: AppController, screen: AppScreen, onSelect: (App
                             RoundedCornerShape(14.dp)
                         )
                         .clickable { onSelect(s) }
+                        .semantics(mergeDescendants = true) { contentDescription = s.label }
                         .padding(vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -255,7 +258,7 @@ private fun TopBar(controller: AppController, screen: AppScreen, onSelect: (AppS
             Text(screen.label, fontSize = 21.sp, fontWeight = FontWeight.Bold)
             Text(screen.subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        IconButton(onClick = { onSelect(AppScreen.DOWNLOADS) }) {
+        IconButton(onClick = { onSelect(AppScreen.DOWNLOADS) }, modifier = Modifier.semantics { contentDescription = "Tải xuống" }) {
             Box(contentAlignment = Alignment.TopEnd) {
                 Text("⬇", fontSize = 19.sp)
                 if (activeDownloads > 0) {
@@ -265,7 +268,7 @@ private fun TopBar(controller: AppController, screen: AppScreen, onSelect: (AppS
                 }
             }
         }
-        IconButton(onClick = { controller.toast("Thông báo: có ${controller.downloads.count { it.status == "Đang tải" }} tiến trình đang tải • RAM đang đặt ${settings.ramGB}GB") }) {
+        IconButton(onClick = { controller.toast("Thông báo: có ${controller.downloads.count { it.status == "Đang tải" }} tiến trình đang tải • RAM đang đặt ${com.ellenjoe.launcher.data.formatRamGB(settings.ramGB)}") }, modifier = Modifier.semantics { contentDescription = "Thông báo" }) {
             Text("🔔", fontSize = 17.sp)
         }
         Row(

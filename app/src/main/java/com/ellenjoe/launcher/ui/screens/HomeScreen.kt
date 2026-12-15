@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ellenjoe.launcher.R
@@ -270,7 +271,7 @@ private fun ProfileMiniCard(controller: AppController, profile: PlayerProfile, s
     Box(
         modifier = Modifier
             .width(204.dp)
-            .height(118.dp)
+            .heightIn(min = 118.dp)
             .clip(RoundedCornerShape(14.dp))
             .border(if (selected) 2.dp else 1.dp, if (selected) primary else Color.White.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
             .clickable { onClick() }
@@ -288,8 +289,8 @@ private fun ProfileMiniCard(controller: AppController, profile: PlayerProfile, s
                 if (selected) TagChip("Đang dùng", Color(0xCC3F9C26))
             }
             Spacer(Modifier.weight(1f))
-            Text(profile.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White)
-            Text("MC ${profile.version} • ${formatRamGB(profile.ramGB)} • ${profile.renderer}", fontSize = 10.sp, color = Color(0xFFECD3DC))
+            Text(profile.name, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text("MC ${profile.version} • ${formatRamGB(profile.ramGB)} • ${profile.renderer}", fontSize = 10.sp, color = Color(0xFFECD3DC), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

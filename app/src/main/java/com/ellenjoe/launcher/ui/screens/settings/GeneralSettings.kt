@@ -7,6 +7,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -94,6 +96,7 @@ fun GeneralSettings(controller: AppController) {
         Box(
             modifier = Modifier.fillMaxWidth().heightIn(min = 110.dp, max = 170.dp)
                 .background(Color(0xFF0B0608), RoundedCornerShape(10.dp))
+                .verticalScroll(rememberScrollState())
                 .padding(10.dp)
         ) {
             Text(
@@ -117,7 +120,7 @@ fun GeneralSettings(controller: AppController) {
         HorizontalDivider()
         Spacer(Modifier.height(10.dp))
         Text("Về Ellen Joe Launcher", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        Text("Phiên bản 0.3.2 • Package com.ellenjoe.launcher", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Phiên bản 0.3.3 • Package com.ellenjoe.launcher", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text("Thư mục dữ liệu: ${context.filesDir.absolutePath}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             "Bản này là app thật chạy được với giao diện ngang, tải nội dung/phiên bản thật từ Modrinth và Mojang, lưu cài đặt thật. Phần lõi vào game (Java Runtime nhúng + LWJGL/OpenGL) và đăng nhập Xbox Live đầy đủ thuộc giai đoạn 2 — giao diện đã chừa sẵn vị trí nối vào, xem README trong mã nguồn dự án.",

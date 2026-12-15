@@ -36,6 +36,7 @@ fun VersionsScreen(controller: AppController) {
     val settings = controller.settings
     val downloadsSnapshot = controller.downloads.toList()
     var showCreate by remember { mutableStateOf(false) }
+    var pendingDeleteProfile by remember { mutableStateOf<PlayerProfile?>(null) }
     // Kiểm tra file trên luồng nền, chỉ tính lại khi số lượt tải hoàn tất thay đổi.
     val doneCount = downloadsSnapshot.count { it.progress >= 1f }
     val installedMap by produceState<Map<String, Boolean>>(
@@ -85,7 +86,7 @@ fun VersionsScreen(controller: AppController) {
                     PinkButton("Dùng", onClick = { controller.selectProfile(profile) })
                     Spacer(Modifier.width(6.dp))
                 }
-                IconButton(onClick = { controller.deleteProfile(profile); controller.toast("Đã xoá ${profile.name}") }) {
+                IconButton(onClick = { pendingDeleteProfile = profile }) {
                     Text("🗑", fontSize = 16.sp)
                 }
             }
@@ -137,6 +138,22 @@ fun VersionsScreen(controller: AppController) {
                 }
             }
         }
+    }
+
+    pendingDeleteProfile?.let { p ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteProfile = null },
+            title = { Text("Xoá hồ sơ “${p.name}”?") },
+            text = { Text("Hồ sơ này sẽ bị gỡ khỏi danh sách. File game/mod đã tải không bị xoá. Hành động này không hoàn tác được.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDeleteProfile = null
+                    controller.deleteProfile(p)
+                    controller.toast("Đã xoá ${p.name}")
+                }) { Text("Xoá hồ sơ") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteProfile = null }) { Text("Huỷ") } }
+        )
     }
 
     if (showCreate) {
