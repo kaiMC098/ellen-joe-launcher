@@ -17,7 +17,7 @@ import org.robolectric.annotation.LooperMode
  * ngay trên JVM): mở app, bấm qua các màn hình chính và kiểm tra app không văng.
  */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], qualifiers = "w820dp-h460dp-land")
+@Config(sdk = [34], qualifiers = "w1024dp-h560dp-land")
 @LooperMode(LooperMode.Mode.PAUSED)
 class MainActivitySmokeTest {
 
