@@ -59,6 +59,9 @@ jobs:
             sleep 20
           done
 
+      - name: Run lint
+        run: ./gradlew :app:lintDebug --console=plain
+
       - name: Build debug APK
         run: ./gradlew :app:assembleDebug --console=plain
 

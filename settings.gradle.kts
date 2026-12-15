@@ -16,7 +16,12 @@ dependencyResolutionManagement {
     repositories {
         google()
         mavenCentral()
+        maven("https://jitpack.io")
     }
 }
 rootProject.name = "ellen-joe-launcher"
 include(":app")
+// Ellen Phase 1 (Zalith wiring): real InputMap module copied from
+// zalith-engine/InputMap/ to ./InputMap (see docs/ZALITH_INTEGRATION.md).
+include(":InputMap")
+project(":InputMap").projectDir = file("InputMap")

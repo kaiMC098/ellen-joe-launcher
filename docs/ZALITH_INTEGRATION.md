@@ -616,6 +616,127 @@ Các shim này cần trả về kiểu `.flow`/`StateFlow` và `.getValue()`/`.s
 
 ---
 
+## Phase 1 wiring (đã làm) — compile được, chưa chạy game
+
+Ngày làm: 15/12/2026 · Mục tiêu đợt này chỉ tới mức `:app:compileDebugKotlin` (và `assembleDebug`)
+chạy qua. **Không** commit/push, **không** sửa màn hình UI Ellen (`screens/**`, `EllenApp.kt`,
+`AppController.kt` giữ nguyên — đã kiểm chứng bằng `git diff --name-only`: chỉ 4 file Gradle thay đổi
+trong số file đã track). Thư mục `zalith-engine/` giữ nguyên không xoá/sửa.
+
+### Đã chép/gộp vào `:app`
+
+- **Mã nguồn:** 340 file từ `zalith-engine/ZalithLauncher/src/main/java/{com/movtery,com/oracle,org/lwjgl,org/libsdl,org/jackhuang}`
+  chép nguyên văn (giữ header GPL) vào `app/src/main/java/` cùng đường dẫn package
+  (tổng cây chép vào app sau đợt này: 379 file gồm cả shim bên dưới).
+- **Lấy thêm từ thư mục giải nén gốc (ngoài `zalith-engine/`, vì thiếu rõ ràng cho compile) — 8 file:**
+  `ui/AndroidStringText.kt` (cốt lõi của hệ thống Task), toàn bộ `game/download/jvm_server/` (6 file,
+  Forge/OptiFine installer chạy JVM tiến trình con đã gọi trong `GameInstaller`/`Install.ForgeLike`),
+  và `game/download/addon/platform/mcim/MCIMMirror.kt` (1 file, `GameInstaller` gọi `mapMCIMMirrorUrls()`).
+- **Module `:InputMap` thật:** chép `zalith-engine/InputMap/` → `InputMap/` ở gốc repo; thêm
+  `include(":InputMap")` + `projectDir = file("InputMap")` trong `settings.gradle.kts`.
+  Module này compile qua ngay (`:InputMap:compileDebugKotlin`).
+- **OpenNBT:** jar `opennbt-1.6.jar` (trong `zalith-engine/ZalithLauncher/libs/`) chép vào `app/libs/`
+  và khai báo `fileTree(dir=libs, *.jar)` vì mã NBT đã chép import thật.
+- **Không chép ở đợt này (cố ý, để Phase 2):** toàn bộ binary — `jniLibs/*.so`, assets
+  (JRE/LWJGL/components), các AAR renderer trong `zalith-engine/ZalithLauncher/libs/*.aar`
+  và mã C trong `jni/`. APK `assembleDebug` đợt này (~26 MB) vì thế **chưa chứa engine native/assets**,
+  chỉ là bằng chứng compile/package.
+
+### Module/dependency đã thêm
+
+`gradle/libs.versions.toml` (số phiên bản lấy từ toml của Zalith): `bytehook 1.0.10`, `commons-io 2.22.0`,
+`commons-compress 1.28.0`, `commons-codec 1.23.0`, `xz 1.12`, `gson 2.15.0`,
+`kotlinx-serialization-json 1.11.0` + plugin `kotlin-serialization`/`kotlin-parcelize` (theo bản Kotlin 2.5.0),
+`room-runtime/ktx 2.8.5` + KSP `room-compiler` (plugin KSP 2.3.12), `ktor-client-core/okhttp/content-negotiation`
++ `ktor-serialization-kotlinx-json 3.6.2`, `okhttp 5.5.1`, `material 1.14.0`, `appcompat 1.8.0`
+(InputMap cần), `mmkv 1.3.14`, `coil/coil-gif 3.6.3`, `LunarCalendar 4.0.7`, `toml4j 0.7.2`,
+`maven-artifact 3.10.2`, `jetbrains annotations 26.1.0`, `process-phoenix 3.0.0`,
+`touchcontroller:proxy-client-android 0.0.5` (mã đã chép tham chiếu thật: `ControllerProxy`/`TouchController`).
+Các dep ngoài danh sách tối thiểu ban đầu (`mmkv`, `coil`, `lunarcalendar`, `toml4j`, `maven-artifact`,
+`ktor-server-*`) được thêm vì mã đã chép import thật (`RendererConfigStore`/mod cache dùng MMKV,
+`ImageUtils` dùng Coil, `Festival`/`LocalUtils` dùng LunarCalendar, `ForgeNewModMetadataReader` dùng
+toml4j, `_CompareString` dùng maven-artifact, `OfflineYggdrasilServer` dùng ktor-server).
+`app/build.gradle.kts`: `abiFilters += "arm64-v8a"`, `packaging.jniLibs.useLegacyPackaging=true` +
+`pickFirsts "**/libbytehook.so"`, `buildFeatures.prefab=true` và `buildConfig=true` (mã chép đọc
+`BuildConfig.VERSION_NAME`). **Chưa thêm `externalNativeBuild`/NDK ở đợt này** (bước sau, mục 4.1 gốc).
+`process-phoenix` và `bytehook` hiện chưa có điểm gọi Kotlin/Java trong cây đã chép
+(phục vụ đường thoát game bằng tiến trình và native build ở Phase 2).
+
+### Shim đã viết (31 file mới, cùng package đích)
+
+- `BuildKeys` (object hằng số, package `com.movtery.zalithlauncher`): `LAUNCHER_NAME="Ellen Joe Launcher"`,
+  `LAUNCHER_IDENTIFIER="ellen_joe_launcher"`, `LAUNCHER_SHORT_NAME="EllenJoe"`, `URL_HOME=""`,
+  `OAUTH_CLIENT_ID=""`, `CURSEFORGE_API=""`, `BUILD_ARCH="arm64"`; để dạng `val` thường để Java
+  (`CallbackBridge`) vẫn gọi được `BuildKeys.INSTANCE.get...()` như bản sinh sẵn.
+- `ZLApplication` shim: chỉ giữ `companion DEVICE_ARCHITECTURE` (đọc từ `utils/device/Architecture`).
+- `setting/*` theo Phụ lục B: `unit/AbstractSettingUnit` + các unit cụ thể + `_Numbers`/`_DefaultRange`
+  + `SettingsRegistry`, đúng chữ ký `.flow`/`.state`/`.getValue()`/`.save()`/`.save(v)`/`updateState()`/`reset()`
+  và kiểu dữ liệu/mặc định của bản gốc, nhưng lưu **in-memory** (chưa lưu bền SharedPreferences — việc Phase 2).
+  Các object: `GameSettings` (gồm cả `ramAllocation` kiểu nullable-int dùng `.getOrMin()`, `disableNativeLibPlugins`),
+  `RendererSettings`, `ControlSettings` (4 thành viên Phụ lục B), `GameUiSettings.showMenuBall`,
+  `LauncherSettings` (+ `addonPlatformSource` do `MCIMMirror` dùng), `MiscSettings`
+  (`currentAccount`, `currentGamePathId` mặc định `GamePathManager.DEFAULT_ID`).
+  Enum shim: `enums/ResolutionRule`, `enums/MirrorSourceType` (có `LEGACY_NAMES`), `enums/GamepadInputMode`.
+- Treo khác ở Phụ lục C: `ui/theme/NativeThemeUtils.kt` (`createThemed()`/`showThemed()` trả dialog Material
+  trần — cả bản Kotlin lẫn `org.libsdl` Java dùng được), `viewmodel/ErrorViewModel` (đủ `ThrowableMessage`,
+  `errorEvents`, `showErrorDialog`), `viewmodel/EventViewModel` (tối giản), `ui/control/input/TextInputMode`,
+  `ui/control/input/TouchCharInput` (no-op), `ui/control/gamepad` (`isGamepadKeyEvent`/`isGamepadDevice`),
+  `ui/components/LocalFileRevisions` (no-op), `ui/screens/content/elements/QuickPlay` (+ `MicrosoftLoginOperation`),
+  `ui/activities/runGame`/`runJar` (no-op có chủ đích — chờ GameActivity Phase 2),
+  `keepalive/TaskKeepAlive` (chỉ đếm số task, chưa có foreground service),
+  `game/download/addon/platform` shim tối thiểu cho Modrinth (`PlatformVersion`, model
+  `ModrinthVersion/ModrinthFile` đúng field mã chép dùng, `ModrinthSearcher.getVersions()` gọi API
+  Modrinth công khai qua `httpGetJson`, `mirrored*` và `initAllGeneric`).
+- `R`/`BuildConfig`: các import `com.movtery.zalithlauncher.R|BuildConfig` trong mã đã chép được đổi
+  thành `com.ellenjoe.launcher.R|BuildConfig` (namespace của Ellen). String/drawable được tham chiếu:
+  chép nguyên văn 245 entry vào `app/src/main/res/values/strings_zalith.xml` (lấy từ
+  `res/values/strings.xml` + `chinese_festivals.xml` + `terracotta.xml` của bản gốc; **không trùng tên**
+  với `strings.xml` sẵn có của Ellen nên không phải đổi tên) và 7 drawable vector vào `res/drawable/`
+  (`ic_article_outlined`, `ic_assignment_filled`, `ic_auto_delete_outlined`, `ic_build_outlined`,
+  `ic_extension_outlined`, `ic_login`, `ic_rocket_launch_filled`). `R.mipmap.ic_launcher` dùng lại
+  mipmap sẵn có của Ellen.
+
+### File đã loại khỏi bản chép (33 file, không thuộc lõi khởi chạy)
+
+`game/launch/handler/GameHandler.kt` + `JVMHandler.kt` (phần `ComposableLayout` dính chặt UI
+`GameScreen`/`JVMScreen` của Zalith; giữ lại `AbstractHandler`/`HandlerType`),
+`game/version/export/**` (10 file xuất pack), `game/version/multiplayer/**` (9 file ping/server —
+kéo theo `game.text` + minidns chưa chép), `game/version/mod/{RemoteMod,InstalledMod,InstalledModMatcher,ModFile,ModProject,_MMKV}.kt`
+và `game/version/mod/update/**` (5 file — dính cây Platform Modrinth/CurseForge chưa chép),
+`game/account/wardrobe/_ArmModels.kt` (dính module PetLib).
+Sửa 1 chỗ trong bản chép: bỏ `AllModReader.readAllForRemote()` (chỉ phục vụ `RemoteMod` đã loại;
+đường đọc mod local mà `GameLaunchFlow` dùng vẫn nguyên).
+
+### Kết quả compile
+
+- `./gradlew :app:compileDebugKotlin` — **BUILD SUCCESSFUL** (sau khi bật `buildConfig=true` cho
+  5 file đọc `BuildConfig`, sửa import `android.view.InputDevice` trong shim gamepad, và thêm shim
+  `MicrosoftLoginOperation`). Chỉ còn warning (unused `runCatching`, deprecated…), không còn error.
+- `./gradlew :app:assembleDebug` — **BUILD SUCCESSFUL**, APK debug ~26 MB tại
+  `app/build/outputs/apk/debug/app-debug.apk` (chưa chứa native engine/assets như đã nêu trên).
+
+### Còn lại cho Phase 2
+
+1. **NDK/native build:** thêm `externalNativeBuild.ndkBuild` trỏ `zalith-engine/ZalithLauncher/src/main/jni/Android.mk`
+   (mã C đã chép nằm trong `zalith-engine/`, chưa đưa vào `app/src/main/jni`), ghim NDK `25.2.9519653`,
+   chép `jniLibs/arm64-v8a/*.so` + AAR renderer (`fileTree` theo mục 4.1) và assets
+   (`app_runtime`, `runtimes` JRE/JNA, `components`) vào `app/src/main/assets`.
+2. **`manifest.json` SHA-1:** port task `writeComponentAssetManifests` từ
+   `zalith-engine/ZalithLauncher/build.gradle.kts` tham chiếu (Rủi ro R1) hoặc bỏ qua kiểm SHA-1
+   ở `UnpackComponentsTask` — phải quyết trước khi chạy thật.
+3. **GameActivity:** viết activity tiến trình `:game` theo mục 4.6 (thay VMActivity), nối
+   `runGame()` shim sang activity thật, khai báo manifest (`GameService`, quyền foreground,
+   `allowNativeHeapPointerTagging=false`…) và thay `AbstractHandler` bằng bản gắn UI Ellen.
+4. **Nối `GameEngine`:** adapter `LaunchRequest` (Ellen) → `Version`/`Account`/`LaunchConfig` của Zalith,
+   map RAM/renderer/Java-runtime sang shim settings, chuẩn bị instance (tải libraries/assets)
+   trước khi mở GameActivity; đồng thời cho shim settings lưu bền (SharedPreferences) và khởi tạo
+   `ZLApplication.DEVICE_ARCHITECTURE`/`PathManager`/`GlobalContext` từ `Application` của Ellen.
+5. **Thay shim bằng bản thật khi cần:** cây `game/download/addon/platform` (Modrinth/CurseForge đầy đủ)
+   nếu muốn quản lý mod từ xa, `GameHandler`/`ControlManager` overlay điều khiển, và dịch lại
+   `strings_zalith.xml` (hiện là nguyên văn tiếng Trung của Zalith) sang tiếng Việt/Anh.
+
+---
+
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
 đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
 đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*
