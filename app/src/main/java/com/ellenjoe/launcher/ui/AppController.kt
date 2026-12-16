@@ -1055,12 +1055,16 @@ class AppController(private val context: Context) {
      * [loaderVersion] (Phase 7): phiên bản loader ghim cho hồ sơ mới; để trống
      * (mặc định, giữ tương thích điểm gọi cũ) nghĩa là mỗi lần chơi lấy bản mới
      * nhất tương thích.
+     *
+     * [isolated] (Phase 14): cách ly thư mục game theo hồ sơ mới; mặc định
+     * tắt để hồ sơ mới dùng thư mục gốc như mọi hồ sơ cũ.
      */
     fun createProfile(
         name: String,
         version: String,
         loader: String,
-        loaderVersion: String = ""
+        loaderVersion: String = "",
+        isolated: Boolean = false
     ): PlayerProfile {
         val clean = name.trim().ifBlank { "Hồ sơ ${profiles.size + 1}" }
         val pinned = loaderVersion.trim()
@@ -1071,12 +1075,17 @@ class AppController(private val context: Context) {
             ramGB = settings.ramGB,
             renderer = settings.renderer,
             wallpaperPreset = if (settings.hasCustomWallpaper) "ellen" else settings.wallpaperPreset,
-            loaderVersion = pinned
+            loaderVersion = pinned,
+            isolated = isolated
         )
         val idx = profiles.indexOfFirst { it.name.equals(clean, ignoreCase = true) }
         if (idx >= 0) profiles[idx] = profile else profiles.add(profile)
         saveProfiles()
-        log("Đã tạo hồ sơ $clean (MC $version • $loader${pinned.takeIf { it.isNotEmpty() }?.let { " = $it" } ?: ""})")
+        log(
+            "Đã tạo hồ sơ $clean (MC $version • $loader" +
+                "${pinned.takeIf { it.isNotEmpty() }?.let { " = $it" } ?: ""}" +
+                "${if (isolated) " • cách ly thư mục game" else ""})"
+        )
         return profile
     }
 
@@ -1086,20 +1095,32 @@ class AppController(private val context: Context) {
      * còn lại (kể cả bản loader ghim Phase 7) giữ nguyên; lưu bền cùng JSON
      * hồ sơ qua [saveProfiles]. Log không ghi nội dung JVM args (có thể chứa
      * tham số nhạy cảm người dùng tự nhập), chỉ ghi đã đặt hay trống.
+     *
+     * Phase 14: thêm cờ [isolated] (mặc định giữ nguyên giá trị hiện tại của
+     * hồ sơ để điểm gọi cũ không vỡ). Bật/tắt cờ chỉ đổi thư mục game từ
+     * lần chơi/tải tiếp theo; thư mục instance đã có trên đĩa được giữ
+     * nguyên, không xoá hay di chuyển dữ liệu nào.
      */
-    fun updateProfileDetail(profile: PlayerProfile, jvmArgs: String, serverAddress: String) {
+    fun updateProfileDetail(
+        profile: PlayerProfile,
+        jvmArgs: String,
+        serverAddress: String,
+        isolated: Boolean = profile.isolated
+    ) {
         val idx = profiles.indexOfFirst { it.name == profile.name }
         if (idx < 0) return
         val updated = profiles[idx].copy(
             jvmArgs = jvmArgs.trim(),
-            serverAddress = serverAddress.trim()
+            serverAddress = serverAddress.trim(),
+            isolated = isolated
         )
         profiles[idx] = updated
         saveProfiles()
         log(
             "Đã lưu chi tiết hồ sơ ${updated.name}: JVM args " +
                 (if (updated.jvmArgs.isBlank()) "trống" else "đã đặt") +
-                " • server chơi nhanh ${updated.serverAddress.ifBlank { "(vào menu chính)" }}"
+                " • server chơi nhanh ${updated.serverAddress.ifBlank { "(vào menu chính)" }}" +
+                " • cách ly thư mục game ${if (updated.isolated) "bật" else "tắt"}"
         )
     }
 
@@ -1132,6 +1153,22 @@ class AppController(private val context: Context) {
         toast("Đã lưu cấu hình hiện tại vào ${updated.name}")
         log("Lưu cấu hình vào hồ sơ ${updated.name}")
     }
+
+    // ---------- Phase 14: thư mục game theo hồ sơ ----------
+
+    /** Thư mục game của một hồ sơ cụ thể (hàm thuần ở [ZalithMappings]). */
+    fun gameHomeForProfile(profile: PlayerProfile): File =
+        ZalithMappings.resolveGameHome(context.filesDir, profile)
+
+    /**
+     * Thư mục game của hồ sơ đang chọn: isolated -> `instances/<tên>/`,
+     * còn lại nguyên filesDir như trước. Các điểm gọi cũ không tham số
+     * ([versionJar], [isVersionInstalled], [downloadVersionJar]) đi qua
+     * hàm này nên tự đúng theo hồ sơ đang chọn; overload nhận `File`
+     * gameHome chụp giá trị tại lúc gọi cho điểm gọi cần rõ ràng tường minh.
+     */
+    fun selectedGameHome(): File =
+        selectedProfile?.let { gameHomeForProfile(it) } ?: context.filesDir
 
     // ---------- Thông tin máy & tự tối ưu ----------
     fun deviceSnapshot(): DeviceSnapshot {
@@ -1370,15 +1407,29 @@ class AppController(private val context: Context) {
     }
 
     // ---------- Phiên bản Minecraft (Mojang) ----------
-    fun versionJar(versionId: String): File {
-        val dir = AppFileManager.dir(context, "versions")
+    /**
+     * Phase 14: bản không tham số gameHome dùng thư mục game của hồ sơ đang
+     * chọn ([selectedGameHome]) — hồ sơ không isolated cho kết quả đúng như
+     * trước (`filesDir/versions/<id>/`), hồ sơ isolated cho
+     * `instances/<tên>/versions/<id>/`. Làm vậy mọi điểm gọi cũ (HomeScreen,
+     * VersionsScreen) không vỡ mà tự theo hồ sơ hiện tại.
+     */
+    fun versionJar(versionId: String): File = versionJar(versionId, selectedGameHome())
+
+    /** File jar của một phiên bản trong [gameHome] cho trước (tạo thư mục `<gameHome>/versions/<id>/` khi dùng). */
+    fun versionJar(versionId: String, gameHome: File): File {
+        val dir = File(gameHome, "versions")
         val sub = File(dir, versionId)
         if (!sub.exists()) sub.mkdirs()
         return File(sub, "$versionId.jar")
     }
 
-    fun isVersionInstalled(versionId: String): Boolean {
-        val f = versionJar(versionId)
+    fun isVersionInstalled(versionId: String): Boolean =
+        isVersionInstalled(versionId, selectedGameHome())
+
+    /** Kiểm tra jar đã có trong [gameHome] cho trước; chỉ đọc, không tạo thư mục. */
+    fun isVersionInstalled(versionId: String, gameHome: File): Boolean {
+        val f = File(File(File(gameHome, "versions"), versionId), "$versionId.jar")
         return f.exists() && f.length() > 0
     }
 
@@ -1731,7 +1782,16 @@ class AppController(private val context: Context) {
         }
     }
 
-    fun downloadVersionJar(versionId: String) {
+    /**
+     * Tải bản game vào thư mục game của hồ sơ đang chọn tại lúc bấm (Phase
+     * 14): giá trị được chụp ngay khi gọi nên đổi hồ sơ giữa chừng không
+     * làm file đang tải lạc sang thư mục của hồ sơ khác.
+     */
+    fun downloadVersionJar(versionId: String) =
+        downloadVersionJar(versionId, selectedGameHome())
+
+    /** Tải jar + json của [versionId] vào `<gameHome>/versions/<id>/` cho trước. */
+    fun downloadVersionJar(versionId: String, gameHome: File) {
         if (downloads.any { it.name == "Minecraft $versionId" && it.status == "Đang tải" }) {
             toast("Đang tải Minecraft $versionId rồi")
             return
@@ -1740,7 +1800,7 @@ class AppController(private val context: Context) {
             try {
                 toast("Đang lấy link tải Minecraft $versionId từ Mojang…")
                 val client = MojangClient.resolveClientJar(versionId)
-                val dest = versionJar(versionId)
+                val dest = versionJar(versionId, gameHome)
                 // Lưu json mô tả phiên bản cho engine giai đoạn 2 dùng.
                 try {
                     val jsonText = MojangClient.fetchText(client.versionJsonUrl)

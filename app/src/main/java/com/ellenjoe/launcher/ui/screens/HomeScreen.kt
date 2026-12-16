@@ -64,8 +64,13 @@ fun HomeScreen(
     }
     val downloadsSnapshot = controller.downloads.toList()
     val installedKey = downloadsSnapshot.filter { it.progress >= 1f }.joinToString("|") { it.name } + "#" + downloadsSnapshot.size
-    val versionInstalled = remember(settings.selectedVersion, installedKey) {
-        controller.isVersionInstalled(settings.selectedVersion)
+    // Phase 14: bản game nằm trong thư mục game của hồ sơ đang chọn (instance
+    // riêng khi hồ sơ isolated, thư mục gốc khi không) nên đổi hồ sơ/cờ cách
+    // ly cũng phải tính lại trạng thái đã tải.
+    val versionInstalled = remember(
+        settings.selectedVersion, installedKey, profile?.name, profile?.isolated
+    ) {
+        controller.isVersionInstalled(settings.selectedVersion, controller.selectedGameHome())
     }
 
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth()) {

@@ -100,6 +100,12 @@ fun suggestedJavaRuntime(version: String): String = when {
  * `play.example.net:25565`), rỗng nghĩa là vào menu chính như trước. Cả hai
  * đều đặt cuối cùng, lưu bền cùng JSON hồ sơ và có mặc định "" để JSON cũ
  * (trước Phase 9) đọc được nguyên vẹn.
+ *
+ * Phase 14: [isolated] bật cách ly thư mục game theo hồ sơ — game dùng thư
+ * mục riêng `filesDir/instances/<tên đã chuẩn hoá>/` (versions/mods/saves/
+ * ...) thay cho `filesDir` dùng chung. Mặc định `false` đặt cuối cùng để
+ * không phá dữ liệu cũ: hồ sơ hiện có và JSON cũ thiếu trường đều đọc ra
+ * `false` = dùng thư mục gốc như trước, không tự di chuyển dữ liệu nào.
  */
 data class PlayerProfile(
     val name: String,
@@ -110,7 +116,8 @@ data class PlayerProfile(
     val wallpaperPreset: String = "ellen",
     val loaderVersion: String = "",
     val jvmArgs: String = "",
-    val serverAddress: String = ""
+    val serverAddress: String = "",
+    val isolated: Boolean = false
 )
 
 /** Tên SharedPreferences + khoá lưu hồ sơ (dùng chung bởi AppController và engine). */
@@ -123,8 +130,9 @@ object PlayerProfileStore {
 /**
  * Dạng JSON trên đĩa của một hồ sơ. Mọi trường đều có giá trị mặc định để JSON
  * cũ (từ trước Phase 7, chưa có `loaderVersion`; từ trước Phase 9, chưa có
- * `jvmArgs`/`serverAddress`) đọc được nguyên vẹn — trường thiếu rơi về mặc
- * định, tức `loaderVersion = ""` = "mới nhất", JVM/server rỗng = không dùng.
+ * `jvmArgs`/`serverAddress`; từ trước Phase 14, chưa có `isolated`) đọc được
+ * nguyên vẹn — trường thiếu rơi về mặc định, tức `loaderVersion = ""` = "mới
+ * nhất", JVM/server rỗng = không dùng, `isolated = false` = dùng thư mục gốc.
  */
 @Serializable
 private data class PlayerProfileJson(
@@ -136,7 +144,8 @@ private data class PlayerProfileJson(
     val wallpaperPreset: String = "ellen",
     val loaderVersion: String = "",
     val jvmArgs: String = "",
-    val serverAddress: String = ""
+    val serverAddress: String = "",
+    val isolated: Boolean = false
 )
 
 private val playerProfilesJson = Json {
@@ -147,7 +156,8 @@ private val playerProfilesJson = Json {
 /**
  * Mã hoá danh sách hồ sơ thành một chuỗi JSON để lưu bền (hàm thuần JVM,
  * không chạm Android API — test được trực tiếp). Luôn ghi cả `loaderVersion`,
- * `jvmArgs`, `serverAddress` (kể cả khi rỗng) để JSON trên đĩa tự mô tả rõ ràng.
+ * `jvmArgs`, `serverAddress`, `isolated` (kể cả khi rỗng/false) để JSON trên
+ * đĩa tự mô tả rõ ràng.
  */
 fun encodePlayerProfiles(profiles: List<PlayerProfile>): String =
     playerProfilesJson.encodeToString(
@@ -161,15 +171,17 @@ fun encodePlayerProfiles(profiles: List<PlayerProfile>): String =
                 wallpaperPreset = it.wallpaperPreset,
                 loaderVersion = it.loaderVersion.trim(),
                 jvmArgs = it.jvmArgs.trim(),
-                serverAddress = it.serverAddress.trim()
+                serverAddress = it.serverAddress.trim(),
+                isolated = it.isolated
             )
         }
     )
 
 /**
  * Giải mã chuỗi JSON hồ sơ đã lưu. Tương thích ngược: JSON cũ thiếu
- * `loaderVersion`, `jvmArgs` hoặc `serverAddress` (hoặc thiếu bất kỳ trường
- * nào) dùng mặc định tương ứng (rỗng = mới nhất / không dùng).
+ * `loaderVersion`, `jvmArgs`, `serverAddress` hoặc `isolated` (hoặc thiếu bất
+ * kỳ trường nào) dùng mặc định tương ứng (rỗng = mới nhất / không dùng,
+ * `isolated = false` = dùng thư mục gốc như trước).
  * Chuỗi hỏng/blank/trống -> danh sách rỗng để người gọi dựng hồ sơ mặc định.
  */
 fun decodePlayerProfiles(raw: String?): List<PlayerProfile> {
@@ -185,7 +197,8 @@ fun decodePlayerProfiles(raw: String?): List<PlayerProfile> {
                 wallpaperPreset = it.wallpaperPreset,
                 loaderVersion = it.loaderVersion.trim(),
                 jvmArgs = it.jvmArgs.trim(),
-                serverAddress = it.serverAddress.trim()
+                serverAddress = it.serverAddress.trim(),
+                isolated = it.isolated
             )
         }
     }.getOrDefault(emptyList())
@@ -213,7 +226,7 @@ private data class PlayerProfileExportJson(
  * Mã hoá một hồ sơ đơn cho file `profile.json` của zip v1 (hàm thuần JVM,
  * test được trực tiếp). Cùng cách ghi từng trường như
  * [encodePlayerProfiles] (`loaderVersion`/`jvmArgs`/`serverAddress` được
- * trim và luôn ghi cả khi rỗng).
+ * trim và luôn ghi cả khi rỗng; `isolated` luôn ghi cả khi false).
  */
 fun encodeProfileExportJson(profile: PlayerProfile): String =
     playerProfilesJson.encodeToString(
@@ -229,7 +242,8 @@ fun encodeProfileExportJson(profile: PlayerProfile): String =
                 wallpaperPreset = profile.wallpaperPreset,
                 loaderVersion = profile.loaderVersion.trim(),
                 jvmArgs = profile.jvmArgs.trim(),
-                serverAddress = profile.serverAddress.trim()
+                serverAddress = profile.serverAddress.trim(),
+                isolated = profile.isolated
             )
         )
     )
@@ -260,7 +274,8 @@ fun decodeProfileExportJson(raw: String?): PlayerProfile? {
             wallpaperPreset = p.wallpaperPreset,
             loaderVersion = p.loaderVersion.trim(),
             jvmArgs = p.jvmArgs.trim(),
-            serverAddress = p.serverAddress.trim()
+            serverAddress = p.serverAddress.trim(),
+            isolated = p.isolated
         )
     }.getOrNull()
 }

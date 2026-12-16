@@ -42,6 +42,19 @@ private fun suggestedProfileZipFileName(profileName: String): String {
     return "ellen-$safe.zip"
 }
 
+/** Hàng checkbox cách ly thư mục game (Phase 14): dùng chung ở dialog tạo hồ sơ và dialog Chi tiết hồ sơ. */
+@Composable
+private fun IsolatedProfileRow(checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Checkbox(checked = checked, onCheckedChange = onCheckedChange)
+        Text(
+            "Cách ly thư mục game (mod/save riêng, tốn thêm dung lượng)",
+            fontSize = 12.sp,
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
 @Composable
 fun VersionsScreen(controller: AppController) {
     val settings = controller.settings
@@ -50,12 +63,17 @@ fun VersionsScreen(controller: AppController) {
     var pendingDeleteProfile by remember { mutableStateOf<PlayerProfile?>(null) }
     var detailProfile by remember { mutableStateOf<PlayerProfile?>(null) }
     // Kiểm tra file trên luồng nền, chỉ tính lại khi số lượt tải hoàn tất thay đổi.
+    // Phase 14: isVersionInstalled theo hồ sơ đang chọn nên đổi hồ sơ/cờ cách ly
+    // cũng phải tính lại (instance có thư mục versions riêng so với thư mục gốc);
+    // gameHome được chụp ở luồng UI rồi truyền tường minh xuống khối IO.
     val doneCount = downloadsSnapshot.count { it.progress >= 1f }
+    val selectedGameHome = controller.selectedGameHome()
     val installedMap by produceState<Map<String, Boolean>>(
-        initialValue = emptyMap(), key1 = doneCount, key2 = downloadsSnapshot.size
+        initialValue = emptyMap(), key1 = doneCount, key2 = downloadsSnapshot.size,
+        key3 = selectedGameHome
     ) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            VERSIONS.associate { it.id to controller.isVersionInstalled(it.id) }
+            VERSIONS.associate { it.id to controller.isVersionInstalled(it.id, selectedGameHome) }
         }
     }
     // Phase 11: thư mục phiên bản thật trong versions/ — tính lại khi bấm
@@ -156,6 +174,10 @@ fun VersionsScreen(controller: AppController) {
                                 ?.let { " • Server ${it.take(28)}" }.orEmpty(),
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (profile.isolated) {
+                        Spacer(Modifier.height(4.dp))
+                        TagChip("Cách ly")
+                    }
                 }
                 if (selected) TagChip("Đang dùng", Color(0xCC3F9C26))
                 Spacer(Modifier.width(8.dp))
@@ -557,6 +579,7 @@ fun VersionsScreen(controller: AppController) {
     detailProfile?.let { p ->
         var jvmArgs by remember(p.name) { mutableStateOf(p.jvmArgs) }
         var serverAddress by remember(p.name) { mutableStateOf(p.serverAddress) }
+        var isolated by remember(p.name) { mutableStateOf(p.isolated) }
         AlertDialog(
             onDismissRequest = { detailProfile = null },
             title = { Text("Chi tiết hồ sơ “${p.name}”") },
@@ -595,6 +618,12 @@ fun VersionsScreen(controller: AppController) {
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    IsolatedProfileRow(checked = isolated, onCheckedChange = { isolated = it })
+                    Text(
+                        "Tắt cách ly không xoá thư mục instance đã có trên đĩa; bật lại đúng hồ sơ này sẽ dùng lại thư mục đó. " +
+                            "Dữ liệu ở thư mục gốc của app giữ nguyên cả khi bật lẫn tắt.",
+                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                     Text(
                         "Lưu xong, JVM args và server này được truyền xuống game mỗi lần chơi bằng hồ sơ này.",
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -603,7 +632,7 @@ fun VersionsScreen(controller: AppController) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    controller.updateProfileDetail(p, jvmArgs, serverAddress)
+                    controller.updateProfileDetail(p, jvmArgs, serverAddress, isolated)
                     controller.toast("Đã lưu chi tiết hồ sơ ${p.name}")
                     detailProfile = null
                 }) { Text("Lưu") }
@@ -617,6 +646,7 @@ fun VersionsScreen(controller: AppController) {
         var version by remember { mutableStateOf(settings.selectedVersion) }
         var loader by remember { mutableStateOf("fabric") }
         var loaderVersion by remember { mutableStateOf("") }
+        var isolated by remember { mutableStateOf(false) }
         AlertDialog(
             onDismissRequest = { showCreate = false },
             title = { Text("Tạo hồ sơ chơi mới") },
@@ -650,6 +680,7 @@ fun VersionsScreen(controller: AppController) {
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
+                    IsolatedProfileRow(checked = isolated, onCheckedChange = { isolated = it })
                     Text(
                         "Hồ sơ mới sẽ dùng RAM (${formatRamGB(settings.ramGB)}), renderer (${settings.renderer}) và hình nền hiện tại. Đổi sau trong Cài đặt rồi bấm “Lưu cấu hình vào hồ sơ”.",
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -658,7 +689,7 @@ fun VersionsScreen(controller: AppController) {
             },
             confirmButton = {
                 TextButton(onClick = {
-                    val p = controller.createProfile(name, version, loader, loaderVersion)
+                    val p = controller.createProfile(name, version, loader, loaderVersion, isolated)
                     controller.selectProfile(p)
                     controller.toast("Đã tạo & dùng hồ sơ ${p.name}")
                     showCreate = false

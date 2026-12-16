@@ -1,5 +1,6 @@
 package com.ellenjoe.launcher
 
+import com.ellenjoe.launcher.data.PlayerProfile as EllenPlayerProfile
 import com.ellenjoe.launcher.data.engine.ForgeLikeCandidate
 import com.ellenjoe.launcher.data.engine.LaunchRequest
 import com.ellenjoe.launcher.data.engine.LaunchResult
@@ -921,6 +922,115 @@ class GameEngineTest {
 
             val plan = ZalithMappings.planInstanceContentSync(sourceRoot, instanceDir)
             assertEquals(setOf("on.jar", "on.zip", "s.zip"), plan.map { it.target.name }.toSet())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun sanitizeInstanceDirNameStripsSeparatorsDangerousAndControlChars() {
+        // Tên thường: khoảng trắng thành _, chữ có dấu giữ nguyên.
+        assertEquals("Hồ_sơ_Ellen", ZalithMappings.sanitizeInstanceDirName("Hồ sơ Ellen"))
+        assertEquals("Sinh_Tồn", ZalithMappings.sanitizeInstanceDirName("  Sinh Tồn  "))
+        assertEquals("a_b_c", ZalithMappings.sanitizeInstanceDirName("a\tb\nc"))
+        // Mọi ký tự tách đường dẫn/nguy hiểm đều thành _.
+        assertEquals(
+            "a_b_c_d_e_f_g_h_i_j",
+            ZalithMappings.sanitizeInstanceDirName("a/b\\c:d*e?f\"g<h>i|j")
+        )
+        // Dấu chấm cũng thành _ nên không còn "."/".." hay đuôi ẩn.
+        assertEquals("evil", ZalithMappings.sanitizeInstanceDirName("../evil"))
+        assertEquals("a__b", ZalithMappings.sanitizeInstanceDirName("..a..b.."))
+        // Rỗng / toàn khoảng trắng / toàn ký tự cấm -> tên mặc định.
+        assertEquals("profile", ZalithMappings.sanitizeInstanceDirName(""))
+        assertEquals("profile", ZalithMappings.sanitizeInstanceDirName("   "))
+        assertEquals("profile", ZalithMappings.sanitizeInstanceDirName("///"))
+        assertEquals("profile", ZalithMappings.sanitizeInstanceDirName("***???"))
+        assertEquals("profile", ZalithMappings.sanitizeInstanceDirName("."))
+        assertEquals("profile", ZalithMappings.sanitizeInstanceDirName(".."))
+        assertEquals("profile", ZalithMappings.sanitizeInstanceDirName("___"))
+        // Giới hạn độ dài và bất biến an toàn cho mọi mẫu trên.
+        assertEquals(64, ZalithMappings.sanitizeInstanceDirName("a".repeat(100)).length)
+        for (sample in listOf("", "a/b", "..", "a\\b", " tên lạ! ", ".hidden")) {
+            val cleaned = ZalithMappings.sanitizeInstanceDirName(sample)
+            assertTrue("không chứa phân tách: $cleaned", !cleaned.contains('/') && !cleaned.contains('\\'))
+            assertTrue("không phải . hay ..: $cleaned", cleaned != "." && cleaned != "..")
+            assertTrue("không rỗng: $cleaned", cleaned.isNotBlank())
+        }
+    }
+
+    @Test
+    fun resolveGameHomeUsesFilesDirUnlessProfileIsolated() {
+        val filesDir = Files.createTempDirectory("ellen-gamehome").toFile()
+        try {
+            val shared = EllenPlayerProfile(name = "Hồ sơ Ellen", version = "1.21.4")
+            assertTrue(!shared.isolated)
+            assertEquals(filesDir, ZalithMappings.resolveGameHome(filesDir, shared))
+
+            val isolated = shared.copy(isolated = true)
+            assertEquals(
+                File(File(filesDir, "instances"), "Hồ_sơ_Ellen"),
+                ZalithMappings.resolveGameHome(filesDir, isolated)
+            )
+            // Tên nguy hiểm được chuẩn hoá trước khi thành thư mục con.
+            val dangerous = EllenPlayerProfile(name = "A/B\\C", version = "1.21.4", isolated = true)
+            val dangerousHome = ZalithMappings.resolveGameHome(filesDir, dangerous)
+            assertEquals(File(File(filesDir, "instances"), "A_B_C"), dangerousHome)
+            assertEquals("instances", dangerousHome.parentFile?.name)
+            // Tên toàn ký tự cấm -> instance mặc định "profile".
+            val blankish = EllenPlayerProfile(name = "///", version = "1.21.4", isolated = true)
+            assertEquals(
+                File(File(filesDir, "instances"), "profile"),
+                ZalithMappings.resolveGameHome(filesDir, blankish)
+            )
+            // Xác định và phân biệt theo tên: cùng hồ sơ -> cùng thư mục, khác tên -> khác thư mục.
+            assertEquals(
+                ZalithMappings.resolveGameHome(filesDir, isolated),
+                ZalithMappings.resolveGameHome(filesDir, isolated.copy())
+            )
+            assertNotEquals(
+                ZalithMappings.resolveGameHome(filesDir, isolated),
+                ZalithMappings.resolveGameHome(filesDir, isolated.copy(name = "Hồ sơ khác"))
+            )
+        } finally {
+            filesDir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun instanceSyncPlansCopiesIntoResolvedIsolatedGameHome() {
+        // Phase 14 nối resolveGameHome với planInstanceContentSync sẵn có (Phase 4):
+        // đích là instances/<tên>/ khác nguồn filesDir nên file còn bật được chép vào.
+        val root = Files.createTempDirectory("ellen-sync-phase14").toFile()
+        try {
+            val sourceRoot = File(root, "files").apply { mkdirs() }
+            val profile = EllenPlayerProfile(
+                name = "Sinh Tồn", version = "1.21.4", isolated = true
+            )
+            val instanceDir = ZalithMappings.resolveGameHome(sourceRoot, profile)
+            assertEquals(File(File(sourceRoot, "instances"), "Sinh_Tồn"), instanceDir)
+
+            fun write(subDir: String, name: String, bytes: Int) {
+                val dir = File(sourceRoot, subDir).apply { mkdirs() }
+                File(dir, name).writeBytes(ByteArray(bytes))
+            }
+            write("mods", "on.jar", 3)
+            write("mods", "off.jar.disabled", 3)
+            write("resourcepacks", "on.zip", 4)
+            write("resourcepacks", "off.zip.disabled", 4)
+            write("shaderpacks", "s.zip", 5)
+
+            val plan = ZalithMappings.planInstanceContentSync(sourceRoot, instanceDir)
+            assertEquals(setOf("on.jar", "on.zip", "s.zip"), plan.map { it.target.name }.toSet())
+            assertTrue(plan.all { it.target.path.startsWith(instanceDir.path + File.separator) })
+            assertTrue(plan.all { it.source.path.startsWith(sourceRoot.path + File.separator) })
+
+            // Không isolated: gameHome chính là nguồn nên kế hoạch rỗng như trước Phase 14.
+            val sharedHome = ZalithMappings.resolveGameHome(
+                sourceRoot, profile.copy(isolated = false)
+            )
+            assertEquals(sourceRoot, sharedHome)
+            assertTrue(ZalithMappings.planInstanceContentSync(sourceRoot, sharedHome).isEmpty())
         } finally {
             root.deleteRecursively()
         }

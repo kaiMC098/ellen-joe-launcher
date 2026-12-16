@@ -202,6 +202,60 @@ class ModelsTest {
     }
 
     @Test
+    fun profileJsonRoundTripsIsolatedFlag() {
+        val profiles = listOf(
+            PlayerProfile(
+                "Cách Ly", "1.21.4", "fabric", 3f, "OpenGL ES", "ellen",
+                loaderVersion = "0.16.14",
+                jvmArgs = "-Dfile.encoding=UTF-8",
+                serverAddress = "play.example.net:25565",
+                isolated = true
+            ),
+            PlayerProfile("Dùng Chung", "1.20.1", "forge", 2f, "OpenGL ES", "grass")
+        )
+        val encoded = encodePlayerProfiles(profiles)
+        // Luôn ghi cả hai giá trị để JSON trên đĩa tự mô tả rõ ràng.
+        assertTrue(encoded.contains("\"isolated\":true"))
+        assertTrue(encoded.contains("\"isolated\":false"))
+        assertEquals(profiles, decodePlayerProfiles(encoded))
+        assertEquals(profiles, decodePlayerProfiles(encodePlayerProfiles(decodePlayerProfiles(encoded))))
+
+        // Zip xuất/nhập hồ sơ (Phase 12) cũng giữ nguyên cờ cách ly.
+        val isolatedProfile = profiles[0]
+        val exported = encodeProfileExportJson(isolatedProfile)
+        assertTrue(exported.contains("\"isolated\":true"))
+        assertEquals(isolatedProfile, decodeProfileExportJson(exported))
+        val sharedProfile = profiles[1]
+        assertTrue(encodeProfileExportJson(sharedProfile).contains("\"isolated\":false"))
+        assertEquals(sharedProfile, decodeProfileExportJson(encodeProfileExportJson(sharedProfile)))
+    }
+
+    @Test
+    fun profileJsonFromBeforePhase14DefaultsIsolatedToFalse() {
+        // JSON cũ trước Phase 14: có đủ trường Phase 9 nhưng chưa có isolated ->
+        // dùng thư mục gốc như trước, không tự cách ly dữ liệu cũ.
+        val legacy = """[{"name":"Hồ sơ Ellen","version":"1.21.4","loader":"fabric",""" +
+            """"ramGB":2.0,"renderer":"OpenGL ES","wallpaperPreset":"ellen",""" +
+            """"loaderVersion":"0.16.14","jvmArgs":"","serverAddress":""}]"""
+        val decoded = decodePlayerProfiles(legacy)
+        assertEquals(1, decoded.size)
+        assertFalse(decoded[0].isolated)
+        assertEquals("0.16.14", decoded[0].loaderVersion)
+
+        // JSON cũ hơn (trước cả Phase 7) và gói zip v1 thiếu trường cũng -> false.
+        val older = decodePlayerProfiles("""[{"name":"X","version":"1.20.1"}]""")
+        assertEquals(1, older.size)
+        assertFalse(older[0].isolated)
+        val fromZip = decodeProfileExportJson(
+            """{"format":"ellen-profile","version":1,"profile":{"name":"X","version":"1.20.1"}}"""
+        )!!
+        assertFalse(fromZip.isolated)
+        // Đọc JSON cũ xong ghi lại thì trường isolated có mặt với false (không trôi dữ liệu).
+        assertTrue(encodePlayerProfiles(decoded).contains("\"isolated\":false"))
+        assertEquals(decoded, decodePlayerProfiles(encodePlayerProfiles(decoded)))
+    }
+
+    @Test
     fun appSettingsJsonRoundTripsPhase9DriverSettings() {
         val settings = AppSettings(
             vulkanDriver = "org.example.fclturnip",

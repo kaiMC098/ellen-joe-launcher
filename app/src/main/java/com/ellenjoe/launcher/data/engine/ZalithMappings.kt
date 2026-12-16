@@ -1,5 +1,6 @@
 package com.ellenjoe.launcher.data.engine
 
+import com.ellenjoe.launcher.data.PlayerProfile
 import java.io.File
 import java.util.UUID
 
@@ -1041,12 +1042,67 @@ object ZalithMappings {
         versions.firstOrNull { !it.contains("beta", ignoreCase = true) }
             ?: versions.firstOrNull()
 
+    // ------------------------------------------------------------------
+    // Phase 14 wiring: cách ly thư mục game theo từng hồ sơ (mặc định tắt).
+    // Hồ sơ không isolated dùng nguyên filesDir như trước Phase 14. Hồ sơ
+    // isolated dùng thư mục riêng `instances/<tên đã chuẩn hoá>/` làm
+    // gameHome: engine nạp version từ đó, GameActivity đồng bộ mod/pack/
+    // shader từ gốc vào đó (isolationType của Zalith theo thư mục phiên bản
+    // vẫn tắt — đây là cách ly ở mức gameHome, không phải mức version).
+    // Hàm dưới đây thuần (chỉ dựng đường dẫn/đọc trạng thái file khi lập
+    // kế hoạch đồng bộ), việc tạo thư mục do engine/AppController làm khi
+    // dùng. Đổi tên hồ sơ sẽ trỏ sang thư mục instance khác theo tên mới;
+    // thư mục cũ vẫn nằm trên đĩa, không bị xoá.
+    // ------------------------------------------------------------------
+
+    /** Thư mục chứa mọi instance cách ly, nằm trực tiếp trong filesDir. */
+    const val INSTANCES_DIR_NAME: String = "instances"
+
+    /** Tên instance mặc định khi tên hồ sơ chuẩn hoá thành rỗng. */
+    const val DEFAULT_INSTANCE_DIR_NAME: String = "profile"
+
+    /** Giới hạn độ dài tên thư mục instance đã chuẩn hoá. */
+    const val MAX_INSTANCE_DIR_NAME_LENGTH: Int = 64
+
+    /**
+     * Chuẩn hoá tên hồ sơ thành một tên thư mục instance an toàn: giữ chữ
+     * số/chữ cái (kể cả chữ có dấu), `_` và `-`; mọi ký tự còn lại (khoảng
+     * trắng, `/`, `\`, `:`, `*`, `?`, `"`, `<`, `>`, `|`, control...) thành
+     * `_`. Dấu `.` cũng thành `_` nên kết quả không bao giờ là `.`/`..` hay
+     * chứa phân tách đường dẫn. Cắt `_` thừa ở hai đầu, giới hạn 64 ký tự;
+     * rỗng (kể cả tên toàn ký tự cấm) -> [DEFAULT_INSTANCE_DIR_NAME].
+     */
+    fun sanitizeInstanceDirName(name: String): String {
+        val cleaned = buildString(name.length) {
+            for (ch in name.trim()) {
+                append(if (ch.isLetterOrDigit() || ch == '_' || ch == '-') ch else '_')
+            }
+        }
+        val trimmed = cleaned.trim('_', '.', ' ').take(MAX_INSTANCE_DIR_NAME_LENGTH).trimEnd('_', '.', ' ')
+        return trimmed.ifBlank { DEFAULT_INSTANCE_DIR_NAME }
+    }
+
+    /**
+     * Thư mục game (gameHome) cho một hồ sơ: không isolated -> [filesDir]
+     * nguyên vẹn như trước Phase 14; isolated ->
+     * `File(filesDir, "instances/<tên đã chuẩn hoá>")`. Hàm thuần chỉ dựng
+     * đường dẫn (không tạo thư mục) để unit test JVM dùng được; engine và
+     * AppController tạo thư mục khi dùng thật.
+     */
+    fun resolveGameHome(filesDir: File, profile: PlayerProfile): File =
+        if (!profile.isolated) {
+            filesDir
+        } else {
+            File(File(filesDir, INSTANCES_DIR_NAME), sanitizeInstanceDirName(profile.name))
+        }
+
     /**
      * Hàm thuần lập kế hoạch đồng bộ nội dung (chỉ dựa trên danh sách ứng viên
      * + kích thước, không đọc/ghi file): chép khi đích chưa có hoặc khác kích
      * thước nguồn; không chép file `.part` đang tải dở; không chép khi nguồn
-     * và đích là cùng một file vật lý (trường hợp thư mục instance chính là
-     * filesDir của Ellen như hiện nay thì mọi mục đều tự bỏ qua).
+     * và đích là cùng một file vật lý (hồ sơ không isolated thì instance
+     * chính là filesDir nên mọi mục đều tự bỏ qua; hồ sơ isolated thì đích
+     * là `instances/<tên>/` khác nguồn nên kế hoạch liệt kê file cần chép).
      */
     fun planContentCopies(candidates: List<SyncCandidate>): List<ContentCopy> =
         candidates.filter { candidate ->
@@ -1063,6 +1119,12 @@ object ZalithMappings {
      * các thư mục cùng tên trong [instanceDir]. Chỉ liệt kê tầng trên cùng.
      * Kích thước thư mục = tổng kích thước đệ quy. Hàm chỉ đọc trạng thái file
      * (không chép) để unit test JVM dùng thư mục tạm được.
+     *
+     * Phase 14: khi hồ sơ isolated, [instanceDir] là
+     * `instances/<tên>/` khác [sourceRoot] (filesDir) nên kế hoạch này đưa
+     * mod/resourcepack/shader (file còn bật) từ thư mục gốc vào instance
+     * trước khi chơi; file `.disabled`/`.part` bị bỏ qua như Phase 9. Đây
+     * là chép (không phải di chuyển): bản ở thư mục gốc giữ nguyên.
      */
     fun planInstanceContentSync(sourceRoot: File, instanceDir: File): List<ContentCopy> {
         val candidates = mutableListOf<SyncCandidate>()

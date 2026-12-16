@@ -105,11 +105,16 @@ internal fun Account.toStoredAccountSnapshot(): ZalithMappings.StoredAccountSnap
  * Adapter Ellen -> lõi Zalith: dựng Version/Account/LaunchConfig từ
  * [LaunchRequest] rồi mở GameActivity (tiến trình :game).
  *
- * GameHome dùng chính filesDir của Ellen để dùng lại cây
+ * GameHome mặc định dùng chính filesDir của Ellen để dùng lại cây
  * `versions/<id>/<id>.jar|json` hiện có (Zalith quy định
- * versions nằm dưới `<gameHome>/versions/`). VersionConfig được ghi đè
- * theo request (Java runtime nội bộ, UUID renderer, RAM MB, server,
- * tắt cách ly hồ sơ để thư mục game là filesDir).
+ * versions nằm dưới `<gameHome>/versions/`). Phase 14: hồ sơ đang chọn
+ * isolated thì gameHome là `filesDir/instances/<tên đã chuẩn hoá>/` qua
+ * [ZalithMappings.resolveGameHome] (tạo sẵn versions/mods/saves/
+ * resourcepacks/shaderpacks trong instance trước khi nạp version), hồ sơ
+ * không isolated giữ nguyên filesDir. VersionConfig được ghi đè theo
+ * request (Java runtime nội bộ, UUID renderer, RAM MB, server, tắt cách
+ * ly theo thư mục phiên bản của Zalith để thư mục game là gameHome đã
+ * phân giải — cách ly Phase 14 nằm ở mức gameHome).
  */
 class ZalithGameEngine(private val context: Context) : GameEngine {
 
@@ -170,7 +175,23 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
             )
             val plan = ZalithMappings.buildPlan(effectiveRequest)
 
-            val gameHome = appContext.filesDir.absolutePath
+            // Phase 14: gameHome theo hồ sơ đang chọn (tra theo profileName
+            // ở trên). Không isolated/không tìm thấy hồ sơ -> filesDir như
+            // trước; isolated -> instances/<tên đã chuẩn hoá>/ và tạo sẵn
+            // các thư mục con chuẩn trong instance trước khi nạp version
+            // (instance trống thì loadVersion báo chưa có bản game và
+            // AppController.downloadVersionJar tải vào đúng instance này).
+            // Không tự di chuyển hay khoá dữ liệu ở thư mục gốc.
+            val gameHomeFile = profile?.let {
+                ZalithMappings.resolveGameHome(appContext.filesDir, it)
+            } ?: appContext.filesDir
+            if (profile?.isolated == true) {
+                for (subDir in listOf("versions", "mods", "saves", "resourcepacks", "shaderpacks")) {
+                    File(gameHomeFile, subDir).mkdirs()
+                }
+            }
+
+            val gameHome = gameHomeFile.absolutePath
             val version = VersionsManager.loadVersion(gameHome, plan.version)
                 ?: return LaunchResult.Failed(
                     "Chưa có bản game ${plan.version} trong máy. Hãy bấm “Tải bản này” trước rồi thử lại."
@@ -217,6 +238,9 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 } else {
                     SettingState.DISABLE
                 }
+                // Phase 14: tắt cách ly *theo thư mục phiên bản* của Zalith
+                // (getGameDir() sẽ thành versions/<id>/) để thư mục game là
+                // gameHome đã phân giải ở trên — instance Phase 14 khi bật.
                 isolationType = SettingState.DISABLE
             }
             // Phase 9 quick-play đúng đường Zalith: LaunchConfig không có

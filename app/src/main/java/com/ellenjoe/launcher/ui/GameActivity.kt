@@ -992,8 +992,11 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             }
 
             // Phase 4: đồng bộ nội dung Ellen đã tải (mods/resourcepacks/
-            // shaderpacks) về thư mục instance trước khi launch. Lỗi chép từng
-            // file chỉ ghi log (nội dung là cộng thêm), không chặn khởi chạy.
+            // shaderpacks) về thư mục instance trước khi launch. Phase 14:
+            // instance là thư mục đã cách ly khi hồ sơ isolated (nguồn vẫn là
+            // filesDir) — không isolated thì nguồn=đích nên không chép gì.
+            // Lỗi chép từng file chỉ ghi log (nội dung là cộng thêm), không
+            // chặn khởi chạy.
             setStatus("Đang đồng bộ mod/resourcepack/shader vào thư mục instance…")
             withContext(Dispatchers.IO) {
                 syncInstanceContent(cfg.version.getGameDir())
@@ -1158,10 +1161,15 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
      * Chép các file Ellen đã tải thật (`filesDir/mods|resourcepacks|shaderpacks`)
      * về thư mục instance ([instanceDir]) theo kế hoạch thuần
      * [ZalithMappings.planInstanceContentSync]: chỉ chép file còn thiếu hoặc
-     * khác kích thước, bỏ qua `.part`. Với bố cục hiện tại (thư mục game chính
-     * là filesDir) nguồn và đích trùng nhau nên kế hoạch rỗng — bất biến này
-     * được bảo vệ bởi kiểm tra cùng đường dẫn trong hàm thuần. Lỗi chép từng
-     * file chỉ ghi log cảnh báo và đi tiếp (nội dung là phần cộng thêm).
+     * khác kích thước, bỏ qua `.part` và file đã tắt `.disabled` (Phase 9).
+     *
+     * Phase 14: không isolated thì [instanceDir] (gameDir của Version) chính
+     * là filesDir nên nguồn và đích trùng nhau, kế hoạch rỗng như trước —
+     * bất biến này được bảo vệ bởi kiểm tra cùng đường dẫn trong hàm thuần.
+     * Hồ sơ isolated thì [instanceDir] là `instances/<tên>/` khác nguồn nên
+     * đúng kế hoạch này chép mod/pack/shader từ thư mục gốc vào instance
+     * trước khi chơi (chép, không di chuyển; bản gốc giữ nguyên). Lỗi chép
+     * từng file chỉ ghi log cảnh báo và đi tiếp (nội dung là phần cộng thêm).
      * Gọi trên Dispatchers.IO.
      */
     private fun syncInstanceContent(instanceDir: File) {

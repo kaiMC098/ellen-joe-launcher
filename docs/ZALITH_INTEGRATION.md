@@ -2169,6 +2169,143 @@ bỏ loader như yêu cầu.
   khoá downloadUrl ở trên — cần máy thật + key thật như các phase
   trước.
 
+## Phase 14 wiring — Cách ly thư mục game theo hồ sơ (mặc định tắt)
+
+Ngày làm: 16/12/2026 · Nền: commit `01f26d5` (0.4.0 Phase 13 xanh trên GitHub). Phạm vi sửa:
+`data/Models.kt`, `data/engine/ZalithMappings.kt`,
+`data/engine/ZalithGameEngine.kt`, `ui/AppController.kt` (chỉ hồ sơ/gameHome/tải
+phiên bản), `ui/GameActivity.kt` (chỉ ghi chú đồng bộ), `ui/screens/VersionsScreen.kt`
+(checkbox + chip), `ui/screens/HomeScreen.kt` (chỉ điểm gọi `isVersionInstalled`
+theo hồ sơ), test `ModelsTest`/`GameEngineTest`, tài liệu này. Không sửa mã Zalith
+đã chép, không xoá `zalith-engine/`, giữ nguyên header GPL.
+
+### 1. Dữ liệu hồ sơ
+
+- `PlayerProfile` thêm trường **cuối cùng** `isolated: Boolean = false`
+  (sau `serverAddress` của Phase 9) để không phá các điểm dựng hồ sơ theo vị
+  trí cũ. `PlayerProfileJson` có mặc định `false` tương ứng: JSON cũ thiếu
+  trường (mọi hồ sơ trước Phase 14) đọc ra `false` = dùng thư mục gốc như
+  trước, không đổi hành vi và không di chuyển dữ liệu cũ. Encode luôn ghi
+  cả `"isolated":false/true`; JSON xuất hồ sơ zip v1 (Phase 12) cũng mang cờ
+  này qua lại cho nhất quán (nội dung instance không nằm trong zip v1 như cũ).
+- Hai hàm thuần mới trong `ZalithMappings`:
+  - `sanitizeInstanceDirName(name)`: giữ chữ/số (kể cả chữ có dấu), `_`, `-`;
+    mọi ký tự còn lại (khoảng trắng, `/`, `\`, `:`, dấu chấm, ký tự cấm tên
+    file, control) thành `_`; cắt `_` thừa ở hai đầu, tối đa 64 ký tự; rỗng
+    hoặc toàn ký tự cấm -> `"profile"`. Kết quả không bao giờ là `.`/`..` và
+    không chứa phân tách đường dẫn.
+  - `resolveGameHome(filesDir, profile)`: không isolated -> `filesDir`
+    nguyên vẹn; isolated -> `filesDir/instances/<tên đã chuẩn hoá>/`. Hàm
+    chỉ dựng đường dẫn (không tạo thư mục) để test JVM thuần được; engine
+    và `AppController` tạo thư mục khi dùng thật. Thư mục còn tồn tại trên
+    đĩa dù hồ sơ được xoá khỏi danh sách hoặc cờ được tắt (xem mục 4).
+
+### 2. Luồng chơi và đồng bộ nội dung
+
+- `ZalithGameEngine.launch` tra hồ sơ theo `profileName` như Phase 7/9 rồi
+  phân giải `gameHomeFile = resolveGameHome(filesDir, profile)` (không có
+  hồ sơ -> `filesDir`). Khi isolated, engine tạo sẵn trong instance năm thư
+  mục con chuẩn `versions/`, `mods/`, `saves/`, `resourcepacks/`,
+  `shaderpacks/` trước khi `VersionsManager.loadVersion(gameHome, ...)`.
+  `VersionConfig.isolationType` vẫn `DISABLE`: đó là cách ly *theo thư mục
+  phiên bản* của Zalith (`getGameDir()` sẽ thành `versions/<id>/`), còn
+  Phase 14 cách ly ở mức `gameHome`, nên `version.getGameHome()`/
+  `getGameDir()` của cả bản vanilla lẫn bản loader (nạp cùng gameHome,
+  `copyVersionConfig` chép nguyên `isolationType`/`customPath`) đều là thư
+  mục instance khi bật cách ly — không sửa mã Zalith đã chép.
+- Đồng bộ trước khi chơi giữ **nguyên cơ chế Phase 4**: `GameActivity.prepare`
+  gọi `syncInstanceContent(cfg.version.getGameDir())`, nguồn là `filesDir`,
+  kế hoạch thuần `ZalithMappings.planInstanceContentSync`. Không isolated:
+  nguồn = đích nên kiểm tra cùng đường dẫn trong hàm thuần cho kế hoạch
+  rỗng như trước. Isolated: đích là `instances/<tên>/` khác nguồn nên các
+  file jar trong `mods/` và mọi mục còn bật trong `resourcepacks/`/
+  `shaderpacks/` ở thư mục gốc được **chép** (không di chuyển, bản gốc giữ
+  nguyên) vào instance nếu thiếu/khác kích thước, vẫn bỏ qua `.part` tải dở
+  và file đã tắt `.disabled` như Phase 9. Game tạo/chơi save trong
+  `<instance>/saves/` từ lúc này.
+
+### 3. Tải phiên bản theo hồ sơ
+
+- `AppController` thêm `selectedGameHome()`/`gameHomeForProfile(profile)`.
+  `versionJar(id, gameHome)`, `isVersionInstalled(id, gameHome)`,
+  `downloadVersionJar(id, gameHome)` là overload tường minh; bản không tham
+  số gameHome giữ nguyên chữ ký cũ nhưng phân giải theo hồ sơ **đang chọn
+  tại lúc gọi** (`downloadVersionJar` chụp `File` ngay khi bấm nên đổi hồ sơ
+  giữa chừng không làm file lạc thư mục). Hồ sơ isolated tải jar+json vào
+  `<instance>/versions/<id>/`; hồ sơ thường giữ nguyên
+  `filesDir/versions/<id>/` như mọi bản trước. `VersionsScreen` (danh sách
+  phiên bản gợi ý) và `HomeScreen` (nút Tải bản này/Chơi, dialog đã tải)
+  dùng các bản này nên tự theo hồ sơ hiện tại; `HomeScreen` chỉ thêm khoá
+  tính lại `remember` theo tên hồ sơ/cờ cách ly.
+- Giới hạn còn lại của đợt này: danh sách "Phiên bản đã cài trên máy"
+  (Phase 11: liệt kê/xoá/đổi tên/nhân bản) và `listInstalledVersions` vẫn
+  đọc thư mục gốc `filesDir/versions/`; thư mục `versions/` của instance
+  chưa hiện ở đó. Tải nội dung (mod/pack/shader ở màn Nội dung) vẫn xuống
+  thư mục gốc rồi được đồng bộ-chép vào instance lúc chơi như mục 2, không
+  tải thẳng vào instance.
+
+### 4. Dung lượng, bật/tắt cách ly và dữ liệu cũ
+
+- **Nhân đôi theo instance:** `libraries/` và `assets/` của Zalith đều suy từ
+  `gameHome` (`BaseMinecraftDownloader(gameHome)` và completer của loader
+  cũng vậy), nên hồ sơ isolated tải và giữ bản libraries/assets riêng trong
+  instance — không dùng chung với thư mục gốc và không symlink trong đợt
+  này. Mỗi instance cách ly tốn thêm dung lượng cho jar phiên bản của nó,
+  bản libraries/assets đó và bản chép của mod/pack/shader đồng bộ sang.
+  Đây là đánh đổi cố ý của cách ly ở mức gameHome; dùng chung
+  libraries/assets là việc tối ưu riêng sau này nếu cần.
+- **Bật/tắt không mất dữ liệu:** cờ đặt khi tạo hồ sơ (checkbox mặc định
+  tắt) và đổi được ở dialog "Chi tiết" hồ sơ. Tắt cờ: lần chơi/tải tiếp theo
+  dùng lại thư mục gốc và dữ liệu cũ ở đó nguyên vẹn; thư mục
+  `instances/<tên>/` **vẫn nằm trên đĩa, không bị xoá hay khoá**. Bật lại
+  đúng hồ sơ đó: đường dẫn instance xác định theo tên nên dùng lại đúng thư
+  mục cũ (save/mod trong đó còn nguyên). Xoá hồ sơ cũng chỉ gỡ khỏi danh
+  sách, không xoá thư mục instance. Đổi tên hồ sơ (tạo lại trùng tên không
+  phân biệt hoa thường như đường `createProfile` cũ) trỏ sang thư mục theo
+  tên mới; hai hồ sơ khác nhau nhưng chuẩn hoá về cùng một tên thư mục sẽ
+  dùng chung instance — giới hạn đã chấp nhận của quy ước đặt tên này.
+- **Không tự động di chuyển dữ liệu cũ:** đợt này tuyệt đối không chép/
+  di chuyển/khoá `versions/`, saves hay mod nào từ thư mục gốc sang instance
+  nào cả. Instance mới bắt đầu trống saves (thế giới mới tạo trong game sẽ
+  nằm riêng), riêng mod/resourcepack/shader ở gốc được đồng bộ-*chép* lúc
+  chơi như mục 2. Muốn bản game có trong instance thì chọn hồ sơ isolated
+  rồi bấm tải bản đó (đi vào `<instance>/versions/<id>/`); muốn mang save cũ
+  sang thì chưa có nút di chuyển chủ động trong đợt này — dữ liệu gốc vẫn
+  nguyên vẹn để chơi bằng hồ sơ không cách ly bất cứ lúc nào.
+
+### 5. UI
+
+- Dialog "Tạo hồ sơ chơi mới" thêm checkbox "Cách ly thư mục game
+  (mod/save riêng, tốn thêm dung lượng)", mặc định tắt; thẻ hồ sơ ở màn
+  Phiên bản hiện chip "Cách ly" khi hồ sơ bật cờ. Dialog "Chi tiết" hồ sơ
+  thêm cùng checkbox để bật/tắt lại (kèm ghi chú tắt không xoá instance).
+  Không thêm màn hình mới, không đổi bố cục còn lại.
+
+### 6. Kiểm chứng đợt Phase 14
+
+- Test mới `ModelsTest`: round-trip hồ sơ `isolated=true` và `false`
+  (kể cả qua JSON xuất zip v1), JSON cũ trước Phase 14 thiếu trường đọc ra
+  `false` và ghi lại không trôi dữ liệu. Test mới `GameEngineTest`:
+  `sanitizeInstanceDirName` (dấu cách, ký tự đặc biệt/phân tách, điều khiển,
+  rỗng, toàn ký tự cấm, `.`/`..`, giới hạn độ dài); `resolveGameHome` hai
+  trường hợp và tính xác định; kế hoạch đồng bộ khi đích là instance đã
+  phân giải khác nguồn (file bật được chép vào `instances/<tên>/...`, file
+  `.disabled` bỏ qua như Phase 9; không isolated thì kế hoạch rỗng) — dùng
+  lại hai test đồng bộ Phase 4/9 đã có (`instanceSyncGatheringUsesModsJarsAndPackFiles`,
+  `instanceSyncSkipsDisabledPacksAndMods`) làm nền, không viết cơ chế song song.
+- Lệnh xanh: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest
+  --tests "com.ellenjoe.launcher.GameEngineTest" --tests
+  "com.ellenjoe.launcher.ModelsTest" --tests
+  "com.ellenjoe.launcher.NativeCoreFallbackTest" --tests
+  "com.ellenjoe.launcher.NetworkClientsTest" :app:lintDebug` —
+  **BUILD SUCCESSFUL** (GameEngineTest 42 + ModelsTest 22 +
+  NativeCoreFallbackTest 3 + NetworkClientsTest 6 đều 0 failures;
+  lint 0 error). Không commit/push, không chạy assemble native trong máy.
+- Chưa kiểm chứng trên máy thật: tạo hồ sơ cách ly rồi tải bản game + chơi
+  (loader cài vào instance, libraries/assets tải riêng trong instance,
+  đồng bộ mod/pack lúc mở game, save tạo riêng không thấy ở hồ sơ gốc),
+  và bật/tắt lại cách ly trên máy thật như các phase trước.
+
 ---
 
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
