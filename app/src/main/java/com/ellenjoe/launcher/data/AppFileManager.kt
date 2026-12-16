@@ -3,6 +3,12 @@ package com.ellenjoe.launcher.data
 import android.content.Context
 import android.net.Uri
 import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.UUID
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 /** Thư mục riêng của app trong bộ nhớ trong (filesDir) — không cần quyền lưu trữ ngoài. */
 object AppFileManager {
@@ -327,6 +333,350 @@ object AppFileManager {
         val freed = sizeOf(target)
         val deleted = runCatching { target.deleteRecursively() }.getOrDefault(false)
         return if (deleted && !target.exists()) freed else null
+    }
+
+    // ------------------------------------------------------------------
+    // Phase 12: đổi tên / nhân bản thư mục phiên bản đã cài và
+    // xuất/nhập hồ sơ dạng zip v1. Mọi hàm ở đây thuần theo File/Stream
+    // (không chạm Android API) để test JVM dùng thư mục tạm được, giống
+    // Phase 9/11. Tham chiếu Zalith gốc (`VersionsManager.renameVersion`
+    // / `copyVersion` trong game/version/installed/): chúng đổi tên thư
+    // mục rồi đổi luôn file `<id>.jar`/`<id>.json` bên trong cho khớp
+    // tên mới — nhưng Zalith xoá thẳng thư mục đích nếu đã tồn tại,
+    // còn Ellen chặn ghi đè (trả false/-1) để không mất bản khác.
+    // ------------------------------------------------------------------
+
+    /** Số entry tối đa trong một zip hồ sơ nhập vào (Phase 12). */
+    const val MAX_PROFILE_ZIP_ENTRIES: Int = 5000
+
+    /** Tổng dung lượng giải nén tối đa của một zip hồ sơ nhập vào: 2GB. */
+    const val MAX_PROFILE_ZIP_EXTRACTED_BYTES: Long = 2L * 1024 * 1024 * 1024
+
+    /**
+     * Tên thư mục phiên bản có dùng được không, kèm câu lỗi tiếng Việt
+     * để dialog báo ngay: rỗng sau trim, là `.`/`..` hoặc chứa `..`,
+     * chứa `/`/`\`, hoặc chứa ký tự điều khiển đều bị chặn. Tên hợp lệ
+     * vẫn có thể chứa dấu cách ở giữa, dấu `-`, `_`, `.` đơn lẻ — đủ cho
+     * id kiểu `1.21.4`, `fabric-loader-...`, `1.20.1-copy`.
+     */
+    fun installedVersionIdError(rawId: String): String? {
+        val id = rawId.trim()
+        return when {
+            id.isEmpty() -> "Tên phiên bản trống. Hãy nhập tên mới không có khoảng trắng ở hai đầu."
+            id == "." || id.contains("..") ->
+                "Tên phiên bản không được là \".\" hay chứa \"..\"."
+            id.contains('/') || id.contains('\\') ->
+                "Tên phiên bản không được chứa dấu phân cách đường dẫn \"/\" hay \"\\\"."
+            id.any { it.isISOControl() } ->
+                "Tên phiên bản chứa ký tự điều khiển không in được."
+            else -> null
+        }
+    }
+
+    /** Tên thư mục phiên bản có dùng được không (xem [installedVersionIdError]). */
+    fun isValidInstalledVersionId(rawId: String): Boolean =
+        installedVersionIdError(rawId) == null
+
+    /**
+     * File con trực tiếp của [rootCanonical] mang tên [id], hoặc null
+     * khi canonical của đích không nằm trực tiếp dưới canonical của
+     * thư mục gốc (kể cả symlink trỏ ra ngoài — chặn kiểu Phase 11).
+     */
+    private fun directChildOf(rootCanonical: File, id: String): File? {
+        val target = File(rootCanonical, id)
+        val targetCanonical = runCatching { target.canonicalFile }.getOrNull() ?: return null
+        if (targetCanonical.parentFile != rootCanonical) return null
+        return target
+    }
+
+    /**
+     * Đổi tên thư mục phiên bản [oldId] trong [versionsDir] thành
+     * [newId] và đổi luôn file con `<oldId>.jar`/`<oldId>.json` thành
+     * `<newId>.jar`/`<newId>.json` nếu có (giữ nguyên các file còn lại,
+     * không sửa nội dung json — đúng cách `renameVersion` của Zalith).
+     * Chỉ thư mục con nằm trực tiếp trong [versionsDir] được đụng.
+     * Trả false khi bị chặn: [oldId]/[newId] không hợp lệ (xem
+     * [installedVersionIdError]), trùng tên nhau, thư mục đích đã tồn
+     * tại (không ghi đè như Zalith), [oldId] thuộc [inUseIds] (bản
+     * đang dùng / loader đang được ghim — caller tính tập này như
+     * Phase 11), nguồn không phải thư mục thật, hoặc đổi tên thất bại.
+     */
+    fun renameInstalledVersion(
+        versionsDir: File,
+        oldId: String,
+        newId: String,
+        inUseIds: Set<String> = emptySet()
+    ): Boolean {
+        val old = oldId.trim()
+        val new = newId.trim()
+        if (installedVersionIdError(old) != null || installedVersionIdError(new) != null) return false
+        if (old == new) return false
+        if (inUseIds.any { it.trim() == old }) return false
+        val rootCanonical = runCatching { versionsDir.canonicalFile }.getOrNull() ?: return false
+        val source = directChildOf(rootCanonical, old) ?: return false
+        val dest = directChildOf(rootCanonical, new) ?: return false
+        if (!source.isDirectory) return false
+        if (dest.exists()) return false
+        if (!runCatching { source.renameTo(dest) }.getOrDefault(false)) return false
+        for (ext in listOf("jar", "json")) {
+            val child = File(dest, "$old.$ext")
+            val renamed = File(dest, "$new.$ext")
+            if (child.isFile && !renamed.exists()) {
+                runCatching { child.renameTo(renamed) }
+            }
+        }
+        return true
+    }
+
+    /**
+     * Nhân bản đệ quy thư mục phiên bản [srcId] trong [versionsDir]
+     * thành thư mục mới [newId] (cùng thư mục cha), bỏ qua file tải dở
+     * `.part`. File con tầng trên cùng `<srcId>.jar`/`<srcId>.json`
+     * được chép thành `<newId>.jar`/`<newId>.json` như
+     * `copyVersion(copyAllFile = true)` của Zalith; các file cháu khác
+     * giữ nguyên tên/đường dẫn tương đối. Trả tổng số byte đã chép
+     * (0 hợp lệ với thư mục nguồn rỗng), hoặc -1 khi bị chặn/thất
+     * bại: tên không hợp lệ, nguồn = đích, đích đã tồn tại, nguồn
+     * không phải thư mục thật, hoặc chép lỗi giữa chừng (thư mục đích
+     * chép dở được dọn đi để không để lại bản hỏng một nửa).
+     */
+    fun copyInstalledVersion(versionsDir: File, srcId: String, newId: String): Long {
+        val src = srcId.trim()
+        val new = newId.trim()
+        if (installedVersionIdError(src) != null || installedVersionIdError(new) != null) return -1L
+        if (src == new) return -1L
+        val rootCanonical = runCatching { versionsDir.canonicalFile }.getOrNull() ?: return -1L
+        val source = directChildOf(rootCanonical, src) ?: return -1L
+        val dest = directChildOf(rootCanonical, new) ?: return -1L
+        if (!source.isDirectory) return -1L
+        if (dest.exists()) return -1L
+        if (!runCatching { dest.mkdirs() }.getOrDefault(false)) return -1L
+        var copied = 0L
+        return try {
+            source.walkTopDown().forEach { entry ->
+                if (entry == source) return@forEach
+                val relPath = entry.relativeTo(source).invariantSeparatorsPath
+                val destRel = when (relPath) {
+                    "$src.jar" -> "$new.jar"
+                    "$src.json" -> "$new.json"
+                    else -> relPath
+                }
+                val target = File(dest, destRel)
+                if (entry.isDirectory) {
+                    target.mkdirs()
+                } else if (entry.isFile && !entry.name.endsWith(".part", ignoreCase = true)) {
+                    target.parentFile?.mkdirs()
+                    entry.inputStream().use { input ->
+                        target.outputStream().use { out -> copied += input.copyTo(out) }
+                    }
+                }
+            }
+            copied
+        } catch (_: Exception) {
+            runCatching { dest.deleteRecursively() }
+            -1L
+        }
+    }
+
+    /** Đếm byte thật ghi xuống stream đích để zip trả đúng tổng byte đã ghi. */
+    private class CountingOutputStream(private val delegate: OutputStream) : OutputStream() {
+        var count: Long = 0L
+            private set
+
+        override fun write(b: Int) {
+            delegate.write(b)
+            count += 1
+        }
+
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            delegate.write(b, off, len)
+            count += len
+        }
+
+        override fun flush() = delegate.flush()
+        override fun close() = delegate.close()
+    }
+
+    /**
+     * Xuất một hồ sơ thành zip định dạng v1 (Phase 12) ghi vào [output]:
+     * `profile.json` (xem `encodeProfileExportJson` ở Models.kt),
+     * `README.txt` ngắn nói rõ mods/resourcepacks/shaders dùng chung ở
+     * thư mục gốc của app nên không nằm trong zip, và `version/` chứa
+     * toàn bộ `versions/<profile.version>/` nếu thư mục đó tồn tại trên
+     * máy lúc xuất (kèm entry thư mục, sắp xếp theo đường dẫn tương
+     * đối). Trả tổng số byte đã ghi xuống [output] sau khi nén. Đóng
+     * `ZipOutputStream` (và luôn stream đích) trước khi trả — caller
+     * không được ghi tiếp lên [output] sau khi gọi hàm này.
+     */
+    fun exportProfileZip(profile: PlayerProfile, versionsDir: File, output: OutputStream): Long {
+        val counting = CountingOutputStream(output)
+        ZipOutputStream(counting).use { zip ->
+            zip.putNextEntry(ZipEntry("profile.json"))
+            zip.write(encodeProfileExportJson(profile).toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+
+            val readme = "Ellen Joe Launcher — hồ sơ xuất theo định dạng ellen-profile v1.\n" +
+                "Gói này gồm profile.json và thư mục version/ (bản game của hồ sơ, nếu có lúc xuất).\n" +
+                "Mods, resourcepacks và shaderpacks dùng chung ở thư mục gốc của app nên KHÔNG nằm trong zip này;\n" +
+                "khi nhập hồ sơ trên máy khác, hãy tự cài lại các nội dung đó rồi mới chơi.\n"
+            zip.putNextEntry(ZipEntry("README.txt"))
+            zip.write(readme.toByteArray(Charsets.UTF_8))
+            zip.closeEntry()
+
+            val versionId = profile.version.trim()
+            if (installedVersionIdError(versionId) == null) {
+                val rootCanonical = runCatching { versionsDir.canonicalFile }.getOrNull()
+                val source = rootCanonical?.let { directChildOf(it, versionId) }
+                if (source != null && source.isDirectory) {
+                    zip.putNextEntry(ZipEntry("version/"))
+                    zip.closeEntry()
+                    val entries = source.walkTopDown()
+                        .filter { it != source }
+                        .sortedBy { it.relativeTo(source).invariantSeparatorsPath }
+                    for (entry in entries) {
+                        val rel = entry.relativeTo(source).invariantSeparatorsPath
+                        val entryName = "version/$versionId/$rel" + if (entry.isDirectory) "/" else ""
+                        zip.putNextEntry(ZipEntry(entryName))
+                        if (entry.isFile) {
+                            entry.inputStream().use { input -> input.copyTo(zip) }
+                        }
+                        zip.closeEntry()
+                    }
+                }
+            }
+        }
+        return counting.count
+    }
+
+    /**
+     * Nhập zip hồ sơ v1 từ [input] (Phase 12), giải nén an toàn vào
+     * thư mục tạm nằm ngay trong [versionsDir] rồi mới chuyển thư mục
+     * phiên bản đích vào chỗ thật — hỏng/gian lận ở bất kỳ khâu nào
+     * cũng không để lại file rác hay ghi đè bản có sẵn:
+     * - chặn zip-slip: tên entry rỗng, tuyệt đối (`/…`, `C:/…`),
+     *   chứa đoạn `..`, segment rỗng, chứa `\` (dấu phân cách kiểu
+     *   Windows), và kiểm tra canonical của file đích luôn nằm trong
+     *   thư mục tạm giải nén;
+     * - chỉ chấp nhận `profile.json`, `README.txt` (đọc bỏ qua, cho
+     *   đúng gói do [exportProfileZip] sinh) và các entry dưới `version/`; entry
+     *   lạ/trùng tên/khác loại (thư mục đóng vai file) -> từ chối cả gói;
+     * - giới hạn 5000 entry và tổng dung lượng giải nén 2GB
+     *   ([MAX_PROFILE_ZIP_ENTRIES]/[MAX_PROFILE_ZIP_EXTRACTED_BYTES]);
+     * - `profile.json` phải decode được bằng `decodeProfileExportJson`
+     *   và `profile.version` phải là tên thư mục hợp lệ (chặn version
+     *   kiểu `../…`); nếu zip có entry dưới `version/` thì dưới đó phải
+     *   có đúng một thư mục con, và thư mục đích
+     *   `versions/<profile.version>` đã tồn tại -> từ chối, không ghi đè.
+     *   Zip chỉ có `profile.json` (+ README) thì không đụng thư mục
+     *   phiên bản nào. Trả hồ sơ đã decode, hoặc null khi bị chặn/hỏng.
+     */
+    fun importProfileZip(input: InputStream, versionsDir: File): PlayerProfile? {
+        if (!versionsDir.exists()) versionsDir.mkdirs()
+        val rootCanonical = runCatching { versionsDir.canonicalFile }.getOrNull() ?: return null
+        if (!rootCanonical.isDirectory) return null
+        val staging = File(rootCanonical, ".ellen-profile-import-${UUID.randomUUID()}")
+        if (!staging.mkdirs()) return null
+        var movedVersionDir: File? = null
+        try {
+            val stagingCanonical = staging.canonicalFile
+            val stagingPath = stagingCanonical.path
+            fun insideStaging(target: File): File? {
+                val canonical = runCatching { target.canonicalFile }.getOrNull() ?: return null
+                if (canonical.path != stagingPath &&
+                    !canonical.path.startsWith(stagingPath + File.separator)
+                ) {
+                    return null
+                }
+                return canonical
+            }
+
+            var entryCount = 0
+            var extractedBytes = 0L
+            var sawProfileJson = false
+            var sawVersionContent = false
+            val seenNames = mutableSetOf<String>()
+            ZipInputStream(input).use { zip ->
+                var entry = zip.nextEntry
+                while (entry != null) {
+                    entryCount++
+                    if (entryCount > MAX_PROFILE_ZIP_ENTRIES) return null
+                    val rawName = entry.name
+                    if (rawName.isEmpty() || rawName.contains('\\')) return null
+                    var name = rawName
+                    while (name.startsWith("./")) name = name.removePrefix("./")
+                    if (name.isEmpty() || name.startsWith("/") || name.contains("://") ||
+                        (name.length >= 2 && name[1] == ':')
+                    ) {
+                        return null
+                    }
+                    val isDirectoryEntry = entry.isDirectory || name.endsWith("/")
+                    val cleanName = name.trimEnd('/')
+                    if (cleanName.isEmpty()) return null
+                    val segments = cleanName.split('/')
+                    if (segments.any { it.isEmpty() || it == ".." }) return null
+                    val isProfileJson = cleanName == "profile.json"
+                    val isReadme = cleanName == "README.txt"
+                    val isVersionRoot = cleanName == "version"
+                    val isVersionPath = cleanName.startsWith("version/")
+                    if (!isProfileJson && !isReadme && !isVersionRoot && !isVersionPath) return null
+                    if ((isProfileJson || isReadme) && isDirectoryEntry) return null
+                    if (isVersionRoot && !isDirectoryEntry) return null
+                    if (!seenNames.add(cleanName)) return null
+
+                    if (isDirectoryEntry) {
+                        val dirTarget = insideStaging(File(staging, cleanName)) ?: return null
+                        if (!dirTarget.mkdirs() && !dirTarget.isDirectory) return null
+                        if (isVersionPath) sawVersionContent = true
+                    } else if (isReadme) {
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val n = zip.read(buffer)
+                            if (n <= 0) break
+                            extractedBytes += n
+                            if (extractedBytes > MAX_PROFILE_ZIP_EXTRACTED_BYTES) return null
+                        }
+                    } else {
+                        val target = insideStaging(File(staging, cleanName)) ?: return null
+                        target.parentFile?.mkdirs()
+                        val buffer = ByteArray(8192)
+                        target.outputStream().use { out ->
+                            while (true) {
+                                val n = zip.read(buffer)
+                                if (n <= 0) break
+                                extractedBytes += n
+                                if (extractedBytes > MAX_PROFILE_ZIP_EXTRACTED_BYTES) return null
+                                out.write(buffer, 0, n)
+                            }
+                        }
+                        if (isProfileJson) sawProfileJson = true
+                        if (isVersionPath) sawVersionContent = true
+                    }
+                    entry = zip.nextEntry
+                }
+            }
+            if (!sawProfileJson) return null
+            val rawProfile = File(staging, "profile.json").readText(Charsets.UTF_8)
+            val profile = decodeProfileExportJson(rawProfile) ?: return null
+            val versionId = profile.version.trim()
+            if (installedVersionIdError(versionId) != null) return null
+            if (sawVersionContent) {
+                val stagedVersionRoot = File(staging, "version")
+                val children = stagedVersionRoot.listFiles()?.toList().orEmpty()
+                if (!stagedVersionRoot.isDirectory || children.size != 1 || !children[0].isDirectory) {
+                    return null
+                }
+                val dest = File(rootCanonical, versionId)
+                if (dest.exists()) return null
+                if (!children[0].renameTo(dest)) return null
+                movedVersionDir = dest
+            }
+            return profile
+        } catch (_: Exception) {
+            runCatching { movedVersionDir?.deleteRecursively() }
+            return null
+        } finally {
+            runCatching { staging.deleteRecursively() }
+        }
     }
 }
 

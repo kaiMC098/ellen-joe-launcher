@@ -8,6 +8,7 @@ import android.os.StatFs
 import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -158,6 +159,24 @@ class AppController(private val context: Context) {
     var contentError by mutableStateOf("")
 
     val logLines = mutableStateListOf<String>()
+
+    // ---------- Phase 12: đổi tên/nhân bản phiên bản + zip hồ sơ ----------
+
+    /** Tăng mỗi khi danh sách thư mục phiên bản trên máy thay đổi do thao tác chạy nền (nhân bản/nhập zip) để UI tính lại. */
+    var installedVersionRefreshTick by mutableIntStateOf(0)
+        private set
+
+    /** Id phiên bản đang được nhân bản trên IO (null = rảnh) để UI khoá nút Nhân bản trùng lúc. */
+    var copyingInstalledVersionId by mutableStateOf<String?>(null)
+        private set
+
+    /** Đang xuất/nhập zip hồ sơ trên IO hay không (chặn bấm chồng thao tác). */
+    var profileZipBusy by mutableStateOf(false)
+        private set
+
+    /** Kết quả thao tác zip hồ sơ gần nhất để VersionsScreen hiện rõ ngay dưới mục Hồ sơ. */
+    var profileZipMessage by mutableStateOf("")
+        private set
 
     // ---------- Đăng nhập Microsoft device-code (Phase 6) ----------
     var microsoftLoginState by mutableStateOf(MicrosoftLoginState())
@@ -1402,6 +1421,267 @@ class AppController(private val context: Context) {
         log("Đã xoá thư mục phiên bản $id, giải phóng ${formatBytes(freed)}")
         toast("Đã xoá $id, giải phóng ${formatBytes(freed)}")
         return freed
+    }
+
+    // ---------- Phase 12: đổi tên / nhân bản phiên bản đã cài ----------
+
+    /**
+     * Đổi tên thư mục phiên bản đã cài qua [AppFileManager] (rename thư
+     * mục + file `<id>.jar`/`<id>.json` bên trong, đích đã tồn tại thì
+     * chặn không ghi đè). Chặn trước ở controller như Phase 11: bản
+     * đang dùng (`settings.selectedVersion` hoặc `version` của hồ sơ
+     * đang chọn) và loader đang được bất kỳ hồ sơ nào ghim — kèm thông
+     * báo rõ theo từng trường hợp; tập chặn này cũng truyền xuống hàm
+     * thuần làm lớp thứ hai. Chỉ khi đổi tên thành công mới cập nhật:
+     * mọi hồ sơ (không phải hồ sơ đang chọn — hồ sơ đó đã bị chặn ở
+     * trên) đang dùng bản VANILLA này được trỏ sang tên mới, và
+     * `settings.selectedVersion` nếu trùng (phòng thủ, cũng đã chặn ở
+     * trên). Trả true khi đã đổi xong.
+     */
+    fun renameInstalledVersion(oldId: String, newIdRaw: String): Boolean {
+        val old = oldId.trim()
+        val new = newIdRaw.trim()
+        if (old.isEmpty()) {
+            toast("Tên phiên bản cũ trống nên chưa đổi tên được")
+            log("Chặn đổi tên phiên bản: tên cũ trống")
+            return false
+        }
+        val newError = AppFileManager.installedVersionIdError(new)
+        if (newError != null) {
+            toast("Chưa đổi tên được: $newError")
+            log("Chặn đổi tên phiên bản $old: $newError")
+            return false
+        }
+        if (old == new) {
+            toast("Tên mới trùng tên cũ nên không có gì để đổi")
+            log("Chặn đổi tên phiên bản $old: tên mới trùng tên cũ")
+            return false
+        }
+        val selectedIds = mutableSetOf<String>()
+        settings.selectedVersion.trim().takeIf { it.isNotEmpty() }?.let { selectedIds.add(it) }
+        selectedProfile?.version?.trim()?.takeIf { it.isNotEmpty() }?.let { selectedIds.add(it) }
+        if (old in selectedIds) {
+            toast("Không đổi tên được $old: hồ sơ đang chọn đang dùng bản này. Hãy chọn bản khác trước.")
+            log("Chặn đổi tên phiên bản đang dùng: $old")
+            return false
+        }
+        val pinningProfile = installedVersionPinningProfile(old)
+        if (pinningProfile != null) {
+            toast("Không đổi tên được $old: hồ sơ $pinningProfile đang ghim loader này. Hãy bỏ ghim ở hồ sơ đó trước.")
+            log("Chặn đổi tên loader đang được ghim: $old (hồ sơ $pinningProfile)")
+            return false
+        }
+        val blockedIds = selectedIds + profiles.flatMap { loaderDirNamesPinnedBy(it) }
+        val ok = AppFileManager.renameInstalledVersion(
+            AppFileManager.dir(context, "versions"), old, new, blockedIds
+        )
+        if (!ok) {
+            toast("Chưa đổi tên được thư mục phiên bản $old (tên đích đã tồn tại hoặc thư mục không nằm trực tiếp trong versions/)")
+            log("Đổi tên phiên bản $old -> $new thất bại (đích đã tồn tại/bị chặn)")
+            return false
+        }
+        var updatedProfiles = 0
+        for (idx in profiles.indices) {
+            if (profiles[idx].version.trim() == old) {
+                profiles[idx] = profiles[idx].copy(version = new)
+                updatedProfiles++
+            }
+        }
+        if (updatedProfiles > 0) saveProfiles()
+        if (settings.selectedVersion.trim() == old) {
+            updateSettings {
+                selectedVersion = new
+                javaRuntime = suggestedJavaRuntime(new)
+            }
+        }
+        installedVersionRefreshTick++
+        log(
+            "Đã đổi tên phiên bản $old -> $new" +
+                if (updatedProfiles > 0) {
+                    " (đã trỏ $updatedProfiles hồ sơ sang bản mới)"
+                } else {
+                    ""
+                }
+        )
+        toast("Đã đổi tên phiên bản $old thành $new")
+        return true
+    }
+
+    /**
+     * Nhân bản thư mục phiên bản [srcId] thành [newIdRaw] trên scope IO
+     * sẵn có của controller (không progress bar; nút Nhân bản khoá tạm
+     * qua [copyingInstalledVersionId] để khỏi bấm chồng). Chặn ở cả
+     * controller lẫn hàm thuần khi tên xấu/trùng tên cũ/đích đã tồn
+     * tại; file `.part` bị bỏ qua, file `<srcId>.jar`/`.json` được chép
+     * thành `<newId>.*`. Xong thì tăng [installedVersionRefreshTick]
+     * để VersionsScreen tính lại danh sách.
+     */
+    fun copyInstalledVersion(srcId: String, newIdRaw: String) {
+        val src = srcId.trim()
+        val new = newIdRaw.trim()
+        if (copyingInstalledVersionId != null) {
+            toast("Đang nhân bản $copyingInstalledVersionId rồi, hãy chờ xong đã")
+            return
+        }
+        val newError = AppFileManager.installedVersionIdError(new)
+        if (newError != null) {
+            toast("Chưa nhân bản được: $newError")
+            log("Chặn nhân bản phiên bản $src: $newError")
+            return
+        }
+        if (src == new) {
+            toast("Tên đích trùng tên nguồn nên chưa nhân bản được")
+            log("Chặn nhân bản phiên bản $src: nguồn = đích")
+            return
+        }
+        val versionsDir = AppFileManager.dir(context, "versions")
+        if (File(versionsDir, new).exists()) {
+            toast("Đã có thư mục phiên bản $new nên chưa nhân bản được")
+            log("Chặn nhân bản phiên bản $src -> $new: đích đã tồn tại")
+            return
+        }
+        copyingInstalledVersionId = src
+        scope.launch(Dispatchers.IO) {
+            val copied = AppFileManager.copyInstalledVersion(versionsDir, src, new)
+            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                copyingInstalledVersionId = null
+                if (copied < 0L) {
+                    toast("Chưa nhân bản được phiên bản $src (nguồn không có thật hoặc đích đã tồn tại)")
+                    log("Nhân bản phiên bản $src -> $new thất bại")
+                } else {
+                    installedVersionRefreshTick++
+                    toast("Đã nhân bản $src thành $new (${formatBytes(copied)})")
+                    log("Đã nhân bản phiên bản $src -> $new, chép ${formatBytes(copied)}")
+                }
+            }
+        }
+    }
+
+    // ---------- Phase 12: xuất/nhập hồ sơ zip v1 ----------
+
+    /**
+     * Xuất [profile] ra file zip người dùng chọn bằng SAF
+     * (`CreateDocument "application/zip"`, uri do VersionsScreen truyền
+     * vào) trên IO: xem `AppFileManager.exportProfileZip`. Gồm
+     * `profile.json` + README + `version/` (thư mục
+     * `versions/<profile.version>` nếu có trên máy lúc xuất);
+     * mods/resourcepacks/shaders dùng chung không nằm trong zip.
+     */
+    fun exportProfileZipTo(profile: PlayerProfile, uri: Uri) {
+        if (profileZipBusy) {
+            toast("Đang xuất/nhập zip hồ sơ rồi, hãy chờ xong đã")
+            return
+        }
+        profileZipBusy = true
+        profileZipMessage = "Đang xuất hồ sơ ${profile.name} thành zip…"
+        scope.launch(Dispatchers.IO) {
+            try {
+                val versionsDir = AppFileManager.dir(context, "versions")
+                val output = context.contentResolver.openOutputStream(uri)
+                    ?: throw IllegalStateException("Không mở được file đích đã chọn")
+                val written = output.use { AppFileManager.exportProfileZip(profile, versionsDir, it) }
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    profileZipBusy = false
+                    profileZipMessage =
+                        "Đã xuất hồ sơ ${profile.name} (${formatBytes(written)}). " +
+                            "Mods/resourcepacks/shaders dùng chung không nằm trong zip."
+                    toast("Đã xuất zip hồ sơ ${profile.name}")
+                    log("Đã xuất zip hồ sơ ${profile.name}: ${formatBytes(written)}")
+                }
+            } catch (e: CancellationException) {
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    profileZipBusy = false
+                    profileZipMessage = "Đã huỷ xuất zip hồ sơ ${profile.name}."
+                }
+                throw e
+            } catch (e: Exception) {
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    profileZipBusy = false
+                    profileZipMessage =
+                        "Chưa xuất được zip hồ sơ ${profile.name} (lỗi ${e.javaClass.simpleName}). Hãy chọn lại file đích."
+                    toast("Chưa xuất được zip hồ sơ ${profile.name}")
+                    log("Xuất zip hồ sơ ${profile.name} lỗi: ${e.javaClass.simpleName}")
+                }
+            }
+        }
+    }
+
+    /**
+     * Nhập hồ sơ từ zip v1 người dùng chọn bằng SAF
+     * (`OpenDocument`, uri do VersionsScreen truyền vào) trên IO: xem
+     * `AppFileManager.importProfileZip` (chặn zip-slip/entry lạ/quá
+     * giới hạn, thư mục phiên bản đích đã tồn tại thì từ chối không
+     * ghi đè). Nhập xong nếu trùng tên hồ sơ hiện có (không phân biệt
+     * hoa thường) thì báo rõ, giữ nguyên hồ sơ cũ và dọn thư mục
+     * phiên bản vừa giải nén nếu thư mục đó chưa có trước lần nhập;
+     * ngược lại thêm hồ sơ vào danh sách và lưu bền.
+     */
+    fun importProfileZipFrom(uri: Uri) {
+        if (profileZipBusy) {
+            toast("Đang xuất/nhập zip hồ sơ rồi, hãy chờ xong đã")
+            return
+        }
+        profileZipBusy = true
+        profileZipMessage = "Đang nhập hồ sơ từ zip…"
+        scope.launch(Dispatchers.IO) {
+            try {
+                val versionsDir = AppFileManager.dir(context, "versions")
+                val versionIdsBefore = versionsDir.listFiles()
+                    ?.filter { it.isDirectory }?.map { it.name }?.toSet().orEmpty()
+                val input = context.contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Không mở được file đã chọn")
+                val imported = input.use { AppFileManager.importProfileZip(it, versionsDir) }
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    profileZipBusy = false
+                    if (imported == null) {
+                        profileZipMessage =
+                            "Chưa nhập được hồ sơ: zip không đúng định dạng ellen-profile v1, " +
+                                "có entry lạ/đường dẫn nguy hiểm, quá giới hạn, hoặc thư mục phiên bản đích đã tồn tại."
+                        toast("Nhập hồ sơ thất bại, hãy kiểm tra lại file zip")
+                        log("Nhập hồ sơ từ zip thất bại (định dạng/entry/giới hạn/thư mục đích đã có)")
+                        return@withContext
+                    }
+                    if (profiles.any { it.name.equals(imported.name.trim(), ignoreCase = true) }) {
+                        val extractedId = imported.version.trim()
+                        if (extractedId !in versionIdsBefore) {
+                            AppFileManager.deleteInstalledVersionDir(versionsDir, extractedId, emptySet())
+                        }
+                        profileZipMessage =
+                            "Đã có hồ sơ “${imported.name}” nên chưa nhập bản này — hồ sơ cũ giữ nguyên, không bị ghi đè."
+                        toast("Đã có hồ sơ ${imported.name} nên chưa nhập được")
+                        log("Chặn nhập hồ sơ trùng tên: ${imported.name} (giữ hồ sơ cũ)")
+                        installedVersionRefreshTick++
+                        return@withContext
+                    }
+                    profiles.add(imported)
+                    saveProfiles()
+                    installedVersionRefreshTick++
+                    profileZipMessage =
+                        "Đã nhập hồ sơ ${imported.name} (MC ${imported.version} • ${imported.loader.uppercase()})."
+                    toast("Đã nhập hồ sơ ${imported.name}")
+                    log(
+                        "Đã nhập hồ sơ ${imported.name} từ zip " +
+                            "(MC ${imported.version} • ${imported.loader}" +
+                            imported.loaderVersion.trim().takeIf { it.isNotEmpty() }?.let { " = $it" }.orEmpty() +
+                            ")"
+                    )
+                }
+            } catch (e: CancellationException) {
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    profileZipBusy = false
+                    profileZipMessage = "Đã huỷ nhập hồ sơ từ zip."
+                }
+                throw e
+            } catch (e: Exception) {
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    profileZipBusy = false
+                    profileZipMessage =
+                        "Chưa nhập được hồ sơ (lỗi ${e.javaClass.simpleName}). Hãy chọn lại file zip ellen-profile."
+                    toast("Nhập hồ sơ thất bại, hãy kiểm tra lại file zip")
+                    log("Nhập hồ sơ từ zip lỗi: ${e.javaClass.simpleName}")
+                }
+            }
+        }
     }
 
     fun downloadVersionJar(versionId: String) {

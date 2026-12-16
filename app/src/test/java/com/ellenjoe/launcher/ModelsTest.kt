@@ -8,7 +8,9 @@ import com.ellenjoe.launcher.data.PlayerProfile
 import com.ellenjoe.launcher.data.decodeAppSettings
 import com.ellenjoe.launcher.data.encodeAppSettings
 import com.ellenjoe.launcher.data.decodePlayerProfiles
+import com.ellenjoe.launcher.data.decodeProfileExportJson
 import com.ellenjoe.launcher.data.encodePlayerProfiles
+import com.ellenjoe.launcher.data.encodeProfileExportJson
 import com.ellenjoe.launcher.data.formatBytes
 import com.ellenjoe.launcher.data.formatRamGB
 import com.ellenjoe.launcher.data.suggestedJavaRuntime
@@ -16,8 +18,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
 
 class ModelsTest {
 
@@ -487,6 +494,300 @@ class ModelsTest {
                 ),
                 AppFileManager.listInstalledVersions(versionsDir).map { it.versionId }
             )
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun profileExportJsonRoundTripsAndRejectsForeignFormats() {
+        val profile = PlayerProfile(
+            "Chia Sẻ Với Bạn", "1.21.4", "fabric", 3.5f, "Vulkan (Zink)", "ellen",
+            loaderVersion = "0.16.14",
+            jvmArgs = "-Dfile.encoding=UTF-8 -XX:+UseG1GC",
+            serverAddress = "play.example.net:25565"
+        )
+        val encoded = encodeProfileExportJson(profile)
+        assertTrue(encoded.contains("\"format\":\"ellen-profile\""))
+        assertTrue(encoded.contains("\"version\":1"))
+        assertTrue(encoded.contains("\"loaderVersion\":\"0.16.14\""))
+        assertTrue(encoded.contains("\"jvmArgs\":\"-Dfile.encoding=UTF-8 -XX:+UseG1GC\""))
+        assertTrue(encoded.contains("\"serverAddress\":\"play.example.net:25565\""))
+        assertEquals(profile, decodeProfileExportJson(encoded))
+
+        // Định dạng lạ / phiên bản lạ / rác đều -> null (bên nhập từ chối cả gói).
+        assertEquals(null, decodeProfileExportJson(null))
+        assertEquals(null, decodeProfileExportJson("  "))
+        assertEquals(null, decodeProfileExportJson("không phải json"))
+        assertEquals(
+            null,
+            decodeProfileExportJson(
+                encoded.replace("\"ellen-profile\"", "\"foreign\"")
+            )
+        )
+        assertEquals(
+            null,
+            decodeProfileExportJson(encoded.replace("\"version\":1", "\"version\":2"))
+        )
+        assertEquals(null, decodeProfileExportJson(encodeProfileExportJson(profile.copy(name = " "))))
+        assertEquals(null, decodeProfileExportJson(encodeProfileExportJson(profile.copy(version = ""))))
+
+        // Hồ sơ khuyết trường trong gói v1 vẫn rơi về mặc định như JSON đã lưu thường.
+        val sparse = decodeProfileExportJson(
+            """{"format":"ellen-profile","version":1,"profile":{"name":"X"}}"""
+        )!!
+        assertEquals("X", sparse.name)
+        assertEquals("1.21.4", sparse.version)
+        assertEquals("", sparse.loaderVersion)
+        assertEquals("", sparse.jvmArgs)
+        assertEquals("", sparse.serverAddress)
+    }
+
+    @Test
+    fun installedVersionsRenameAndCopyWithGuards() {
+        val root = Files.createTempDirectory("ellen-rename-copy").toFile()
+        try {
+            val versionsDir = File(root, "versions").apply { mkdirs() }
+            val jarText = "jar-1.20.1-content"
+            val jsonText = "{\"id\":\"1.20.1\"}"
+            val otherText = "giữ nguyên khi đổi tên"
+            val srcDir = File(versionsDir, "1.20.1").apply { mkdirs() }
+            File(srcDir, "1.20.1.jar").writeText(jarText)
+            File(srcDir, "1.20.1.json").writeText(jsonText)
+            File(srcDir, "other.txt").writeText(otherText)
+            File(srcDir, "download.jar.part").writeBytes(ByteArray(7))
+            File(File(srcDir, "natives").apply { mkdirs() }, "x.bin").writeBytes(ByteArray(3))
+            File(versionsDir, "1.19.4").apply { mkdirs() }
+
+            // Chặn tên xấu / trùng nhau / đích đã tồn tại / bản đang dùng: nguồn nguyên vẹn.
+            for (bad in listOf("", "  ", ".", "..", "a..b", "a/b", "a\\b", "1.20.1", "1.19.4", "a\tb")) {
+                assertFalse(
+                    "rename sang tên xấu phải bị chặn: [$bad]",
+                    AppFileManager.renameInstalledVersion(versionsDir, "1.20.1", bad, emptySet())
+                )
+            }
+            assertFalse(
+                AppFileManager.renameInstalledVersion(
+                    versionsDir, "1.20.1", "1.20.1-custom", setOf("1.20.1")
+                )
+            )
+            assertFalse(
+                AppFileManager.renameInstalledVersion(versionsDir, "không-có", "x", emptySet())
+            )
+            assertFalse(
+                AppFileManager.renameInstalledVersion(versionsDir, "../outside", "x", emptySet())
+            )
+            assertTrue(srcDir.isDirectory)
+            assertEquals(jarText, File(srcDir, "1.20.1.jar").readText())
+            assertTrue(File(versionsDir, "1.19.4").isDirectory)
+            assertFalse(File(versionsDir, "1.20.1-custom").exists())
+
+            // Đổi tên thành công: thư mục + <id>.jar/<id>.json đi theo, file còn lại giữ nguyên.
+            assertTrue(
+                AppFileManager.renameInstalledVersion(
+                    versionsDir, "1.20.1", "1.20.1-custom", setOf("1.19.4")
+                )
+            )
+            val renamedDir = File(versionsDir, "1.20.1-custom")
+            assertFalse(srcDir.exists())
+            assertTrue(renamedDir.isDirectory)
+            assertEquals(jarText, File(renamedDir, "1.20.1-custom.jar").readText())
+            assertEquals(jsonText, File(renamedDir, "1.20.1-custom.json").readText())
+            assertEquals(otherText, File(renamedDir, "other.txt").readText())
+            assertEquals(3, File(renamedDir, "natives/x.bin").length())
+            assertTrue(File(renamedDir, "download.jar.part").isFile)
+            assertFalse(File(renamedDir, "1.20.1.jar").exists())
+
+            // Nhân bản: chặn đích tồn tại / nguồn=đích / tên xấu / nguồn thiếu.
+            val expectedCopied =
+                jarText.toByteArray(Charsets.UTF_8).size.toLong() +
+                    jsonText.toByteArray(Charsets.UTF_8).size +
+                    otherText.toByteArray(Charsets.UTF_8).size + 3L
+            assertEquals(
+                -1L,
+                AppFileManager.copyInstalledVersion(versionsDir, "1.20.1-custom", "1.19.4")
+            )
+            assertEquals(
+                -1L,
+                AppFileManager.copyInstalledVersion(versionsDir, "1.20.1-custom", "1.20.1-custom")
+            )
+            assertEquals(
+                -1L,
+                AppFileManager.copyInstalledVersion(versionsDir, "1.20.1-custom", "a/b")
+            )
+            assertEquals(
+                -1L,
+                AppFileManager.copyInstalledVersion(versionsDir, "không-có", "bản-copy")
+            )
+
+            val copied = AppFileManager.copyInstalledVersion(
+                versionsDir, "1.20.1-custom", "1.20.1-custom-copy"
+            )
+            assertEquals(expectedCopied, copied)
+            val copyDir = File(versionsDir, "1.20.1-custom-copy")
+            assertEquals(jarText, File(copyDir, "1.20.1-custom-copy.jar").readText())
+            assertEquals(jsonText, File(copyDir, "1.20.1-custom-copy.json").readText())
+            assertEquals(otherText, File(copyDir, "other.txt").readText())
+            assertEquals(3, File(copyDir, "natives/x.bin").length())
+            assertFalse(File(copyDir, "download.jar.part").exists())
+            assertFalse(File(copyDir, "1.20.1-custom.jar").exists())
+            // Nguồn vẫn nguyên sau khi nhân bản.
+            assertEquals(jarText, File(renamedDir, "1.20.1-custom.jar").readText())
+            assertTrue(File(renamedDir, "download.jar.part").isFile)
+
+            // Thư mục rỗng nhân bản thành công với 0 byte (khác -1 = bị chặn).
+            File(versionsDir, "empty-ver").apply { mkdirs() }
+            assertEquals(0L, AppFileManager.copyInstalledVersion(versionsDir, "empty-ver", "empty-copy"))
+            assertTrue(File(versionsDir, "empty-copy").isDirectory)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun profileZipRoundTripsAndRejectsSlipAndOverwrite() {
+        val root = Files.createTempDirectory("ellen-profile-zip").toFile()
+        try {
+            fun zipBytesOf(entries: List<Pair<String, ByteArray>>): ByteArray {
+                val baos = ByteArrayOutputStream()
+                ZipOutputStream(baos).use { zip ->
+                    for ((name, data) in entries) {
+                        zip.putNextEntry(ZipEntry(name))
+                        zip.write(data)
+                        zip.closeEntry()
+                    }
+                }
+                return baos.toByteArray()
+            }
+
+            val profile = PlayerProfile(
+                "Sinh Tồn Bạn Bè", "1.21.4", "fabric", 3.5f, "OpenGL ES", "ellen",
+                loaderVersion = "0.16.14",
+                jvmArgs = "-Dfile.encoding=UTF-8",
+                serverAddress = "play.example.net:25565"
+            )
+            val sourceVersions = File(root, "source/versions").apply { mkdirs() }
+            val sourceVersionDir = File(sourceVersions, "1.21.4").apply { mkdirs() }
+            val jarBytes = ByteArray(64) { it.toByte() }
+            val jsonBytes = "{\"id\":\"1.21.4\"}".toByteArray(Charsets.UTF_8)
+            File(sourceVersionDir, "1.21.4.jar").writeBytes(jarBytes)
+            File(sourceVersionDir, "1.21.4.json").writeBytes(jsonBytes)
+            File(File(sourceVersionDir, "natives").apply { mkdirs() }, "x.bin")
+                .writeBytes(ByteArray(5))
+
+            val exported = ByteArrayOutputStream()
+            val written = AppFileManager.exportProfileZip(profile, sourceVersions, exported)
+            assertEquals(exported.size().toLong(), written)
+            assertTrue(written > 0L)
+            val zipBytes = exported.toByteArray()
+
+            // Gói xuất đúng định dạng: profile.json + README.txt + version/<id>/..., không có mods/.
+            val entryNames = mutableListOf<String>()
+            var decodedInsideZip: PlayerProfile? = null
+            ZipInputStream(ByteArrayInputStream(zipBytes)).use { zip ->
+                var entry = zip.nextEntry
+                while (entry != null) {
+                    entryNames.add(entry.name)
+                    if (entry.name == "profile.json") {
+                        decodedInsideZip = decodeProfileExportJson(zip.readBytes().decodeToString())
+                    }
+                    entry = zip.nextEntry
+                }
+            }
+            assertEquals(
+                listOf(
+                    "profile.json",
+                    "README.txt",
+                    "version/",
+                    "version/1.21.4/1.21.4.jar",
+                    "version/1.21.4/1.21.4.json",
+                    "version/1.21.4/natives/",
+                    "version/1.21.4/natives/x.bin"
+                ),
+                entryNames
+            )
+            assertEquals(profile, decodedInsideZip)
+
+            // Nhập vào versionsDir mới: đúng hồ sơ + đúng thư mục phiên bản, không sót thư mục tạm.
+            val targetVersions = File(root, "target/versions")
+            val imported = AppFileManager.importProfileZip(
+                ByteArrayInputStream(zipBytes), targetVersions
+            )
+            assertEquals(profile, imported)
+            val targetDir = File(targetVersions, "1.21.4")
+            assertTrue(targetDir.isDirectory)
+            assertTrue(jarBytes.contentEquals(File(targetDir, "1.21.4.jar").readBytes()))
+            assertTrue(jsonBytes.contentEquals(File(targetDir, "1.21.4.json").readBytes()))
+            assertEquals(5, File(targetDir, "natives/x.bin").length())
+            assertEquals(listOf("1.21.4"), targetVersions.listFiles()?.map { it.name }?.sorted().orEmpty())
+
+            // Nhập lại cùng zip: đích đã tồn tại -> từ chối, bản cũ nguyên vẹn.
+            assertEquals(
+                null,
+                AppFileManager.importProfileZip(ByteArrayInputStream(zipBytes), targetVersions)
+            )
+            assertTrue(jarBytes.contentEquals(File(targetDir, "1.21.4.jar").readBytes()))
+            assertEquals(listOf("1.21.4"), targetVersions.listFiles()?.map { it.name }?.sorted().orEmpty())
+
+            // Zip chỉ có profile.json (hồ sơ chưa có thư mục phiên bản lúc xuất) vẫn nhập được
+            // dù máy đích đã có sẵn thư mục phiên bản đó — không đụng gì vào bản sẵn có.
+            val emptySource = File(root, "empty-source/versions").apply { mkdirs() }
+            val profileOnlyOut = ByteArrayOutputStream()
+            AppFileManager.exportProfileZip(profile, emptySource, profileOnlyOut)
+            assertEquals(
+                profile,
+                AppFileManager.importProfileZip(
+                    ByteArrayInputStream(profileOnlyOut.toByteArray()), targetVersions
+                )
+            )
+            assertTrue(jarBytes.contentEquals(File(targetDir, "1.21.4.jar").readBytes()))
+
+            // Chặn zip-slip: entry ../evil, entry tuyệt đối và entry lạ mods/ đều từ chối cả gói,
+            // không sinh file ngoài thư mục đích, không sót thư mục tạm.
+            val validProfileEntry = "profile.json" to
+                encodeProfileExportJson(profile.copy(version = "1.19.4")).toByteArray(Charsets.UTF_8)
+            val slipVersions = File(root, "slip/versions").apply { mkdirs() }
+            val slipZip = zipBytesOf(
+                listOf(validProfileEntry, "../evil.txt" to ByteArray(4))
+            )
+            assertEquals(null, AppFileManager.importProfileZip(ByteArrayInputStream(slipZip), slipVersions))
+            assertFalse(File(root, "slip/evil.txt").exists())
+            assertFalse(File(slipVersions, "evil.txt").exists())
+            assertTrue(slipVersions.listFiles().isNullOrEmpty())
+
+            val absoluteZip = zipBytesOf(
+                listOf(validProfileEntry, "/evil.txt" to ByteArray(4))
+            )
+            assertEquals(
+                null,
+                AppFileManager.importProfileZip(ByteArrayInputStream(absoluteZip), slipVersions)
+            )
+            assertFalse(File(slipVersions, "evil.txt").exists())
+
+            val foreignZip = zipBytesOf(
+                listOf(validProfileEntry, "mods/evil.jar" to ByteArray(4))
+            )
+            assertEquals(
+                null,
+                AppFileManager.importProfileZip(ByteArrayInputStream(foreignZip), slipVersions)
+            )
+            assertFalse(File(slipVersions, "mods").exists())
+            assertTrue(slipVersions.listFiles().isNullOrEmpty())
+
+            // Hồ sơ trong zip có version kiểu ../ cũng bị từ chối, không tạo thư mục ngoài.
+            val traversalProfile = profile.copy(name = "Xấu", version = "../outside")
+            val traversalZip = zipBytesOf(
+                listOf(
+                    "profile.json" to encodeProfileExportJson(traversalProfile)
+                        .toByteArray(Charsets.UTF_8)
+                )
+            )
+            assertEquals(
+                null,
+                AppFileManager.importProfileZip(ByteArrayInputStream(traversalZip), slipVersions)
+            )
+            assertFalse(File(root, "slip/outside").exists())
+            assertTrue(slipVersions.listFiles().isNullOrEmpty())
         } finally {
             root.deleteRecursively()
         }

@@ -1,5 +1,7 @@
 package com.ellenjoe.launcher.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,6 +16,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ellenjoe.launcher.data.AppFileManager
 import com.ellenjoe.launcher.data.InstalledVersionItem
 import com.ellenjoe.launcher.data.InstalledVersionKind
 import com.ellenjoe.launcher.data.PlayerProfile
@@ -32,6 +35,12 @@ private val VERSIONS = listOf(
     VersionInfo("1.19.4", "Nhiều mod"),
     VersionInfo("1.16.5", "Huyền thoại")
 )
+
+/** Tên file zip mặc định khi xuất hồ sơ (Phase 12): `ellen-<tên hồ sơ>.zip`, ký tự cấm trong tên file của SAF được thay bằng `_`. */
+private fun suggestedProfileZipFileName(profileName: String): String {
+    val safe = profileName.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "profile" }
+    return "ellen-$safe.zip"
+}
 
 @Composable
 fun VersionsScreen(controller: AppController) {
@@ -55,27 +64,71 @@ fun VersionsScreen(controller: AppController) {
     var installedRefreshTick by remember { mutableIntStateOf(0) }
     var pendingDeleteInstalled by remember { mutableStateOf<InstalledVersionItem?>(null) }
     var pendingBlockedInstalled by remember { mutableStateOf<InstalledVersionItem?>(null) }
+    // Phase 12: đổi tên / nhân bản phiên bản đã cài.
+    var pendingRenameInstalled by remember { mutableStateOf<InstalledVersionItem?>(null) }
+    var pendingBlockedRenameInstalled by remember { mutableStateOf<InstalledVersionItem?>(null) }
+    var pendingCopyInstalled by remember { mutableStateOf<InstalledVersionItem?>(null) }
+    var pendingExportProfile by remember { mutableStateOf<PlayerProfile?>(null) }
     val installedVersions by produceState<List<InstalledVersionItem>>(
         initialValue = emptyList(),
         key1 = doneCount,
         key2 = downloadsSnapshot.size,
-        key3 = installedRefreshTick
+        key3 = installedRefreshTick,
+        // Nhân bản/nhập zip chạy nền ở controller xong mới tăng tick này.
+        key4 = controller.installedVersionRefreshTick
     ) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             controller.listInstalledVersions()
         }
     }
 
+    // Phase 12: xuất/nhập hồ sơ zip v1 qua SAF (file do người dùng chọn).
+    val exportProfileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        val target = pendingExportProfile
+        pendingExportProfile = null
+        if (uri != null && target != null) {
+            controller.exportProfileZipTo(target, uri)
+        }
+    }
+    val importProfileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            controller.importProfileZipFrom(uri)
+        }
+    }
+
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text("Hồ sơ chơi", fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
-        OutlinedButton(onClick = { controller.saveCurrentIntoSelectedProfile() }) { Text("Lưu cấu hình hiện tại vào hồ sơ") }
-        Spacer(Modifier.width(8.dp))
         PinkButton("+ Tạo hồ sơ", onClick = { showCreate = true })
     }
     Text(
         "Mỗi hồ sơ giữ riêng phiên bản, loader, RAM, renderer và hình nền. Bấm “Dùng” là áp cấu hình đó cho toàn app ngay.",
         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp)
     )
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp)
+    ) {
+        OutlinedButton(
+            onClick = { controller.saveCurrentIntoSelectedProfile() },
+            modifier = Modifier.weight(1f)
+        ) { Text("Lưu cấu hình hiện tại vào hồ sơ", fontSize = 11.sp) }
+        OutlinedButton(
+            onClick = { importProfileLauncher.launch(arrayOf("application/zip", "*/*")) },
+            enabled = !controller.profileZipBusy
+        ) { Text("Nhập hồ sơ", fontSize = 11.sp) }
+    }
+    if (controller.profileZipMessage.isNotBlank()) {
+        Text(
+            controller.profileZipMessage,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp,
+            modifier = Modifier.padding(bottom = 6.dp)
+        )
+    }
 
     controller.profiles.forEach { profile ->
         val selected = profile.name == controller.selectedProfileName
@@ -110,6 +163,14 @@ fun VersionsScreen(controller: AppController) {
                     PinkButton("Dùng", onClick = { controller.selectProfile(profile) })
                     Spacer(Modifier.width(6.dp))
                 }
+                OutlinedButton(
+                    onClick = {
+                        pendingExportProfile = profile
+                        exportProfileLauncher.launch(suggestedProfileZipFileName(profile.name))
+                    },
+                    enabled = !controller.profileZipBusy
+                ) { Text("Xuất zip", fontSize = 11.sp) }
+                Spacer(Modifier.width(4.dp))
                 OutlinedButton(onClick = { detailProfile = profile }) { Text("Chi tiết") }
                 Spacer(Modifier.width(4.dp))
                 IconButton(onClick = { pendingDeleteProfile = profile }) {
@@ -177,6 +238,7 @@ fun VersionsScreen(controller: AppController) {
     Text(
         "Thư mục versions/ thật của app: bản vanilla, loader (Fabric/Quilt/Forge/NeoForge) và thư mục lạ. " +
             "Xoá chỉ xoá thư mục con trong versions/ — libraries/assets dùng chung không bị đụng. " +
+            "Đổi tên đổi cả file <tên>.jar/<tên>.json bên trong; nhân bản chép cả thư mục (bỏ file .part tải dở) trên luồng nền. " +
             "Tải bản mới xong danh sách tự làm mới.",
         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp)
     )
@@ -200,6 +262,7 @@ fun VersionsScreen(controller: AppController) {
     installedVersions.forEach { item ->
         val isCurrent = item.versionId == settings.selectedVersion || item.versionId == selectedProfileVersion
         val pinningProfile = controller.installedVersionPinningProfile(item.versionId)
+        val copyingThis = controller.copyingInstalledVersionId == item.versionId
         val modifiedText = if (item.lastModified > 0L) {
             " • sửa " + java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(java.util.Date(item.lastModified))
         } else {
@@ -262,8 +325,165 @@ fun VersionsScreen(controller: AppController) {
                         }
                     }) { Text("Xoá") }
                 }
+                // Phase 12: đổi tên/nhân bản hiện cho mọi mục — bản đang
+                // dùng/đang ghim bấm Đổi tên sẽ hiện dialog chặn (và
+                // controller cũng chặn lớp hai); nhân bản chạy nền ở
+                // controller nên nút khoá tạm trong lúc chép.
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(top = 6.dp)
+                ) {
+                    OutlinedButton(onClick = {
+                        if (isCurrent || pinningProfile != null) {
+                            pendingBlockedRenameInstalled = item
+                        } else {
+                            pendingRenameInstalled = item
+                        }
+                    }) { Text("Đổi tên", fontSize = 11.sp) }
+                    Spacer(Modifier.width(6.dp))
+                    OutlinedButton(
+                        onClick = { pendingCopyInstalled = item },
+                        enabled = controller.copyingInstalledVersionId == null
+                    ) { Text(if (copyingThis) "Đang nhân bản…" else "Nhân bản", fontSize = 11.sp) }
+                }
             }
         }
+    }
+
+    pendingRenameInstalled?.let { item ->
+        var newName by remember(item.versionId) { mutableStateOf(item.versionId) }
+        val trimmedName = newName.trim()
+        val nameError: String? = when {
+            trimmedName == item.versionId ->
+                "Tên mới đang trùng tên cũ. Hãy nhập một tên khác."
+            else -> AppFileManager.installedVersionIdError(trimmedName)
+                ?: if (installedVersions.any { it.versionId == trimmedName }) {
+                    "Đã có thư mục phiên bản “$trimmedName” trong versions/."
+                } else {
+                    null
+                }
+        }
+        AlertDialog(
+            onDismissRequest = { pendingRenameInstalled = null },
+            title = { Text("Đổi tên phiên bản “${item.versionId}”?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Text(
+                        "Thư mục versions/${item.versionId}/ và file ${item.versionId}.jar/${item.versionId}.json bên trong " +
+                            "sẽ đổi theo tên mới; các file còn lại giữ nguyên. Hồ sơ khác đang dùng bản vanilla này sẽ tự trỏ sang tên mới.",
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = newName,
+                        onValueChange = { newName = it },
+                        label = { Text("Tên phiên bản mới") },
+                        singleLine = true,
+                        isError = nameError != null,
+                        supportingText = {
+                            if (nameError != null) {
+                                Text(nameError, color = MaterialTheme.colorScheme.error)
+                            } else {
+                                Text("Không chứa \"/\", \"\\\" hay \"..\"; thư mục đích chưa tồn tại.")
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        if (controller.renameInstalledVersion(item.versionId, newName)) {
+                            pendingRenameInstalled = null
+                            installedRefreshTick++
+                        }
+                    },
+                    enabled = nameError == null
+                ) { Text("Đổi tên") }
+            },
+            dismissButton = { TextButton(onClick = { pendingRenameInstalled = null }) { Text("Huỷ") } }
+        )
+    }
+
+    pendingBlockedRenameInstalled?.let { item ->
+        val isCurrent = item.versionId == settings.selectedVersion || item.versionId == selectedProfileVersion
+        val pinningProfile = controller.installedVersionPinningProfile(item.versionId)
+        AlertDialog(
+            onDismissRequest = { pendingBlockedRenameInstalled = null },
+            title = { Text("Chưa đổi tên được “${item.versionId}”") },
+            text = {
+                Text(
+                    when {
+                        isCurrent ->
+                            "Hồ sơ đang chọn đang dùng phiên bản này (selectedVersion hiện tại) nên không đổi tên được lúc này. " +
+                                "Hãy chọn bản khác ở mục Version Java đã cài phía trên trước rồi mới đổi tên."
+                        pinningProfile != null ->
+                            "Hồ sơ “$pinningProfile” đang ghim loader này. " +
+                                "Hãy bỏ ghim/đổi hồ sơ đó trước rồi mới đổi tên."
+                        else ->
+                            "Phiên bản này đang được giữ nên chưa đổi tên được."
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { pendingBlockedRenameInstalled = null }) { Text("Đã hiểu") }
+            },
+            dismissButton = { TextButton(onClick = { pendingBlockedRenameInstalled = null }) { Text("Huỷ") } }
+        )
+    }
+
+    pendingCopyInstalled?.let { item ->
+        var newName by remember(item.versionId) { mutableStateOf("${item.versionId}-copy") }
+        val trimmedName = newName.trim()
+        val nameError: String? = when {
+            trimmedName == item.versionId ->
+                "Tên mới đang trùng tên nguồn. Hãy nhập một tên khác."
+            else -> AppFileManager.installedVersionIdError(trimmedName)
+                ?: if (installedVersions.any { it.versionId == trimmedName }) {
+                    "Đã có thư mục phiên bản “$trimmedName” trong versions/."
+                } else {
+                    null
+                }
+        }
+        AlertDialog(
+            onDismissRequest = { pendingCopyInstalled = null },
+            title = { Text("Nhân bản phiên bản “${item.versionId}”?") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Text(
+                        "Toàn bộ thư mục versions/${item.versionId}/ (${formatBytes(item.sizeBytes)}) sẽ được chép sang tên mới trên luồng nền " +
+                            "(bỏ qua file .part tải dở); file ${item.versionId}.jar/.json đi kèm theo tên mới. Thư mục lớn có thể chép một lúc lâu.",
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = newName,
+                        onValueChange = { newName = it },
+                        label = { Text("Tên phiên bản nhân bản") },
+                        singleLine = true,
+                        isError = nameError != null,
+                        supportingText = {
+                            if (nameError != null) {
+                                Text(nameError, color = MaterialTheme.colorScheme.error)
+                            } else {
+                                Text("Không chứa \"/\", \"\\\" hay \"..\"; thư mục đích chưa tồn tại.")
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        controller.copyInstalledVersion(item.versionId, newName)
+                        pendingCopyInstalled = null
+                    },
+                    enabled = nameError == null && controller.copyingInstalledVersionId == null
+                ) { Text("Nhân bản") }
+            },
+            dismissButton = { TextButton(onClick = { pendingCopyInstalled = null }) { Text("Huỷ") } }
+        )
     }
 
     pendingDeleteInstalled?.let { item ->

@@ -191,6 +191,80 @@ fun decodePlayerProfiles(raw: String?): List<PlayerProfile> {
     }.getOrDefault(emptyList())
 }
 
+/**
+ * Phase 12: định dạng zip xuất/nhập một hồ sơ (v1). File `profile.json`
+ * trong zip chứa đúng một JSON `{"format":"ellen-profile","version":1,
+ * "profile":{...PlayerProfile...}}`; thư mục `version/` (nếu hồ sơ có
+ * thư mục phiên bản trên máy lúc xuất) nằm ngoài JSON này và do
+ * `AppFileManager` đóng gói (xem `exportProfileZip`). Mods/resourcepacks/
+ * shaders dùng chung ở thư mục gốc của app nên không nằm trong zip v1.
+ */
+const val PROFILE_EXPORT_FORMAT: String = "ellen-profile"
+const val PROFILE_EXPORT_VERSION: Int = 1
+
+@Serializable
+private data class PlayerProfileExportJson(
+    val format: String = PROFILE_EXPORT_FORMAT,
+    val version: Int = PROFILE_EXPORT_VERSION,
+    val profile: PlayerProfileJson = PlayerProfileJson()
+)
+
+/**
+ * Mã hoá một hồ sơ đơn cho file `profile.json` của zip v1 (hàm thuần JVM,
+ * test được trực tiếp). Cùng cách ghi từng trường như
+ * [encodePlayerProfiles] (`loaderVersion`/`jvmArgs`/`serverAddress` được
+ * trim và luôn ghi cả khi rỗng).
+ */
+fun encodeProfileExportJson(profile: PlayerProfile): String =
+    playerProfilesJson.encodeToString(
+        PlayerProfileExportJson(
+            format = PROFILE_EXPORT_FORMAT,
+            version = PROFILE_EXPORT_VERSION,
+            profile = PlayerProfileJson(
+                name = profile.name,
+                version = profile.version,
+                loader = profile.loader,
+                ramGB = profile.ramGB,
+                renderer = profile.renderer,
+                wallpaperPreset = profile.wallpaperPreset,
+                loaderVersion = profile.loaderVersion.trim(),
+                jvmArgs = profile.jvmArgs.trim(),
+                serverAddress = profile.serverAddress.trim()
+            )
+        )
+    )
+
+/**
+ * Giải mã `profile.json` của zip v1. Chỉ chấp nhận đúng
+ * `format == "ellen-profile"` và `version == 1`; tên hồ sơ hoặc phiên
+ * bản trống (sau trim) thì coi như hỏng -> null để bên nhập từ chối
+ * cả gói thay vì tạo hồ sơ rác/trỏ tới thư mục phiên bản nguy hiểm.
+ * Trường thiếu trong `profile` dùng mặc định của [PlayerProfileJson]
+ * như JSON hồ sơ đã lưu thông thường.
+ */
+fun decodeProfileExportJson(raw: String?): PlayerProfile? {
+    if (raw.isNullOrBlank()) return null
+    return runCatching {
+        val parsed = playerProfilesJson.decodeFromString<PlayerProfileExportJson>(raw)
+        if (parsed.format != PROFILE_EXPORT_FORMAT || parsed.version != PROFILE_EXPORT_VERSION) {
+            return null
+        }
+        val p = parsed.profile
+        if (p.name.isBlank() || p.version.isBlank()) return null
+        PlayerProfile(
+            name = p.name,
+            version = p.version,
+            loader = p.loader,
+            ramGB = p.ramGB,
+            renderer = p.renderer,
+            wallpaperPreset = p.wallpaperPreset,
+            loaderVersion = p.loaderVersion.trim(),
+            jvmArgs = p.jvmArgs.trim(),
+            serverAddress = p.serverAddress.trim()
+        )
+    }.getOrNull()
+}
+
 fun formatRamGB(v: Float): String =
     if (v % 1f == 0f) "${v.toInt()} GB" else String.format("%.1f GB", v)
 

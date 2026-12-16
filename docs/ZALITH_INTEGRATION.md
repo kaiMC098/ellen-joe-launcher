@@ -1902,6 +1902,148 @@ thư mục lạ có jar sẽ hiện Vanilla; chưa có đổi tên/sao chép phi
   tải vanilla+loader, xoá loader cũ không còn hồ sơ nào ghim rồi chơi lại (engine phải tự
   tải lại loader) — cần máy thật như các phase trước.
 
+## Phase 12 wiring (đã làm) — Đổi tên/nhân bản phiên bản đã cài + xuất/nhập hồ sơ zip
+
+Ngày làm: 16/12/2026 · Nền: commit `15790e1` (0.4.0 Phase 11 xanh trên GitHub). Phạm vi sửa:
+`data/AppFileManager.kt`, `data/Models.kt` (encode/decode một hồ sơ cho export),
+`ui/AppController.kt` (chỉ phần hồ sơ/phiên bản), `ui/screens/VersionsScreen.kt`,
+`ModelsTest`, tài liệu này. Không sửa GameActivity/engine/download.
+
+### 1. Đối chiếu Zalith gốc và khác biệt chủ đích của Ellen
+
+Zalith gốc có `VersionsManager.renameVersion`/`copyVersion`
+(`game/version/installed/`): đổi tên thư mục phiên bản rồi đổi luôn file
+`<id>.json`/`<id>.jar` bên trong cho khớp tên mới; nhân bản (`copyAllFile`)
+chép cả thư mục rồi đổi tên hai file đó ở bản chép. Ellen làm theo đúng ý
+tưởng file đi kèm đó trong logic thuần của mình, nhưng khác ở các điểm an
+toàn: Zalith **xoá thẳng thư mục đích** nếu đã tồn tại khi đổi tên, còn
+Ellen chặn ghi đè; tên mới phải qua kiểm tra ký tự cấm; bản/copy đang bị
+ghim/đang dùng bị chặn có thông báo rõ. Giao diện là kiểu Ellen hiện có
+(nút + dialog trong mục "Phiên bản đã cài trên máy"), không bê UI Zalith.
+
+### 2. Logic thuần (test JVM được bằng thư mục tạm)
+
+- `AppFileManager.installedVersionIdError(id)` / `isValidInstalledVersionId(id)`:
+  chặn tên rỗng sau trim, `.` hay chứa `..`, chứa `/`/`\`, chứa ký tự điều
+  khiển; trả câu lỗi tiếng Việt để dialog báo ngay.
+- `renameInstalledVersion(versionsDir, oldId, newId, inUseIds): Boolean`:
+  chỉ thư mục con trực tiếp trong `versionsDir` (canonical của nguồn và
+  đích đều phải nằm trực tiếp dưới canonical của `versionsDir`); chặn
+  tên xấu, nguồn = đích, đích đã tồn tại (không ghi đè như Zalith) và
+  `oldId` thuộc `inUseIds` (tập đang dùng do caller tính như Phase 11).
+  Đổi thành công thì rename thư mục và rename cả `<oldId>.jar`/`.json`
+  thành `<newId>.*` nếu có, giữ nguyên các file còn lại và nội dung json.
+- `copyInstalledVersion(versionsDir, srcId, newId): Long`: chép đệ quy
+  thư mục nguồn sang thư mục đích mới, bỏ qua file `.part`; file tầng
+  trên `<srcId>.jar`/`json` được chép thành `<newId>.*`, file cháu khác
+  giữ nguyên đường dẫn tương đối. Trả tổng byte đã chép (0 với thư mục
+  nguồn rỗng), hoặc `-1` khi bị chặn (tên xấu, nguồn = đích, đích đã
+  tồn tại, nguồn không phải thư mục thật) / chép lỗi giữa chừng (thư
+  mục đích chép dở bị dọn đi).
+- Định dạng zip v1 ở Models.kt: `encodeProfileExportJson(profile)` /
+  `decodeProfileExportJson(raw)` — `profile.json` chứa đúng
+  `{"format":"ellen-profile","version":1,"profile":{...}}` (cùng cách
+  trim/ghi đủ trường như JSON hồ sơ đã lưu); decode chỉ chấp nhận đúng
+  format + version 1 và tên/phiên bản không trống, còn lại trả null.
+- `AppFileManager.exportProfileZip(profile, versionsDir, output): Long`
+  ghi zip gồm `profile.json`, `README.txt` (nói rõ
+  mods/resourcepacks/shaders dùng chung ở thư mục gốc của app nên
+  **không** nằm trong zip) và `version/<profile.version>/` chứa toàn bộ
+  thư mục `versions/<profile.version>/` nếu tồn tại trên máy lúc xuất
+  (entry thư mục, sắp xếp theo đường dẫn tương đối); trả tổng byte đã
+  ghi xuống `output` sau nén (đếm bằng stream bọc quanh output).
+- `AppFileManager.importProfileZip(input, versionsDir): PlayerProfile?`
+  giải nén vào thư mục tạm ngay trong `versionsDir` rồi mới chuyển thư
+  mục phiên bản vào chỗ thật và luôn dọn thư mục tạm: chặn zip-slip
+  (entry tuyệt đối, chứa đoạn `..`, segment rỗng, chứa `\`, và kiểm tra
+  canonical của file đích nằm trong thư mục tạm), chỉ chấp nhận
+  `profile.json` + `README.txt` (đọc bỏ qua) + các entry dưới `version/`,
+  giới hạn 5000 entry và tổng dung lượng giải nén 2GB; dưới `version/`
+  phải có đúng một thư mục con và thư mục đích
+  `versions/<profile.version>` đã tồn tại thì từ chối (không ghi đè).
+  Zip không kèm `version/` (chỉ `profile.json`) thì không đụng thư mục
+  phiên bản nào, kể cả khi máy đích đã có sẵn bản đó.
+
+### 3. Controller + UI (phong cách Ellen hiện có)
+
+- `AppController.renameInstalledVersion(oldId, newId)`: chặn thêm ở
+  controller như Phase 11 — bản đang dùng (`settings.selectedVersion`
+  hoặc `version` của hồ sơ đang chọn) và loader đang được bất kỳ hồ sơ
+  nào ghim, mỗi trường hợp một thông báo rõ; tập chặn này cũng truyền
+  xuống hàm thuần. Chỉ khi đổi tên thành công mới cập nhật mọi hồ sơ
+  (không phải hồ sơ đang chọn, hồ sơ đó đã bị chặn ở trên) đang dùng
+  bản VANILLA cũ sang tên mới (lưu bền qua `saveProfiles`) và
+  `settings.selectedVersion` nếu trùng; ghi log kèm số hồ sơ đã trỏ lại.
+- `AppController.copyInstalledVersion(srcId, newId)`: chạy trên IO
+  trong scope sẵn có của controller, không progress bar; trạng thái
+  `copyingInstalledVersionId` khoá nút Nhân bản trong lúc chép và
+  `installedVersionRefreshTick` tăng khi xong để danh sách tự làm mới.
+- Xuất/nhập zip qua SAF chạy IO qua controller
+  (`exportProfileZipTo`/`importProfileZipFrom`), trạng thái
+  `profileZipBusy`/`profileZipMessage` hiện ngay dưới đầu mục Hồ sơ:
+  nút "Xuất zip" trên thẻ hồ sơ mở `CreateDocument("application/zip")`
+  với tên mặc định `ellen-<tên hồ sơ>.zip` (ký tự cấm tên file được thay
+  bằng `_`); nút "Nhập hồ sơ" ở đầu mục Hồ sơ mở `OpenDocument`.
+  Nhập xong trùng tên hồ sơ hiện có (không phân biệt hoa thường) thì
+  báo rõ, giữ nguyên hồ sơ cũ không ghi đè và dọn thư mục phiên bản vừa
+  giải nén nếu thư mục đó chưa có trước lần nhập; nhập thành công thì
+  thêm hồ sơ vào danh sách và lưu bền (không tự chọn hồ sơ mới).
+- `VersionsScreen`: mục "Phiên bản đã cài trên máy" thêm nút "Đổi tên"
+  và "Nhân bản" cho mọi mục (hàng nút riêng dưới hàng Dùng bản này/Xoá
+  để không tràn bề ngang). Bấm "Đổi tên" trên bản đang dùng/đang ghim
+  hiện dialog chặn giải thích rõ (controller cũng chặn lớp hai); bản
+  thường hiện dialog nhập tên mới. Cả hai dialog đổi tên/nhân bản đều
+  validate ngay khi gõ (tên trống/xấu/trùng tên cũ/đã có thư mục đích)
+  bằng lỗi đỏ dưới ô nhập và khoá nút xác nhận; dialog nhân bản gợi ý
+  sẵn tên `<id>-copy`.
+
+Giới hạn còn lại của đợt này: zip v1 **không** kèm mods/resourcepacks/
+shaderpacks dùng chung ở thư mục gốc của app (README trong zip đã ghi
+rõ) và cũng không kèm libraries/assets dùng chung của engine nằm ngoài
+`versions/<id>/` — chuyển máy khác phải tự cài lại nội dung dùng chung
+rồi mới chơi bằng hồ sơ đã nhập; đổi tên chỉ rename file
+`<id>.jar`/`<id>.json` chứ không sửa nội dung bên trong json (giữ cách
+làm của Zalith) nên các tham chiếu nội bộ kiểu id kế thừa trong json
+vẫn là tên cũ; thư mục loader đổi tên tuỳ ý có thể không còn được engine
+nhận diện theo quy ước đặt tên Phase 4/5; nhân bản chưa có progress bar
+(chỉ có trạng thái "Đang nhân bản…" khoá nút); thư mục tạm giải nén nằm
+trong `versionsDir` nên nếu app bị tắt ngang lúc nhập zip có thể sót
+một thư mục `.ellen-profile-import-*` trong `versions/` (xoá tay được
+như thư mục lạ ở Phase 11).
+
+### 4. Kiểm chứng đợt Phase 12
+
+- `ModelsTest` thêm 3 test (tổng 20):
+  `profileExportJsonRoundTripsAndRejectsForeignFormats` (round-trip đủ
+  `loaderVersion`/`jvmArgs`/`serverAddress`, từ chối format/version lạ,
+  rác, tên/version trống, hồ sơ khuyết trường rơi về mặc định);
+  `installedVersionsRenameAndCopyWithGuards` (đổi tên cả thư mục lẫn
+  `<id>.jar`/`<id>.json`, giữ file còn lại; chặn tên
+  rỗng/`.`/`..`/`a..b`/`a/b`/`a\b`/trùng tên cũ/trùng đích/chứa ký tự
+  điều khiển, chặn bản nằm trong tập in-use và nguồn `../outside`;
+  nhân bản đúng nội dung + đổi tên jar/json bản chép, bỏ `.part`, trả
+  đúng tổng byte đã chép, chặn đích tồn tại/nguồn=đích/tên xấu/nguồn
+  thiếu bằng -1, thư mục rỗng chép được 0 byte);
+  `profileZipRoundTripsAndRejectsSlipAndOverwrite` (xuất zip đúng bộ
+  entry `profile.json`/`README.txt`/`version/<id>/...` không có `mods/`
+  và byte trả về bằng kích thước stream; nhập vào `versionsDir` mới
+  decode ra đúng hồ sơ có loaderVersion/jvmArgs/server + đúng thư mục
+  phiên bản; nhập lại khi đích đã có bị từ chối không ghi đè; zip chỉ
+  có profile vẫn nhập được khi máy đích đã có sẵn thư mục phiên bản;
+  chặn zip-slip `../evil`, entry tuyệt đối `/evil`, entry lạ `mods/...`
+  và `profile.version` kiểu `../outside`, không sinh file ngoài đích,
+  không sót thư mục tạm).
+- Lệnh xanh: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --tests
+  "com.ellenjoe.launcher.GameEngineTest" --tests "com.ellenjoe.launcher.ModelsTest"
+  --tests "com.ellenjoe.launcher.NativeCoreFallbackTest" :app:lintDebug` —
+  **BUILD SUCCESSFUL** (GameEngineTest 39 + ModelsTest 20 +
+  NativeCoreFallbackTest 3 đều 0 failures; lint 0 error).
+  Không commit/push, không chạy assemble native trong máy theo yêu cầu.
+- Chưa kiểm chứng trên máy thật: đổi tên/nhân bản thư mục `versions/`
+  thật của app rồi chơi lại bằng engine, và luồng SAF
+  `CreateDocument`/`OpenDocument` của hệ điều hành (chọn vị trí lưu,
+  ghi/đọc stream thật qua picker) — cần máy thật như các phase trước.
+
 ---
 
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
