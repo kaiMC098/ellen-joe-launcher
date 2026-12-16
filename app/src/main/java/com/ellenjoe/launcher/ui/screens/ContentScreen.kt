@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -45,6 +46,11 @@ fun ContentScreen(controller: AppController) {
     var gameVersion by remember { mutableStateOf(controller.settings.selectedVersion) }
     var loader by remember { mutableStateOf("fabric") }
     var sortIndex by remember { mutableStateOf("relevance") }
+    // Phase 13: nguồn tìm kiếm — mặc định Modrinth như trước; ô nhập key
+    // CurseForge chỉ là chuỗi tạm trong màn này, key thật nằm ở settings.
+    var contentSource by remember { mutableStateOf("modrinth") }
+    var curseForgeKeyInput by remember { mutableStateOf("") }
+    var showChangeCurseForgeKey by remember { mutableStateOf(false) }
     val downloadsSnapshot = controller.downloads.toList()
     val downloadedNames = remember(tab, downloadsSnapshot.size, downloadsSnapshot.count { it.progress >= 1f }) {
         controller.downloadedFileNames(tab)
@@ -71,7 +77,7 @@ fun ContentScreen(controller: AppController) {
     }
 
     LaunchedEffect(Unit) {
-        controller.searchContent(tab, query, gameVersion, sortIndex)
+        controller.searchContent(tab, query, gameVersion, sortIndex, contentSource)
     }
 
     // Phase 9: chuyển Khám phá (Modrinth) <-> Đã tải trên máy (file thật).
@@ -217,9 +223,9 @@ fun ContentScreen(controller: AppController) {
             singleLine = true,
             modifier = Modifier.weight(1f),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { controller.searchContent(tab, query, gameVersion, sortIndex) })
+            keyboardActions = KeyboardActions(onSearch = { controller.searchContent(tab, query, gameVersion, sortIndex, contentSource) })
         )
-        PinkButton("Tìm", onClick = { controller.searchContent(tab, query, gameVersion, sortIndex) })
+        PinkButton("Tìm", onClick = { controller.searchContent(tab, query, gameVersion, sortIndex, contentSource) })
     }
     Spacer(Modifier.height(10.dp))
 
@@ -229,7 +235,7 @@ fun ContentScreen(controller: AppController) {
                 selected = tab == t,
                 onClick = {
                     tab = t
-                    controller.searchContent(t, query, gameVersion, sortIndex)
+                    controller.searchContent(t, query, gameVersion, sortIndex, contentSource)
                 },
                 label = { Text(t.label, fontSize = 11.sp) }
             )
@@ -243,7 +249,7 @@ fun ContentScreen(controller: AppController) {
                 selected = gameVersion == v,
                 onClick = {
                     gameVersion = v
-                    controller.searchContent(tab, query, v, sortIndex)
+                    controller.searchContent(tab, query, v, sortIndex, contentSource)
                 },
                 label = { Text(if (v.isBlank()) "Mọi bản" else v, fontSize = 11.sp) }
             )
@@ -257,6 +263,32 @@ fun ContentScreen(controller: AppController) {
         }
     }
     Spacer(Modifier.height(6.dp))
+    // Phase 13: chọn nguồn ngay cạnh hàng Sắp xếp; đổi nguồn tìm lại ngay.
+    Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text("Nguồn:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        FilterChip(
+            selected = contentSource == "modrinth",
+            onClick = {
+                if (contentSource != "modrinth") {
+                    contentSource = "modrinth"
+                    showChangeCurseForgeKey = false
+                    controller.searchContent(tab, query, gameVersion, sortIndex, "modrinth")
+                }
+            },
+            label = { Text("Modrinth", fontSize = 11.sp) }
+        )
+        FilterChip(
+            selected = contentSource == "curseforge",
+            onClick = {
+                if (contentSource != "curseforge") {
+                    contentSource = "curseforge"
+                    controller.searchContent(tab, query, gameVersion, sortIndex, "curseforge")
+                }
+            },
+            label = { Text("CurseForge", fontSize = 11.sp) }
+        )
+    }
+    Spacer(Modifier.height(6.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Text("Sắp xếp:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
         listOf("relevance" to "Liên quan", "downloads" to "Nhiều lượt tải", "newest" to "Mới nhất").forEach { (idx, label) ->
@@ -264,10 +296,80 @@ fun ContentScreen(controller: AppController) {
                 selected = sortIndex == idx,
                 onClick = {
                     sortIndex = idx
-                    controller.searchContent(tab, query, gameVersion, idx)
+                    controller.searchContent(tab, query, gameVersion, idx, contentSource)
                 },
                 label = { Text(label, fontSize = 11.sp) }
             )
+        }
+    }
+
+    // Phase 13: thẻ key CurseForge — chưa có key thì mời nhập, đã có key
+    // thì chỉ hiện nguồn đang dùng + nút Đổi key. Key không ghi vào log.
+    if (contentSource == "curseforge") {
+        Spacer(Modifier.height(8.dp))
+        if (controller.settings.curseForgeApiKey.isBlank() || showChangeCurseForgeKey) {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Column(modifier = Modifier.padding(12.dp)) {
+                    Text("CurseForge cần API key riêng của bạn", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Lấy key tại console.curseforge.com, chỉ lưu trên máy này.",
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        OutlinedTextField(
+                            value = curseForgeKeyInput,
+                            onValueChange = { curseForgeKeyInput = it },
+                            label = { Text("CurseForge API key") },
+                            singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            modifier = Modifier.weight(1f),
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = {
+                                val key = curseForgeKeyInput.trim()
+                                if (key.isBlank()) {
+                                    controller.toast("Hãy dán CurseForge API key trước khi lưu")
+                                } else {
+                                    controller.updateSettings { curseForgeApiKey = key }
+                                    curseForgeKeyInput = ""
+                                    showChangeCurseForgeKey = false
+                                    controller.toast("Đã lưu CurseForge API key trên máy này")
+                                    controller.searchContent(tab, query, gameVersion, sortIndex, "curseforge")
+                                }
+                            })
+                        )
+                        PinkButton("Lưu key", onClick = {
+                            val key = curseForgeKeyInput.trim()
+                            if (key.isBlank()) {
+                                controller.toast("Hãy dán CurseForge API key trước khi lưu")
+                            } else {
+                                controller.updateSettings { curseForgeApiKey = key }
+                                curseForgeKeyInput = ""
+                                showChangeCurseForgeKey = false
+                                controller.toast("Đã lưu CurseForge API key trên máy này")
+                                controller.searchContent(tab, query, gameVersion, sortIndex, "curseforge")
+                            }
+                        })
+                    }
+                }
+            }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    "Đang dùng nguồn CurseForge",
+                    fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f)
+                )
+                OutlinedButton(onClick = {
+                    curseForgeKeyInput = ""
+                    showChangeCurseForgeKey = true
+                }) { Text("Đổi key") }
+            }
         }
     }
 
@@ -288,7 +390,7 @@ fun ContentScreen(controller: AppController) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CircularProgressIndicator(modifier = Modifier.size(22.dp))
             Spacer(Modifier.width(10.dp))
-            Text("Đang tìm trên Modrinth…")
+            Text(if (contentSource == "curseforge") "Đang tìm trên CurseForge…" else "Đang tìm trên Modrinth…")
         }
         Spacer(Modifier.height(12.dp))
     }

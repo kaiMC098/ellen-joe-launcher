@@ -2046,6 +2046,131 @@ như thư mục lạ ở Phase 11).
 
 ---
 
+## Phase 13 wiring — Nguồn CurseForge bên cạnh Modrinth
+
+Ngày làm: 16/12/2026 · Phạm vi sửa: `data/NetworkClients.kt`,
+`data/SettingsStore.kt`, `ui/AppController.kt` (chỉ search/download routing),
+`ui/screens/ContentScreen.kt`, test mới `NetworkClientsTest.kt`, tài liệu này.
+Không sửa GameActivity/engine. Hành vi Modrinth mặc định giữ nguyên.
+
+### 1. Client mới `CurseForgeClient` (cùng file với `ModrinthClient`)
+
+- Dùng `HttpURLConnection` như `ModrinthClient`, không thêm dependency.
+  Header `x-api-key` chỉ đặt trong request (key không nằm trong URL/log).
+  Base: `https://api.curseforge.com/v1`.
+- Search: `GET /mods/search` với `gameId=432` (Minecraft), `classId`
+  theo tab, `index=0&pageSize=18`, `searchFilter` khi có query,
+  `gameVersion` khi có bản game, `sortField`+`sortOrder=desc`
+  (relevance→1 Featured, downloads→6 TotalDownloads, newest→11
+  ReleasedDate; thêm được follows→2, updated→3 nếu caller truyền).
+  Theo tài liệu chính thức (docs.curseforge.com/rest-api, mục Search Mods)
+  thì `gameId` là bắt buộc; sắp xếp dùng `sortField`/`sortOrder` chứ
+  không có `sortFollows`.
+- Parse thuần tách riêng, nhận String JSON, không cần mạng/Android stub:
+  `parseSearchJson(json, fallbackTab)` và `parseFilesJson(json,
+  gameVersion, modLoaderType, title)` (dùng kotlinx.serialization Json,
+  cùng mẫu thuần JVM của `SettingsStore`/`Models`). URL cũng dựng bằng
+  hàm thuần `buildSearchUrl`/`buildFilesUrl` để test kiểm tra tham số.
+- Mỗi kết quả search thành `ContentItem` với `slug="cf:<modId>"`,
+  `title=name`, `description=summary`, `downloads=downloadCount`,
+  `iconUrl=logo.url` (thiếu logo → null), `source="CurseForge"`,
+  `apiType` suy từ `classId` trong JSON. Mục `isAvailable=false` bỏ qua.
+
+### 2. Ánh xạ classId / loader đã dùng (đã đối chiếu)
+
+classId Minecraft theo tài liệu CurseForge (khám phá qua
+`GET /v1/categories?gameId=432`) và khớp `CurseForgeClassID` của
+Zalith gốc — đủ cả năm loại của Ellen, **không loại nào phải ánh xạ
+gần đúng**: Mod→6 (`mc-mods`), Modpack→4471 (`modpacks`),
+Thế giới/Map→17 (`worlds`), Resource Pack→12 (`texture-packs`),
+Shader→6552 (`shaders`).
+
+`modLoaderType` (enum chính thức trong schema `ModLoaderType`):
+Forge=1, Fabric=4, Quilt=5, NeoForge=6 (0=Any, 2=Cauldron,
+3=LiteLoader không dùng ở UI Ellen). Hàm thuần
+`modLoaderTypeFor(loader)` map chuỗi `forge/fabric/quilt/neoforge`
+không phân biệt hoa thường; lạ/rỗng → null (không lọc).
+Download chỉ lọc loader cho mod/modpack; resourcepack/shader/world
+bỏ loader như yêu cầu.
+
+### 3. Tải file và giới hạn downloadUrl
+
+- Resolve: `GET /mods/{id}/files` với `gameVersion` + `modLoaderType`
+  (khi áp dụng), lấy từ slug `cf:<id>`. Hàm thuần
+  `parseFilesJson` chọn lại ở client file mới nhất (`fileDate` giảm
+  dần) khớp gameVersion và tên loader trong `gameVersions` của file
+  (CF ghi cả loader như `"Fabric"` trong mảng này), rồi trả
+  `downloadUrl` + `fileName` + `fileLength` + SHA-1 từ `hashes`
+  có `algo=1`. Phần tải xuống thư mục theo `ContentTab` và kiểm
+  SHA-1 sau tải dùng chung đường cũ của Modrinth trong
+  `AppController.downloadContent` (phân nhánh theo `source`/slug).
+- **Giới hạn downloadUrl null:** một số file CF trả `downloadUrl`
+  rỗng/null (tác giả khoá tải ngoài qua API, hoặc file chưa được
+  phân phối trực tiếp). Phase 13 báo lỗi tiếng Việt rõ ràng nêu
+  nguyên nhân và hướng mở trang CurseForge trên trình duyệt tải
+  thủ công, thay vì đoán URL. (Zalith gốc có đường suy diễn CDN
+  `edge.forgecdn.net/files/<id/1000>/<id%1000>/<fileName>` khi
+  downloadUrl thiếu; Ellen cố ý chưa dùng đường suy diễn này trong
+  Phase 13 để tôn trọng lựa chọn khoá tải của tác giả — cân nhắc
+  lại ở đợt sau nếu muốn khớp Zalith hơn.)
+
+### 4. API key, điều phối và UI
+
+- Key lưu bền ở `AppSettings.curseForgeApiKey` (kotlinx.serialization
+  như các trường Phase 8+; JSON cũ thiếu → rỗng; trim khi ghi/đọc).
+  Key không ghi vào log (mọi log chỉ ghi "chưa có key"/tên mục).
+- `AppController.searchContent(..., source="modrinth")`: tham số
+  nguồn mới mặc định Modrinth để không phá điểm gọi cũ.
+  Quyết định nguồn là hàm thuần `contentSourceFor(source, key)`:
+  chọn CurseForge mà key rỗng → `CURSEFORGE_MISSING_KEY`, không gọi
+  mạng, báo `CURSEFORGE_MISSING_KEY_MESSAGE` ("Chưa có CurseForge
+  API key...") và rơi về danh sách mẫu ngoài tuyến như đường lỗi
+  mạng của Modrinth trước đây. `downloadContent` phân nhánh
+  CurseForge theo `source=="CurseForge"`/slug `cf:`; thiếu key lúc
+  tải cũng báo cùng câu lỗi đó.
+- UI: hàng chip "Nguồn: Modrinth | CurseForge" ngay trên hàng Sắp
+  xếp (đổi nguồn tìm lại ngay; mọi điểm gọi tìm/tải cũ tự kèm
+  nguồn hiện tại). Chọn CurseForge mà chưa có key hiện thẻ nhỏ
+  gồm ô nhập key (ẩn ký tự), nút "Lưu key" và dòng hướng dẫn
+  "Lấy key tại console.curseforge.com, chỉ lưu trên máy này."
+  Đã có key thì hiện dòng "Đang dùng nguồn CurseForge" + nút
+  "Đổi key" (mở lại ô nhập). Bố cục còn lại giữ nguyên.
+- Cách lấy API key: đăng nhập tại **console.curseforge.com**
+  (CurseForge for Studios console được tài liệu chính thức dẫn
+  tới cho việc tạo API key trong header `x-api-key`), tạo key
+  theo tài khoản của mình rồi dán vào ô ở thẻ trên. Key chỉ dùng
+  để gọi `api.curseforge.com` từ máy này.
+
+### 5. Kiểm chứng đợt Phase 13
+
+- Test mới `NetworkClientsTest` (6 test): parse search mẫu (có/không
+  logo, downloads, slug `cf:`, apiType theo classId); parse danh
+  sách file chọn đúng bản Fabric/1.21.4 mới nhất khớp (loại bản
+  Forge mới hơn và bản Fabric của 1.21.1), đúng SHA-1 algo=1;
+  file thiếu downloadUrl và không khớp phiên bản đều lỗi tiếng
+  Việt rõ; ánh xạ classId đủ 5 tab + loader→modLoaderType +
+  URL search/files; thiếu key → quyết định thuần
+  `CURSEFORGE_MISSING_KEY`/`shouldCallCurseForge=false` không gọi
+  mạng, nguồn mặc định vẫn Modrinth; `curseForgeApiKey` round-trip
+  và JSON cũ thiếu trường đọc ra rỗng.
+- Lệnh xanh: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest
+  --tests "com.ellenjoe.launcher.GameEngineTest" --tests
+  "com.ellenjoe.launcher.ModelsTest" --tests
+  "com.ellenjoe.launcher.NativeCoreFallbackTest" --tests
+  "com.ellenjoe.launcher.NetworkClientsTest" :app:lintDebug` —
+  **BUILD SUCCESSFUL** (GameEngineTest 39 + ModelsTest 20 +
+  NativeCoreFallbackTest 3 + NetworkClientsTest 6 đều 0 failures;
+  lint 0 error). Không commit/push,
+  không chạy assemble native trong máy theo yêu cầu.
+- Chưa kiểm chứng trên máy thật: gọi search/file thật bằng API key
+  thật của người dùng (key thuộc tài khoản từng người, không đóng
+  gói trong repo như `BuildKeys.CURSEFORGE_API` cũ của Zalith),
+  tải một mod CF vào máy rồi chạy bằng engine, và các file bị
+  khoá downloadUrl ở trên — cần máy thật + key thật như các phase
+  trước.
+
+---
+
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
 đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
 đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*

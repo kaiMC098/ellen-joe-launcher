@@ -14,13 +14,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.ellenjoe.launcher.data.AppFileManager
 import com.ellenjoe.launcher.data.AppSettings
+import com.ellenjoe.launcher.data.CURSEFORGE_MISSING_KEY_MESSAGE
 import com.ellenjoe.launcher.data.ContentItem
+import com.ellenjoe.launcher.data.ContentSource
 import com.ellenjoe.launcher.data.ContentTab
+import com.ellenjoe.launcher.data.CurseForgeClient
 import com.ellenjoe.launcher.data.DownloadEngine
 import com.ellenjoe.launcher.data.DownloadTask
 import com.ellenjoe.launcher.data.InstalledVersionItem
 import com.ellenjoe.launcher.data.ModrinthClient
 import com.ellenjoe.launcher.data.MojangClient
+import com.ellenjoe.launcher.data.contentSourceFor
 import com.ellenjoe.launcher.data.PlayerProfile
 import com.ellenjoe.launcher.data.PlayerProfileStore
 import com.ellenjoe.launcher.data.ServerItem
@@ -1240,24 +1244,46 @@ class AppController(private val context: Context) {
     // ---------- Nội dung Modrinth ----------
     private var searchSeq = 0
 
-    fun searchContent(tab: ContentTab, query: String, gameVersion: String, sortIndex: String = "relevance") {
+    fun searchContent(
+        tab: ContentTab,
+        query: String,
+        gameVersion: String,
+        sortIndex: String = "relevance",
+        source: String = "modrinth"
+    ) {
         // Mỗi lần tìm mới huỷ lần trước để kết quả không bao giờ lẫn giữa hai tab/bộ lọc.
         val seq = ++searchSeq
         contentLoading = true
         contentError = ""
         lastSearchJob?.cancel()
         lastSearchJob = scope.launch(Dispatchers.IO) {
+            // Phase 13: nguồn quyết định bằng hàm thuần; thiếu key CurseForge
+            // thì không gọi mạng mà rơi về danh sách mẫu như đường lỗi mạng.
+            val decidedSource = contentSourceFor(source, settings.curseForgeApiKey)
+            val sourceLabel = if (decidedSource == ContentSource.MODRINTH) "Modrinth" else "CurseForge"
             try {
-                val result = ModrinthClient.search(tab, query, gameVersion, sortIndex)
+                if (decidedSource == ContentSource.CURSEFORGE_MISSING_KEY) {
+                    if (seq != searchSeq) return@launch
+                    contentItems.clear()
+                    contentItems.addAll(fallbackItems(tab))
+                    contentError = "$CURSEFORGE_MISSING_KEY_MESSAGE Đang hiển thị mục mẫu ngoại tuyến."
+                    log("Tìm ${tab.label}: chưa có CurseForge API key nên không gọi CurseForge")
+                    return@launch
+                }
+                val result = if (decidedSource == ContentSource.CURSEFORGE) {
+                    CurseForgeClient.search(tab, query, gameVersion, settings.curseForgeApiKey, sortIndex)
+                } else {
+                    ModrinthClient.search(tab, query, gameVersion, sortIndex)
+                }
                 if (seq != searchSeq) return@launch
                 contentItems.clear()
                 if (result.isEmpty()) {
                     contentItems.addAll(fallbackItems(tab))
-                    contentError = "Modrinth không có mục nào khớp đúng bộ lọc này. Đang hiển thị mục mẫu phổ biến để bạn tải thử."
+                    contentError = "$sourceLabel không có mục nào khớp đúng bộ lọc này. Đang hiển thị mục mẫu phổ biến để bạn tải thử."
                 } else {
                     contentItems.addAll(result)
                 }
-                log("Tìm ${tab.label}: ${result.size} kết quả từ Modrinth")
+                log("Tìm ${tab.label}: ${result.size} kết quả từ $sourceLabel")
             } catch (e: kotlinx.coroutines.CancellationException) {
                 if (seq == searchSeq) contentLoading = false
                 throw e
@@ -1265,7 +1291,7 @@ class AppController(private val context: Context) {
                 if (seq != searchSeq) return@launch
                 contentItems.clear()
                 contentItems.addAll(fallbackItems(tab))
-                contentError = "Chưa tải được từ Modrinth (${e.message ?: "lỗi mạng"}). Đang hiển thị mục mẫu ngoại tuyến."
+                contentError = "Chưa tải được từ $sourceLabel (${e.message ?: "lỗi mạng"}). Đang hiển thị mục mẫu ngoại tuyến."
                 log("Lỗi tìm nội dung: ${e.message}")
             } finally {
                 if (seq == searchSeq) contentLoading = false
@@ -1299,21 +1325,42 @@ class AppController(private val context: Context) {
         scope.launch(Dispatchers.IO) {
             try {
                 toast("Đang tìm bản ${gameVersion.ifBlank { "mới nhất" }} của ${item.title}…")
-                val resolved = ModrinthClient.resolveDownload(item, gameVersion, loader)
+                // Phase 13: phân nhánh theo source của item; Modrinth giữ nguyên.
+                // Cả hai đường đều trả url/fileName/sha1 để phần tải + kiểm
+                // SHA-1 phía dưới dùng chung không đổi (CF có hash SHA-1 khi
+                // API trả hashes algo=1, thiếu thì verify bỏ qua như Modrinth).
+                val isCurseForge = item.source.equals("CurseForge", ignoreCase = true) ||
+                    item.slug.startsWith("cf:")
+                val resolvedUrl: String
+                val resolvedFileName: String
+                val resolvedSha1: String
+                if (isCurseForge) {
+                    val resolved = CurseForgeClient.resolveDownload(
+                        item, gameVersion, loader, settings.curseForgeApiKey
+                    )
+                    resolvedUrl = resolved.url
+                    resolvedFileName = resolved.fileName
+                    resolvedSha1 = resolved.sha1
+                } else {
+                    val resolved = ModrinthClient.resolveDownload(item, gameVersion, loader)
+                    resolvedUrl = resolved.url
+                    resolvedFileName = resolved.fileName
+                    resolvedSha1 = resolved.sha1
+                }
                 val destDir = AppFileManager.dir(context, tab.targetFolder)
-                val dest = File(destDir, resolved.fileName)
+                val dest = File(destDir, resolvedFileName)
                 if (dest.exists() && dest.length() > 0) {
-                    val t = DownloadTask(item.title, "Thư mục /${tab.targetFolder} • ${resolved.fileName}", dest.absolutePath)
+                    val t = DownloadTask(item.title, "Thư mục /${tab.targetFolder} • $resolvedFileName", dest.absolutePath)
                     t.progress = 1f; t.status = "Hoàn tất"
                     downloads.add(0, t)
                     toast("${item.title} đã có sẵn trong máy")
                     log("Đã có sẵn: ${dest.name}")
                     return@launch
                 }
-                val task = DownloadTask(item.title, "Thư mục /${tab.targetFolder} • ${resolved.fileName}", dest.absolutePath)
+                val task = DownloadTask(item.title, "Thư mục /${tab.targetFolder} • $resolvedFileName", dest.absolutePath)
                 downloads.add(0, task)
-                startDownloadJob(task, resolved.url, dest) { file ->
-                    verifyDownloadedFile(file, resolved.sha1, item.title)
+                startDownloadJob(task, resolvedUrl, dest) { file ->
+                    verifyDownloadedFile(file, resolvedSha1, item.title)
                 }
             } catch (e: Exception) {
                 toast("Không tải được ${item.title}: ${e.message}")

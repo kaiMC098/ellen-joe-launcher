@@ -25,6 +25,11 @@ import kotlinx.serialization.json.Json
  * `uniqueUUID` của tài khoản Local đang dùng. Cả hai mặc định rỗng: JSON cũ
  * trước Phase 10 (kể cả bản chỉ có một hồ sơ Microsoft Phase 6) đọc ra rỗng
  * và engine giữ hành vi cũ (Microsoft mới nhất còn hạn / offline theo tên).
+ *
+ * Phase 13: [curseForgeApiKey] là API key CurseForge người dùng tự nhập ở
+ * màn Nội dung (chỉ lưu trên máy này, không ghi log). Mặc định rỗng: JSON
+ * cũ thiếu trường này đọc ra rỗng và nguồn CurseForge báo chưa có key như
+ * đường Modrinth báo lỗi mạng (hiển thị danh sách mẫu).
  */
 @Serializable
 data class AppSettings(
@@ -87,7 +92,12 @@ data class AppSettings(
     var vulkanDriver: String = ZalithMappings.VULKAN_DRIVER_DEFAULT_TURNIP,
     var zinkPreferSystemDriver: Boolean = false,
     var sfpewPluginLayer: Boolean = false,
-    var sfpewRelaxedContext: Boolean = false
+    var sfpewRelaxedContext: Boolean = false,
+
+    // Phase 13: API key CurseForge do người dùng nhập (chỉ lưu trên máy,
+    // không ghi vào log). Rỗng = chưa nhập -> tìm trên CurseForge báo rõ
+    // và rơi về danh sách mẫu như đường Modrinth khi lỗi mạng.
+    var curseForgeApiKey: String = ""
 ) {
     companion object {
         fun defaultKeyMap(): MutableMap<String, String> = linkedMapOf(
@@ -127,7 +137,8 @@ fun encodeAppSettings(s: AppSettings): String =
             btnOffsetY = ZalithMappings.normalizeCtlOffset(s.btnOffsetY),
             vulkanDriver = ZalithMappings.normalizeVulkanDriver(s.vulkanDriver),
             microsoftProfileId = ZalithMappings.normalizeProfileId(s.microsoftProfileId),
-            localUniqueUUID = s.localUniqueUUID.trim()
+            localUniqueUUID = s.localUniqueUUID.trim(),
+            curseForgeApiKey = s.curseForgeApiKey.trim()
         )
     )
 
@@ -156,7 +167,9 @@ fun decodeAppSettings(raw: String?): AppSettings {
             // Phase 10: JSON cũ thiếu hai trường này rơi về "" (chưa chọn);
             // profileId được chuẩn hoá để so khớp không phụ thuộc dấu gạch/hoa thường.
             microsoftProfileId = ZalithMappings.normalizeProfileId(decoded.microsoftProfileId),
-            localUniqueUUID = decoded.localUniqueUUID.trim()
+            localUniqueUUID = decoded.localUniqueUUID.trim(),
+            // Phase 13: JSON cũ thiếu trường này rơi về "" (chưa có key).
+            curseForgeApiKey = decoded.curseForgeApiKey.trim()
         )
     }.getOrDefault(AppSettings())
 }
