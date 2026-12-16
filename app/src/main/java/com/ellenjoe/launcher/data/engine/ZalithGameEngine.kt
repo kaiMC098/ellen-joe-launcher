@@ -110,7 +110,17 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 ctlOpacity = request.ctlOpacity ?: appSettings?.ctlOpacity,
                 joySide = request.joySide ?: appSettings?.joySide,
                 showJoystick = request.showJoystick ?: appSettings?.showJoystick,
-                showCtlButtons = request.showCtlButtons ?: appSettings?.showCtlButtons
+                showCtlButtons = request.showCtlButtons ?: appSettings?.showCtlButtons,
+                // Phase 8: offset cụm + sensitivity/gamepad cũng điền từ
+                // cài đặt đã lưu khi tầng gọi để null, để GameActivity ở
+                // tiến trình :game không phải đọc lại SettingsStore.
+                joyOffsetX = request.joyOffsetX ?: appSettings?.joyOffsetX,
+                joyOffsetY = request.joyOffsetY ?: appSettings?.joyOffsetY,
+                btnOffsetX = request.btnOffsetX ?: appSettings?.btnOffsetX,
+                btnOffsetY = request.btnOffsetY ?: appSettings?.btnOffsetY,
+                touchSensitivity = request.touchSensitivity ?: appSettings?.touchSensitivity,
+                padDeadzone = request.padDeadzone ?: appSettings?.padDeadzone,
+                padVibration = request.padVibration ?: appSettings?.padVibration
             )
             val plan = ZalithMappings.buildPlan(effectiveRequest)
 
@@ -169,7 +179,14 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 ctlOpacity = plan.ctlOpacity,
                 joySide = plan.joySide,
                 showJoystick = plan.showJoystick,
-                showCtlButtons = plan.showCtlButtons
+                showCtlButtons = plan.showCtlButtons,
+                joyOffsetX = plan.joyOffsetX,
+                joyOffsetY = plan.joyOffsetY,
+                btnOffsetX = plan.btnOffsetX,
+                btnOffsetY = plan.btnOffsetY,
+                touchSensitivity = plan.touchSensitivity,
+                padDeadzone = plan.padDeadzone,
+                padVibration = plan.padVibration
             )
             appContext.startActivity(intent)
             Logger.info(TAG, "Launch requested: MC ${plan.version} (${plan.loader}" +

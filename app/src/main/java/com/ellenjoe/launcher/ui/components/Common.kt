@@ -28,6 +28,8 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -35,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ellenjoe.launcher.R
 import com.ellenjoe.launcher.data.AppSettings
+import com.ellenjoe.launcher.data.engine.ZalithMappings
 import com.ellenjoe.launcher.ui.AppController
 import com.ellenjoe.launcher.ui.theme.accentColors
 import kotlinx.coroutines.Dispatchers
@@ -151,19 +154,80 @@ fun WallpaperBackground(controller: AppController) {
     }
 }
 
-/** Khung xem thử điều khiển cảm ứng — joystick kéo được, dùng chung cho trang Chơi và Cài đặt. */
+/**
+ * Khung xem thử điều khiển cảm ứng — dùng chung cho trang Chơi và Cài đặt.
+ *
+ * Phase 8: cả hai màn hình đều hiện cụm theo offset đã lưu
+ * (`joyOffset*`/`btnOffset*`, chuẩn hoá -1..1 theo logic thuần trong
+ * [ZalithMappings]). Khi người gọi truyền callback ([onJoystickOffsetChange]
+ * / [onButtonsOffsetChange], chỉ trang Cài đặt truyền), việc kéo thả trên
+ * khung đổi thành kéo cả cụm và chỉ lưu khi thả tay (onDragEnd) — callback
+ * nhận offset chuẩn hoá đã kẹp trong biên khung. Không truyền callback
+ * (trang Chơi) thì giữ nguyên hành vi cũ: kéo núm joystick mô phỏng di
+ * chuyển rồi nhả ra núm về giữa, không sửa cài đặt nào.
+ */
 @Composable
-fun TouchPreview(controller: AppController, modifier: Modifier = Modifier) {
+fun TouchPreview(
+    controller: AppController,
+    modifier: Modifier = Modifier,
+    onJoystickOffsetChange: ((Float, Float) -> Unit)? = null,
+    onButtonsOffsetChange: ((Float, Float) -> Unit)? = null
+) {
     val settings = controller.settings
     val (primary) = accentColors(settings.accent)
     var joyX by remember { mutableFloatStateOf(0f) }
     var joyY by remember { mutableFloatStateOf(0f) }
+    var frameWidthPx by remember { mutableIntStateOf(0) }
+    var frameHeightPx by remember { mutableIntStateOf(0) }
+    // Offset tạm trong lúc đang kéo cụm; thả tay mới gọi callback lưu.
+    var joyTransient by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    var btnTransient by remember { mutableStateOf<Pair<Float, Float>?>(null) }
+    val joyCallback by rememberUpdatedState(onJoystickOffsetChange)
+    val btnCallback by rememberUpdatedState(onButtonsOffsetChange)
+    val density = LocalDensity.current
     val btnAlpha = settings.ctlOpacity / 100f
+    val editable = onJoystickOffsetChange != null || onButtonsOffsetChange != null
+
+    // Hình học cụm trong khung xem thử (px), gồm cả lề neo giống hệt hệ toạ
+    // độ kẹp biên: joystick 88dp + lề 18dp hai phía; cụm nút 2×2 kích thước
+    // ctlSize + khoảng cách 8dp + lề 16dp hai phía.
+    val joyClusterPx = with(density) { 124.dp.toPx() }
+    val btnClusterPx = with(density) { (settings.ctlSize * 2 + 8 + 16 * 2).dp.toPx() }
+    val joyIsRight = settings.joySide == "right"
+
+    fun clampedDisplay(raw: Pair<Float, Float>, clusterPx: Float, rightAnchored: Boolean): Pair<Float, Float> =
+        if (frameWidthPx > 0 && frameHeightPx > 0) {
+            ZalithMappings.clampCtlOffset(
+                raw.first, raw.second,
+                frameWidthPx.toFloat(), frameHeightPx.toFloat(),
+                clusterPx, clusterPx,
+                if (rightAnchored) (frameWidthPx - clusterPx).coerceAtLeast(0f) else 0f,
+                (frameHeightPx - clusterPx).coerceAtLeast(0f)
+            )
+        } else raw
+
+    val effJoy = clampedDisplay(
+        joyTransient ?: (ZalithMappings.normalizeCtlOffset(settings.joyOffsetX) to
+            ZalithMappings.normalizeCtlOffset(settings.joyOffsetY)),
+        joyClusterPx, joyIsRight
+    )
+    val (joyDxPx, joyDyPx) = ZalithMappings.ctlOffsetPx(
+        effJoy.first, effJoy.second, frameWidthPx.toFloat(), frameHeightPx.toFloat()
+    )
+    val effBtn = clampedDisplay(
+        btnTransient ?: (ZalithMappings.normalizeCtlOffset(settings.btnOffsetX) to
+            ZalithMappings.normalizeCtlOffset(settings.btnOffsetY)),
+        btnClusterPx, !joyIsRight
+    )
+    val (btnDxPx, btnDyPx) = ZalithMappings.ctlOffsetPx(
+        effBtn.first, effBtn.second, frameWidthPx.toFloat(), frameHeightPx.toFloat()
+    )
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 196.dp)
+            .onSizeChanged { frameWidthPx = it.width; frameHeightPx = it.height }
             .clip(RoundedCornerShape(16.dp))
             .border(1.dp, Color.White.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
     ) {
@@ -175,28 +239,65 @@ fun TouchPreview(controller: AppController, modifier: Modifier = Modifier) {
         )
         Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
         Text(
-            "MÀN HÌNH NGANG • ĐIỀU KHIỂN THỬ — KÉO JOYSTICK",
+            if (editable) {
+                "MÀN HÌNH NGANG • KÉO CỤM JOYSTICK/NÚT ĐỂ ĐẶT VỊ TRÍ — THẢ RA ĐỂ LƯU"
+            } else {
+                "MÀN HÌNH NGANG • ĐIỀU KHIỂN THỬ — KÉO JOYSTICK"
+            },
             color = Color(0xFFF3B8CA), fontSize = 9.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(10.dp).align(Alignment.TopStart)
         )
         if (settings.showJoystick) {
-            val joyAlign = if (settings.joySide == "right") Alignment.BottomEnd else Alignment.BottomStart
+            val joyAlign = if (joyIsRight) Alignment.BottomEnd else Alignment.BottomStart
             Box(
                 modifier = Modifier
                     .align(joyAlign)
+                    .offset {
+                        androidx.compose.ui.unit.IntOffset(joyDxPx.toInt(), joyDyPx.toInt())
+                    }
                     .padding(18.dp)
                     .size(88.dp)
                     .alpha(0.35f + btnAlpha * 0.65f)
                     .background(Color.White.copy(alpha = 0.07f), CircleShape)
                     .border(2.dp, Color.White.copy(alpha = 0.45f), CircleShape)
-                    .pointerInput(Unit) {
+                    .pointerInput(onJoystickOffsetChange != null) {
                         detectDragGestures(
-                            onDragEnd = { joyX = 0f; joyY = 0f },
-                            onDragCancel = { joyX = 0f; joyY = 0f }
+                            onDragEnd = {
+                                // Kéo cụm (Settings): thả tay thì lưu offset.
+                                // Không callback (trang Chơi): núm về giữa như cũ.
+                                if (joyCallback != null) {
+                                    joyTransient?.let { (x, y) -> joyCallback?.invoke(x, y) }
+                                    joyTransient = null
+                                } else {
+                                    joyX = 0f; joyY = 0f
+                                }
+                            },
+                            onDragCancel = {
+                                if (joyCallback != null) joyTransient = null
+                                else { joyX = 0f; joyY = 0f }
+                            }
                         ) { change, drag ->
                             change.consume()
-                            joyX = (joyX + drag.x).coerceIn(-34f, 34f)
-                            joyY = (joyY + drag.y).coerceIn(-34f, 34f)
+                            if (joyCallback != null) {
+                                val nowSettings = controller.settings
+                                val clusterPx = with(density) { 124.dp.toPx() }
+                                val cur = joyTransient ?: (
+                                    ZalithMappings.normalizeCtlOffset(nowSettings.joyOffsetX) to
+                                        ZalithMappings.normalizeCtlOffset(nowSettings.joyOffsetY)
+                                    )
+                                joyTransient = ZalithMappings.draggedCtlOffset(
+                                    cur.first, cur.second, drag.x, drag.y,
+                                    frameWidthPx.toFloat(), frameHeightPx.toFloat(),
+                                    clusterPx, clusterPx,
+                                    if (nowSettings.joySide == "right") {
+                                        (frameWidthPx - clusterPx).coerceAtLeast(0f)
+                                    } else 0f,
+                                    (frameHeightPx - clusterPx).coerceAtLeast(0f)
+                                )
+                            } else {
+                                joyX = (joyX + drag.x).coerceIn(-34f, 34f)
+                                joyY = (joyY + drag.y).coerceIn(-34f, 34f)
+                            }
                         }
                     },
                 contentAlignment = Alignment.Center
@@ -211,9 +312,47 @@ fun TouchPreview(controller: AppController, modifier: Modifier = Modifier) {
             }
         }
         if (settings.showCtlButtons) {
-            val btnAlign = if (settings.joySide == "right") Alignment.BottomStart else Alignment.BottomEnd
+            val btnAlign = if (joyIsRight) Alignment.BottomStart else Alignment.BottomEnd
             Column(
-                modifier = Modifier.align(btnAlign).padding(16.dp).alpha(btnAlpha),
+                modifier = Modifier
+                    .align(btnAlign)
+                    .offset {
+                        androidx.compose.ui.unit.IntOffset(btnDxPx.toInt(), btnDyPx.toInt())
+                    }
+                    .padding(16.dp)
+                    .alpha(btnAlpha)
+                    .then(
+                        if (onButtonsOffsetChange != null) {
+                            Modifier.pointerInput(Unit) {
+                                detectDragGestures(
+                                    onDragEnd = {
+                                        btnTransient?.let { (x, y) -> btnCallback?.invoke(x, y) }
+                                        btnTransient = null
+                                    },
+                                    onDragCancel = { btnTransient = null }
+                                ) { change, drag ->
+                                    change.consume()
+                                    val nowSettings = controller.settings
+                                    val clusterPx = with(density) {
+                                        (nowSettings.ctlSize * 2 + 8 + 16 * 2).dp.toPx()
+                                    }
+                                    val cur = btnTransient ?: (
+                                        ZalithMappings.normalizeCtlOffset(nowSettings.btnOffsetX) to
+                                            ZalithMappings.normalizeCtlOffset(nowSettings.btnOffsetY)
+                                        )
+                                    btnTransient = ZalithMappings.draggedCtlOffset(
+                                        cur.first, cur.second, drag.x, drag.y,
+                                        frameWidthPx.toFloat(), frameHeightPx.toFloat(),
+                                        clusterPx, clusterPx,
+                                        if (nowSettings.joySide != "right") {
+                                            (frameWidthPx - clusterPx).coerceAtLeast(0f)
+                                        } else 0f,
+                                        (frameHeightPx - clusterPx).coerceAtLeast(0f)
+                                    )
+                                }
+                            }
+                        } else Modifier
+                    ),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

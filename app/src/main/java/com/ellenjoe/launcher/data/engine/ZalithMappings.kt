@@ -26,7 +26,17 @@ data class LaunchPlan(
     val ctlOpacity: Int = 100,
     val joySide: String = "left",
     val showJoystick: Boolean = true,
-    val showCtlButtons: Boolean = true
+    val showCtlButtons: Boolean = true,
+    // Phase 8: offset cụm đã chuẩn hoá/kẹp biên (-1..1, mặc định 0 = neo),
+    // độ nhạy cảm ứng 1..10 (mặc định 5) và gamepad (mặc định 12%/bật rung)
+    // đã phân giải xong để engine truyền qua intent như Phase 7.
+    val joyOffsetX: Float = 0f,
+    val joyOffsetY: Float = 0f,
+    val btnOffsetX: Float = 0f,
+    val btnOffsetY: Float = 0f,
+    val touchSensitivity: Int = 5,
+    val padDeadzone: Int = 12,
+    val padVibration: Boolean = true
 )
 
 /** Một ứng viên đồng bộ nội dung: file nguồn, file đích và kích thước hai phía. */
@@ -147,9 +157,153 @@ object ZalithMappings {
                 "left"
             },
             showJoystick = request.showJoystick ?: true,
-            showCtlButtons = request.showCtlButtons ?: true
+            showCtlButtons = request.showCtlButtons ?: true,
+            // Phase 8: offset/sensitivity/gamepad — null/không hợp lệ rơi về
+            // mặc định khớp AppSettings (0 / 5 / 12 / true); engine điền
+            // giá trị đã lưu vào request trước khi gọi hàm này.
+            joyOffsetX = normalizeCtlOffset(request.joyOffsetX),
+            joyOffsetY = normalizeCtlOffset(request.joyOffsetY),
+            btnOffsetX = normalizeCtlOffset(request.btnOffsetX),
+            btnOffsetY = normalizeCtlOffset(request.btnOffsetY),
+            touchSensitivity = normalizeTouchSensitivity(request.touchSensitivity),
+            padDeadzone = normalizePadDeadzone(request.padDeadzone),
+            padVibration = request.padVibration ?: true
         )
     }
+
+    // ------------------------------------------------------------------
+    // Phase 8 wiring: vị trí cụm overlay kéo-thả + độ nhạy cảm ứng.
+    // Hệ toạ độ (dùng chung cho SettingsStore, TouchPreview và GameActivity):
+    // offset chuẩn hoá -1..1 theo tỉ lệ nửa khung — pixel dịch theo trục
+    // ngang = offsetX × (chiều rộng khung / 2), trục dọc = offsetY ×
+    // (chiều cao khung / 2). Dương: phải (X) / xuống (Y). 0 = vị trí neo
+    // mặc định (joystick ở góc dưới phía joySide, cụm nút ở góc đối diện).
+    // ------------------------------------------------------------------
+
+    /** Độ nhạy cảm ứng mặc định 5 khi tầng gọi không truyền (khớp AppSettings). */
+    const val DEFAULT_TOUCH_SENSITIVITY: Int = 5
+
+    /** Deadzone gamepad mặc định 12% khi tầng gọi không truyền (khớp AppSettings). */
+    const val DEFAULT_PAD_DEADZONE: Int = 12
+
+    /** Chuẩn hoá một trục offset: null/không hữu hạn -> 0, ngoài -1..1 -> kẹp biên. */
+    fun normalizeCtlOffset(value: Float?): Float =
+        if (value == null || !value.isFinite()) 0f else value.coerceIn(-1f, 1f)
+
+    /** Chuẩn hoá độ nhạy cảm ứng về 1..10; null -> mặc định 5. */
+    fun normalizeTouchSensitivity(value: Int?): Int =
+        (value ?: DEFAULT_TOUCH_SENSITIVITY).coerceIn(1, 10)
+
+    /** Chuẩn hoá deadzone gamepad về 0..90 (%); null -> mặc định 12. */
+    fun normalizePadDeadzone(value: Int?): Int =
+        (value ?: DEFAULT_PAD_DEADZONE).coerceIn(0, 90)
+
+    /**
+     * Hệ số nhân độ dịch ngón tay khi kéo-nhìn-quanh trong game: giữ nguyên
+     * công thức GameActivity đã dùng trước Phase 8
+     * (`0.7 + sensitivity × 0.22`): nhạy 1 -> 0.92, mặc định 5 -> 1.8,
+     * nhạy 10 -> 2.9.
+     */
+    fun touchLookFactor(sensitivity: Int?): Float =
+        0.7f + normalizeTouchSensitivity(sensitivity) * 0.22f
+
+    /**
+     * Ngưỡng joystick ảo -> WASD: nhạy cao thì ngưỡng thấp (đẩy nhẹ là chạy).
+     * Đối xứng quanh mặc định 5 để giữ đúng hành vi cũ ở mức mặc định
+     * (0.35): `0.55 - sensitivity × 0.04`, kẹp 0.15..0.51
+     * (nhạy 1 -> 0.51, mặc định 5 -> 0.35, nhạy 10 -> 0.15).
+     */
+    fun joystickWasdThreshold(sensitivity: Int?): Float =
+        (0.55f - normalizeTouchSensitivity(sensitivity) * 0.04f).coerceIn(0.15f, 0.51f)
+
+    /**
+     * Kẹp offset chuẩn hoá để hộp chứa cụm (kèm lề neo) không ra khỏi khung:
+     * [defaultLeftPx]/[defaultTopPx] là toạ độ góc trái-trên của hộp cụm ở
+     * vị trí neo mặc định. Khung chưa đo (<= 0) thì giữ nguyên offset đã
+     * chuẩn hoá; cụm rộng/cao bằng khung thì trục đó về 0.
+     */
+    fun clampCtlOffset(
+        offsetX: Float,
+        offsetY: Float,
+        containerWidthPx: Float,
+        containerHeightPx: Float,
+        clusterWidthPx: Float,
+        clusterHeightPx: Float,
+        defaultLeftPx: Float,
+        defaultTopPx: Float
+    ): Pair<Float, Float> {
+        val nx = normalizeCtlOffset(offsetX)
+        val ny = normalizeCtlOffset(offsetY)
+        if (containerWidthPx <= 0f || containerHeightPx <= 0f) return nx to ny
+        val dx = clampDisplacement(
+            rawPx = nx * containerWidthPx / 2f,
+            containerPx = containerWidthPx,
+            clusterPx = clusterWidthPx,
+            defaultStartPx = defaultLeftPx
+        )
+        val dy = clampDisplacement(
+            rawPx = ny * containerHeightPx / 2f,
+            containerPx = containerHeightPx,
+            clusterPx = clusterHeightPx,
+            defaultStartPx = defaultTopPx
+        )
+        return (dx / (containerWidthPx / 2f)) to (dy / (containerHeightPx / 2f))
+    }
+
+    private fun clampDisplacement(
+        rawPx: Float,
+        containerPx: Float,
+        clusterPx: Float,
+        defaultStartPx: Float
+    ): Float {
+        if (clusterPx >= containerPx) return 0f
+        val minPx = -defaultStartPx
+        val maxPx = containerPx - clusterPx - defaultStartPx
+        // Vị trí neo mặc định tự nó đã nằm ngoài khung (không xảy ra với neo
+        // ở góc như hiện nay) thì giữ nguyên neo thay vì kẹp ngược chiều.
+        if (maxPx < minPx) return 0f
+        return rawPx.coerceIn(minPx, maxPx)
+    }
+
+    /**
+     * Offset chuẩn hoá hiện hành cộng thêm độ dịch ngón tay vừa kéo
+     * ([dragDeltaXPx]/[dragDeltaYPx]) rồi kẹp biên trong khung — dùng cho
+     * thao tác kéo-cụm ở khung xem thử (Settings).
+     */
+    fun draggedCtlOffset(
+        currentOffsetX: Float,
+        currentOffsetY: Float,
+        dragDeltaXPx: Float,
+        dragDeltaYPx: Float,
+        containerWidthPx: Float,
+        containerHeightPx: Float,
+        clusterWidthPx: Float,
+        clusterHeightPx: Float,
+        defaultLeftPx: Float,
+        defaultTopPx: Float
+    ): Pair<Float, Float> {
+        if (containerWidthPx <= 0f || containerHeightPx <= 0f) {
+            return normalizeCtlOffset(currentOffsetX) to normalizeCtlOffset(currentOffsetY)
+        }
+        val proposedX = normalizeCtlOffset(currentOffsetX) + dragDeltaXPx / (containerWidthPx / 2f)
+        val proposedY = normalizeCtlOffset(currentOffsetY) + dragDeltaYPx / (containerHeightPx / 2f)
+        return clampCtlOffset(
+            proposedX, proposedY,
+            containerWidthPx, containerHeightPx,
+            clusterWidthPx, clusterHeightPx,
+            defaultLeftPx, defaultTopPx
+        )
+    }
+
+    /** Đổi offset chuẩn hoá (đã kẹp) sang pixel dịch chuyển thật theo khung. */
+    fun ctlOffsetPx(
+        offsetX: Float,
+        offsetY: Float,
+        containerWidthPx: Float,
+        containerHeightPx: Float
+    ): Pair<Float, Float> =
+        (normalizeCtlOffset(offsetX) * containerWidthPx / 2f) to
+            (normalizeCtlOffset(offsetY) * containerHeightPx / 2f)
 
     /**
      * Phase 7: chọn bản loader ghim hay mới nhất.

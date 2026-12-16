@@ -638,6 +638,105 @@ class GameEngineTest {
     }
 
     @Test
+    fun buildPlanResolvesPhase8OffsetsSensitivityAndPad() {
+        // Tầng gọi không truyền gì (null): mặc định khớp AppSettings.
+        val defaults = ZalithMappings.buildPlan(
+            LaunchRequest("P", "1.21.4", "fabric", "Java 21", 2f, "OpenGL ES")
+        )
+        assertEquals(0f, defaults.joyOffsetX, 0f)
+        assertEquals(0f, defaults.joyOffsetY, 0f)
+        assertEquals(0f, defaults.btnOffsetX, 0f)
+        assertEquals(0f, defaults.btnOffsetY, 0f)
+        assertEquals(5, defaults.touchSensitivity)
+        assertEquals(12, defaults.padDeadzone)
+        assertEquals(true, defaults.padVibration)
+
+        // Giá trị truyền rõ ràng thắng; offset ngoài -1..1 và NaN bị kẹp/sửa.
+        val custom = ZalithMappings.buildPlan(
+            LaunchRequest(
+                "P", "1.21.4", "fabric", "Java 21", 2f, "OpenGL ES",
+                joyOffsetX = 0.5f, joyOffsetY = -2f,
+                btnOffsetX = Float.NaN, btnOffsetY = 0.75f,
+                touchSensitivity = 99, padDeadzone = 33, padVibration = false
+            )
+        )
+        assertEquals(0.5f, custom.joyOffsetX, 0f)
+        assertEquals(-1f, custom.joyOffsetY, 0f)
+        assertEquals(0f, custom.btnOffsetX, 0f)
+        assertEquals(0.75f, custom.btnOffsetY, 0f)
+        assertEquals(10, custom.touchSensitivity)
+        assertEquals(33, custom.padDeadzone)
+        assertEquals(false, custom.padVibration)
+    }
+
+    @Test
+    fun ctlOffsetNormalizationClampAndDragStayInsideContainer() {
+        // Chuẩn hoá một trục: null/không hữu hạn -> 0, ngoài biên -> kẹp.
+        assertEquals(0f, ZalithMappings.normalizeCtlOffset(null), 0f)
+        assertEquals(0f, ZalithMappings.normalizeCtlOffset(Float.NaN), 0f)
+        assertEquals(0f, ZalithMappings.normalizeCtlOffset(Float.POSITIVE_INFINITY), 0f)
+        assertEquals(1f, ZalithMappings.normalizeCtlOffset(2.5f), 0f)
+        assertEquals(-1f, ZalithMappings.normalizeCtlOffset(-2.5f), 0f)
+        assertEquals(0.25f, ZalithMappings.normalizeCtlOffset(0.25f), 0f)
+        assertEquals(5, ZalithMappings.normalizeTouchSensitivity(null))
+        assertEquals(1, ZalithMappings.normalizeTouchSensitivity(0))
+        assertEquals(10, ZalithMappings.normalizeTouchSensitivity(11))
+        assertEquals(12, ZalithMappings.normalizePadDeadzone(null))
+        assertEquals(0, ZalithMappings.normalizePadDeadzone(-3))
+        assertEquals(90, ZalithMappings.normalizePadDeadzone(200))
+
+        // Khung 1000×600, cụm 100×100 neo góc dưới-trái (defaultLeft=0,
+        // defaultTop=500): sang phải/lên còn chỗ, sang trái/xuống bị kẹp 0.
+        val rightUp = ZalithMappings.clampCtlOffset(
+            1f, -1f, 1000f, 600f, 100f, 100f, 0f, 500f
+        )
+        assertEquals(1f, rightUp.first, 0f)
+        assertEquals(-1f, rightUp.second, 0f)
+        val leftDown = ZalithMappings.clampCtlOffset(
+            -1f, 1f, 1000f, 600f, 100f, 100f, 0f, 500f
+        )
+        assertEquals(0f, leftDown.first, 0f)
+        assertEquals(0f, leftDown.second, 0f)
+
+        // Neo góc dưới-phải đối xứng: trái/lên hết biên, phải/xuống tự do.
+        val rightDownEdge = ZalithMappings.clampCtlOffset(
+            1f, 1f, 1000f, 600f, 100f, 100f, 900f, 500f
+        )
+        assertEquals(0f, rightDownEdge.first, 0f)
+        assertEquals(0f, rightDownEdge.second, 0f)
+
+        // Kéo ngón tay: (125px, -75px) trên khung 1000×600 = (+0.25, -0.25);
+        // kéo quá mép thì dừng ở biên như clampCtlOffset.
+        val dragged = ZalithMappings.draggedCtlOffset(
+            0f, 0f, 125f, -75f, 1000f, 600f, 100f, 100f, 0f, 500f
+        )
+        assertEquals(0.25f, dragged.first, 0.0001f)
+        assertEquals(-0.25f, dragged.second, 0.0001f)
+        val draggedPastEdge = ZalithMappings.draggedCtlOffset(
+            0f, 0f, -10_000f, 10_000f, 1000f, 600f, 100f, 100f, 0f, 500f
+        )
+        assertEquals(0f, draggedPastEdge.first, 0f)
+        assertEquals(0f, draggedPastEdge.second, 0f)
+
+        // Chuẩn hoá -> pixel: offset × nửa khung theo từng trục.
+        val px = ZalithMappings.ctlOffsetPx(0.5f, -1f, 1000f, 600f)
+        assertEquals(250f, px.first, 0f)
+        assertEquals(-300f, px.second, 0f)
+    }
+
+    @Test
+    fun touchSensitivityDrivesLookFactorAndJoystickThreshold() {
+        // Hệ số nhìn-quanh giữ công thức cũ 0.7 + nhạy×0.22.
+        assertEquals(1.8f, ZalithMappings.touchLookFactor(null), 0.0001f)
+        assertEquals(0.92f, ZalithMappings.touchLookFactor(1), 0.0001f)
+        assertEquals(2.9f, ZalithMappings.touchLookFactor(10), 0.0001f)
+        // Ngưỡng WASD đối xứng quanh mặc định 5 = 0.35 như trước Phase 8.
+        assertEquals(0.35f, ZalithMappings.joystickWasdThreshold(null), 0.0001f)
+        assertEquals(0.51f, ZalithMappings.joystickWasdThreshold(1), 0.0001f)
+        assertEquals(0.15f, ZalithMappings.joystickWasdThreshold(10), 0.0001f)
+    }
+
+    @Test
     fun downloadProgressTextUsesRealTaskDataOnly() {
         // Đủ dữ kiện thật: tiêu đề • thông điệp task • phần trăm • tốc độ.
         val full = ZalithMappings.formatDownloadProgress(

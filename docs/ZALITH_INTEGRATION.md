@@ -1443,6 +1443,124 @@ này (`:app:compileDebugKotlin :app:testDebugUnitTest` ba lớp test nêu trong 
 Chưa kiểm chứng trên máy thật: ghim loader thật từ mạng cho từng loader, tốc độ cập nhật OSD khi tải
 thật lần đầu, và overlay đổi kích thước/phía joystick thật trong game — cần máy thật + mạng như các phase trước.
 
+## Phase 8 wiring (đã làm) — Vị trí cụm overlay kéo-thả + sensitivity/gamepad vào game
+
+Ngày làm: 16/12/2026 · Nền: commit `45a7a8c` (0.4.0 Phase 7). Phạm vi sửa đúng danh sách được giao:
+`data/SettingsStore.kt`, `data/engine/GameEngine.kt` + `ZalithMappings.kt` + `ZalithGameEngine.kt`,
+`ui/components/Common.kt` (chỉ `TouchPreview`), `ui/screens/settings/TouchControlSettings.kt`,
+`ui/GameActivity.kt`, `GameEngineTest.kt` + `ModelsTest.kt`, mục này. **Không** sửa
+`HomeScreen.kt`/`VersionsScreen.kt`/`AccountScreen.kt`, không sửa mã lõi Zalith đã chép, giữ nguyên
+header GPL mọi file đã đụng. Không commit/push, không chạy assemble native trong máy.
+
+### 1. Hệ toạ độ offset và lưu trữ (`SettingsStore.kt`)
+
+`AppSettings` thêm bốn trường Float `joyOffsetX/joyOffsetY/btnOffsetX/btnOffsetY` (mặc định `0f`),
+đặt cạnh nhóm cảm ứng sẵn có; `touchSensitivity` giữ nguyên như cũ. Ý nghĩa dùng chung cho cả
+khung xem thử lẫn màn hình game:
+
+- Offset đã chuẩn hoá trong `-1..1` theo **tỉ lệ nửa khung**: pixel dịch ngang =
+  `offsetX × (chiều rộng khung / 2)`, pixel dịch dọc = `offsetY × (chiều cao khung / 2)`.
+  Dương là sang phải (X) / xuống (Y), `0` là vị trí neo mặc định: joystick ở góc dưới phía
+  `joySide`, cụm nút ở góc dưới đối diện.
+- Hàm thuần chuẩn hoá/kẹp biên đặt trong `ZalithMappings` (cạnh các hàm map Phase 6/7):
+  `normalizeCtlOffset` (null/NaN/vô cực -> 0, ngoài biên -> kẹp), `clampCtlOffset` (kẹp pixel
+  dịch để hộp cụm **kèm lề neo** không ra khỏi khung, theo vị trí neo mặc định),
+  `draggedCtlOffset` (offset hiện hành + độ dịch ngón tay rồi kẹp) và `ctlOffsetPx` (đổi
+  chuẩn hoá -> pixel theo khung). `SettingsStore` gọi đúng các hàm này để không có hai định
+  nghĩa lệch nhau.
+- Lưu bền: phần settings chuyển từ org.json sang encode/decode **thuần JVM**
+  `encodeAppSettings`/`decodeAppSettings` bằng kotlinx.serialization (cùng mẫu
+  `encodePlayerProfiles` ở `Models.kt`) — tên khoá JSON giữ nguyên định dạng cũ nên tương
+  thích ngược: JSON trước Phase 8 thiếu bốn offset -> `0`; thiếu trường khác -> mặc định của
+  trường; `keyMap` thiếu phím nào giữ phím mặc định như đường org.json cũ; offset ngoài
+  `-1..1` được kẹp khi đọc/ghi; JSON hỏng/trống -> `AppSettings` mặc định. Đây là phần tách
+  được hàm thuần nên có test round-trip trực tiếp ở `ModelsTest` (không cần Robolectric).
+
+### 2. Cách người dùng chỉnh vị trí (Settings + khung xem thử dùng chung)
+
+`TouchPreview` (`ui/components/Common.kt`) thêm hai tham số callback tuỳ chọn
+`onJoystickOffsetChange`/`onButtonsOffsetChange`. Hai hành vi theo việc có truyền callback hay không:
+
+- **Trang Chơi** (không truyền callback, `HomeScreen` giữ nguyên không sửa): xem thử đúng như
+  trước — kéo núm joystick mô phỏng di chuyển, nhả ra núm về giữa, **không sửa cài đặt nào**.
+  Cụm vẫn hiện đúng theo offset đã lưu.
+- **Cài đặt → Điều khiển cảm ứng** (`TouchControlSettings.kt`, truyền cả hai callback): kéo thả
+  trên khung đổi thành kéo **cả cụm joystick** / **cụm nút A/B/Nhảy/Đặt**. Trong lúc kéo chỉ đổi
+  offset tạm; **thả tay (`onDragEnd`) mới gọi callback lưu** qua `controller.updateSettings`
+  (huỷ kéo thì bỏ offset tạm). Độ dịch ngón tay quy đổi theo kích thước khung xem thử thật
+  (đo bằng `onSizeChanged`) bằng `draggedCtlOffset` nên cụm không kéo ra khỏi khung được.
+  Dòng chữ trên khung đổi thành “KÉO CỤM JOYSTICK/NÚT ĐỂ ĐẶT VỊ TRÍ — THẢ RA ĐỂ LƯU”. Ngay dưới
+  khung có nút **“Đặt lại vị trí”** đưa cả bốn offset về `0` (vô hiệu khi đang ở vị trí mặc định).
+
+Lưu ý trung thực: khung xem thử (joystick 88dp, cụm nút 2×2) nhỏ và khác hình học cụm trong game
+(joystick 118dp, hàng 5 nút) nên cùng một offset chuẩn hoá dịch theo tỉ lệ khung chứ không phải
+pixel giống hệt; trong game còn kẹp lại lần nữa theo màn hình thật (mục 3).
+
+### 3. Đưa offset + sensitivity vào game
+
+Đường truyền nối tiếp mẫu Phase 7: `LaunchRequest` thêm trường nullable
+`joyOffsetX/joyOffsetY/btnOffsetX/btnOffsetY/touchSensitivity` (và gamepad ở mục 4) ->
+`ZalithGameEngine` điền từ cài đặt đã lưu ở tiến trình chính khi tầng gọi để null ->
+`ZalithMappings.buildPlan` chuẩn hoá thành `LaunchPlan` (offset kẹp -1..1, mặc định khớp
+`AppSettings`: `0/0/0/0`, sensitivity `5`) -> `GameActivity.createIntent` qua intent extras
+`ELLEN_JOY_OFFSET_*`/`ELLEN_BTN_OFFSET_*`/`ELLEN_TOUCH_SENSITIVITY`. `GameActivity.onCreate` đọc
+extras bằng đúng các hàm chuẩn hoá thuần; **thiếu extra thì offset về 0, sensitivity về 5**
+(cố ý không rơi về `SettingsStore` như nhóm Phase 7, vì đây chính là phần Phase 7 để lại phải
+đọc đa tiến trình ở `:game`; đường gọi cũ qua `RunGameShim` ngoài phạm vi nên nhận mặc định này).
+
+`TouchOverlay` nay bọc trong `BoxWithConstraints` để đo màn hình thật, tính hộp cụm gồm lề neo
+18dp (joystick: 118dp + lề; cụm nút: hàng 5 nút, mỗi nút `ctlSize` + lề ngang 4dp hai phía, + lề),
+kẹp bằng `clampCtlOffset` rồi áp `Modifier.offset` trước lớp padding của từng cụm — cụm không ra
+khỏi màn hình dù offset lưu từ khung xem thử có tỉ lệ khung khác.
+
+`touchSensitivity` từ extras được dùng đúng hai chỗ trong overlay, bằng hàm thuần
+`ZalithMappings` ghi rõ hệ số (mặc định 5 cho đúng hành vi cũ):
+
+| Chỗ dùng | Công thức | Nhạy 1 | Mặc định 5 | Nhạy 10 |
+|---|---|---|---|---|
+| Kéo-nhìn-quanh (`touchLookFactor`, giữ nguyên công thức cũ của GameActivity) | `0.7 + nhạy × 0.22` | 0.92 | **1.8** | 2.9 |
+| Ngưỡng joystick -> WASD (`joystickWasdThreshold`, trước Phase 8 cố định 0.35) | `0.55 − nhạy × 0.04`, kẹp 0.15..0.51 | 0.51 | **0.35** | 0.15 |
+
+Phần còn đọc `SettingsStore` trong tiến trình `:game` sau Phase 8: nhóm Phase 7
+(`ctlSize/ctlOpacity/joySide/show*`) khi thiếu extra vẫn rơi về giá trị đã nạp như Phase 7,
+cùng `accent` (theme) và `resolutionScale` (kích thước render) — ngoài phạm vi đợt này.
+
+### 4. Gamepad
+
+`handleGamepadAxes` trước Phase 8 đọc `appSettings.padDeadzone` trong tiến trình `:game`.
+Phase 8 chuyển qua extras: `LaunchRequest.padDeadzone/padVibration` (nullable) ->
+`ZalithGameEngine` điền từ settings -> `LaunchPlan` (`ZalithMappings.normalizePadDeadzone` kẹp
+0..90, mặc định 12; rung mặc định bật) -> extras `ELLEN_PAD_DEADZONE`/`ELLEN_PAD_VIBRATION` ->
+`requestedPadDeadzone` dùng trong `handleGamepadAxes` với công thức cũ giữ nguyên
+(`deadzone% / 100`, tối thiểu 0.12). Thiếu extra -> 12/bật, không đọc `SettingsStore`.
+
+Giới hạn còn lại, ghi rõ thay vì cố sức: `padVibration` đã truyền tới `requestedPadVibration`
+nhưng **chưa có tác dụng trong game**, vì handler gamepad hiện tại chưa từng có đường rung tay
+cầm nào để áp (không có lệnh rung theo gamepad trong `GameActivity` trước Phase 8) — đợt này chỉ
+nối dây dữ liệu, không tự chế API rung. `padScheme` cũng không truyền vì handler đang map cứng
+WASD bất kể scheme.
+
+### 5. Kiểm chứng đợt Phase 8
+
+- `GameEngineTest` thêm 3 test: `buildPlan` phân giải offset/sensitivity/gamepad Phase 8
+  (mặc định, giá trị truyền thắng, kẹp/NaN), chuẩn hoá + kẹp biên offset và kéo-thả
+  (`normalizeCtlOffset`/`clampCtlOffset`/`draggedCtlOffset`/`ctlOffsetPx` ở cả neo trái lẫn neo
+  phải, kéo quá mép), và hai công thức sensitivity (hệ số nhìn-quanh + ngưỡng WASD ở nhạy
+  1/5/10).
+- `ModelsTest` thêm 3 test: round-trip `AppSettings` có bốn offset; JSON cũ trước Phase 8 thiếu
+  offset -> 0 và thiếu một phần `keyMap` -> giữ phím mặc định; offset ngoài biên bị kẹp và JSON
+  rác -> mặc định.
+- Lệnh đã chạy tới xanh:
+  `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --tests "com.ellenjoe.launcher.GameEngineTest" --tests "com.ellenjoe.launcher.ModelsTest" --tests "com.ellenjoe.launcher.NativeCoreFallbackTest"`
+  và `./gradlew :app:lintDebug` đều `BUILD SUCCESSFUL`. Không chạy assemble native trong máy.
+- Chưa kiểm chứng trên máy thật: cảm giác kéo cụm trong Settings (touch slop, kéo trên cụm nút
+  2×2), vị trí cụm thật trong game ở các tỉ lệ màn hình khác nhau, sensitivity ở các mức 1/10
+  khi chơi thật, và deadzone gamepad thật — cần máy thật như các phase trước. Các giới hạn còn
+  lại: rung tay cầm chưa có đường áp; `accent`/`resolutionScale` và fallback Phase 7 vẫn đọc
+  `SettingsStore` ở `:game`; offset lưu từ khung xem thử bị kẹp theo khung ngang-thấp nên một
+  số vị trí cực trị trong game không đặt được từ preview (kẹp lại trong game vẫn đảm bảo
+  không ra khỏi màn hình).
+
 ---
 
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung

@@ -36,6 +36,7 @@ import androidx.compose.foundation.border
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,6 +67,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -189,6 +191,17 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         const val EXTRA_JOY_SIDE = "ELLEN_JOY_SIDE"
         const val EXTRA_SHOW_JOYSTICK = "ELLEN_SHOW_JOYSTICK"
         const val EXTRA_SHOW_CTL_BUTTONS = "ELLEN_SHOW_CTL_BUTTONS"
+        // Phase 8: offset cụm kéo-thả + sensitivity/gamepad do ZalithGameEngine
+        // truyền từ cài đặt đã lưu. Thiếu extra thì KHÔNG đọc SettingsStore:
+        // offset về 0, sensitivity về 5, deadzone về 12, rung về bật
+        // (đường chính luôn được ZalithGameEngine điền đầy đủ).
+        const val EXTRA_JOY_OFFSET_X = "ELLEN_JOY_OFFSET_X"
+        const val EXTRA_JOY_OFFSET_Y = "ELLEN_JOY_OFFSET_Y"
+        const val EXTRA_BTN_OFFSET_X = "ELLEN_BTN_OFFSET_X"
+        const val EXTRA_BTN_OFFSET_Y = "ELLEN_BTN_OFFSET_Y"
+        const val EXTRA_TOUCH_SENSITIVITY = "ELLEN_TOUCH_SENSITIVITY"
+        const val EXTRA_PAD_DEADZONE = "ELLEN_PAD_DEADZONE"
+        const val EXTRA_PAD_VIBRATION = "ELLEN_PAD_VIBRATION"
 
         /**
          * [loader]/[loaderVersion] rỗng (mặc định, vd đường `RunGameShim` cũ)
@@ -205,7 +218,14 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             ctlOpacity: Int? = null,
             joySide: String? = null,
             showJoystick: Boolean? = null,
-            showCtlButtons: Boolean? = null
+            showCtlButtons: Boolean? = null,
+            joyOffsetX: Float? = null,
+            joyOffsetY: Float? = null,
+            btnOffsetX: Float? = null,
+            btnOffsetY: Float? = null,
+            touchSensitivity: Int? = null,
+            padDeadzone: Int? = null,
+            padVibration: Boolean? = null
         ): Intent {
             return Intent(context, GameActivity::class.java).apply {
                 putExtra(EXTRA_RUN_GAME, true)
@@ -217,6 +237,13 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                 joySide?.let { putExtra(EXTRA_JOY_SIDE, it) }
                 showJoystick?.let { putExtra(EXTRA_SHOW_JOYSTICK, it) }
                 showCtlButtons?.let { putExtra(EXTRA_SHOW_CTL_BUTTONS, it) }
+                joyOffsetX?.let { putExtra(EXTRA_JOY_OFFSET_X, it) }
+                joyOffsetY?.let { putExtra(EXTRA_JOY_OFFSET_Y, it) }
+                btnOffsetX?.let { putExtra(EXTRA_BTN_OFFSET_X, it) }
+                btnOffsetY?.let { putExtra(EXTRA_BTN_OFFSET_Y, it) }
+                touchSensitivity?.let { putExtra(EXTRA_TOUCH_SENSITIVITY, it) }
+                padDeadzone?.let { putExtra(EXTRA_PAD_DEADZONE, it) }
+                padVibration?.let { putExtra(EXTRA_PAD_VIBRATION, it) }
                 if (context !is Activity) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -257,6 +284,16 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
     private var requestedJoySide: String = "left"
     private var requestedShowJoystick: Boolean = true
     private var requestedShowCtlButtons: Boolean = true
+
+    // Phase 8: offset cụm + sensitivity/gamepad từ intent extras (thiếu
+    // extra -> 0 / 5 / 12 / true, không đọc SettingsStore ở :game).
+    private var requestedJoyOffsetX: Float = 0f
+    private var requestedJoyOffsetY: Float = 0f
+    private var requestedBtnOffsetX: Float = 0f
+    private var requestedBtnOffsetY: Float = 0f
+    private var requestedTouchSensitivity: Int = 5
+    private var requestedPadDeadzone: Int = 12
+    private var requestedPadVibration: Boolean = true
 
     // Phase 7: tiến độ tải/cài thật của Task Zalith đang chạy (-1 = không xác định).
     private val downloadProgress = mutableFloatStateOf(-1f)
@@ -316,6 +353,44 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             intent.getBooleanExtra(EXTRA_SHOW_CTL_BUTTONS, appSettings.showCtlButtons)
         } else {
             appSettings.showCtlButtons
+        }
+        // Phase 8: thiếu extra thì về mặc định thuần (0 / 5 / 12 / true) —
+        // cố ý KHÔNG rơi về SettingsStore như nhóm Phase 7 ở trên, vì các
+        // giá trị này trước đây chính là phần còn đọc đa tiến trình ở :game.
+        requestedJoyOffsetX = ZalithMappings.normalizeCtlOffset(
+            if (intent.hasExtra(EXTRA_JOY_OFFSET_X)) {
+                intent.getFloatExtra(EXTRA_JOY_OFFSET_X, 0f)
+            } else null
+        )
+        requestedJoyOffsetY = ZalithMappings.normalizeCtlOffset(
+            if (intent.hasExtra(EXTRA_JOY_OFFSET_Y)) {
+                intent.getFloatExtra(EXTRA_JOY_OFFSET_Y, 0f)
+            } else null
+        )
+        requestedBtnOffsetX = ZalithMappings.normalizeCtlOffset(
+            if (intent.hasExtra(EXTRA_BTN_OFFSET_X)) {
+                intent.getFloatExtra(EXTRA_BTN_OFFSET_X, 0f)
+            } else null
+        )
+        requestedBtnOffsetY = ZalithMappings.normalizeCtlOffset(
+            if (intent.hasExtra(EXTRA_BTN_OFFSET_Y)) {
+                intent.getFloatExtra(EXTRA_BTN_OFFSET_Y, 0f)
+            } else null
+        )
+        requestedTouchSensitivity = ZalithMappings.normalizeTouchSensitivity(
+            if (intent.hasExtra(EXTRA_TOUCH_SENSITIVITY)) {
+                intent.getIntExtra(EXTRA_TOUCH_SENSITIVITY, 5)
+            } else null
+        )
+        requestedPadDeadzone = ZalithMappings.normalizePadDeadzone(
+            if (intent.hasExtra(EXTRA_PAD_DEADZONE)) {
+                intent.getIntExtra(EXTRA_PAD_DEADZONE, 12)
+            } else null
+        )
+        requestedPadVibration = if (intent.hasExtra(EXTRA_PAD_VIBRATION)) {
+            intent.getBooleanExtra(EXTRA_PAD_VIBRATION, true)
+        } else {
+            true
         }
 
         onBackPressedDispatcher.addCallback(
@@ -459,11 +534,46 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
      * Phase 7: kích thước/độ đậm/phía joystick/ẩn-hiện đọc từ intent extras do
      * ZalithGameEngine truyền (giá trị đã lưu ở tiến trình chính), không đọc
      * lại SettingsStore ở :game — xem `requestedCtl*` trong onCreate.
+     * Phase 8: offset cụm kéo-thả (`requestedJoyOffset*`/`requestedBtnOffset*`)
+     * áp tại đây theo kích thước màn hình thật, và sensitivity từ extras
+     * nhân hệ số kéo-nhìn-quanh + ngưỡng joystick trong EllenJoystick.
      */
     @Composable
     private fun androidx.compose.foundation.layout.BoxScope.TouchOverlay() {
         val btnAlpha = (requestedCtlOpacity.coerceIn(10, 100) / 100f * 0.9f + 0.1f)
         val btnSize = with(LocalDensity.current) { requestedCtlSize.dp }
+
+      BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // Phase 8: pixel dịch chuyển cụm = offset chuẩn hoá × nửa màn hình
+        // thật, đã kẹp bằng hàm thuần ZalithMappings.clampCtlOffset để hộp
+        // cụm (gồm lề neo 18dp) không ra khỏi màn hình. Kích thước hộp cụm:
+        // joystick 118dp + lề; hàng nút 5 nút (mỗi nút ctlSize + lề ngang
+        // 4dp hai phía) + lề. Neo mặc định vẫn là góc dưới theo joySide.
+        val pxPerDp = LocalDensity.current.density
+        val containerWpx = with(LocalDensity.current) { maxWidth.toPx() }
+        val containerHpx = with(LocalDensity.current) { maxHeight.toPx() }
+        val joyClusterPx = 154f * pxPerDp
+        val btnClusterWPx = (5f * (requestedCtlSize.toFloat() + 8f) + 36f) * pxPerDp
+        val btnClusterHPx = (requestedCtlSize.toFloat() + 36f) * pxPerDp
+        val joyRightAnchored = requestedJoySide == "right"
+        val joyClamped = ZalithMappings.clampCtlOffset(
+            requestedJoyOffsetX, requestedJoyOffsetY,
+            containerWpx, containerHpx, joyClusterPx, joyClusterPx,
+            if (joyRightAnchored) (containerWpx - joyClusterPx).coerceAtLeast(0f) else 0f,
+            (containerHpx - joyClusterPx).coerceAtLeast(0f)
+        )
+        val (joyDxPx, joyDyPx) = ZalithMappings.ctlOffsetPx(
+            joyClamped.first, joyClamped.second, containerWpx, containerHpx
+        )
+        val btnClamped = ZalithMappings.clampCtlOffset(
+            requestedBtnOffsetX, requestedBtnOffsetY,
+            containerWpx, containerHpx, btnClusterWPx, btnClusterHPx,
+            if (!joyRightAnchored) (containerWpx - btnClusterWPx).coerceAtLeast(0f) else 0f,
+            (containerHpx - btnClusterHPx).coerceAtLeast(0f)
+        )
+        val (btnDxPx, btnDyPx) = ZalithMappings.ctlOffsetPx(
+            btnClamped.first, btnClamped.second, containerWpx, containerHpx
+        )
 
         // Lớp nhìn quanh/chạm toàn màn hình (nằm dưới joystick/nút).
         Box(
@@ -486,6 +596,7 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             Box(
                 modifier = Modifier
                     .align(joyAlign)
+                    .offset { IntOffset(joyDxPx.toInt(), joyDyPx.toInt()) }
                     .padding(18.dp)
             ) {
                 EllenJoystick(btnAlpha)
@@ -497,6 +608,7 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             Box(
                 modifier = Modifier
                     .align(btnAlign)
+                    .offset { IntOffset(btnDxPx.toInt(), btnDyPx.toInt()) }
                     .padding(18.dp)
             ) {
                 Row {
@@ -569,6 +681,7 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                 TextButton(onClick = { chatOpen.value = false }) { Text("Đóng", color = Color.White) }
             }
         }
+      } // BoxWithConstraints Phase 8 (đo màn hình thật để áp offset cụm)
     }
 
     @Composable
@@ -623,7 +736,10 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         val pressed = remember { mutableStateMapOf<String, Boolean>() }
 
         fun applyKeys(nx: Float, ny: Float) {
-            val t = 0.35f
+            // Phase 8: ngưỡng theo touchSensitivity từ extras — mặc định 5
+            // cho đúng 0.35 như trước; nhạy 1 -> 0.51, nhạy 10 -> 0.15
+            // (công thức thuần ZalithMappings.joystickWasdThreshold).
+            val t = ZalithMappings.joystickWasdThreshold(requestedTouchSensitivity)
             val want = mapOf(
                 "W" to (ny < -t),
                 "S" to (ny > t),
@@ -1606,7 +1722,11 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
     private val gamepadPressed = mutableSetOf<Int>()
 
     private fun handleGamepadAxes(event: MotionEvent) {
-        val deadzone = (appSettings.padDeadzone.coerceIn(0, 90) / 100f).coerceAtLeast(0.12f)
+        // Phase 8: deadzone từ intent extras do ZalithGameEngine truyền từ
+        // cài đặt đã lưu, thay cho việc đọc SettingsStore ở tiến trình :game.
+        // requestedPadVibration cũng đã truyền qua extras nhưng handler này
+        // chưa từng có đường rung tay cầm để áp (xem docs Phase 8).
+        val deadzone = (ZalithMappings.normalizePadDeadzone(requestedPadDeadzone) / 100f).coerceAtLeast(0.12f)
         fun axis(code: Int): Float {
             val v = event.getAxisValue(code)
             return if (kotlin.math.abs(v) < deadzone) 0f else v
@@ -1736,7 +1856,10 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                             moved = true
                         }
                         if (moved) {
-                            val factor = 0.7f + activityRef.appSettings.touchSensitivity.coerceIn(1, 10) * 0.22f
+                            // Phase 8: hệ số nhìn-quanh từ touchSensitivity
+                            // qua intent extras (thiếu extra -> nhạy 5 ->
+                            // hệ số 1.8 như công thức cũ 0.7 + 5×0.22).
+                            val factor = ZalithMappings.touchLookFactor(activityRef.requestedTouchSensitivity)
                             activityRef.sendCursorDeltaTouch(delta.x * factor, delta.y * factor)
                         } else if (!longHeld && change.uptimeMillis - downTime > 450L) {
                             longHeld = true

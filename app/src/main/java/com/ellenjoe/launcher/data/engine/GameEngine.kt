@@ -35,7 +35,27 @@ data class LaunchRequest(
     /** Hiện joystick ảo hay không; null = dùng giá trị đã lưu. */
     val showJoystick: Boolean? = null,
     /** Hiện cụm nút Đập/Đặt/Nhảy/... hay không; null = dùng giá trị đã lưu. */
-    val showCtlButtons: Boolean? = null
+    val showCtlButtons: Boolean? = null,
+    // ---- Phase 8: vị trí kéo-thả cụm overlay + độ nhạy cảm ứng/gamepad ----
+    // Cùng quy ước nullable như Phase 7: null = tầng gọi không truyền,
+    // ZalithGameEngine điền từ cài đặt đã lưu trước khi sang GameActivity.
+    /**
+     * Dịch chuyển cụm joystick theo chiều ngang, đã chuẩn hoá -1..1
+     * (dương = sang phải; pixel = offset × nửa chiều rộng khung).
+     */
+    val joyOffsetX: Float? = null,
+    /** Dịch chuyển cụm joystick theo chiều dọc (dương = xuống). */
+    val joyOffsetY: Float? = null,
+    /** Dịch chuyển cụm nút theo chiều ngang, chuẩn hoá -1..1. */
+    val btnOffsetX: Float? = null,
+    /** Dịch chuyển cụm nút theo chiều dọc (dương = xuống). */
+    val btnOffsetY: Float? = null,
+    /** Độ nhạy cảm ứng 1..10 (nhìn-quanh + ngưỡng joystick); null = đã lưu. */
+    val touchSensitivity: Int? = null,
+    /** Deadzone gamepad (%); null = dùng giá trị đã lưu (Phase 8 mục gamepad). */
+    val padDeadzone: Int? = null,
+    /** Rung tay cầm; null = dùng giá trị đã lưu. */
+    val padVibration: Boolean? = null
 )
 
 sealed interface LaunchResult {

@@ -1,7 +1,10 @@
 package com.ellenjoe.launcher
 
+import com.ellenjoe.launcher.data.AppSettings
 import com.ellenjoe.launcher.data.ContentTab
 import com.ellenjoe.launcher.data.PlayerProfile
+import com.ellenjoe.launcher.data.decodeAppSettings
+import com.ellenjoe.launcher.data.encodeAppSettings
 import com.ellenjoe.launcher.data.decodePlayerProfiles
 import com.ellenjoe.launcher.data.encodePlayerProfiles
 import com.ellenjoe.launcher.data.formatBytes
@@ -85,6 +88,65 @@ class ModelsTest {
         assertEquals(emptyList<PlayerProfile>(), decodePlayerProfiles("không phải json"))
         assertEquals(emptyList<PlayerProfile>(), decodePlayerProfiles("[]"))
         assertEquals(emptyList<PlayerProfile>(), encodePlayerProfiles(emptyList()).let { decodePlayerProfiles(it) })
+    }
+
+    @Test
+    fun appSettingsJsonRoundTripsPhase8CtlOffsets() {
+        val settings = AppSettings(
+            selectedVersion = "1.20.1",
+            ctlSize = 66,
+            touchSensitivity = 7,
+            joyOffsetX = 0.25f,
+            joyOffsetY = -0.5f,
+            btnOffsetX = -0.75f,
+            btnOffsetY = 0.125f
+        )
+        val encoded = encodeAppSettings(settings)
+        assertTrue(encoded.contains("\"joyOffsetX\":0.25"))
+        assertTrue(encoded.contains("\"btnOffsetY\":0.125"))
+        val decoded = decodeAppSettings(encoded)
+        assertEquals(settings, decoded)
+        assertEquals(0.25f, decoded.joyOffsetX, 0f)
+        assertEquals(-0.5f, decoded.joyOffsetY, 0f)
+        assertEquals(-0.75f, decoded.btnOffsetX, 0f)
+        assertEquals(0.125f, decoded.btnOffsetY, 0f)
+        // Đọc lại lần hai vẫn nguyên vẹn.
+        assertEquals(settings, decodeAppSettings(encodeAppSettings(decoded)))
+    }
+
+    @Test
+    fun appSettingsJsonFromBeforePhase8DefaultsOffsetsToZero() {
+        // JSON cũ kiểu org.json trước Phase 8: không có bốn trường offset.
+        val legacy = """{"selectedVersion":"1.20.1","ctlSize":66,"touchSensitivity":8,""" +
+            """"keyMap":{"Nhảy":"Space"}}"""
+        val decoded = decodeAppSettings(legacy)
+        assertEquals("1.20.1", decoded.selectedVersion)
+        assertEquals(66, decoded.ctlSize)
+        assertEquals(8, decoded.touchSensitivity)
+        assertEquals(0f, decoded.joyOffsetX, 0f)
+        assertEquals(0f, decoded.joyOffsetY, 0f)
+        assertEquals(0f, decoded.btnOffsetX, 0f)
+        assertEquals(0f, decoded.btnOffsetY, 0f)
+        // keyMap thiếu phím thì giữ mặc định như đường org.json cũ; thiếu
+        // trường khác (vd joySide) cũng rơi về mặc định.
+        assertEquals("Space", decoded.keyMap["Nhảy"])
+        assertEquals("W", decoded.keyMap["Tiến"])
+        assertEquals("left", decoded.joySide)
+        assertEquals(5, AppSettings().touchSensitivity)
+    }
+
+    @Test
+    fun appSettingsJsonClampsOutOfRangeOffsetsAndRejectsGarbage() {
+        val decoded = decodeAppSettings(
+            """{"joyOffsetX":5.0,"joyOffsetY":-3.0,"btnOffsetX":0.5}"""
+        )
+        assertEquals(1f, decoded.joyOffsetX, 0f)
+        assertEquals(-1f, decoded.joyOffsetY, 0f)
+        assertEquals(0.5f, decoded.btnOffsetX, 0f)
+        assertEquals(0f, decoded.btnOffsetY, 0f)
+        assertEquals(AppSettings(), decodeAppSettings(null))
+        assertEquals(AppSettings(), decodeAppSettings("  "))
+        assertEquals(AppSettings(), decodeAppSettings("không phải json"))
     }
 
     @Test

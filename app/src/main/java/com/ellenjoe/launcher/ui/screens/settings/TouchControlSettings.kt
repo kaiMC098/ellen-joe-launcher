@@ -19,11 +19,29 @@ fun TouchControlSettings(controller: AppController) {
     val settings = controller.settings
     SettingsCard("Điều khiển cảm ứng") {
         Text(
-            "Kéo thử cần điều khiển ngay trong khung dưới. Chỉnh ở đây sẽ áp cho nút ảo khi vào game ở giai đoạn engine.",
+            "Kéo cả cụm joystick và cụm nút A/B/Nhảy/Đặt trong khung dưới để đặt vị trí; thả tay thì lưu. Vị trí đã đặt được áp cho nút ảo khi vào game.",
             fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(Modifier.height(12.dp))
-        TouchPreview(controller)
+        TouchPreview(
+            controller,
+            onJoystickOffsetChange = { x, y ->
+                controller.updateSettings { joyOffsetX = x; joyOffsetY = y }
+            },
+            onButtonsOffsetChange = { x, y ->
+                controller.updateSettings { btnOffsetX = x; btnOffsetY = y }
+            }
+        )
+        Spacer(Modifier.height(8.dp))
+        OutlinedButton(
+            onClick = {
+                controller.updateSettings {
+                    joyOffsetX = 0f; joyOffsetY = 0f; btnOffsetX = 0f; btnOffsetY = 0f
+                }
+            },
+            enabled = settings.joyOffsetX != 0f || settings.joyOffsetY != 0f ||
+                settings.btnOffsetX != 0f || settings.btnOffsetY != 0f
+        ) { Text("Đặt lại vị trí") }
         Spacer(Modifier.height(12.dp))
 
         Text("Mẫu bố trí nhanh", fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 13.sp)
