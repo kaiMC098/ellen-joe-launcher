@@ -5,6 +5,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Build
 import android.os.StatFs
+import android.graphics.BitmapFactory
 import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -25,6 +26,7 @@ import com.ellenjoe.launcher.data.SettingsStore
 import com.ellenjoe.launcher.data.engine.ZalithGameEngine
 import com.ellenjoe.launcher.data.engine.ZalithMappings
 import com.ellenjoe.launcher.data.engine.ensureZalithMainProcessInit
+import com.ellenjoe.launcher.data.engine.toStoredAccountSnapshot
 import com.ellenjoe.launcher.data.engine.toStoredMicrosoftSnapshot
 import com.ellenjoe.launcher.data.decodePlayerProfiles
 import com.ellenjoe.launcher.data.encodePlayerProfiles
@@ -43,6 +45,8 @@ import com.movtery.zalithlauncher.game.account.microsoft.fetchDeviceCodeResponse
 import com.movtery.zalithlauncher.game.account.microsoft.getTokenResponse
 import com.movtery.zalithlauncher.game.account.microsoft.microsoftAuthAsync
 import com.movtery.zalithlauncher.game.account.toLoginError
+import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
+import com.movtery.zalithlauncher.game.account.wardrobe.isSlimModel
 import com.movtery.zalithlauncher.path.PathManager
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -81,6 +85,34 @@ data class MicrosoftLoginState(
     val username: String = "",
     val profileId: String = ""
 )
+
+/**
+ * Một dòng trong danh sách "Tài khoản của bạn" (Phase 10): chỉ chứa dữ
+ * liệu hiển thị — **không chứa access/refresh token**. Token của các tài
+ * khoản đã lưu chỉ nằm trong Room và trong cache snapshot nội bộ của
+ * controller ở RAM (để tính lại [microsoftAccount]), không đưa ra UI list.
+ */
+data class StoredAccountListItem(
+    val uniqueUUID: String = "",
+    val username: String = "",
+    val profileId: String = "",
+    val accountTypeTag: String = "",
+    val expiresAt: Long = 0L,
+    /** Token Microsoft còn dùng thẳng được tại thời điểm nạp danh sách. */
+    val tokenUsableAtLoad: Boolean = false,
+    val hasSkinFile: Boolean = false,
+    /** Đường dẫn file skin `<DIR_ACCOUNT_SKIN>/<uniqueUUID>.png` (rỗng nếu chưa khởi tạo đường dẫn). */
+    val skinFilePath: String = "",
+    /** Thời điểm sửa file skin (ms) để UI nhận biết file vừa được thay bằng ảnh mới cùng đường dẫn. */
+    val skinFileModifiedAt: Long = 0L,
+    val skinModelTypeName: String = "NONE"
+) {
+    val isMicrosoft: Boolean
+        get() = accountTypeTag.equals(ZalithMappings.ACCOUNT_TYPE_MICROSOFT, ignoreCase = true)
+
+    val isLocal: Boolean
+        get() = accountTypeTag.equals(ZalithMappings.ACCOUNT_TYPE_LOCAL, ignoreCase = true)
+}
 
 /** Ảnh chụp cấu hình máy thật để màn hình tự gợi ý RAM/renderer phù hợp. */
 data class DeviceSnapshot(
@@ -134,6 +166,26 @@ class AppController(private val context: Context) {
     var microsoftAccount by mutableStateOf<ZalithMappings.StoredMicrosoftAccount?>(null)
         private set
 
+    // ---------- Danh sách nhiều tài khoản (Phase 10) ----------
+
+    /** Mọi tài khoản trong Room (Microsoft + Local, nếu có) để màn Tài khoản liệt kê. */
+    val storedAccounts = mutableStateListOf<StoredAccountListItem>()
+
+    /** Đã nạp danh sách tài khoản ít nhất một lần chưa (để UI phân biệt "đang tải" với "chưa có"). */
+    var storedAccountsLoaded by mutableStateOf(false)
+        private set
+
+    /** Thông báo nhẹ sau khi nhập skin offline (lỗi/ok) để AccountScreen hiện ngay dưới thẻ Offline. */
+    var skinImportMessage by mutableStateOf("")
+        private set
+
+    /**
+     * Cache snapshot đầy đủ (kể cả token) của lần nạp gần nhất, chỉ ở RAM
+     * nội bộ để tính lại [microsoftAccount] khi chuyển người dùng — không
+     * bao giờ đưa danh sách này ra UI (UI chỉ thấy [storedAccounts]).
+     */
+    private var storedAccountSnapshots: List<ZalithMappings.StoredAccountSnapshot> = emptyList()
+
     private var microsoftLoginJob: Job? = null
 
     init {
@@ -144,7 +196,7 @@ class AppController(private val context: Context) {
         if (settings.microsoftClientId.isNotBlank()) {
             BuildKeys.OAUTH_CLIENT_ID = settings.microsoftClientId.trim()
         }
-        loadStoredMicrosoftAccount()
+        loadStoredAccounts()
         log("Ellen Joe Launcher 0.4.0 khởi động • Android ${Build.VERSION.RELEASE}")
         log("Renderer đã chọn: ${settings.renderer} • RAM ${settings.ramGB}GB • Phiên bản ${settings.selectedVersion}")
     }
@@ -168,28 +220,435 @@ class AppController(private val context: Context) {
     // ---------- Đăng nhập Microsoft bằng device-code (Phase 6) ----------
 
     /**
-     * Đọc tài khoản Microsoft đã lưu trong Room của Zalith ở tiến trình
-     * chính — chỉ cần đúng tập khởi tạo của ZLApplication gốc (GlobalContext
-     * + PathManager + TLSSecurity + Logger + AccountsManager.initialize qua
-     * ensureZalithMainProcessInit ở ZalithGameEngine), không cần ZLApplication đầy đủ.
-     * Lỗi đọc chỉ ghi log tên lỗi, UI giữ trạng thái "chưa liên kết".
+     * Đọc mọi tài khoản đã lưu trong Room của Zalith ở tiến trình chính —
+     * chỉ cần đúng tập khởi tạo của ZLApplication gốc (GlobalContext +
+     * PathManager + TLSSecurity + Logger + AccountsManager.initialize qua
+     * ensureZalithMainProcessInit ở ZalithGameEngine), không cần
+     * ZLApplication đầy đủ. Phase 10: nạp cả Microsoft lẫn Local vào
+     * [storedAccounts] (không token) đồng thời tính lại [microsoftAccount]
+     * theo người dùng đã chọn trong settings (`microsoftProfileId`), không
+     * còn luôn lấy mới nhất. Lỗi đọc chỉ ghi log tên lỗi, UI giữ trạng
+     * thái "chưa liên kết/chưa có tài khoản".
      */
-    private fun loadStoredMicrosoftAccount() {
+    private fun loadStoredAccounts() {
         scope.launch(Dispatchers.IO) {
             try {
                 ensureZalithMainProcessInit(context.applicationContext)
-                val all = AppDatabase.getInstance(context.applicationContext)
-                    .accountDao().getAllAccounts()
-                microsoftAccount = ZalithMappings.pickStoredMicrosoftAccount(
-                    all.filter { it.accountType == AccountType.MICROSOFT.tag }
-                        .map { it.toStoredMicrosoftSnapshot() }
+                val (snapshots, items) = readStoredAccounts()
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    applyStoredAccounts(snapshots, items)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log("Chưa đọc được danh sách tài khoản đã lưu: ${e.javaClass.simpleName}")
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    storedAccountsLoaded = true
+                }
+            }
+        }
+    }
+
+    /** Nạp lại danh sách tài khoản từ Room (AccountScreen gọi khi vào màn để thấy skin/token mới nhất). */
+    fun refreshStoredAccounts() = loadStoredAccounts()
+
+    /**
+     * Đọc Room một lần (IO) thành cặp snapshot đầy đủ + dòng hiển thị không
+     * token. Thứ tự hiển thị: Microsoft trước, Local sau; trong Microsoft
+     * hạn token mới nhất trước, rồi theo tên. Cần ensureZalithMainProcessInit
+     * trước (để PathManager có DIR_ACCOUNT_SKIN cho việc kiểm tra file skin).
+     */
+    private suspend fun readStoredAccounts(): Pair<
+        List<ZalithMappings.StoredAccountSnapshot>,
+        List<StoredAccountListItem>
+    > {
+        val dao = AppDatabase.getInstance(context.applicationContext).accountDao()
+        val snapshots = dao.getAllAccounts().map { it.toStoredAccountSnapshot() }
+        val now = System.currentTimeMillis()
+        val items = snapshots.map { snap ->
+            val skinFile = runCatching {
+                File(PathManager.DIR_ACCOUNT_SKIN, "${snap.uniqueUUID}.png")
+            }.getOrNull()
+            StoredAccountListItem(
+                uniqueUUID = snap.uniqueUUID,
+                username = snap.username,
+                profileId = snap.profileId,
+                accountTypeTag = snap.accountTypeTag,
+                expiresAt = snap.expiresAt,
+                tokenUsableAtLoad = snap.isMicrosoft &&
+                    ZalithMappings.usableMicrosoftAccount(
+                        ZalithMappings.ACCOUNT_TYPE_MICROSOFT,
+                        ZalithMappings.snapshotToStoredMicrosoftAccount(snap),
+                        now
+                    ) != null,
+                hasSkinFile = skinFile?.let { it.exists() && it.length() > 0L } ?: false,
+                skinFilePath = skinFile?.absolutePath.orEmpty(),
+                skinFileModifiedAt = skinFile?.takeIf { it.exists() }?.lastModified() ?: 0L,
+                skinModelTypeName = snap.skinModelTypeName
+            )
+        }.sortedWith(
+            compareBy<StoredAccountListItem> {
+                when {
+                    it.isMicrosoft -> 0
+                    it.isLocal -> 1
+                    else -> 2
+                }
+            }.thenByDescending { it.expiresAt }
+                .thenBy { it.username.lowercase() }
+        )
+        return snapshots to items
+    }
+
+    /** Áp kết quả nạp Room lên state Compose (gọi trên Main). */
+    private fun applyStoredAccounts(
+        snapshots: List<ZalithMappings.StoredAccountSnapshot>,
+        items: List<StoredAccountListItem>
+    ) {
+        storedAccountSnapshots = snapshots
+        storedAccounts.clear()
+        storedAccounts.addAll(items)
+        storedAccountsLoaded = true
+        // Microsoft hiệu lực cho header/card cũ: người dùng đã chọn còn hạn
+        // thắng, không có thì mới nhất còn hạn, hết hạn hết thì ứng viên
+        // refresh (để màn Tài khoản còn hiện hồ sơ đã chọn).
+        val now = System.currentTimeMillis()
+        val desired = settings.microsoftProfileId
+        val effective = ZalithMappings.pickPreferredMicrosoftAccount(snapshots, desired, now)
+            ?: ZalithMappings.pickMicrosoftRefreshCandidate(snapshots, desired)
+        microsoftAccount = effective?.let { ZalithMappings.snapshotToStoredMicrosoftAccount(it) }
+    }
+
+    /**
+     * Chuyển sang dùng một tài khoản đã lưu theo `uniqueUUID`: Microsoft thì
+     * đặt `accountMode="Microsoft"` + `microsoftProfileId` của nó (hồ sơ
+     * Microsoft khác vẫn nguyên trong Room); Local thì đặt
+     * `accountMode="Offline"` + `offlineName`/`localUniqueUUID` của nó.
+     * Không xoá tài khoản nào cả — chỉ đổi người đang dùng.
+     */
+    fun activateStoredAccount(uniqueUUID: String) {
+        val item = storedAccounts.firstOrNull { it.uniqueUUID == uniqueUUID } ?: return
+        when {
+            item.isMicrosoft -> {
+                updateSettings {
+                    accountMode = "Microsoft"
+                    microsoftProfileId = ZalithMappings.normalizeProfileId(item.profileId)
+                }
+                val now = System.currentTimeMillis()
+                val effective = ZalithMappings.pickPreferredMicrosoftAccount(
+                    storedAccountSnapshots, settings.microsoftProfileId, now
+                ) ?: ZalithMappings.pickMicrosoftRefreshCandidate(
+                    storedAccountSnapshots, settings.microsoftProfileId
+                )
+                microsoftAccount = effective?.let { ZalithMappings.snapshotToStoredMicrosoftAccount(it) }
+                toast("Đã chuyển sang tài khoản Microsoft: ${item.username}")
+                log("Chuyển sang dùng Microsoft: ${item.username}")
+            }
+            item.isLocal -> {
+                updateSettings {
+                    accountMode = "Offline"
+                    offlineName = item.username
+                    localUniqueUUID = item.uniqueUUID
+                }
+                toast("Đã chuyển sang tài khoản offline: ${item.username}")
+                log("Chuyển sang dùng Local: ${item.username}")
+            }
+            else -> {
+                toast("Loại tài khoản này chưa chuyển sang dùng được trong app")
+            }
+        }
+    }
+
+    /**
+     * Chuyển về offline mặc định theo `offlineName` hiện tại mà không xoá
+     * hồ sơ Microsoft nào (chỉ đổi người đang dùng). `microsoftProfileId`
+     * được giữ nguyên để lần sau bấm Chuyển sang dùng Microsoft đó là quay
+     * lại đúng người đã chọn trước đây.
+     */
+    fun activateOfflineDefault() {
+        updateSettings {
+            accountMode = "Offline"
+            localUniqueUUID = ""
+        }
+        toast("Đã chuyển về offline mặc định: ${settings.offlineName} (hồ sơ Microsoft vẫn được lưu)")
+        log("Chuyển về offline mặc định: ${settings.offlineName}")
+    }
+
+    /**
+     * Dùng tên offline vừa nhập ở màn Tài khoản (nút cũ "Lưu & dùng tên
+     * này"): đặt chế độ Offline và gắn `localUniqueUUID` của tài khoản
+     * Local trùng tên nếu có (trống nếu chưa lưu thành tài khoản) để engine
+     * không dùng nhầm Local của tên cũ. Trả về tên đã chuẩn hoá để UI hiện lại.
+     */
+    fun useOfflineName(rawName: String): String {
+        val name = ZalithMappings.sanitizeAccountName(rawName)
+        val localUUID = storedAccounts.firstOrNull {
+            it.isLocal && it.username.equals(name, ignoreCase = true)
+        }?.uniqueUUID.orEmpty()
+        updateSettings {
+            offlineName = name
+            accountMode = "Offline"
+            localUniqueUUID = localUUID
+        }
+        return name
+    }
+
+    /**
+     * Tạo/cập nhật một tài khoản LOCAL trong Room từ tên offline hiện tại
+     * (nút "Lưu tên offline thành tài khoản"): đã có Local trùng tên thì
+     * cập nhật hàng đó và giữ nguyên `uniqueUUID` (file skin đã lưu theo
+     * uniqueUUID nên không mất), chưa có thì tạo mới. `profileId` giữ UUID
+     * offline chuẩn `OfflinePlayer:<tên>` mà Ellen đã dùng để chơi offline
+     * từ Phase 2 cho hồ sơ mới — hàng Local cũ (nếu có từ nơi khác) giữ
+     * nguyên profileId của nó. Sau khi lưu thì đặt nó làm tài khoản đang dùng.
+     */
+    fun saveOfflineNameAsLocalAccount(rawName: String) {
+        val name = ZalithMappings.sanitizeAccountName(rawName)
+        scope.launch(Dispatchers.IO) {
+            try {
+                ensureZalithMainProcessInit(context.applicationContext)
+                val account = ensureLocalAccountForName(name)
+                updateSettings {
+                    offlineName = name
+                    accountMode = "Offline"
+                    localUniqueUUID = account.uniqueUUID
+                }
+                val (snapshots, items) = readStoredAccounts()
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    applyStoredAccounts(snapshots, items)
+                }
+                toast("Đã lưu tài khoản offline: $name")
+                log("Đã lưu tài khoản Local: $name")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log("Lưu tài khoản offline lỗi: ${e.javaClass.simpleName}")
+                toast("Chưa lưu được tài khoản offline, hãy thử lại")
+            }
+        }
+    }
+
+    /**
+     * Tạo (nếu chưa có) hoặc lấy tài khoản Local cho [name] đã chuẩn hoá.
+     * Gọi trên IO sau ensureZalithMainProcessInit; tự lưu Room qua
+     * AccountsManager như luồng Microsoft, lỗi thì ghi thẳng DAO.
+     */
+    private suspend fun ensureLocalAccountForName(
+        name: String
+    ): com.movtery.zalithlauncher.game.account.Account {
+        val dao = AppDatabase.getInstance(context.applicationContext).accountDao()
+        val all = dao.getAllAccounts()
+        val existing = all.firstOrNull {
+            it.accountType == AccountType.LOCAL.tag && it.username.equals(name, ignoreCase = true)
+        } ?: all.firstOrNull {
+            it.accountType == AccountType.LOCAL.tag &&
+                ZalithMappings.profileIdsMatch(it.profileId, ZalithMappings.offlineUuid(name))
+        }
+        val account = if (existing != null) {
+            existing.copy(
+                username = name,
+                profileId = existing.profileId.trim().ifBlank { ZalithMappings.offlineUuid(name) },
+                accessToken = "0",
+                clientToken = "0",
+                refreshToken = "0",
+                expiresAt = 0L,
+                accountType = AccountType.LOCAL.tag
+            )
+        } else {
+            com.movtery.zalithlauncher.game.account.Account(
+                username = name,
+                profileId = ZalithMappings.offlineUuid(name),
+                accountType = AccountType.LOCAL.tag
+            )
+        }
+        runCatching { AccountsManager.suspendSaveAccount(account) }.onFailure {
+            runCatching { dao.saveAccount(account) }
+        }
+        return account
+    }
+
+    /**
+     * Nhập ảnh skin PNG từ thiết bị (SAF, uri do màn Tài khoản chọn) cho
+     * tài khoản offline theo tên hiện tại: sao chép vào thư mục skin của
+     * app tại đúng vị trí Zalith quy định
+     * (`<DIR_ACCOUNT_SKIN>/<uniqueUUID>.png` của tài khoản Local) và đặt
+     * tài khoản đó làm đang dùng. Giới hạn: file > 2MB bị từ chối khi chép,
+     * ảnh không đọc được hoặc không đúng 64x64/64x32 (chuẩn
+     * `LocalSkinUtils.validateSkinFile`) bị báo lỗi nhẹ qua
+     * [skinImportMessage] chứ không ghi đè skin cũ. Kiểu tay
+     * (slim/classic) suy bằng `File.isSlimModel()` đã chép rồi lưu vào
+     * `skinModelType` để OfflineYggdrasilServer trả metadata đúng khi chơi.
+     */
+    fun importOfflineSkin(uri: Uri) {
+        val targetName = ZalithMappings.sanitizeAccountName(settings.offlineName)
+        scope.launch(Dispatchers.IO) {
+            var tempFile: File? = null
+            try {
+                ensureZalithMainProcessInit(context.applicationContext)
+                tempFile = File(context.cacheDir, "offline_skin_import_${System.currentTimeMillis()}.png")
+                var totalBytes = 0L
+                var tooLarge = false
+                val input = context.contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Không mở được file ảnh đã chọn")
+                input.use { ins ->
+                    tempFile.outputStream().use { out ->
+                        val buffer = ByteArray(8192)
+                        while (true) {
+                            val n = ins.read(buffer)
+                            if (n <= 0) break
+                            totalBytes += n
+                            if (totalBytes > ZalithMappings.MAX_SKIN_FILE_BYTES) {
+                                tooLarge = true
+                                break
+                            }
+                            out.write(buffer, 0, n)
+                        }
+                    }
+                }
+                if (tooLarge) {
+                    setSkinImportMessage("File ảnh quá lớn (hơn 2MB) nên chưa dùng làm skin được. Hãy chọn file PNG skin Minecraft nhẹ hơn.")
+                    return@launch
+                }
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(tempFile.absolutePath, bounds)
+                val problem = ZalithMappings.skinImageProblem(totalBytes, bounds.outWidth, bounds.outHeight)
+                if (problem != null) {
+                    setSkinImportMessage(
+                        when (problem) {
+                            ZalithMappings.SkinImageProblem.TOO_LARGE ->
+                                "File ảnh quá lớn (hơn 2MB) nên chưa dùng làm skin được."
+                            ZalithMappings.SkinImageProblem.UNREADABLE ->
+                                "Không đọc được ảnh đã chọn. Hãy chọn một file PNG skin Minecraft hợp lệ."
+                            ZalithMappings.SkinImageProblem.UNSUPPORTED_SIZE ->
+                                "Ảnh không đúng chuẩn skin Minecraft (64x64 hoặc 64x32) nên chưa dùng được."
+                        }
+                    )
+                    return@launch
+                }
+                val slim = runCatching { tempFile.isSlimModel() }.getOrDefault(false)
+                val modelType = if (slim) SkinModelType.ALEX else SkinModelType.STEVE
+                val account = ensureLocalAccountForName(targetName)
+                val destination = account.getSkinFile()
+                destination.parentFile?.mkdirs()
+                tempFile.copyTo(destination, overwrite = true)
+                val updated = account.copy(skinModelType = modelType)
+                runCatching { AccountsManager.suspendSaveAccount(updated) }.onFailure {
+                    runCatching {
+                        AppDatabase.getInstance(context.applicationContext)
+                            .accountDao().saveAccount(updated)
+                    }
+                }
+                updateSettings {
+                    offlineName = targetName
+                    accountMode = "Offline"
+                    localUniqueUUID = updated.uniqueUUID
+                }
+                val (snapshots, items) = readStoredAccounts()
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    applyStoredAccounts(snapshots, items)
+                }
+                setSkinImportMessage("Đã lưu skin offline cho $targetName. Khi chơi bằng đúng tài khoản này, game sẽ nạp skin qua máy chủ Yggdrasil offline của launcher.")
+                toast("Đã lưu skin offline: $targetName")
+                log("Đã lưu skin offline cho $targetName (${if (slim) "tay thon" else "tay thường"})")
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                setSkinImportMessage("Chưa nhập được skin (lỗi ${e.javaClass.simpleName}). Hãy chọn lại file PNG skin Minecraft.")
+                log("Nhập skin offline lỗi: ${e.javaClass.simpleName}")
+            } finally {
+                runCatching { tempFile?.delete() }
+            }
+        }
+    }
+
+    private suspend fun setSkinImportMessage(message: String) {
+        kotlinx.coroutines.withContext(Dispatchers.Main) {
+            skinImportMessage = message
+        }
+    }
+
+    /**
+     * Xoá một tài khoản đã lưu theo `uniqueUUID`: xoá hàng Room (token đi
+     * theo hàng) + file skin/cape của chính account đó. Nếu đó là tài khoản
+     * đang dùng thì rơi về offline mặc định theo `offlineName` hiện có (vẫn
+     * chơi offline tạm như trước nếu không còn Local trùng tên). Xoá một
+     * hồ sơ Microsoft không làm mất các hồ sơ Microsoft khác.
+     */
+    fun deleteStoredAccount(uniqueUUID: String) {
+        val before = settings
+        val wasMicrosoftBefore = ZalithMappings.isMicrosoftAccountMode(before.accountMode)
+        scope.launch(Dispatchers.IO) {
+            try {
+                ensureZalithMainProcessInit(context.applicationContext)
+                val deleted = deleteStoredAccountRow(uniqueUUID)
+                if (deleted == null) {
+                    log("Xoá tài khoản: không còn thấy tài khoản trong Room")
+                    val (snapshots, items) = readStoredAccounts()
+                    kotlinx.coroutines.withContext(Dispatchers.Main) {
+                        applyStoredAccounts(snapshots, items)
+                    }
+                    return@launch
+                }
+                val wasActiveMicrosoft = wasMicrosoftBefore &&
+                    deleted.accountType == AccountType.MICROSOFT.tag &&
+                    (ZalithMappings.profileIdsMatch(deleted.profileId, before.microsoftProfileId) ||
+                        (before.microsoftProfileId.isBlank() &&
+                            microsoftAccount?.profileId?.let {
+                                ZalithMappings.profileIdsMatch(it, deleted.profileId)
+                            } == true))
+                // Dọn tham chiếu settings trỏ tới tài khoản vừa xoá; đang
+                // dùng Microsoft bị xoá -> offline mặc định (giữ offlineName).
+                updateSettings {
+                    if (deleted.accountType == AccountType.MICROSOFT.tag &&
+                        ZalithMappings.profileIdsMatch(deleted.profileId, microsoftProfileId)
+                    ) {
+                        microsoftProfileId = ""
+                    }
+                    if (deleted.accountType == AccountType.LOCAL.tag &&
+                        localUniqueUUID == deleted.uniqueUUID
+                    ) {
+                        localUniqueUUID = ""
+                    }
+                    if (wasActiveMicrosoft) {
+                        accountMode = "Offline"
+                    }
+                }
+                val (snapshots, items) = readStoredAccounts()
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    applyStoredAccounts(snapshots, items)
+                }
+                log("Đã xoá tài khoản ${deleted.username} khỏi Room kèm file skin/cape")
+                toast(
+                    "Đã xoá tài khoản ${deleted.username}" +
+                        if (wasActiveMicrosoft) ", đã chuyển về offline mặc định" else ""
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                log("Chưa đọc được tài khoản Microsoft đã lưu: ${e.javaClass.simpleName}")
+                log("Xoá tài khoản lỗi: ${e.javaClass.simpleName}")
+                toast("Chưa xoá được tài khoản, hãy thử lại")
             }
         }
+    }
+
+    /**
+     * Xoá một hàng tài khoản khỏi Room + file skin/cape của nó (IO, đã
+     * ensure nền trước). Trả về account đã xoá hoặc null nếu không còn
+     * trong Room. AccountsManager.deleteAccount gốc chỉ xoá riêng file skin
+     * và chạy fire-and-forget trong scope riêng của nó nên đường này xoá
+     * trực tiếp qua DAO + tự xoá cả cape rồi nạp lại danh sách sau đó.
+     */
+    private suspend fun deleteStoredAccountRow(
+        uniqueUUID: String
+    ): com.movtery.zalithlauncher.game.account.Account? {
+        val dao = AppDatabase.getInstance(context.applicationContext).accountDao()
+        val account = dao.getAccount(uniqueUUID)
+            ?: dao.getAllAccounts().firstOrNull { it.uniqueUUID == uniqueUUID }
+            ?: return null
+        runCatching { dao.deleteAccount(account) }
+        runCatching { account.getSkinFile().delete() }
+        runCatching { account.getCapeFile().delete() }
+        runCatching { AccountsManager.reloadAccounts() }
+        return account
     }
 
     /**
@@ -271,9 +730,28 @@ class AppController(private val context: Context) {
                     }
                 }
                 val saved = persistMicrosoftAccount(account)
+                // Đăng nhập lại cùng hồ sơ: persist có thể tái dùng uniqueUUID
+                // cũ trong khi downloadYggdrasil ở trên đã ghi file theo
+                // uniqueUUID của account vừa tạo — chép skin/cape sang đúng
+                // uniqueUUID đã lưu để preview Phase 10 thấy đúng file.
+                if (saved.uniqueUUID != account.uniqueUUID) {
+                    runCatching {
+                        account.getSkinFile().takeIf { it.exists() }
+                            ?.copyTo(saved.getSkinFile(), overwrite = true)
+                        account.getCapeFile().takeIf { it.exists() }
+                            ?.copyTo(saved.getCapeFile(), overwrite = true)
+                    }
+                }
                 AccountsManager.markSessionValidated(saved)
                 microsoftAccount = saved.toStoredMicrosoftSnapshot()
-                updateSettings { accountMode = "Microsoft" }
+                // Phase 10: hồ sơ vừa đăng nhập thành người đang dùng — lưu
+                // profileId bền trong settings để engine chọn đúng người này
+                // kể cả khi sau đó đăng nhập thêm hồ sơ Microsoft khác.
+                updateSettings {
+                    accountMode = "Microsoft"
+                    microsoftProfileId = ZalithMappings.normalizeProfileId(saved.profileId)
+                }
+                loadStoredAccounts()
                 microsoftLoginState = MicrosoftLoginState(
                     phase = MicrosoftLoginPhase.SUCCESS,
                     username = saved.username,
@@ -320,37 +798,72 @@ class AppController(private val context: Context) {
     }
 
     /**
-     * Đăng xuất Microsoft: xoá hồ sơ Microsoft khỏi Room (kèm file
-     * skin/cape đã tải) và chuyển game về chế độ Offline. Token không còn
-     * ở đâu trong app sau khi xoá; muốn chơi bản quyền lại thì đăng nhập mới.
+     * Đăng xuất Microsoft (Phase 10): xoá **hồ sơ Microsoft đang dùng**
+     * (người đã chọn trong settings, không có/không còn hạn thì ứng viên
+     * hiệu lực hiện tại) khỏi Room kèm file skin/cape của chính hồ sơ đó,
+     * rồi chuyển game về chế độ Offline. Các hồ sơ Microsoft khác vẫn được
+     * giữ trong danh sách — muốn xoá từng hồ sơ thì dùng nút Xoá ở thẻ của
+     * nó. Muốn chỉ chuyển sang chơi offline mà giữ nguyên hồ sơ thì dùng
+     * "Chuyển về offline" chứ không phải đăng xuất. Token của hồ sơ đã xoá
+     * không còn ở đâu trong app; muốn chơi bản quyền lại bằng hồ sơ đó thì
+     * đăng nhập mới.
      */
     fun logoutMicrosoft() {
         microsoftLoginJob?.cancel()
         microsoftLoginJob = null
+        val desiredBefore = settings.microsoftProfileId
         scope.launch(Dispatchers.IO) {
+            var targetProfileId = ""
+            var removedUsername = ""
             try {
                 ensureZalithMainProcessInit(context.applicationContext)
                 val dao = AppDatabase.getInstance(context.applicationContext).accountDao()
-                val targets = dao.getAllAccounts()
-                    .filter { it.accountType == AccountType.MICROSOFT.tag }
-                for (acc in targets) {
-                    runCatching { dao.deleteAccount(acc) }
-                    runCatching { File(PathManager.DIR_ACCOUNT_SKIN, "${acc.uniqueUUID}.png").delete() }
-                    runCatching { File(PathManager.DIR_ACCOUNT_CAPE, "${acc.uniqueUUID}.png").delete() }
-                }
-                runCatching { AccountsManager.reloadAccounts() }
-                if (targets.isNotEmpty()) {
-                    log("Đã đăng xuất Microsoft (${targets.size} hồ sơ đã xoá)")
+                val snapshots = dao.getAllAccounts().map { it.toStoredAccountSnapshot() }
+                val now = System.currentTimeMillis()
+                val target = ZalithMappings.pickPreferredMicrosoftAccount(snapshots, desiredBefore, now)
+                    ?: ZalithMappings.pickMicrosoftRefreshCandidate(snapshots, desiredBefore)
+                if (target != null) {
+                    targetProfileId = target.profileId
+                    val deleted = deleteStoredAccountRow(target.uniqueUUID)
+                    if (deleted != null) {
+                        removedUsername = deleted.username
+                        log("Đã đăng xuất Microsoft: ${deleted.username} (đã xoá khỏi Room + file skin/cape)")
+                    }
+                } else {
+                    log("Đăng xuất Microsoft: không có hồ sơ Microsoft nào để xoá")
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 log("Đăng xuất Microsoft lỗi: ${e.javaClass.simpleName}")
             }
-            microsoftAccount = null
+            updateSettings {
+                accountMode = "Offline"
+                if (targetProfileId.isNotBlank() &&
+                    ZalithMappings.profileIdsMatch(targetProfileId, microsoftProfileId)
+                ) {
+                    microsoftProfileId = ""
+                }
+            }
             microsoftLoginState = MicrosoftLoginState(phase = MicrosoftLoginPhase.IDLE)
-            updateSettings { accountMode = "Offline" }
-            toast("Đã đăng xuất Microsoft, chuyển về chơi Offline")
+            // Nạp lại danh sách (microsoftAccount tự tính lại theo hồ sơ còn lại, nếu có).
+            try {
+                val (snapshots, items) = readStoredAccounts()
+                kotlinx.coroutines.withContext(Dispatchers.Main) {
+                    applyStoredAccounts(snapshots, items)
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                log("Nạp lại danh sách tài khoản sau đăng xuất lỗi: ${e.javaClass.simpleName}")
+            }
+            toast(
+                if (removedUsername.isNotBlank()) {
+                    "Đã đăng xuất Microsoft ($removedUsername), chuyển về chơi Offline"
+                } else {
+                    "Đã chuyển về chơi Offline"
+                }
+            )
         }
     }
 

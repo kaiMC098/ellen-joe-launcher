@@ -232,6 +232,35 @@ class ModelsTest {
     }
 
     @Test
+    fun appSettingsJsonRoundTripsPhase10AccountSelection() {
+        val settings = AppSettings(
+            accountMode = "Microsoft",
+            microsoftProfileId = "069a79f444e94726a5befca90e38aaf5",
+            localUniqueUUID = "local-unique-1"
+        )
+        val encoded = encodeAppSettings(settings)
+        assertTrue(encoded.contains("\"microsoftProfileId\":\"069a79f444e94726a5befca90e38aaf5\""))
+        assertTrue(encoded.contains("\"localUniqueUUID\":\"local-unique-1\""))
+        assertEquals(settings, decodeAppSettings(encoded))
+        assertEquals(settings, decodeAppSettings(encodeAppSettings(decodeAppSettings(encoded))))
+
+        // profileId dạng gạch/chữ hoa (vd từ API) được chuẩn hoá khi đọc/ghi;
+        // localUniqueUUID chỉ trim khoảng trắng.
+        val messy = decodeAppSettings(
+            """{"microsoftProfileId":" 069A79F4-44E9-4726-A5BE-FCA90E38AAF5 ","localUniqueUUID":" abc "}"""
+        )
+        assertEquals("069a79f444e94726a5befca90e38aaf5", messy.microsoftProfileId)
+        assertEquals("abc", messy.localUniqueUUID)
+
+        // JSON cũ trước Phase 10 thiếu cả hai trường -> rỗng = chọn theo
+        // hành vi cũ (Microsoft mới nhất còn hạn / offline theo tên).
+        val legacy = decodeAppSettings("""{"selectedVersion":"1.20.1","accountMode":"Microsoft"}""")
+        assertEquals("", legacy.microsoftProfileId)
+        assertEquals("", legacy.localUniqueUUID)
+        assertEquals(legacy, decodeAppSettings(encodeAppSettings(legacy)))
+    }
+
+    @Test
     fun downloadedContentListsTogglesAndDeletesRealFiles() {
         val root = Files.createTempDirectory("ellen-downloaded-content").toFile()
         try {

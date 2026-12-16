@@ -927,6 +927,228 @@ class GameEngineTest {
     }
 
     @Test
+    fun pickPreferredMicrosoftAccountDesiredWinsElseNewestUsable() {
+        val now = 1_700_000_000_000L
+        fun ms(profileId: String, username: String, expiresAt: Long) =
+            ZalithMappings.StoredAccountSnapshot(
+                uniqueUUID = "unique-$username",
+                username = username,
+                profileId = profileId,
+                accountTypeTag = ZalithMappings.ACCOUNT_TYPE_MICROSOFT,
+                expiresAt = expiresAt,
+                accessToken = "sample-access-token",
+                clientToken = "client-sample",
+                refreshToken = "sample-refresh-token",
+                xUid = "xuid-sample"
+            )
+
+        val older = ms("069a79f444e94726a5befca90e38aaf5", "OlderPlayer", now + 3_600_000L)
+        val newer = ms("84a4a6b44e94726a5befca90e38aaf61", "NewerPlayer", now + 7_200_000L)
+
+        // Đúng người dùng đã chọn thắng dù người kia mới hạn hơn; so khớp
+        // không phụ thuộc dấu gạch/chữ hoa của profileId đã lưu trong settings.
+        assertEquals(older, ZalithMappings.pickPreferredMicrosoftAccount(
+            listOf(newer, older), "069A79F4-44E9-4726-A5BE-FCA90E38AAF5", now
+        ))
+        // Không có người khớp (trống/null/không có trong danh sách) -> mới nhất còn hạn.
+        assertEquals(newer, ZalithMappings.pickPreferredMicrosoftAccount(listOf(older, newer), "", now))
+        assertEquals(newer, ZalithMappings.pickPreferredMicrosoftAccount(listOf(older, newer), null, now))
+        assertEquals(newer, ZalithMappings.pickPreferredMicrosoftAccount(
+            listOf(older, newer), "ffffffffffffffffffffffffffffffff", now
+        ))
+        // Người đã chọn đã hết hạn nhưng còn người khác dùng thẳng được ->
+        // mới nhất còn hạn thắng (engine chỉ thử refresh khi không còn ai dùng thẳng).
+        val expiredDesired = older.copy(expiresAt = now - 1_000L)
+        assertEquals(newer, ZalithMappings.pickPreferredMicrosoftAccount(
+            listOf(expiredDesired, newer), older.profileId, now
+        ))
+        // Sát hạn trong biên an toàn 60 giây cũng không tính là còn dùng thẳng.
+        assertEquals(newer, ZalithMappings.pickPreferredMicrosoftAccount(
+            listOf(older.copy(expiresAt = now + 30_000L), newer), older.profileId, now
+        ))
+        // Danh sách rỗng -> null.
+        assertEquals(null, ZalithMappings.pickPreferredMicrosoftAccount(emptyList(), older.profileId, now))
+    }
+
+    @Test
+    fun pickPreferredMicrosoftAccountAllExpiredNullButRefreshCandidatePicksDesired() {
+        val now = 1_700_000_000_000L
+        fun ms(profileId: String, username: String, expiresAt: Long) =
+            ZalithMappings.StoredAccountSnapshot(
+                uniqueUUID = "unique-$username",
+                username = username,
+                profileId = profileId,
+                accountTypeTag = ZalithMappings.ACCOUNT_TYPE_MICROSOFT,
+                expiresAt = expiresAt,
+                accessToken = "sample-access-token",
+                refreshToken = "sample-refresh-token"
+            )
+
+        val desired = ms("069a79f444e94726a5befca90e38aaf5", "DesiredPlayer", now - 5_000L)
+        val newestExpired = ms("84a4a6b44e94726a5befca90e38aaf61", "NewestExpired", now - 1_000L)
+        val accounts = listOf(desired, newestExpired)
+
+        // Tất cả hết hạn/sát hạn -> không ai dùng thẳng được -> null để
+        // engine tự thử refresh hoặc rơi về LOCAL như Phase 6.
+        assertEquals(null, ZalithMappings.pickPreferredMicrosoftAccount(accounts, desired.profileId, now))
+        assertEquals(null, ZalithMappings.pickPreferredMicrosoftAccount(accounts, "", now))
+        // Ứng viên refresh: đúng người đã chọn hết hạn vẫn thắng; không
+        // chọn/không khớp thì mới nhất theo hạn hết.
+        assertEquals(desired, ZalithMappings.pickMicrosoftRefreshCandidate(accounts, desired.profileId))
+        assertEquals(newestExpired, ZalithMappings.pickMicrosoftRefreshCandidate(accounts, ""))
+        assertEquals(newestExpired, ZalithMappings.pickMicrosoftRefreshCandidate(accounts, null))
+        assertEquals(null, ZalithMappings.pickMicrosoftRefreshCandidate(emptyList(), desired.profileId))
+    }
+
+    @Test
+    fun preferredMicrosoftChoiceNeverSelectsLocalAccount() {
+        val now = 1_700_000_000_000L
+        // LOCAL mồi: trùng profileId mong muốn, hạn xa nhất, thậm chí token
+        // trông như token thật — vẫn không bao giờ được chọn làm Microsoft.
+        val localDecoy = ZalithMappings.StoredAccountSnapshot(
+            uniqueUUID = "local-unique",
+            username = "LocalPlayer",
+            profileId = "069a79f444e94726a5befca90e38aaf5",
+            accountTypeTag = ZalithMappings.ACCOUNT_TYPE_LOCAL,
+            expiresAt = now + 999_000_000L,
+            accessToken = "sample-access-token",
+            refreshToken = "sample-refresh-token"
+        )
+        val microsoft = ZalithMappings.StoredAccountSnapshot(
+            uniqueUUID = "ms-unique",
+            username = "RealMicrosoft",
+            profileId = "84a4a6b44e94726a5befca90e38aaf61",
+            accountTypeTag = ZalithMappings.ACCOUNT_TYPE_MICROSOFT,
+            expiresAt = now + 3_600_000L,
+            accessToken = "sample-access-token",
+            refreshToken = "sample-refresh-token"
+        )
+
+        assertEquals(null, ZalithMappings.pickPreferredMicrosoftAccount(
+            listOf(localDecoy), localDecoy.profileId, now
+        ))
+        assertEquals(null, ZalithMappings.pickMicrosoftRefreshCandidate(listOf(localDecoy), localDecoy.profileId))
+        assertEquals(microsoft, ZalithMappings.pickPreferredMicrosoftAccount(
+            listOf(localDecoy, microsoft), localDecoy.profileId, now
+        ))
+        // Tag viết thường/khác hoa thường vẫn nhận diện đúng loại.
+        val microsoftLowerTag = microsoft.copy(accountTypeTag = "microsoft")
+        assertEquals(microsoftLowerTag, ZalithMappings.pickPreferredMicrosoftAccount(
+            listOf(localDecoy, microsoftLowerTag), "", now
+        ))
+        // Snapshot/toString không lộ token mẫu.
+        assertTrue(!microsoft.toString().contains("sample-access-token"))
+        assertTrue(!microsoft.toString().contains("sample-refresh-token"))
+        // Chuyển đổi hai chiều snapshot <-> Microsoft giữ nguyên trường dữ liệu.
+        val roundTrip = ZalithMappings.storedMicrosoftToSnapshot(
+            ZalithMappings.snapshotToStoredMicrosoftAccount(microsoft)
+        )
+        assertEquals(microsoft, roundTrip)
+    }
+
+    @Test
+    fun pickActiveLocalAccountPrefersStoredUuidThenName() {
+        fun local(uniqueUUID: String, username: String) = ZalithMappings.StoredAccountSnapshot(
+            uniqueUUID = uniqueUUID,
+            username = username,
+            profileId = "000000000000000000000000000000${uniqueUUID.length}",
+            accountTypeTag = ZalithMappings.ACCOUNT_TYPE_LOCAL
+        )
+        fun microsoft(uniqueUUID: String, username: String) = ZalithMappings.StoredAccountSnapshot(
+            uniqueUUID = uniqueUUID,
+            username = username,
+            profileId = "069a79f444e94726a5befca90e38aaf5",
+            accountTypeTag = ZalithMappings.ACCOUNT_TYPE_MICROSOFT
+        )
+
+        val ellen = local("uuid-ellen", "EllenPlayer")
+        val steve = local("uuid-steve", "Steve_2026")
+        val microsoftSameName = microsoft("uuid-ms", "EllenPlayer")
+        val all = listOf(microsoftSameName, ellen, steve)
+
+        // uniqueUUID đã lưu trong settings thắng trùng tên.
+        assertEquals(steve, ZalithMappings.pickActiveLocalAccount(all, "uuid-steve", "EllenPlayer"))
+        // Không khớp UUID/không có UUID -> trùng tên offline (không phân biệt hoa thường).
+        assertEquals(ellen, ZalithMappings.pickActiveLocalAccount(all, "uuid-khong-co", "ellenplayer"))
+        assertEquals(ellen, ZalithMappings.pickActiveLocalAccount(all, "", " EllenPlayer "))
+        // Microsoft trùng tên/UUID không bao giờ thành Local đang dùng.
+        assertEquals(null, ZalithMappings.pickActiveLocalAccount(listOf(microsoftSameName), "uuid-ms", "EllenPlayer"))
+        // Không có gì khớp/trống -> null (engine tạo account offline tạm như cũ).
+        assertEquals(null, ZalithMappings.pickActiveLocalAccount(all, "", ""))
+        assertEquals(null, ZalithMappings.pickActiveLocalAccount(all, null, null))
+        assertEquals(null, ZalithMappings.pickActiveLocalAccount(emptyList(), "uuid-ellen", "EllenPlayer"))
+    }
+
+    @Test
+    fun profileIdNormalizationMatchesDashedAndBracedForms() {
+        assertEquals(
+            "069a79f444e94726a5befca90e38aaf5",
+            ZalithMappings.normalizeProfileId(" {069A79F4-44E9-4726-A5BE-FCA90E38AAF5} ")
+        )
+        assertEquals("", ZalithMappings.normalizeProfileId(null))
+        assertEquals("", ZalithMappings.normalizeProfileId("  "))
+        assertTrue(ZalithMappings.profileIdsMatch(
+            "069a79f444e94726a5befca90e38aaf5", "069A79F4-44E9-4726-A5BE-FCA90E38AAF5"
+        ))
+        assertTrue(!ZalithMappings.profileIdsMatch("", ""))
+        assertTrue(!ZalithMappings.profileIdsMatch(null, "069a79f444e94726a5befca90e38aaf5"))
+        assertTrue(!ZalithMappings.profileIdsMatch(
+            "069a79f444e94726a5befca90e38aaf5", "84a4a6b44e94726a5befca90e38aaf61"
+        ))
+    }
+
+    @Test
+    fun skinImageProblemRejectsOversizeUnreadableAndWrongSizes() {
+        val max = ZalithMappings.MAX_SKIN_FILE_BYTES
+        assertEquals(2L * 1024L * 1024L, max)
+        // Chuẩn dáng skin Zalith chấp nhận: 64x64 hiện đại và 64x32 cổ điển.
+        assertEquals(null, ZalithMappings.skinImageProblem(12_345L, 64, 64))
+        assertEquals(null, ZalithMappings.skinImageProblem(max, 64, 64))
+        assertEquals(null, ZalithMappings.skinImageProblem(12_345L, 64, 32))
+        // Quá 2MB bị từ chối trước cả khi xét kích thước ảnh.
+        assertEquals(
+            ZalithMappings.SkinImageProblem.TOO_LARGE,
+            ZalithMappings.skinImageProblem(max + 1L, 64, 64)
+        )
+        assertEquals(
+            ZalithMappings.SkinImageProblem.TOO_LARGE,
+            ZalithMappings.skinImageProblem(max + 1L, 128, 128)
+        )
+        // Không đọc được bounds (hỏng/không phải ảnh) hoặc dung lượng âm bất thường.
+        assertEquals(
+            ZalithMappings.SkinImageProblem.UNREADABLE,
+            ZalithMappings.skinImageProblem(100L, 0, 0)
+        )
+        assertEquals(
+            ZalithMappings.SkinImageProblem.UNREADABLE,
+            ZalithMappings.skinImageProblem(-1L, 64, 64)
+        )
+        // Đọc được nhưng không đúng chuẩn Minecraft.
+        assertEquals(
+            ZalithMappings.SkinImageProblem.UNSUPPORTED_SIZE,
+            ZalithMappings.skinImageProblem(100L, 128, 128)
+        )
+        assertEquals(
+            ZalithMappings.SkinImageProblem.UNSUPPORTED_SIZE,
+            ZalithMappings.skinImageProblem(100L, 64, 16)
+        )
+        assertEquals(
+            ZalithMappings.SkinImageProblem.UNSUPPORTED_SIZE,
+            ZalithMappings.skinImageProblem(100L, 32, 32)
+        )
+    }
+
+    @Test
+    fun skinFaceCropIsHeadFrontOnlyForStandardSkinSizes() {
+        val expected = ZalithMappings.SkinCropRect(x = 8, y = 8, width = 8, height = 8)
+        assertEquals(expected, ZalithMappings.skinFaceCrop(64, 64))
+        assertEquals(expected, ZalithMappings.skinFaceCrop(64, 32))
+        assertEquals(null, ZalithMappings.skinFaceCrop(128, 128))
+        assertEquals(null, ZalithMappings.skinFaceCrop(64, 16))
+        assertEquals(null, ZalithMappings.skinFaceCrop(0, 0))
+    }
+
+    @Test
     fun startedResultExistsAlongsideFailedAndNotReady() {
         val results: List<LaunchResult> = listOf(
             LaunchResult.Started,

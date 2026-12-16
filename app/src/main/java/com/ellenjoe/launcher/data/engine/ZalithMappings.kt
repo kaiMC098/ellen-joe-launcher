@@ -646,6 +646,212 @@ object ZalithMappings {
         )
     }
 
+    // ------------------------------------------------------------------
+    // Phase 10 wiring: nhiều tài khoản đã lưu (Microsoft + Local) và skin.
+    // Snapshot chung dưới đây mang cả tag loại để hàm chọn thuần loại trừ
+    // LOCAL khỏi đường Microsoft một cách tường minh; token chỉ nằm trong
+    // các trường ở RAM và toString() đã che token như StoredMicrosoftAccount.
+    // ------------------------------------------------------------------
+
+    /**
+     * Ảnh chụp một hàng trong Room `accounts` của Zalith (Microsoft, Local
+     * hoặc loại khác nếu có). Dùng cho việc chọn tài khoản khởi chạy ở engine
+     * và cho settings `microsoftProfileId`/`localUniqueUUID` ở AppController.
+     */
+    data class StoredAccountSnapshot(
+        val uniqueUUID: String = "",
+        val username: String = "",
+        val profileId: String = "",
+        val accountTypeTag: String = "",
+        val expiresAt: Long = 0L,
+        val accessToken: String = "",
+        val clientToken: String = "0",
+        val refreshToken: String = "",
+        val xUid: String? = null,
+        val skinModelTypeName: String = "NONE"
+    ) {
+        val isMicrosoft: Boolean
+            get() = accountTypeTag.trim().equals(ACCOUNT_TYPE_MICROSOFT, ignoreCase = true)
+
+        val isLocal: Boolean
+            get() = accountTypeTag.trim().equals(ACCOUNT_TYPE_LOCAL, ignoreCase = true)
+
+        /** Che token: không bao giờ để chuỗi token lọt vào log/toString. */
+        override fun toString(): String =
+            "StoredAccountSnapshot(username=$username, profileId=$profileId, " +
+                "type=$accountTypeTag, expiresAt=$expiresAt, " +
+                "hasAccessToken=${accessToken.isNotBlank() && accessToken != "0"}, " +
+                "hasRefreshToken=${refreshToken.isNotBlank()})"
+    }
+
+    /** Chuyển snapshot chung sang dạng Microsoft thuần để dùng lại [usableMicrosoftAccount]. */
+    fun snapshotToStoredMicrosoftAccount(snap: StoredAccountSnapshot): StoredMicrosoftAccount =
+        StoredMicrosoftAccount(
+            uniqueUUID = snap.uniqueUUID,
+            username = snap.username,
+            profileId = snap.profileId,
+            accessToken = snap.accessToken,
+            expiresAt = snap.expiresAt,
+            clientToken = snap.clientToken,
+            refreshToken = snap.refreshToken,
+            xUid = snap.xUid,
+            skinModelTypeName = snap.skinModelTypeName
+        )
+
+    /** Gắn tag loại cho một snapshot Microsoft sẵn có (mặc định đúng loại Microsoft). */
+    fun storedMicrosoftToSnapshot(
+        ms: StoredMicrosoftAccount,
+        accountTypeTag: String = ACCOUNT_TYPE_MICROSOFT
+    ): StoredAccountSnapshot = StoredAccountSnapshot(
+        uniqueUUID = ms.uniqueUUID,
+        username = ms.username,
+        profileId = ms.profileId,
+        accountTypeTag = accountTypeTag,
+        expiresAt = ms.expiresAt,
+        accessToken = ms.accessToken,
+        clientToken = ms.clientToken,
+        refreshToken = ms.refreshToken,
+        xUid = ms.xUid,
+        skinModelTypeName = ms.skinModelTypeName
+    )
+
+    /**
+     * Chuẩn hoá profileId để so khớp/lưu settings: bỏ khoảng trắng, dấu
+     * ngoặc bao ngoài và dấu gạch ngang, viết thường. Rỗng -> "".
+     */
+    fun normalizeProfileId(raw: String?): String =
+        raw?.trim()?.removePrefix("{")?.removeSuffix("}")?.replace("-", "")?.lowercase().orEmpty()
+
+    /** Hai profileId khớp nhau sau chuẩn hoá (rỗng không bao giờ khớp). */
+    fun profileIdsMatch(a: String?, b: String?): Boolean {
+        val left = normalizeProfileId(a)
+        return left.isNotEmpty() && left == normalizeProfileId(b)
+    }
+
+    /**
+     * Phase 10: chọn tài khoản Microsoft dùng thẳng khi chơi trong danh sách
+     * snapshot đã lưu, theo thứ tự:
+     * 1. Người dùng đã chọn qua [desiredProfileId] mà còn dùng thẳng được.
+     * 2. Không có người khớp còn dùng được -> tài khoản mới nhất còn hạn
+     *    (`expiresAt` lớn nhất trong các tài khoản dùng thẳng được).
+     * 3. Không tài khoản Microsoft nào còn dùng thẳng được -> null; tầng gọi
+     *    tự thử refresh bằng [pickMicrosoftRefreshCandidate] hoặc rơi về
+     *    LOCAL như Phase 6.
+     *
+     * Chỉ xét snapshot đúng tag Microsoft: LOCAL (và loại khác) không bao giờ
+     * bị chọn nhầm làm Microsoft dù có profileId/token trông giống. Điều kiện
+     * "dùng thẳng được" đúng hệt [usableMicrosoftAccount] ở chế độ Microsoft.
+     */
+    fun pickPreferredMicrosoftAccount(
+        accounts: List<StoredAccountSnapshot>,
+        desiredProfileId: String?,
+        nowMillis: Long,
+        marginMillis: Long = MICROSOFT_TOKEN_MIN_REMAINING_MS
+    ): StoredAccountSnapshot? {
+        val usable = accounts.filter { it.isMicrosoft }
+            .filter { snap ->
+                usableMicrosoftAccount(
+                    ACCOUNT_TYPE_MICROSOFT, snapshotToStoredMicrosoftAccount(snap), nowMillis, marginMillis
+                ) != null
+            }
+        if (usable.isEmpty()) return null
+        val desired = desiredProfileId?.trim().orEmpty()
+        if (desired.isNotEmpty()) {
+            usable.firstOrNull { profileIdsMatch(it.profileId, desired) }?.let { return it }
+        }
+        return usable.maxByOrNull { it.expiresAt }
+    }
+
+    /**
+     * Ứng viên để thử làm mới refresh token khi không có tài khoản Microsoft
+     * nào dùng thẳng được: đúng người dùng đã chọn (kể cả đã hết hạn) trước,
+     * không có/không khớp thì Microsoft mới nhất theo `expiresAt`. Không có
+     * tài khoản Microsoft nào -> null. Hàm này không tự kiểm tra refresh
+     * token — tầng gọi (engine) tự quyết xem refresh token có dùng được không.
+     */
+    fun pickMicrosoftRefreshCandidate(
+        accounts: List<StoredAccountSnapshot>,
+        desiredProfileId: String?
+    ): StoredAccountSnapshot? {
+        val microsoft = accounts.filter { it.isMicrosoft }
+        if (microsoft.isEmpty()) return null
+        val desired = desiredProfileId?.trim().orEmpty()
+        if (desired.isNotEmpty()) {
+            microsoft.firstOrNull { profileIdsMatch(it.profileId, desired) }?.let { return it }
+        }
+        return microsoft.maxByOrNull { it.expiresAt }
+    }
+
+    /**
+     * Tài khoản Local đã lưu đang dùng cho lần chơi offline: ưu tiên khớp
+     * `uniqueUUID` đã lưu trong settings, không có/không khớp thì khớp theo
+     * tên người chơi (không phân biệt hoa thường). Không có Local nào khớp
+     * -> null để tầng gọi rơi về tài khoản offline tạm như trước Phase 10.
+     * Tài khoản Microsoft không bao giờ được trả về ở đây.
+     */
+    fun pickActiveLocalAccount(
+        accounts: List<StoredAccountSnapshot>,
+        desiredUniqueUUID: String?,
+        username: String?
+    ): StoredAccountSnapshot? {
+        val locals = accounts.filter { it.isLocal }
+        if (locals.isEmpty()) return null
+        val desired = desiredUniqueUUID?.trim().orEmpty()
+        if (desired.isNotEmpty()) {
+            locals.firstOrNull { it.uniqueUUID.trim() == desired }?.let { return it }
+        }
+        val name = username?.trim().orEmpty()
+        if (name.isEmpty()) return null
+        return locals.firstOrNull { it.username.trim().equals(name, ignoreCase = true) }
+    }
+
+    // ------------------------------------------------------------------
+    // Phase 10: kiểm tra ảnh skin thuần (kích thước file + kích thước ảnh).
+    // Quy ước kích thước đúng LocalSkinUtils của Zalith đã chép:
+    // validateSkinFile chỉ nhận 64x64 (DualLayer) hoặc 64x32 (Classic).
+    // ------------------------------------------------------------------
+
+    /** Giới hạn cứng khi nhập skin từ thiết bị: file quá lớn hơn mức này bị từ chối. */
+    const val MAX_SKIN_FILE_BYTES: Long = 2L * 1024L * 1024L
+
+    /** Lý do một file ảnh không dùng được làm skin Minecraft. */
+    enum class SkinImageProblem {
+        /** File lớn hơn [MAX_SKIN_FILE_BYTES]. */
+        TOO_LARGE,
+
+        /** Không đọc được kích thước ảnh (file hỏng/không phải ảnh/đọc bounds thất bại). */
+        UNREADABLE,
+
+        /** Đọc được ảnh nhưng không đúng 64x64 hoặc 64x32. */
+        UNSUPPORTED_SIZE
+    }
+
+    /**
+     * Phân loại một file ảnh skin từ dung lượng + kích thước đã đọc bằng
+     * BitmapFactory bounds: null = dùng được. Thứ tự ưu tiên: quá lớn trước,
+     * rồi không đọc được, rồi sai kích thước chuẩn Minecraft.
+     */
+    fun skinImageProblem(fileSizeBytes: Long, width: Int, height: Int): SkinImageProblem? = when {
+        fileSizeBytes > MAX_SKIN_FILE_BYTES -> SkinImageProblem.TOO_LARGE
+        fileSizeBytes < 0L || width <= 0 || height <= 0 -> SkinImageProblem.UNREADABLE
+        (width == 64 && height == 64) || (width == 64 && height == 32) -> null
+        else -> SkinImageProblem.UNSUPPORTED_SIZE
+    }
+
+    /** Vùng chữ nhật trong ảnh skin (toạ độ pixel gốc của file). */
+    data class SkinCropRect(val x: Int, val y: Int, val width: Int, val height: Int)
+
+    /**
+     * Vùng mặt trước của skin chuẩn: đầu nằm ở (8, 8) kích thước 8x8 trong cả
+     * bản 64x64 lẫn 64x32. Kích thước không phải skin chuẩn -> null.
+     */
+    fun skinFaceCrop(width: Int, height: Int): SkinCropRect? =
+        if ((width == 64 && height == 64) || (width == 64 && height == 32)) {
+            SkinCropRect(x = 8, y = 8, width = 8, height = 8)
+        } else {
+            null
+        }
+
     private fun profileIdLooksValid(profileId: String): Boolean {
         val raw = profileId.trim()
         return Regex("""[0-9a-fA-F]{32}""").matches(raw) ||

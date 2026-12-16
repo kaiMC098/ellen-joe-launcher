@@ -67,7 +67,7 @@ internal fun ensureZalithMainProcessInit(appContext: Context) {
 /**
  * Chụp nhanh một Account Microsoft trong Room thành bản thuần cho
  * [ZalithMappings]. Dùng chung bởi engine (tiến trình chính) và AppController
- * (đăng nhập/đăng xuất) để hai nơi chọn cùng một tài khoản "mới nhất".
+ * (đăng nhập/đăng xuất/danh sách tài khoản Phase 10).
  */
 internal fun Account.toStoredMicrosoftSnapshot(): ZalithMappings.StoredMicrosoftAccount =
     ZalithMappings.StoredMicrosoftAccount(
@@ -76,6 +76,25 @@ internal fun Account.toStoredMicrosoftSnapshot(): ZalithMappings.StoredMicrosoft
         profileId = profileId,
         accessToken = accessToken,
         expiresAt = expiresAt,
+        clientToken = clientToken,
+        refreshToken = refreshToken,
+        xUid = xUid,
+        skinModelTypeName = skinModelType.name
+    )
+
+/**
+ * Phase 10: chụp một Account bất kỳ trong Room thành snapshot chung (kèm
+ * tag loại thật) để hàm chọn thuần phân biệt Microsoft/Local. Dùng chung
+ * bởi engine (chọn account khởi chạy) và AppController (danh sách tài khoản).
+ */
+internal fun Account.toStoredAccountSnapshot(): ZalithMappings.StoredAccountSnapshot =
+    ZalithMappings.StoredAccountSnapshot(
+        uniqueUUID = uniqueUUID,
+        username = username,
+        profileId = profileId,
+        accountTypeTag = accountType.orEmpty(),
+        expiresAt = expiresAt,
+        accessToken = accessToken,
         clientToken = clientToken,
         refreshToken = refreshToken,
         xUid = xUid,
@@ -224,7 +243,12 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 appContext = appContext,
                 accountMode = appSettings?.accountMode.orEmpty(),
                 clientId = clientId,
-                plan = plan
+                plan = plan,
+                // Phase 10: người dùng chọn tài khoản nào trong danh sách thì
+                // engine dùng đúng người đó (profileId Microsoft mong muốn +
+                // uniqueUUID Local đang dùng), thay vì luôn lấy mới nhất.
+                desiredMicrosoftProfileId = appSettings?.microsoftProfileId.orEmpty(),
+                desiredLocalUniqueUUID = appSettings?.localUniqueUUID.orEmpty()
             )
 
             // Loader được cài/điểm danh ở GameActivity (tiến trình :game, IO):
@@ -300,36 +324,64 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
     }
 
     /**
-     * Dựng Account khởi chạy theo Phase 6: chế độ Microsoft + hồ sơ Room
-     * còn hạn -> Account Microsoft dùng token thật (uniqueUUID giữ nguyên
-     * để thư mục skin của Zalith khớp); hết hạn nhưng còn refresh token và
-     * Client ID -> thử làm mới một lần (giới hạn 15 giây, đồng bộ vì
-     * `launch()` là hợp đồng đồng bộ sẵn có) rồi mới quyết định; mọi
-     * trường hợp còn lại -> LOCAL offline như trước, kèm log (không log
-     * token: chỉ ghi tên tài khoản + loại lỗi).
+     * Dựng Account khởi chạy theo Phase 6 + Phase 10: chế độ Microsoft +
+     * hồ sơ Room còn hạn -> Account Microsoft dùng token thật (uniqueUUID
+     * giữ nguyên để thư mục skin của Zalith khớp); hết hạn nhưng còn refresh
+     * token và Client ID -> thử làm mới một lần (giới hạn 15 giây, đồng bộ vì
+     * `launch()` là hợp đồng đồng bộ sẵn có) rồi mới quyết định; mọi trường
+     * hợp còn lại -> LOCAL offline như trước, kèm log (không log token: chỉ
+     * ghi tên tài khoản + loại lỗi).
+     *
+     * Phase 10 thay bước "lấy Microsoft mới nhất" bằng hàm thuần
+     * [ZalithMappings.pickPreferredMicrosoftAccount] với profileId người dùng
+     * đã chọn trong settings: đúng người đó còn hạn thì thắng, không khớp thì
+     * Microsoft mới nhất còn hạn, tất cả hết hạn thì null rồi đi đường refresh
+     * cũ với ứng viên [ZalithMappings.pickMicrosoftRefreshCandidate] (đúng
+     * người đã chọn trước, kể cả hết hạn). Ở nhánh LOCAL, nếu Room có tài
+     * khoản Local đang dùng khớp `uniqueUUID`/tên offline thì dùng lại chính
+     * account đó (uniqueUUID ổn định để `Account.getSkinFile()` khớp file skin
+     * đã lưu cho OfflineYggdrasilServer); không có thì giữ nguyên account
+     * offline tạm của các phase trước.
      */
     private fun buildLaunchAccount(
         appContext: Context,
         accountMode: String,
         clientId: String,
-        plan: LaunchPlan
+        plan: LaunchPlan,
+        desiredMicrosoftProfileId: String = "",
+        desiredLocalUniqueUUID: String = ""
     ): Account {
         val now = System.currentTimeMillis()
-        val stored = if (ZalithMappings.isMicrosoftAccountMode(accountMode)) {
-            loadStoredMicrosoftAccount(appContext)
+        val snapshots = loadStoredAccountSnapshots(appContext)
+        // Phase 10: người thắng dùng thẳng được (hoặc null nếu tất cả hết hạn).
+        val preferred = ZalithMappings.pickPreferredMicrosoftAccount(
+            snapshots, desiredMicrosoftProfileId, now
+        )
+        val stored = preferred?.let { ZalithMappings.snapshotToStoredMicrosoftAccount(it) }
+        val usable = ZalithMappings.usableMicrosoftAccount(accountMode, stored, now)
+        // Không có người dùng thẳng được: chỉ khi đó mới thử refresh đúng
+        // ứng viên Phase 6 (người đã chọn hết hạn trước, rồi mới nhất).
+        // Chế độ Offline không bao giờ đi đường refresh này (như Phase 6:
+        // stored chỉ nạp ở chế độ Microsoft) — tránh một lần gọi mạng thừa
+        // trước khi chơi offline bằng token Microsoft đã hết hạn.
+        val refreshCandidate = if (
+            usable == null && ZalithMappings.isMicrosoftAccountMode(accountMode)
+        ) {
+            ZalithMappings.pickMicrosoftRefreshCandidate(snapshots, desiredMicrosoftProfileId)
+                ?.let { ZalithMappings.snapshotToStoredMicrosoftAccount(it) }
         } else {
             null
         }
-        val usable = ZalithMappings.usableMicrosoftAccount(accountMode, stored, now)
         val resolvedStored = usable ?: if (
-            stored != null && clientId.isNotBlank() && stored.refreshToken.isUsableRefreshToken()
+            refreshCandidate != null && clientId.isNotBlank() &&
+            refreshCandidate.refreshToken.isUsableRefreshToken()
         ) {
             Logger.info(
                 TAG,
-                "Microsoft access token expired/expiring for ${stored.username}; " +
+                "Microsoft access token expired/expiring for ${refreshCandidate.username}; " +
                     "trying refresh-token renewal before launch"
             )
-            refreshStoredMicrosoftAccount(stored)
+            refreshStoredMicrosoftAccount(refreshCandidate)
         } else {
             null
         }
@@ -364,36 +416,55 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 skinModelType = parseSkinModelType(resolvedStored?.skinModelTypeName)
             )
         } else {
-            Account(
-                username = plan.accountName,
-                profileId = plan.accountUuid,
-                accessToken = "0",
-                clientToken = "0",
-                refreshToken = "0",
-                accountType = AccountType.LOCAL.tag
+            // Phase 10: dùng lại Local đã lưu đang dùng nếu có — uniqueUUID
+            // ổn định là điều kiện để LaunchArgs tìm thấy file skin
+            // (<DIR_ACCOUNT_SKIN>/<uniqueUUID>.png) và nạp OfflineYggdrasil.
+            val local = ZalithMappings.pickActiveLocalAccount(
+                snapshots, desiredLocalUniqueUUID, plan.accountName
             )
+            if (local != null) {
+                val localName = ZalithMappings.sanitizeAccountName(local.username)
+                Account(
+                    uniqueUUID = local.uniqueUUID.takeIf { it.isNotBlank() }
+                        ?: UUID.randomUUID().toString().lowercase(),
+                    username = localName,
+                    profileId = local.profileId.trim()
+                        .ifBlank { ZalithMappings.offlineUuid(localName) },
+                    accessToken = "0",
+                    clientToken = "0",
+                    refreshToken = "0",
+                    accountType = AccountType.LOCAL.tag,
+                    skinModelType = parseSkinModelType(local.skinModelTypeName)
+                )
+            } else {
+                Account(
+                    username = plan.accountName,
+                    profileId = plan.accountUuid,
+                    accessToken = "0",
+                    clientToken = "0",
+                    refreshToken = "0",
+                    accountType = AccountType.LOCAL.tag
+                )
+            }
         }
     }
 
-    /** Đọc tài khoản Microsoft đã lưu mới nhất từ Room (chạy IO, có timeout ngắn). */
-    private fun loadStoredMicrosoftAccount(
+    /** Đọc mọi tài khoản đã lưu trong Room thành snapshot (chạy IO, timeout ngắn). */
+    private fun loadStoredAccountSnapshots(
         appContext: Context
-    ): ZalithMappings.StoredMicrosoftAccount? = try {
+    ): List<ZalithMappings.StoredAccountSnapshot> = try {
         runBlocking(Dispatchers.IO) {
             withTimeoutOrNull(3_000) {
-                val all = AppDatabase.getInstance(appContext).accountDao().getAllAccounts()
-                ZalithMappings.pickStoredMicrosoftAccount(
-                    all.filter { it.accountType == AccountType.MICROSOFT.tag }
-                        .map { it.toStoredMicrosoftSnapshot() }
-                )
-            }
+                AppDatabase.getInstance(appContext).accountDao().getAllAccounts()
+                    .map { it.toStoredAccountSnapshot() }
+            } ?: emptyList()
         }
     } catch (e: Throwable) {
         Logger.warning(
             TAG,
-            "Could not read stored Microsoft account (${e.javaClass.simpleName}); offline fallback"
+            "Could not read stored accounts (${e.javaClass.simpleName}); offline fallback"
         )
-        null
+        emptyList()
     }
 
     /**
@@ -412,14 +483,28 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                     stored.refreshToken,
                     stored.accessToken
                 ) { _ -> }
-                runCatching { AccountsManager.suspendSaveAccount(refreshed) }
+                // Phase 10: chuỗi token giữ nguyên, nhưng nếu hồ sơ trả về
+                // đúng profileId đã refresh thì giữ uniqueUUID của hàng đã
+                // lưu — tránh nhân đôi hàng trùng profileId mỗi lần refresh
+                // và giữ liên kết file skin/cape theo uniqueUUID. Authenticator
+                // chỉ tái dùng uniqueUUID khi AccountsManager trong RAM đã
+                // nạp account đó, điều kiện này không đảm bảo ở tiến trình chính.
+                val toSave = if (
+                    stored.uniqueUUID.isNotBlank() &&
+                    ZalithMappings.profileIdsMatch(refreshed.profileId, stored.profileId)
+                ) {
+                    refreshed.copy(uniqueUUID = stored.uniqueUUID)
+                } else {
+                    refreshed
+                }
+                runCatching { AccountsManager.suspendSaveAccount(toSave) }
                     .onFailure {
                         Logger.warning(
                             TAG,
                             "Refreshed Microsoft token but Room save failed: ${it.javaClass.simpleName}"
                         )
                     }
-                refreshed.toStoredMicrosoftSnapshot()
+                toSave.toStoredMicrosoftSnapshot()
             }
         }
     } catch (e: Throwable) {

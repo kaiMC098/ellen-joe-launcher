@@ -19,6 +19,12 @@ import kotlinx.serialization.json.Json
  * `POJAV_ZINK_PREFER_SYSTEM_DRIVER` cho Zink, [sfpewPluginLayer]/
  * [sfpewRelaxedContext] là hai setting SFPEW toàn cục của Zalith. JSON cũ
  * thiếu các trường này rơi về đúng mặc định của shim Zalith.
+ *
+ * Phase 10: [microsoftProfileId] (đã chuẩn hoá không dấu gạch) là hồ sơ
+ * Microsoft người dùng chọn trong danh sách tài khoản; [localUniqueUUID] là
+ * `uniqueUUID` của tài khoản Local đang dùng. Cả hai mặc định rỗng: JSON cũ
+ * trước Phase 10 (kể cả bản chỉ có một hồ sơ Microsoft Phase 6) đọc ra rỗng
+ * và engine giữ hành vi cũ (Microsoft mới nhất còn hạn / offline theo tên).
  */
 @Serializable
 data class AppSettings(
@@ -61,6 +67,13 @@ data class AppSettings(
     var offlineName: String = "EllenPlayer",
     var accountMode: String = "Offline",
     var microsoftClientId: String = "",
+    // Phase 10: hồ sơ Microsoft người dùng chọn dùng (profileId đã chuẩn hoá
+    // trong ZalithMappings.normalizeProfileId; rỗng = chưa chọn/cũ trước
+    // Phase 10 thì engine lấy Microsoft mới nhất còn hạn như Phase 6) và
+    // uniqueUUID của tài khoản Local đang dùng (rỗng = offline mặc định theo
+    // offlineName). Token KHÔNG nằm ở hai trường này — token chỉ ở Room.
+    var microsoftProfileId: String = "",
+    var localUniqueUUID: String = "",
 
     var lockLandscape: Boolean = true,
     var keepScreenOn: Boolean = true,
@@ -112,7 +125,9 @@ fun encodeAppSettings(s: AppSettings): String =
             joyOffsetY = ZalithMappings.normalizeCtlOffset(s.joyOffsetY),
             btnOffsetX = ZalithMappings.normalizeCtlOffset(s.btnOffsetX),
             btnOffsetY = ZalithMappings.normalizeCtlOffset(s.btnOffsetY),
-            vulkanDriver = ZalithMappings.normalizeVulkanDriver(s.vulkanDriver)
+            vulkanDriver = ZalithMappings.normalizeVulkanDriver(s.vulkanDriver),
+            microsoftProfileId = ZalithMappings.normalizeProfileId(s.microsoftProfileId),
+            localUniqueUUID = s.localUniqueUUID.trim()
         )
     )
 
@@ -137,7 +152,11 @@ fun decodeAppSettings(raw: String?): AppSettings {
             joyOffsetY = ZalithMappings.normalizeCtlOffset(decoded.joyOffsetY),
             btnOffsetX = ZalithMappings.normalizeCtlOffset(decoded.btnOffsetX),
             btnOffsetY = ZalithMappings.normalizeCtlOffset(decoded.btnOffsetY),
-            vulkanDriver = ZalithMappings.normalizeVulkanDriver(decoded.vulkanDriver)
+            vulkanDriver = ZalithMappings.normalizeVulkanDriver(decoded.vulkanDriver),
+            // Phase 10: JSON cũ thiếu hai trường này rơi về "" (chưa chọn);
+            // profileId được chuẩn hoá để so khớp không phụ thuộc dấu gạch/hoa thường.
+            microsoftProfileId = ZalithMappings.normalizeProfileId(decoded.microsoftProfileId),
+            localUniqueUUID = decoded.localUniqueUUID.trim()
         )
     }.getOrDefault(AppSettings())
 }

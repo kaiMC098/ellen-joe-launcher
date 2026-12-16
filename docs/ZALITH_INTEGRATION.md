@@ -1659,6 +1659,158 @@ mục, file `.jar` trong resourcepacks và modpack (`.mrpack`) không nằm tron
 
 ---
 
+## Phase 10 wiring (đã làm) — Nhiều tài khoản đã lưu + skin offline
+
+Ngày làm: 16/12/2026 · Nền: commit `4c58c3f` (0.4.0 Phase 9 xanh trên GitHub). Phạm vi sửa đúng danh sách
+được giao: `ui/screens/AccountScreen.kt`, `ui/AppController.kt` (chỉ phần tài khoản),
+`data/SettingsStore.kt`, `data/engine/ZalithMappings.kt`, `data/engine/ZalithGameEngine.kt`
+(chỉ phần chọn account), `GameEngineTest.kt` + `ModelsTest.kt`, mục này. **Không sửa file nào
+trong `game/account/**`** — toàn bộ nối dây dùng API sẵn có của mã đã chép
+(`Account.getSkinFile()/getCapeFile()`, `AccountsManager.suspendSaveAccount`,
+`File.isSlimModel()`, `OfflineYggdrasilServer`). Không sửa `GameActivity`/`HomeScreen`/
+`VersionsScreen`, giữ nguyên header GPL mọi file đã đụng. Không commit/push, không chạy assemble native.
+
+### 1. Danh sách "Tài khoản của bạn" lấy dữ liệu từ đâu
+
+Nguồn duy nhất là bảng `accounts` trong Room của Zalith
+(`AppDatabase...accountDao().getAllAccounts()`), đọc ở tiến trình chính qua đúng tập khởi tạo
+Phase 6 (`ensureZalithMainProcessInit`). `AppController.readStoredAccounts()` chụp mỗi hàng thành
+snapshot thuần `ZalithMappings.StoredAccountSnapshot` (chuyển đổi `Account.toStoredAccountSnapshot()`
+ở `ZalithGameEngine.kt`) rồi suy ra dòng hiển thị `StoredAccountListItem` **không chứa token**:
+tên, loại (tag `Microsoft`/`Local`), profileId (UI rút gọn 8 đầu…4 cuối), `expiresAt` +
+`tokenUsableAtLoad` (tính bằng đúng `usableMicrosoftAccount` tại thời điểm nạp), và trạng thái file
+skin (`File(PathManager.DIR_ACCOUNT_SKIN, "<uniqueUUID>.png")` tồn tại + khác rỗng — đúng đường dẫn
+`Account.getSkinFile()` quy định). Danh sách nạp lúc khởi động controller, mỗi lần vào màn Tài khoản
+(`LaunchedEffect` gọi `refreshStoredAccounts()`), và sau mỗi thao tác đăng nhập/đăng xuất/xoá/lưu
+Local/nhập skin. Token của mọi tài khoản chỉ nằm trong Room và cache snapshot nội bộ ở RAM của
+controller (để tính lại `microsoftAccount` hiệu lực) — UI list không nhận token. Thứ tự thẻ:
+Microsoft trước (hạn token mới nhất trước), Local sau, rồi theo tên.
+
+Chuyển/xoá/đăng xuất (đều chỉ chạm đúng một tài khoản, trừ khi ghi rõ ngược lại):
+
+- **Chuyển sang dùng** (`activateStoredAccount`): Microsoft -> `accountMode="Microsoft"` +
+  `microsoftProfileId` đã chuẩn hoá của hồ sơ đó vào `AppSettings`; Local ->
+  `accountMode="Offline"` + `offlineName`/`localUniqueUUID` của nó. Không xoá gì.
+  `activateOfflineDefault()` chuyển về offline mặc định theo `offlineName` mà **giữ nguyên mọi hồ
+  sơ Microsoft trong Room lẫn `microsoftProfileId`** (chỉ đổi người đang dùng). Nút cũ
+  "Lưu & dùng tên này" nay qua `useOfflineName()`, gắn kèm `localUniqueUUID` của Local trùng tên
+  (rỗng nếu chưa lưu) để engine không dùng nhầm Local của tên cũ.
+- **Xoá** (`deleteStoredAccount`, hỏi xác nhận ở UI): xoá hàng Room qua DAO (token đi theo hàng) +
+  `Account.getSkinFile().delete()` + `Account.getCapeFile().delete()` của chính account đó, rồi nạp
+  lại danh sách. Không dùng `AccountsManager.deleteAccount` gốc vì nó chỉ xoá riêng file skin và
+  chạy fire-and-forget. Nếu account bị xoá đang dùng: Microsoft -> rơi về offline mặc định
+  (`accountMode="Offline"`, xoá `microsoftProfileId` khớp nó, giữ `offlineName`); Local -> xoá
+  `localUniqueUUID` trỏ tới nó, vẫn Offline theo tên mặc định. Xoá một hồ sơ không đụng hồ sơ khác.
+- **Đăng xuất Microsoft** (`logoutMicrosoft`): từ Phase 10 chỉ xoá **hồ sơ Microsoft đang dùng**
+  (người đã chọn còn hạn, không có thì ứng viên hiệu lực hiện tại) + skin/cape của nó rồi rơi về
+  Offline; các hồ sơ Microsoft khác vẫn ở lại danh sách (muốn xoá từng hồ sơ thì dùng nút Xoá trên
+  thẻ). Đây là thay đổi hành vi có chủ đích so với Phase 6 (đăng xuất xoá mọi hồ sơ Microsoft):
+  chuyển sang offline mà giữ hồ sơ là đường riêng ở trên.
+- **Lưu tên offline thành tài khoản** (`saveOfflineNameAsLocalAccount` -> `ensureLocalAccountForName`):
+  tạo/cập nhật hàng `Local` trong Room theo tên đã chuẩn hoá — trùng tên (hoặc trùng profileId
+  offline chuẩn) thì cập nhật hàng cũ và **giữ nguyên `uniqueUUID`** để file skin đã lưu không mất
+  liên kết; chưa có thì tạo mới. Hàng mới dùng `profileId = offlineUuid(tên)` (UUID
+  `OfflinePlayer:<tên>` chuẩn mà Ellen đã dùng cho account offline tạm từ Phase 2) để thế giới cũ
+  không đổi UUID người chơi; hàng Local cũ từ nơi khác giữ nguyên profileId của nó.
+
+`AppSettings` thêm hai trường lưu bền bằng cùng mẫu kotlinx.serialization
+(`microsoftProfileId`, `localUniqueUUID`; JSON cũ thiếu -> rỗng = hành vi cũ). Đăng nhập Microsoft
+thành công (Phase 6) nay lưu luôn `microsoftProfileId` của hồ sơ vừa vào.
+
+### 2. Chọn account khởi chạy (hàm thuần + engine)
+
+Hàm thuần mới trong `ZalithMappings` (thuần JVM, nhận thời điểm hiện tại do caller truyền):
+
+- `pickPreferredMicrosoftAccount(snapshots, desiredProfileId, nowMillis)`: chỉ xét snapshot đúng
+  tag Microsoft và "dùng thẳng được" đúng hệt `usableMicrosoftAccount` (tên 3..16, profileId đúng
+  dạng, access token thật, còn hạn hơn biên 60 giây). Người đã chọn còn dùng được thắng; không có
+  người khớp còn dùng được (kể cả người đã chọn đã hết hạn trong khi còn người khác còn hạn) ->
+  Microsoft mới nhất còn hạn; không ai dùng thẳng được -> `null`. **LOCAL không bao giờ bị chọn**
+  (lọc theo tag trước mọi tiêu chí khác, kể cả khi LOCAL trùng profileId mong muốn).
+- `pickMicrosoftRefreshCandidate(snapshots, desiredProfileId)`: ứng viên thử refresh khi kết quả
+  trên là `null` — đúng người đã chọn kể cả hết hạn trước, không có/không khớp thì Microsoft mới
+  nhất theo `expiresAt`; không có Microsoft -> `null`.
+- `pickActiveLocalAccount(snapshots, desiredUniqueUUID, username)`: Local khớp `uniqueUUID` đã lưu
+  trước, không khớp thì khớp tên (không phân biệt hoa thường); còn lại `null`.
+- `normalizeProfileId`/`profileIdsMatch`: chuẩn hoá bỏ ngoặc/dấu gạch/khoảng trắng, viết thường.
+
+`ZalithGameEngine.buildLaunchAccount` đọc hai trường settings mới cùng `accountMode`/`Client ID`
+như Phase 6 (HomeScreen không sửa), nạp snapshot mọi tài khoản rồi: có người dùng thẳng được thì
+dùng đúng người đó; không thì giữ nguyên đường refresh Phase 6 (một lần, timeout 15 giây, lưu lại
+Room) trên ứng viên refresh ở trên; thất bại thì `resolveLaunchAccount` rơi về LOCAL như cũ. Nhánh
+LOCAL nay dùng lại chính tài khoản Local đã lưu đang dùng nếu `pickActiveLocalAccount` khớp (giữ
+`uniqueUUID`/`profileId`/`skinModelType` của nó) — đây là điều kiện để skin offline tìm thấy file
+(mục 3); không khớp thì giữ nguyên account offline tạm của các phase trước, không đổi hành vi.
+
+### 3. Skin: xem trước và skin offline dùng trong game tới đâu
+
+Đường file do mã Zalith đã chép quy định: Microsoft tải skin/cape ở Phase 6 qua
+`Account.downloadYggdrasil()` -> `SkinFileDownloader`/`CapeFileDownloader` (session server theo
+profileId) -> file tạm cache -> chuyển vào `Account.getSkinFile()`/`getCapeFile()`, tức
+`<DIR_ACCOUNT_SKIN>/<uniqueUUID>.png` và `<DIR_ACCOUNT_CAPE>/<uniqueUUID>.png`
+(`DIR_GAME/account_skins|account_capes` trong `PathManager`). UI xem trước mọi tài khoản (kể cả
+Microsoft) bằng đúng file đó: giải mã bounds bằng `BitmapFactory` ở IO, chỉ nhận ảnh đạt hàm thuần
+`skinImageProblem` (<= 2MB, đọc được bounds, đúng 64x64 hoặc 64x32 như
+`LocalSkinUtils.validateSkinFile`), cắt mặt trước `(8,8,8,8)` bằng `skinFaceCrop` và hiện
+`FilterQuality.None`; file thiếu/hỏng/sai chuẩn thì hiện mặt vẽ sẵn như trước, không bịa ảnh.
+
+Skin **offline** nhập từ thiết bị bằng SAF `GetContent("image/png")` (không cần quyền thư viện),
+controller chép ở IO có đếm dung lượng và dừng ngay khi quá `MAX_SKIN_FILE_BYTES` (2MB) -> temp trong
+cache -> bounds-check bằng hàm thuần trên -> suy kiểu tay bằng `File.isSlimModel()` đã chép
+(slim -> `SkinModelType.ALEX`, còn lại `STEVE`) -> tạo/cập nhật tài khoản Local theo tên offline
+đang dùng (UI gắn tên vừa nhập trước khi mở picker) -> chép ghi đè đúng
+`account.getSkinFile()` và lưu `skinModelType` vào hàng Local đó. Lỗi (quá lớn/không đọc được/sai
+chuẩn) báo nhẹ qua `skinImportMessage` dưới thẻ Offline và không đụng file skin cũ. Muốn đổi skin
+cho một Local khác trong danh sách: chuyển sang dùng nó trước (tên của nó thành `offlineName`) rồi
+chọn ảnh — nút nhập skin gắn với tài khoản theo tên đang dùng, không có nút nhập riêng trên từng thẻ.
+
+**Skin offline có vào game**: đối chiếu `LaunchArgs.getJavaArgs()` của bản chép — khi account khởi
+chạy là Local và `account.hasSkinFile`, launcher tự khởi động `OfflineYggdrasilServer` trên
+localhost, `addCharacter(account)` đọc đúng `<DIR_ACCOUNT_SKIN>/<uniqueUUID>.png`
+(sha-256 làm hash, `skinModelType` quyết metadata `slim` khi là ALEX), rồi tiêm
+`-javaagent:authlib-injector` vào JVM. Vì engine Phase 10 truyền lại chính account Local đã lưu
+(giữ `uniqueUUID`) thay vì account tạm `uniqueUUID` ngẫu nhiên mới mỗi lần chơi như trước, file đã
+nhập nay khớp điều kiện đó và **được game dùng khi chơi offline bằng đúng tài khoản Local đó**
+(kể cả khi Microsoft hết hạn phải rơi về Local trùng tên/UUID đã chọn). Điều kiện kèm theo: file
+phải còn tồn tại lúc launch (LaunchArgs tự bỏ server nếu mất file, rơi về offline không skin như
+Zalith gốc), và toàn trình injector/server trong tiến trình `:game` chưa kiểm chứng trên máy thật
+(giới hạn chung của mọi phase — cần máy thật để khẳng định trên từng bản game/server offline).
+
+Giới hạn còn lại: chỉ hiện mặt (crop đầu) chứ chưa vẽ nhân vật toàn thân 3D; chưa có nút đổi skin
+Microsoft từ ảnh tự chọn (skin Microsoft do Mojang cấp khi đăng nhập); chuỗi refresh token giữ
+nguyên hành vi Phase 6 nhưng engine nay giữ `uniqueUUID` của hàng đã lưu khi refresh trả về đúng
+`profileId` (tránh nhân đôi hàng và giữ liên kết file skin), còn đăng nhập lại cùng hồ sơ được chép
+skin/cape vừa tải sang `uniqueUUID` đã lưu để preview đúng file; header ngoài phạm vi sửa vẫn hiện tên
+`microsoftAccount` kể cả khi đang Offline như đã ghi từ Phase 6; token vẫn nằm plaintext trong Room
+riêng của app như mô hình Zalith gốc (Phase 6 mục 3).
+
+### 4. Kiểm chứng đợt Phase 10
+
+- `GameEngineTest` thêm 7 test thuần JVM (tổng 39): `pickPreferredMicrosoftAccount` (đúng người
+  thắng kể cả lệch dấu gạch/hoa thường; không khớp -> mới nhất còn hạn; người đã chọn hết hạn mà
+  còn người khác còn hạn -> người kia; sát hạn 60 giây bị loại); tất cả hết hạn -> `null` trong khi
+  ứng viên refresh vẫn lấy đúng người đã chọn; LOCAL mồi trùng profileId/hạn xa không bao giờ bị
+  chọn làm Microsoft (kể cả tag khác hoa thường) và `toString()` snapshot không lộ token mẫu;
+  `pickActiveLocalAccount` (UUID thắng tên, tên không phân biệt hoa thường, Microsoft không bao giờ
+  thành Local); chuẩn hoá/khớp profileId; `skinImageProblem` (64x64/64x32 đạt, quá 2MB bị từ chối
+  trước, bounds 0/dung lượng âm là UNREADABLE, kích thước khác là UNSUPPORTED_SIZE);
+  `skinFaceCrop` chỉ cho chuẩn 64x64/64x32.
+- `ModelsTest` thêm 1 test (tổng 16): round-trip `microsoftProfileId`/`localUniqueUUID` (ghi đúng
+  khoá JSON, đọc lại nguyên vẹn), chuẩn hoá khi đọc dạng gạch/chữ hoa thừa khoảng trắng, JSON cũ
+  thiếu hai trường -> rỗng và round-trip ổn định.
+- Lệnh xanh: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --tests
+  "com.ellenjoe.launcher.GameEngineTest" --tests "com.ellenjoe.launcher.ModelsTest" --tests
+  "com.ellenjoe.launcher.NativeCoreFallbackTest" :app:lintDebug` — **BUILD SUCCESSFUL**
+  (GameEngineTest 39 + ModelsTest 16 + NativeCoreFallbackTest 3 đều 0 failures; lint 0 error).
+  Không chạy assemble native trong máy theo yêu cầu; không log token ở bất kỳ đâu kể cả test
+  (token trong test là chuỗi mẫu và có assert `toString()` không chứa chúng).
+- Chưa kiểm chứng trên máy thật: đăng nhập nhiều hồ sơ Microsoft rồi chuyển/xoá từng hồ sơ, chọn
+  ảnh skin offline từ bộ chọn file thật và nhìn skin trong game qua OfflineYggdrasilServer,
+  refresh token hết hạn với người đã chọn không phải mới nhất — đều cần máy thật + Client ID thật
+  như các phase trước.
+
+---
+
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
 đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
 đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*
