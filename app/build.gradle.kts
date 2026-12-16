@@ -48,6 +48,10 @@ android {
 
     buildTypes {
         release {
+            // Debug-signed cho test nội bộ: APK release build trên CI cài
+            // được như bản debug. KHÔNG dùng để nộp Play Store; khi có
+            // keystore thật sẽ thay bằng signing config đọc từ env.
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
