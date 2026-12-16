@@ -14,6 +14,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ellenjoe.launcher.data.InstalledVersionItem
+import com.ellenjoe.launcher.data.InstalledVersionKind
 import com.ellenjoe.launcher.data.PlayerProfile
 import com.ellenjoe.launcher.data.formatBytes
 import com.ellenjoe.launcher.data.formatRamGB
@@ -45,6 +47,22 @@ fun VersionsScreen(controller: AppController) {
     ) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             VERSIONS.associate { it.id to controller.isVersionInstalled(it.id) }
+        }
+    }
+    // Phase 11: thư mục phiên bản thật trong versions/ — tính lại khi bấm
+    // Làm mới / xoá xong (installedRefreshTick) và khi tải mới hoàn tất
+    // (doneCount/Downloads size) như các màn khác đã làm.
+    var installedRefreshTick by remember { mutableIntStateOf(0) }
+    var pendingDeleteInstalled by remember { mutableStateOf<InstalledVersionItem?>(null) }
+    var pendingBlockedInstalled by remember { mutableStateOf<InstalledVersionItem?>(null) }
+    val installedVersions by produceState<List<InstalledVersionItem>>(
+        initialValue = emptyList(),
+        key1 = doneCount,
+        key2 = downloadsSnapshot.size,
+        key3 = installedRefreshTick
+    ) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            controller.listInstalledVersions()
         }
     }
 
@@ -146,6 +164,156 @@ fun VersionsScreen(controller: AppController) {
                 }
             }
         }
+    }
+
+    // Phase 11: phiên bản đã cài thật trên máy (thư mục con trong
+    // versions/, gồm cả thư mục loader) — khác danh sách gợi ý phía
+    // trên ở chỗ đây là file thật đang nằm trên máy.
+    Spacer(Modifier.height(14.dp))
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        Text("Phiên bản đã cài trên máy", fontWeight = FontWeight.Bold, fontSize = 17.sp, modifier = Modifier.weight(1f))
+        OutlinedButton(onClick = { installedRefreshTick++ }) { Text("↻ Làm mới") }
+    }
+    Text(
+        "Thư mục versions/ thật của app: bản vanilla, loader (Fabric/Quilt/Forge/NeoForge) và thư mục lạ. " +
+            "Xoá chỉ xoá thư mục con trong versions/ — libraries/assets dùng chung không bị đụng. " +
+            "Tải bản mới xong danh sách tự làm mới.",
+        color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp)
+    )
+
+    val selectedProfileVersion = controller.selectedProfile?.version
+    if (installedVersions.isEmpty()) {
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
+            shape = RoundedCornerShape(14.dp)
+        ) {
+            Text(
+                "Chưa có thư mục phiên bản nào trong versions/. Tải một bản ở mục Version Java đã cài phía trên " +
+                    "(hoặc chơi bằng loader) rồi quay lại đây — danh sách tự làm mới sau khi tải hoàn tất.",
+                fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(14.dp)
+            )
+        }
+    }
+
+    installedVersions.forEach { item ->
+        val isCurrent = item.versionId == settings.selectedVersion || item.versionId == selectedProfileVersion
+        val pinningProfile = controller.installedVersionPinningProfile(item.versionId)
+        val modifiedText = if (item.lastModified > 0L) {
+            " • sửa " + java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(java.util.Date(item.lastModified))
+        } else {
+            ""
+        }
+        Card(
+            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f))
+        ) {
+            Column(modifier = Modifier.padding(12.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier.size(48.dp).background(Color(0xFF2D631B), RoundedCornerShape(10.dp)),
+                        contentAlignment = Alignment.Center
+                    ) { Text("▦", color = Color.White, fontSize = 20.sp) }
+                    Spacer(Modifier.width(12.dp))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(item.versionId, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(top = 4.dp)
+                        ) {
+                            TagChip(item.kind.label)
+                            if (isCurrent) {
+                                TagChip("Đang dùng", Color(0xCC3F9C26))
+                            } else if (pinningProfile != null) {
+                                TagChip("Đang ghim")
+                            }
+                        }
+                        Text(
+                            "${formatBytes(item.sizeBytes)} • ${if (item.hasJar) "có .jar" else "chưa có .jar"}" +
+                                " • ${if (item.hasJson) "có .json" else "chưa có .json"}$modifiedText",
+                            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(top = 4.dp)
+                        )
+                    }
+                }
+                Row(
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                ) {
+                    // Chỉ bản vanilla đủ file mới đặt làm bản dùng cho hồ sơ
+                    // đang chọn; loader/khác và bản tải dở không có nút này.
+                    if (item.kind == InstalledVersionKind.VANILLA && item.hasJar) {
+                        PinkButton("Dùng bản này", onClick = {
+                            controller.updateSettings {
+                                selectedVersion = item.versionId
+                                javaRuntime = suggestedRuntime(item.versionId)
+                            }
+                            controller.saveCurrentIntoSelectedProfile()
+                        })
+                        Spacer(Modifier.width(6.dp))
+                    }
+                    OutlinedButton(onClick = {
+                        if (isCurrent || pinningProfile != null) {
+                            pendingBlockedInstalled = item
+                        } else {
+                            pendingDeleteInstalled = item
+                        }
+                    }) { Text("Xoá") }
+                }
+            }
+        }
+    }
+
+    pendingDeleteInstalled?.let { item ->
+        AlertDialog(
+            onDismissRequest = { pendingDeleteInstalled = null },
+            title = { Text("Xoá phiên bản “${item.versionId}”?") },
+            text = {
+                Text(
+                    "Thư mục versions/${item.versionId}/ (${formatBytes(item.sizeBytes)}) sẽ bị xoá hẳn, " +
+                        "giải phóng khoảng ${formatBytes(item.sizeBytes)}. Libraries/assets dùng chung, " +
+                        "file trong mods/ và saves/ không bị xoá. Hành động này không hoàn tác được; " +
+                        "muốn dùng lại phải tải lại."
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    pendingDeleteInstalled = null
+                    controller.deleteInstalledVersion(item.versionId)
+                    installedRefreshTick++
+                }) { Text("Xoá hẳn") }
+            },
+            dismissButton = { TextButton(onClick = { pendingDeleteInstalled = null }) { Text("Huỷ") } }
+        )
+    }
+
+    pendingBlockedInstalled?.let { item ->
+        val isCurrent = item.versionId == settings.selectedVersion || item.versionId == selectedProfileVersion
+        val pinningProfile = controller.installedVersionPinningProfile(item.versionId)
+        AlertDialog(
+            onDismissRequest = { pendingBlockedInstalled = null },
+            title = { Text("Chưa xoá được “${item.versionId}”") },
+            text = {
+                Text(
+                    when {
+                        isCurrent ->
+                            "Hồ sơ đang chọn đang dùng phiên bản này (selectedVersion hiện tại). " +
+                                "Hãy chọn bản khác ở mục Version Java đã cài phía trên trước rồi mới xoá."
+                        pinningProfile != null ->
+                            "Hồ sơ “$pinningProfile” đang ghim loader này. " +
+                                "Hãy bỏ ghim/đổi hồ sơ đó trước rồi mới xoá."
+                        else ->
+                            "Phiên bản này đang được giữ nên chưa xoá được."
+                    }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { pendingBlockedInstalled = null }) { Text("Đã hiểu") }
+            },
+            dismissButton = { TextButton(onClick = { pendingBlockedInstalled = null }) { Text("Huỷ") } }
+        )
     }
 
     pendingDeleteProfile?.let { p ->

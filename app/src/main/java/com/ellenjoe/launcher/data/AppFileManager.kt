@@ -203,6 +203,131 @@ object AppFileManager {
         listOf("mods", "resourcepacks", "shaderpacks").flatMap { folderKey ->
             listDownloadedContentIn(File(root, folderKey), folderKey)
         }
+
+    // ------------------------------------------------------------------
+    // Phase 11: thư mục phiên bản đã cài thật trong versions/
+    // (`<versionsDir>/<versionId>/`, gồm cả thư mục loader
+    // fabric-loader-.../neoforge-... Biến thể thuần theo File để unit
+    // test JVM dùng thư mục tạm được (không chạm Android API), giống
+    // Phase 9. Khác Zalith gốc (`VersionsManager.loadVersion` chỉ công
+    // nhận thư mục có `<id>.json` parse được là phiên bản hợp lệ):
+    // Ellen liệt kê MỌI thư mục con trực tiếp để người dùng thấy cả
+    // thư mục tải dở/thiếu file mà xoá dọn, rồi nhận diện loại theo
+    // tên thư mục + sự hiện diện của `<id>.jar` như dưới đây.
+    // ------------------------------------------------------------------
+
+    /**
+     * Danh sách id phiên bản Mojang phổ biến để nhận diện vanilla khi
+     * thư mục chưa kịp có `<id>.jar` (vd đang tải dở chỉ mới có json).
+     */
+    val COMMON_VERSION_IDS: Set<String> = setOf(
+        "1.21.5", "1.21.4", "1.21.3", "1.21.2", "1.21.1", "1.21",
+        "1.20.6", "1.20.5", "1.20.4", "1.20.3", "1.20.2", "1.20.1", "1.20",
+        "1.19.4", "1.19.3", "1.19.2", "1.19.1", "1.19",
+        "1.18.2", "1.18.1", "1.18",
+        "1.17.1", "1.17",
+        "1.16.5", "1.16.4", "1.16.3", "1.16.2", "1.16.1", "1.16",
+        "1.15.2", "1.15.1", "1.15",
+        "1.14.4", "1.14.3", "1.14.2", "1.14.1", "1.14",
+        "1.13.2", "1.13.1", "1.13",
+        "1.12.2", "1.12.1", "1.12",
+        "1.11.2", "1.11.1", "1.11",
+        "1.10.2", "1.10.1", "1.10",
+        "1.9.4", "1.9.3", "1.9.2", "1.9.1", "1.9",
+        "1.8.9", "1.8.8", "1.8.7", "1.8.6", "1.8.5", "1.8.4", "1.8.3",
+        "1.8.2", "1.8.1", "1.8",
+        "1.7.10", "1.7.9", "1.7.2"
+    )
+
+    /**
+     * Nhận diện loại thư mục phiên bản từ tên thư mục (theo đúng quy
+     * ước Phase 4/5: `fabric-loader-<ver>-<mc>`, `quilt-loader-<ver>-<mc>`,
+     * `forge-<ver>`, `neoforge-<ver>` — tiền tố loader thắng trước rồi
+     * mới xét vanilla). Còn lại là vanilla khi id thuộc
+     * [COMMON_VERSION_IDS] hoặc thư mục có `<id>.jar`; ngược lại là
+     * [InstalledVersionKind.UNKNOWN]. Tiền tố loader rỗng sau dấu `-`
+     * (vd `forge-` trần) không phải loader thật.
+     */
+    fun kindForInstalledVersion(versionId: String, hasJar: Boolean): InstalledVersionKind {
+        val id = versionId.trim()
+        val lower = id.lowercase()
+        fun loaderRemainder(prefix: String): String? =
+            if (lower.startsWith(prefix)) lower.removePrefix(prefix).takeIf { it.isNotBlank() } else null
+
+        return when {
+            loaderRemainder("fabric-loader-") != null -> InstalledVersionKind.FABRIC
+            loaderRemainder("quilt-loader-") != null -> InstalledVersionKind.QUILT
+            // neoforge- xét trước forge- cho rõ ý (forge- không khớp neoforge-).
+            loaderRemainder("neoforge-") != null -> InstalledVersionKind.NEOFORGE
+            loaderRemainder("forge-") != null -> InstalledVersionKind.FORGE
+            id in COMMON_VERSION_IDS || hasJar -> InstalledVersionKind.VANILLA
+            else -> InstalledVersionKind.UNKNOWN
+        }
+    }
+
+    /**
+     * Liệt kê thư mục con trực tiếp của [versionsDir] (thường là
+     * `filesDir/versions`): mỗi mục gồm tên thư mục, có `<id>.jar` /
+     * `<id>.json` hay không, tổng dung lượng đệ quy và lần sửa gần
+     * nhất (lớn nhất giữa thư mục và file json). File lẻ ở tầng trên
+     * cùng và thư mục cháu không thành mục riêng. Thư mục chưa có /
+     * không đọc được -> danh sách rỗng, không ném. Sắp xếp theo tên
+     * thư mục không phân biệt hoa thường.
+     */
+    fun listInstalledVersions(versionsDir: File): List<InstalledVersionItem> {
+        val entries = versionsDir.listFiles() ?: return emptyList()
+        return entries
+            .filter { it.isDirectory }
+            .map { dir ->
+                val jarFile = File(dir, "${dir.name}.jar")
+                val jsonFile = File(dir, "${dir.name}.json")
+                val hasJar = jarFile.isFile
+                val hasJson = jsonFile.isFile
+                InstalledVersionItem(
+                    versionId = dir.name,
+                    dir = dir,
+                    hasJar = hasJar,
+                    hasJson = hasJson,
+                    sizeBytes = sizeOf(dir),
+                    lastModified = maxOf(dir.lastModified(), if (hasJson) jsonFile.lastModified() else 0L),
+                    kind = kindForInstalledVersion(dir.name, hasJar)
+                )
+            }
+            .sortedBy { it.versionId.lowercase() }
+    }
+
+    /**
+     * Xoá thư mục phiên bản [versionId] — chỉ thư mục con nằm trực
+     * tiếp trong [versionsDir]. Trả về dung lượng đã giải phóng
+     * (0 hợp lệ với thư mục rỗng), hoặc null khi bị chặn: tên
+     * rỗng/`.`/`..`/chứa dấu phân cách đường dẫn, không phải thư mục
+     * con trực tiếp (kể cả symlink trỏ ra ngoài), đích không phải thư
+     * mục thật, [versionId] nằm trong [inUseVersionIds] (bản đang
+     * dùng / loader đang được hồ sơ ghim — caller tính tập này để
+     * chặn được ở tầng thuần và test được), hoặc xoá thất bại.
+     * Không bao giờ xoá thư mục ngoài [versionsDir].
+     */
+    fun deleteInstalledVersionDir(
+        versionsDir: File,
+        versionId: String,
+        inUseVersionIds: Set<String> = emptySet()
+    ): Long? {
+        val cleanId = versionId.trim()
+        if (cleanId.isEmpty() || cleanId == "." || cleanId == ".." ||
+            cleanId.contains('/') || cleanId.contains('\\')
+        ) {
+            return null
+        }
+        if (inUseVersionIds.any { it.trim() == cleanId }) return null
+        val rootCanonical = runCatching { versionsDir.canonicalFile }.getOrNull() ?: return null
+        val target = File(rootCanonical, cleanId)
+        val targetCanonical = runCatching { target.canonicalFile }.getOrNull() ?: return null
+        if (targetCanonical.parentFile != rootCanonical) return null
+        if (!target.isDirectory) return null
+        val freed = sizeOf(target)
+        val deleted = runCatching { target.deleteRecursively() }.getOrDefault(false)
+        return if (deleted && !target.exists()) freed else null
+    }
 }
 
 /**
@@ -218,4 +343,30 @@ data class DownloadedContentItem(
     val displayName: String,
     val sizeBytes: Long,
     val enabled: Boolean
+)
+
+/** Loại thư mục phiên bản trong `versions/` (Phase 11), nhận diện từ tên thư mục + `<id>.jar`. */
+enum class InstalledVersionKind(val label: String) {
+    VANILLA("Vanilla"),
+    FABRIC("Fabric"),
+    QUILT("Quilt"),
+    FORGE("Forge"),
+    NEOFORGE("NeoForge"),
+    UNKNOWN("Khác")
+}
+
+/**
+ * Một thư mục phiên bản thật trên máy (Phase 11): [versionId] là tên
+ * thư mục con trong `versions/`, [kind] suy từ tên + [hasJar],
+ * [sizeBytes] là tổng dung lượng đệ quy, [lastModified] là lần sửa
+ * gần nhất giữa thư mục và `<id>.json` (ms epoch).
+ */
+data class InstalledVersionItem(
+    val versionId: String,
+    val dir: File,
+    val hasJar: Boolean,
+    val hasJson: Boolean,
+    val sizeBytes: Long,
+    val lastModified: Long,
+    val kind: InstalledVersionKind
 )

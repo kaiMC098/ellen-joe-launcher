@@ -17,6 +17,7 @@ import com.ellenjoe.launcher.data.ContentItem
 import com.ellenjoe.launcher.data.ContentTab
 import com.ellenjoe.launcher.data.DownloadEngine
 import com.ellenjoe.launcher.data.DownloadTask
+import com.ellenjoe.launcher.data.InstalledVersionItem
 import com.ellenjoe.launcher.data.ModrinthClient
 import com.ellenjoe.launcher.data.MojangClient
 import com.ellenjoe.launcher.data.PlayerProfile
@@ -1313,6 +1314,94 @@ class AppController(private val context: Context) {
     fun isVersionInstalled(versionId: String): Boolean {
         val f = versionJar(versionId)
         return f.exists() && f.length() > 0
+    }
+
+    // ---------- Phase 11: phiên bản đã cài trên máy ----------
+
+    /** Thư mục phiên bản thật trong `filesDir/versions/` (hàm thuần ở [AppFileManager]). */
+    fun listInstalledVersions(): List<InstalledVersionItem> =
+        AppFileManager.listInstalledVersions(AppFileManager.dir(context, "versions"))
+
+    /**
+     * Tên thư mục loader mà [profile] đang ghim (Phase 7), theo đúng
+     * quy ước Phase 4/5 (`ZalithMappings.loaderVersionDirName`): hồ sơ
+     * chưa ghim (`loaderVersion` trống = mới nhất) thì không ghim thư
+     * mục cụ thể nào. Kèm ứng viên dạng Forge `<mc>-<build>` đã chuẩn
+     * hoá (`forge-47.2.0`) và dạng `<mc>-<loaderVer>` tổng quát (vd
+     * NeoForge legacy `1.20.1-47.1.99` -> `neoforge-47.1.99`).
+     */
+    private fun loaderDirNamesPinnedBy(profile: PlayerProfile): Set<String> {
+        val pin = profile.loaderVersion.trim()
+        if (pin.isEmpty()) return emptySet()
+        val candidates = mutableSetOf<String>()
+        ZalithMappings.loaderVersionDirName(profile.loader, pin, profile.version)?.let { candidates.add(it) }
+        ZalithMappings.normalizeForgePinnedVersion(profile.version, pin).first
+            .takeIf { it.isNotBlank() && it != pin }?.let { normalized ->
+                ZalithMappings.loaderVersionDirName(profile.loader, normalized, profile.version)
+                    ?.let { candidates.add(it) }
+            }
+        val mcPrefix = "${profile.version.trim()}-"
+        if (profile.version.isNotBlank() && pin.startsWith(mcPrefix)) {
+            ZalithMappings.loaderVersionDirName(profile.loader, pin.removePrefix(mcPrefix), profile.version)
+                ?.let { candidates.add(it) }
+        }
+        return candidates
+    }
+
+    /**
+     * Tên hồ sơ đang ghim loader đúng bằng thư mục [versionId], hoặc
+     * null nếu không hồ sơ nào ghim nó (thư mục loader cũ không còn
+     * được ghim thì xoá được). Chỉ đọc danh sách hồ sơ hiện có.
+     */
+    fun installedVersionPinningProfile(versionId: String): String? {
+        val id = versionId.trim()
+        if (id.isEmpty()) return null
+        return profiles.firstOrNull { id in loaderDirNamesPinnedBy(it) }?.name
+    }
+
+    /**
+     * Xoá thư mục phiên bản đã cài qua [AppFileManager] (chỉ thư mục
+     * con trực tiếp trong `versions/`), ghi log và toast dung lượng
+     * đã giải phóng; trả dung lượng đó hoặc null khi bị chặn/thất bại.
+     * Chặn ở cả tầng controller (phòng khi UI đi đường khác): bản
+     * đang dùng (`settings.selectedVersion` hoặc `version` của hồ sơ
+     * đang chọn) và loader đang được bất kỳ hồ sơ nào ghim. Thư mục
+     * loader của loaderVersion cũ không còn hồ sơ nào ghim thì xoá
+     * được. Không đụng libraries/assets dùng chung ngoài `versions/`.
+     */
+    fun deleteInstalledVersion(versionId: String): Long? {
+        val id = versionId.trim()
+        if (id.isEmpty()) {
+            toast("Tên phiên bản trống nên chưa xoá được")
+            log("Chặn xoá thư mục phiên bản: tên trống")
+            return null
+        }
+        val selectedIds = mutableSetOf<String>()
+        settings.selectedVersion.trim().takeIf { it.isNotEmpty() }?.let { selectedIds.add(it) }
+        selectedProfile?.version?.trim()?.takeIf { it.isNotEmpty() }?.let { selectedIds.add(it) }
+        if (id in selectedIds) {
+            toast("Không xoá được $id: hồ sơ đang chọn đang dùng bản này. Hãy chọn bản khác trước.")
+            log("Chặn xoá phiên bản đang dùng: $id")
+            return null
+        }
+        val pinningProfile = installedVersionPinningProfile(id)
+        if (pinningProfile != null) {
+            toast("Không xoá được $id: hồ sơ $pinningProfile đang ghim loader này. Hãy bỏ ghim ở hồ sơ đó trước.")
+            log("Chặn xoá loader đang được ghim: $id (hồ sơ $pinningProfile)")
+            return null
+        }
+        val blockedIds = selectedIds + profiles.flatMap { loaderDirNamesPinnedBy(it) }
+        val freed = AppFileManager.deleteInstalledVersionDir(
+            AppFileManager.dir(context, "versions"), id, blockedIds
+        )
+        if (freed == null) {
+            toast("Chưa xoá được thư mục phiên bản $id")
+            log("Xoá thư mục phiên bản $id thất bại (không nằm trực tiếp trong versions/ hoặc đã bị chặn)")
+            return null
+        }
+        log("Đã xoá thư mục phiên bản $id, giải phóng ${formatBytes(freed)}")
+        toast("Đã xoá $id, giải phóng ${formatBytes(freed)}")
+        return freed
     }
 
     fun downloadVersionJar(versionId: String) {

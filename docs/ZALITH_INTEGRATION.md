@@ -1811,6 +1811,99 @@ riêng của app như mô hình Zalith gốc (Phase 6 mục 3).
 
 ---
 
+## Phase 11 wiring (đã làm) — Quản lý phiên bản đã cài trên máy
+
+Ngày làm: 16/12/2026 · Nền: commit `a83cfff` (0.4.0 Phase 10 xanh trên GitHub). Phạm vi sửa:
+`data/AppFileManager.kt`, `ui/AppController.kt` (chỉ thêm hàm liệt kê/xoá tối thiểu),
+`ui/screens/VersionsScreen.kt`, `ModelsTest`, tài liệu này. Không sửa GameActivity/engine/download.
+
+### 1. Đối chiếu Zalith gốc và khác biệt chủ đích của Ellen
+
+Zalith gốc nhận diện phiên bản qua `VersionsManager.loadVersion` (`game/version/installed/`):
+thư mục con trong `versions/` chỉ là phiên bản hợp lệ khi có `<tên>.json` parse được
+thành `VersionInfo`, còn loại (vanilla/loader) lấy từ `VersionInfo.primaryLoader`
+(`VersionType`). Ellen **không bê UI Zalith** và cố ý khác ở điểm liệt kê: mục
+"Phiên bản đã cài trên máy" liệt kê **mọi thư mục con trực tiếp** của
+`filesDir/versions/` (kể cả thư mục tải dở/chưa đủ file) để người dùng thấy và xoá dọn,
+rồi nhận diện loại theo **tên thư mục + sự hiện diện của `<id>.jar`** (không đủ điều kiện
+parse JSON như Zalith):
+
+- Tiền tố loader theo đúng quy ước Phase 4/5 thắng trước: `fabric-loader-…` -> Fabric,
+  `quilt-loader-…` -> Quilt, `neoforge-…` -> NeoForge, `forge-…` -> Forge (không hoa thường
+  phân biệt, phần sau tiền tố phải không rỗng — `forge-` trần là Khác).
+- Còn lại là Vanilla khi id thuộc danh sách phiên bản phổ biến
+  (`AppFileManager.COMMON_VERSION_IDS`, 1.7.2–1.21.5) **hoặc** thư mục có `<id>.jar`;
+  ngược lại là Khác (UNKNOWN, nhãn "Khác").
+
+### 2. Logic thuần trong AppFileManager (test JVM được, không chạm Android API)
+
+- `listInstalledVersions(versionsDir)`: mỗi thư mục con trực tiếp thành một
+  `InstalledVersionItem(versionId, dir, hasJar, hasJson, sizeBytes, lastModified, kind)` —
+  `hasJar`/`hasJson` theo file `<id>.jar`/`<id>.json`, `sizeBytes` là tổng dung lượng đệ quy,
+  `lastModified` là lớn nhất giữa thư mục và file json. Sắp xếp theo tên thư mục; thư mục
+  chưa có/không đọc được -> danh sách rỗng. File lẻ ở tầng trên và thư mục cháu không thành
+  mục riêng (nhưng tính vào dung lượng của thư mục cha).
+- `deleteInstalledVersionDir(versionsDir, versionId, inUseVersionIds)`: chỉ xoá thư mục con
+  nằm **trực tiếp** trong `versionsDir` — chặn tên rỗng/`.`/`..`/chứa `/`/`\`, chặn khi
+  canonical của đích không nằm trực tiếp dưới canonical của `versionsDir` (kể cả symlink
+  trỏ ra ngoài), chặn đích không phải thư mục thật và chặn `versionId` thuộc
+  `inUseVersionIds` (tập đang dùng do caller tính — đặt ở hàm thuần để test được). Trả
+  dung lượng đã giải phóng (0 với thư mục rỗng), hoặc `null` khi bị chặn/xoá thất bại.
+  Không bao giờ xoá thư mục ngoài `versions/`.
+
+### 3. Controller + UI (phong cách Ellen hiện có)
+
+- `AppController.listInstalledVersions()` gọi hàm thuần trên `dir(context, "versions")`.
+  `deleteInstalledVersion(versionId)` chặn thêm một lớp ở tầng controller: bản đang dùng
+  (`settings.selectedVersion` hoặc `version` của hồ sơ đang chọn) và loader đang được
+  **bất kỳ hồ sơ nào ghim** — kiểm tra bằng danh sách hồ sơ hiện có, dựng tên thư mục
+  loader từ `loader`+`loaderVersion`+`version` của từng hồ sơ đúng quy ước Phase 4/5
+  (`ZalithMappings.loaderVersionDirName`, kèm dạng Forge `<mc>-<build>` đã chuẩn hoá và
+  dạng `<mc>-<loaderVer>` như NeoForge legacy). Thư mục loader của loaderVersion cũ
+  không còn hồ sơ nào ghim thì xoá được. Xoá xong ghi log + toast dung lượng đã giải phóng.
+  `installedVersionPinningProfile(versionId)` trả tên hồ sơ đang ghim để UI giải thích rõ.
+- `VersionsScreen` thêm mục "Phiên bản đã cài trên máy" sau danh sách gợi ý: tính bằng
+  `produceState` trên IO, khoá theo số lượt tải hoàn tất + cỡ danh sách tải + tick Làm mới
+  (như các màn khác), nên tải bản mới hoàn tất là danh sách tự làm mới. Mỗi thẻ hiện tên
+  thư mục, chip loại (Vanilla/Fabric/Quilt/Forge/NeoForge/Khác), chip "Đang dùng" khi trùng
+  `selectedVersion`/version của hồ sơ đang chọn (chip "Đang ghim" khi hồ sơ khác ghim
+  loader đó), dung lượng, trạng thái có/chưa `.jar`/`.json` và mốc sửa gần nhất. Nút
+  "Dùng bản này" chỉ hiện với vanilla có `.jar` (đặt `selectedVersion` qua
+  `controller.updateSettings` rồi lưu vào hồ sơ đang chọn bằng
+  `saveCurrentIntoSelectedProfile`). Nút "Xoá": bản đang dùng/đang ghim hiện dialog chặn
+  có giải thích thay vì xoá; còn lại hiện `AlertDialog` xác nhận nêu rõ dung lượng sẽ
+  giải phóng trước khi gọi controller xoá. Thư mục `versions/` trống hiện trạng thái rỗng
+  hướng dẫn tải bản ở mục phía trên.
+
+Giới hạn còn lại: xoá chỉ đụng thư mục con trong `versions/` — libraries/assets dùng chung
+(ở `games/`/instance của engine) và mods/saves không bị xoá nên dung lượng thực giải phóng
+có thể nhỏ hơn dung lượng thư mục hiển thị nếu thư mục loader dùng chung file ngoài;
+nhận diện loại là heuristic theo tên + `<id>.jar` chứ không parse `<id>.json` như Zalith nên
+thư mục lạ có jar sẽ hiện Vanilla; chưa có đổi tên/sao chép phiên bản như
+`VersionsManager.renameVersion/copyVersion` gốc.
+
+### 4. Kiểm chứng đợt Phase 11
+
+- `ModelsTest` thêm 1 test (tổng 17), `installedVersionsListClassifiesSizesAndDeletesOnlyDirectChildren`:
+  thư mục tạm giả lập `versions/` với vanilla đủ file (jar+json+file cháu, dung lượng 115),
+  vanilla phổ biến chỉ có json, `fabric-loader-…`, `quilt-loader-…`, `forge-47.2.0`,
+  `neoforge-21.1.77` (có cả jar — tiền tố loader vẫn thắng), thư mục rỗng không jar/json
+  (Khác), thư mục tuỳ biến có jar (Vanilla) và file lẻ ở tầng trên (bị bỏ qua); assert đúng
+  loại/`<id>.jar`/`<id>.json`/dung lượng/lần sửa. Xoá: chặn bản đang dùng và loader được
+  ghim khi nằm trong tập in-use; chặn tên rỗng/`.`/`..`/`/`/`../outside`/đường cháu/file lẻ/
+  thư mục không tồn tại (thư mục ngoài `versions/` nguyên vẹn); xoá đúng thư mục con trả
+  37 byte (neoforge 30+7) và thư mục rỗng trả 0.
+- Lệnh xanh: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --tests
+  "com.ellenjoe.launcher.GameEngineTest" --tests "com.ellenjoe.launcher.ModelsTest" --tests
+  "com.ellenjoe.launcher.NativeCoreFallbackTest" :app:lintDebug` — **BUILD SUCCESSFUL**
+  (GameEngineTest 39 + ModelsTest 17 + NativeCoreFallbackTest 3 đều 0 failures; lint 0 error).
+  Không commit/push, không chạy assemble native trong máy theo yêu cầu.
+- Chưa kiểm chứng trên máy thật: liệt kê/xoá thư mục versions thật của app sau một lượt
+  tải vanilla+loader, xoá loader cũ không còn hồ sơ nào ghim rồi chơi lại (engine phải tự
+  tải lại loader) — cần máy thật như các phase trước.
+
+---
+
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung
 đường Zalith-2 (GPL-3.0) theo yêu cầu riêng; khuyến nghị giấy phép trong tài liệu cũ vẫn giữ nguyên hiệu lực —
 đặc biệt cảnh báo dùng mã GPL thì toàn bản phân phối thành GPL-3.0 (mục 3.1 ở trên).*

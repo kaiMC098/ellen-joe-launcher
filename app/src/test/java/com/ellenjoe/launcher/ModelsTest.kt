@@ -2,6 +2,7 @@ package com.ellenjoe.launcher
 
 import com.ellenjoe.launcher.data.AppFileManager
 import com.ellenjoe.launcher.data.AppSettings
+import com.ellenjoe.launcher.data.InstalledVersionKind
 import com.ellenjoe.launcher.data.ContentTab
 import com.ellenjoe.launcher.data.PlayerProfile
 import com.ellenjoe.launcher.data.decodeAppSettings
@@ -347,6 +348,144 @@ class ModelsTest {
             assertEquals(
                 listOf("a-mod.jar", "clash.jar", "clash.jar", "old.zip", "pack.zip", "s.zip"),
                 relisted.map { it.displayName }
+            )
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun installedVersionsListClassifiesSizesAndDeletesOnlyDirectChildren() {
+        val root = Files.createTempDirectory("ellen-installed-versions").toFile()
+        try {
+            val versionsDir = File(root, "versions").apply { mkdirs() }
+            val outsideDir = File(root, "outside").apply { mkdirs() }
+            File(outsideDir, "keep.txt").writeBytes(ByteArray(3))
+
+            fun write(dir: File, name: String, bytes: Int): File {
+                dir.mkdirs()
+                return File(dir, name).apply { writeBytes(ByteArray(bytes)) }
+            }
+
+            // Vanilla đủ file (jar + json + file cháu tính vào dung lượng).
+            val vanillaDir = File(versionsDir, "1.20.1")
+            write(vanillaDir, "1.20.1.jar", 100)
+            write(vanillaDir, "1.20.1.json", 10)
+            write(File(vanillaDir, "natives"), "x.bin", 5)
+            // Vanilla phổ biến chưa có jar (mới tải json) vẫn là Vanilla.
+            val vanillaNoJarDir = File(versionsDir, "1.19.4")
+            write(vanillaNoJarDir, "1.19.4.json", 8)
+            // Loader theo đúng quy ước Phase 4/5.
+            write(File(versionsDir, "fabric-loader-0.16.14-1.21.4"), "fabric-loader-0.16.14-1.21.4.json", 20)
+            write(File(versionsDir, "quilt-loader-0.27.1-1.21.3"), "quilt-loader-0.27.1-1.21.3.json", 6)
+            write(File(versionsDir, "forge-47.2.0"), "forge-47.2.0.json", 9)
+            write(File(versionsDir, "neoforge-21.1.77"), "neoforge-21.1.77.json", 30)
+            write(File(versionsDir, "neoforge-21.1.77"), "neoforge-21.1.77.jar", 7)
+            // Thư mục lạ không jar/json và thư mục tuỳ biến có jar.
+            File(versionsDir, "stale-incomplete").mkdirs()
+            write(File(versionsDir, "my-custom"), "my-custom.jar", 4)
+            // File lẻ ở tầng versions/ không thành mục phiên bản.
+            write(versionsDir, "loose.txt", 11)
+
+            val items = AppFileManager.listInstalledVersions(versionsDir)
+            assertEquals(
+                listOf(
+                    "1.19.4", "1.20.1", "fabric-loader-0.16.14-1.21.4", "forge-47.2.0",
+                    "my-custom", "neoforge-21.1.77", "quilt-loader-0.27.1-1.21.3", "stale-incomplete"
+                ),
+                items.map { it.versionId }
+            )
+            val byId = items.associateBy { it.versionId }
+            assertEquals(InstalledVersionKind.VANILLA, byId.getValue("1.20.1").kind)
+            assertEquals(InstalledVersionKind.VANILLA, byId.getValue("1.19.4").kind)
+            assertEquals(InstalledVersionKind.VANILLA, byId.getValue("my-custom").kind)
+            assertEquals(InstalledVersionKind.FABRIC, byId.getValue("fabric-loader-0.16.14-1.21.4").kind)
+            assertEquals(InstalledVersionKind.QUILT, byId.getValue("quilt-loader-0.27.1-1.21.3").kind)
+            assertEquals(InstalledVersionKind.FORGE, byId.getValue("forge-47.2.0").kind)
+            // Tiền tố loader thắng cả khi thư mục có jar.
+            assertEquals(InstalledVersionKind.NEOFORGE, byId.getValue("neoforge-21.1.77").kind)
+            assertEquals(InstalledVersionKind.UNKNOWN, byId.getValue("stale-incomplete").kind)
+
+            assertTrue(byId.getValue("1.20.1").hasJar)
+            assertTrue(byId.getValue("1.20.1").hasJson)
+            assertEquals(115L, byId.getValue("1.20.1").sizeBytes)
+            assertFalse(byId.getValue("1.19.4").hasJar)
+            assertTrue(byId.getValue("1.19.4").hasJson)
+            assertFalse(byId.getValue("fabric-loader-0.16.14-1.21.4").hasJar)
+            assertTrue(byId.getValue("neoforge-21.1.77").hasJar)
+            assertEquals(37L, byId.getValue("neoforge-21.1.77").sizeBytes)
+            assertEquals(0L, byId.getValue("stale-incomplete").sizeBytes)
+            assertTrue(items.all { it.lastModified > 0L })
+            assertTrue(items.all { it.dir.isDirectory })
+
+            // Nhận diện thuần: tiền tố rỗng sau dấu gạch không phải loader.
+            assertEquals(
+                InstalledVersionKind.UNKNOWN,
+                AppFileManager.kindForInstalledVersion("forge-", hasJar = false)
+            )
+            assertEquals(
+                InstalledVersionKind.UNKNOWN,
+                AppFileManager.kindForInstalledVersion("fabric-loader-", hasJar = false)
+            )
+            assertEquals(
+                InstalledVersionKind.VANILLA,
+                AppFileManager.kindForInstalledVersion("1.21.4", hasJar = false)
+            )
+            assertEquals(
+                InstalledVersionKind.UNKNOWN,
+                AppFileManager.kindForInstalledVersion("thư-mục-lạ", hasJar = false)
+            )
+
+            // Thư mục versions chưa có: danh sách rỗng, không ném lỗi.
+            assertTrue(AppFileManager.listInstalledVersions(File(root, "không-có")).isEmpty())
+
+            // Chặn xoá bản đang dùng / loader được ghim (tập in-use do caller truyền).
+            val inUse = setOf("1.20.1", "fabric-loader-0.16.14-1.21.4")
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, "1.20.1", inUse))
+            assertTrue(vanillaDir.isDirectory)
+            assertEquals(
+                null,
+                AppFileManager.deleteInstalledVersionDir(versionsDir, "fabric-loader-0.16.14-1.21.4", inUse)
+            )
+            assertTrue(File(versionsDir, "fabric-loader-0.16.14-1.21.4").isDirectory)
+
+            // Chặn mọi đường ra ngoài thư mục con trực tiếp.
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, "", emptySet()))
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, "  ", emptySet()))
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, ".", emptySet()))
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, "..", emptySet()))
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, "/", emptySet()))
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, "../outside", emptySet()))
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, "1.20.1/natives", emptySet()))
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, "loose.txt", emptySet()))
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(versionsDir, "không-tồn-tại", emptySet()))
+            assertTrue(outsideDir.isDirectory)
+            assertTrue(File(outsideDir, "keep.txt").isFile)
+            assertTrue(File(vanillaDir, "natives").isDirectory)
+            assertTrue(File(versionsDir, "loose.txt").isFile)
+
+            // Xoá đúng thư mục con được phép: trả dung lượng đã giải phóng.
+            val freedNeoForge = AppFileManager.deleteInstalledVersionDir(
+                versionsDir, "neoforge-21.1.77", inUse
+            )
+            assertTrue(freedNeoForge == 37L)
+            assertFalse(File(versionsDir, "neoforge-21.1.77").exists())
+            assertTrue(vanillaDir.isDirectory)
+
+            // Thư mục rỗng xoá thành công với 0 byte giải phóng (không phải null).
+            val freedEmpty = AppFileManager.deleteInstalledVersionDir(
+                versionsDir, "stale-incomplete", emptySet()
+            )
+            assertTrue(freedEmpty == 0L)
+            assertFalse(File(versionsDir, "stale-incomplete").exists())
+
+            // Sau khi xoá, danh sách chỉ còn các thư mục chưa đụng tới.
+            assertEquals(
+                listOf(
+                    "1.19.4", "1.20.1", "fabric-loader-0.16.14-1.21.4", "forge-47.2.0",
+                    "my-custom", "quilt-loader-0.27.1-1.21.3"
+                ),
+                AppFileManager.listInstalledVersions(versionsDir).map { it.versionId }
             )
         } finally {
             root.deleteRecursively()
