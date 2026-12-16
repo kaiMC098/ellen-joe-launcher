@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +21,9 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ellenjoe.launcher.BuildConfig
+import com.ellenjoe.launcher.data.NativeCore
+import com.ellenjoe.launcher.data.formatRamGB
 import com.ellenjoe.launcher.ui.AppController
 import com.ellenjoe.launcher.ui.components.PinkButton
 import com.ellenjoe.launcher.ui.components.SettingsCard
@@ -90,6 +94,52 @@ fun GeneralSettings(controller: AppController) {
             controller.updateSettings { autoBackup = v }
         }
 
+        Spacer(Modifier.height(14.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+                .padding(12.dp)
+        ) {
+            Text("Kiểm tra nhanh trên máy thật", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Spacer(Modifier.height(4.dp))
+            Text(
+                "Khi báo lỗi, chép đoạn chẩn đoán này gửi kèm nhật ký ở ngay dưới đây.",
+                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Spacer(Modifier.height(8.dp))
+            PinkButton("Chép chẩn đoán máy", onClick = {
+                val fresh = controller.deviceSnapshot()
+                val diagnostic = listOf(
+                    "Ellen Joe Launcher — chẩn đoán máy thật",
+                    "Phiên bản app: ${BuildConfig.VERSION_NAME.ifBlank { "không rõ" }}",
+                    "Thiết bị: ${fresh.model}",
+                    "Hệ điều hành: ${fresh.androidVersion}",
+                    "Kiến trúc: ${fresh.abi}",
+                    "RAM tổng: ${fresh.totalRamText} • đang trống ${fresh.availRamText}",
+                    "Bộ nhớ trống: ${fresh.freeStorageText}",
+                    "Renderer đang đặt: ${settings.renderer}",
+                    "RAM cho game: ${formatRamGB(settings.ramGB)}",
+                    "Bản game đang chọn: ${settings.selectedVersion}",
+                    "Hồ sơ đang dùng: ${controller.selectedProfile?.name ?: "—"}",
+                    "Nhân Rust ejcore: ${if (NativeCore.isAvailable) "Đã nạp (.so arm64)" else "Chưa có .so — đang dùng Kotlin dự phòng"}"
+                ).joinToString("\n")
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("ellen-joe-diagnostic", diagnostic))
+                controller.toast("Đã chép chẩn đoán máy vào bộ nhớ tạm")
+            }, modifier = Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = {
+                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("ellen-joe-data-dir", context.filesDir.absolutePath))
+                controller.toast("Đã chép đường dẫn thư mục dữ liệu")
+            }, modifier = Modifier.fillMaxWidth()) { Text("Chép đường dẫn thư mục dữ liệu") }
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "Hướng dẫn người dùng đầy đủ: docs/USER_GUIDE.md trong repo GitHub của dự án.",
+                fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         Spacer(Modifier.height(14.dp))
         Text("Nhật ký (Log) gần nhất", fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Spacer(Modifier.height(6.dp))

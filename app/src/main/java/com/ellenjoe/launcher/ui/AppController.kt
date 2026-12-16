@@ -174,6 +174,10 @@ class AppController(private val context: Context) {
     var copyingInstalledVersionId by mutableStateOf<String?>(null)
         private set
 
+    /** GameHome của phiên bản đang nhân bản (Phase 15) để UI không tô trạng thái lên bản trùng tên ở gameHome khác. */
+    var copyingInstalledVersionGameHome by mutableStateOf<File?>(null)
+        private set
+
     /** Đang xuất/nhập zip hồ sơ trên IO hay không (chặn bấm chồng thao tác). */
     var profileZipBusy by mutableStateOf(false)
         private set
@@ -1435,9 +1439,96 @@ class AppController(private val context: Context) {
 
     // ---------- Phase 11: phiên bản đã cài trên máy ----------
 
-    /** Thư mục phiên bản thật trong `filesDir/versions/` (hàm thuần ở [AppFileManager]). */
-    fun listInstalledVersions(): List<InstalledVersionItem> =
-        AppFileManager.listInstalledVersions(AppFileManager.dir(context, "versions"))
+    // ---------- Phase 15: phiên bản đã cài trên máy theo từng gameHome ----------
+    //
+    // Danh sách cho UI gồm thư mục gốc `filesDir/versions/` và
+    // `versions/` của từng instance cách ly suy từ ĐÚNG các hồ sơ đang
+    // bật cờ `isolated` hiện có (qua `ZalithMappings.resolveGameHome` ở
+    // [gameHomeForProfile]). Hai hồ sơ isolated chuẩn hoá về cùng một
+    // tên thư mục instance ([ZalithMappings.sanitizeInstanceDirName]
+    // trong resolveGameHome) dùng chung một instance vật lý nên chỉ
+    // liệt kê một lần, lấy tên hồ sơ đầu tiên làm nhãn. Thư mục
+    // instance không có hồ sơ isolated nào trỏ vào (đã xoá hồ sơ/tắt cờ)
+    // không hiện ở đây dù còn nằm trên đĩa — xem giới hạn Phase 15.
+
+    private fun canonicalPathOf(file: File): String =
+        runCatching { file.canonicalFile.path }.getOrElse { file.absolutePath }
+
+    private fun isRootGameHome(gameHome: File): Boolean =
+        canonicalPathOf(gameHome) == canonicalPathOf(context.filesDir)
+
+    /** Các hồ sơ mà [ZalithMappings.resolveGameHome] cho đúng [gameHome] này (so canonical). */
+    private fun profilesForGameHome(gameHome: File): List<PlayerProfile> {
+        val target = canonicalPathOf(gameHome)
+        return profiles.filter { canonicalPathOf(gameHomeForProfile(it)) == target }
+    }
+
+    /** Nhãn nguồn ngắn trong toast/log: “thư mục chung” ở gốc, “instance <tên hồ sơ đầu tiên>” trong instance của nó. */
+    private fun gameHomeSourceLabel(gameHome: File): String {
+        if (isRootGameHome(gameHome)) return "thư mục chung"
+        val profileName = profilesForGameHome(gameHome).firstOrNull()?.name?.trim()?.takeIf { it.isNotEmpty() }
+        val dirName = AppFileManager.defaultInstanceNameForGameHome(gameHome) ?: gameHome.name
+        return "instance ${profileName ?: dirName}"
+    }
+
+    /** [gameHome] có phải thư mục game của hồ sơ đang chọn không (để UI chỉ hiện “Dùng bản này” cho đúng nguồn). */
+    fun isSelectedGameHome(gameHome: File): Boolean =
+        canonicalPathOf(gameHome) == canonicalPathOf(selectedGameHome())
+
+    /**
+     * Tập version đang dùng/được ghim RIÊNG cho [gameHome] (Phase 15):
+     * chỉ hồ sơ trỏ vào đúng gameHome này mới chặn — hồ sơ isolated chỉ
+     * chặn bản trong instance của nó, hồ sơ thường chỉ chặn bản ở thư
+     * mục gốc. Riêng thư mục gốc còn tính `settings.selectedVersion`
+     * khi hồ sơ đang chọn dùng gốc (hoặc chưa có hồ sơ nào) như Phase
+     * 11/12, vì đó là bản toàn cục cũ. Tập này truyền xuống hàm thuần
+     * làm lớp chặn thứ hai.
+     */
+    private fun inUseVersionIdsForGameHome(gameHome: File): Set<String> {
+        val result = mutableSetOf<String>()
+        for (profile in profilesForGameHome(gameHome)) {
+            profile.version.trim().takeIf { it.isNotEmpty() }?.let { result.add(it) }
+            result.addAll(loaderDirNamesPinnedBy(profile))
+        }
+        if (isRootGameHome(gameHome)) {
+            val selected = selectedProfile
+            if (selected == null || !selected.isolated) {
+                settings.selectedVersion.trim().takeIf { it.isNotEmpty() }?.let { result.add(it) }
+            }
+        }
+        return result
+    }
+
+    /**
+     * Thư mục phiên bản thật trong `filesDir/versions/` và trong
+     * `versions/` của từng instance cách ly (hàm thuần ở
+     * [AppFileManager.listInstalledVersionsInGameHomes]): mỗi mục gắn
+     * đúng gameHome nguồn, instance mang nhãn tên hồ sơ isolated (đầu
+     * tiên trỏ vào instance đó), thư mục gốc nhãn null. Thứ tự: gốc
+     * trước, rồi instance theo thứ tự hồ sơ; trong từng gameHome theo
+     * tên phiên bản. Không tạo thư mục instance khi liệt kê.
+     */
+    fun listInstalledVersions(): List<InstalledVersionItem> {
+        // Giữ hành vi cũ: thư mục gốc luôn được đảm bảo tồn tại khi mở màn.
+        AppFileManager.dir(context, "versions")
+        val labelsByCanonicalHome = linkedMapOf<String, Pair<File, String?>>()
+        fun putSource(gameHome: File, instanceName: String?) {
+            val key = canonicalPathOf(gameHome)
+            if (key !in labelsByCanonicalHome) labelsByCanonicalHome[key] = gameHome to instanceName
+        }
+        putSource(context.filesDir, null)
+        for (profile in profiles) {
+            if (!profile.isolated) continue
+            putSource(gameHomeForProfile(profile), profile.name.trim().takeIf { it.isNotEmpty() })
+        }
+        val sources = labelsByCanonicalHome.values.toList()
+        return AppFileManager.listInstalledVersionsInGameHomes(
+            gameHomes = sources.map { it.first },
+            instanceNameForGameHome = { gameHome ->
+                sources.firstOrNull { canonicalPathOf(it.first) == canonicalPathOf(gameHome) }?.second
+            }
+        )
+    }
 
     /**
      * Tên thư mục loader mà [profile] đang ghim (Phase 7), theo đúng
@@ -1466,58 +1557,117 @@ class AppController(private val context: Context) {
     }
 
     /**
-     * Tên hồ sơ đang ghim loader đúng bằng thư mục [versionId], hoặc
-     * null nếu không hồ sơ nào ghim nó (thư mục loader cũ không còn
-     * được ghim thì xoá được). Chỉ đọc danh sách hồ sơ hiện có.
+     * Tên hồ sơ đang ghim loader đúng bằng thư mục [versionId] TRONG
+     * [gameHome] (Phase 15), hoặc null nếu không hồ sơ nào trỏ vào
+     * gameHome đó ghim nó (thư mục loader cũ không còn được ghim thì
+     * xoá được). Bản trùng tên ở gameHome khác không bị hồ sơ này chặn.
+     * Chỉ đọc danh sách hồ sơ hiện có.
      */
-    fun installedVersionPinningProfile(versionId: String): String? {
+    fun installedVersionPinningProfile(versionId: String, gameHome: File): String? {
         val id = versionId.trim()
         if (id.isEmpty()) return null
-        return profiles.firstOrNull { id in loaderDirNamesPinnedBy(it) }?.name
+        return profilesForGameHome(gameHome)
+            .firstOrNull { id in loaderDirNamesPinnedBy(it) }?.name
+    }
+
+    /** Như trên nhưng mặc định thư mục gốc — giữ chữ ký Phase 11/12 cho điểm gọi cũ. */
+    fun installedVersionPinningProfile(versionId: String): String? =
+        installedVersionPinningProfile(versionId, context.filesDir)
+
+    /**
+     * Tên hồ sơ đang dùng bản vanilla [versionId] trong [gameHome]
+     * (`profile.version` trùng tên và hồ sơ trỏ vào đúng gameHome đó),
+     * hoặc null. Dùng cho chip “Đang dùng” và câu chặn xoá/đổi tên
+     * riêng theo từng instance (Phase 15).
+     */
+    fun installedVersionUsingProfile(versionId: String, gameHome: File): String? {
+        val id = versionId.trim()
+        if (id.isEmpty()) return null
+        return profilesForGameHome(gameHome)
+            .firstOrNull { it.version.trim() == id }?.name
+    }
+
+    /**
+     * Mục [item] có đang là bản dùng của gameHome của nó không: hồ sơ
+     * nào trỏ vào gameHome đó đang dùng đúng versionId này, hoặc (chỉ
+     * thư mục gốc) `settings.selectedVersion` trùng khi hồ sơ đang
+     * chọn dùng thư mục gốc/chưa có hồ sơ — đúng như Phase 11/12 cho
+     * bản ở gốc, bản trùng tên trong instance của hồ sơ khác không bị
+     * đánh dấu oan.
+     */
+    fun isInstalledVersionCurrent(item: InstalledVersionItem): Boolean {
+        if (installedVersionUsingProfile(item.versionId, item.gameHome) != null) return true
+        if (!isRootGameHome(item.gameHome)) return false
+        val selected = selectedProfile
+        if (selected != null && selected.isolated) return false
+        return settings.selectedVersion.trim() == item.versionId.trim()
     }
 
     /**
      * Xoá thư mục phiên bản đã cài qua [AppFileManager] (chỉ thư mục
-     * con trực tiếp trong `versions/`), ghi log và toast dung lượng
-     * đã giải phóng; trả dung lượng đó hoặc null khi bị chặn/thất bại.
-     * Chặn ở cả tầng controller (phòng khi UI đi đường khác): bản
-     * đang dùng (`settings.selectedVersion` hoặc `version` của hồ sơ
-     * đang chọn) và loader đang được bất kỳ hồ sơ nào ghim. Thư mục
-     * loader của loaderVersion cũ không còn hồ sơ nào ghim thì xoá
-     * được. Không đụng libraries/assets dùng chung ngoài `versions/`.
+     * con trực tiếp trong `<gameHome>/versions/` của bản đó), ghi log
+     * và toast dung lượng đã giải phóng; trả dung lượng đó hoặc null
+     * khi bị chặn/thất bại. Chặn ở cả tầng controller (phòng khi UI đi
+     * đường khác) theo tập đang dùng RIÊNG của gameHome đó (Phase 15,
+     * xem [inUseVersionIdsForGameHome]): bản đang dùng của hồ sơ trỏ
+     * vào gameHome này và loader hồ sơ đó ghim. Thư mục loader cũ không
+     * còn hồ sơ nào trong gameHome đó ghim thì xoá được. Không đụng
+     * libraries/assets dùng chung ngoài `versions/`.
      */
-    fun deleteInstalledVersion(versionId: String): Long? {
+    /** Xoá bản ở thư mục gốc — chữ ký Phase 11/12 cũ, nay là trường hợp riêng của bản theo mục bên dưới. */
+    fun deleteInstalledVersion(versionId: String): Long? =
+        deleteInstalledVersion(versionId, context.filesDir)
+
+    /** Xoá đúng mục đã chọn trên UI (đúng gameHome của mục đó, Phase 15). */
+    fun deleteInstalledVersion(item: InstalledVersionItem): Long? =
+        deleteInstalledVersion(item.versionId, item.gameHome)
+
+    fun deleteInstalledVersion(versionId: String, gameHome: File): Long? {
         val id = versionId.trim()
         if (id.isEmpty()) {
             toast("Tên phiên bản trống nên chưa xoá được")
             log("Chặn xoá thư mục phiên bản: tên trống")
             return null
         }
-        val selectedIds = mutableSetOf<String>()
-        settings.selectedVersion.trim().takeIf { it.isNotEmpty() }?.let { selectedIds.add(it) }
-        selectedProfile?.version?.trim()?.takeIf { it.isNotEmpty() }?.let { selectedIds.add(it) }
-        if (id in selectedIds) {
-            toast("Không xoá được $id: hồ sơ đang chọn đang dùng bản này. Hãy chọn bản khác trước.")
-            log("Chặn xoá phiên bản đang dùng: $id")
+        val sourceLabel = gameHomeSourceLabel(gameHome)
+        val blockedIds = inUseVersionIdsForGameHome(gameHome)
+        val usingProfile = installedVersionUsingProfile(id, gameHome)
+            ?: if (isRootGameHome(gameHome) && id in blockedIds) {
+                // Chặn bởi settings.selectedVersion toàn cục (hồ sơ đang
+                // chọn dùng thư mục gốc hoặc chưa có hồ sơ) như Phase 11.
+                selectedProfile?.name
+            } else {
+                null
+            }
+        if (id in blockedIds && usingProfile != null) {
+            toast("Không xoá được $id: hồ sơ $usingProfile đang dùng bản này trong $sourceLabel. Hãy chọn bản khác cho hồ sơ đó trước.")
+            log("Chặn xoá phiên bản đang dùng: $id ($sourceLabel, hồ sơ $usingProfile)")
             return null
         }
-        val pinningProfile = installedVersionPinningProfile(id)
+        val pinningProfile = installedVersionPinningProfile(id, gameHome)
         if (pinningProfile != null) {
-            toast("Không xoá được $id: hồ sơ $pinningProfile đang ghim loader này. Hãy bỏ ghim ở hồ sơ đó trước.")
-            log("Chặn xoá loader đang được ghim: $id (hồ sơ $pinningProfile)")
+            toast("Không xoá được $id: hồ sơ $pinningProfile đang ghim loader này trong $sourceLabel. Hãy bỏ ghim ở hồ sơ đó trước.")
+            log("Chặn xoá loader đang được ghim: $id (hồ sơ $pinningProfile, $sourceLabel)")
             return null
         }
-        val blockedIds = selectedIds + profiles.flatMap { loaderDirNamesPinnedBy(it) }
-        val freed = AppFileManager.deleteInstalledVersionDir(
-            AppFileManager.dir(context, "versions"), id, blockedIds
-        )
+        if (id in blockedIds) {
+            toast("Không xoá được $id: bản này đang được giữ trong $sourceLabel. Hãy chọn bản khác trước.")
+            log("Chặn xoá phiên bản đang được giữ: $id ($sourceLabel)")
+            return null
+        }
+        val versionsDir = if (isRootGameHome(gameHome)) {
+            AppFileManager.dir(context, "versions")
+        } else {
+            File(gameHome, "versions")
+        }
+        val freed = AppFileManager.deleteInstalledVersionDir(versionsDir, id, blockedIds)
         if (freed == null) {
-            toast("Chưa xoá được thư mục phiên bản $id")
-            log("Xoá thư mục phiên bản $id thất bại (không nằm trực tiếp trong versions/ hoặc đã bị chặn)")
+            toast("Chưa xoá được thư mục phiên bản $id trong $sourceLabel")
+            log("Xoá thư mục phiên bản $id thất bại ($sourceLabel, không nằm trực tiếp trong versions/ hoặc đã bị chặn)")
             return null
         }
-        log("Đã xoá thư mục phiên bản $id, giải phóng ${formatBytes(freed)}")
-        toast("Đã xoá $id, giải phóng ${formatBytes(freed)}")
+        log("Đã xoá thư mục phiên bản $id ($sourceLabel), giải phóng ${formatBytes(freed)}")
+        toast("Đã xoá $id ($sourceLabel), giải phóng ${formatBytes(freed)}")
         return freed
     }
 
@@ -1526,17 +1676,26 @@ class AppController(private val context: Context) {
     /**
      * Đổi tên thư mục phiên bản đã cài qua [AppFileManager] (rename thư
      * mục + file `<id>.jar`/`<id>.json` bên trong, đích đã tồn tại thì
-     * chặn không ghi đè). Chặn trước ở controller như Phase 11: bản
-     * đang dùng (`settings.selectedVersion` hoặc `version` của hồ sơ
-     * đang chọn) và loader đang được bất kỳ hồ sơ nào ghim — kèm thông
-     * báo rõ theo từng trường hợp; tập chặn này cũng truyền xuống hàm
-     * thuần làm lớp thứ hai. Chỉ khi đổi tên thành công mới cập nhật:
-     * mọi hồ sơ (không phải hồ sơ đang chọn — hồ sơ đó đã bị chặn ở
-     * trên) đang dùng bản VANILLA này được trỏ sang tên mới, và
-     * `settings.selectedVersion` nếu trùng (phòng thủ, cũng đã chặn ở
-     * trên). Trả true khi đã đổi xong.
+     * chặn không ghi đè) trong `<gameHome>/versions/` của bản đó.
+     * Chặn trước ở controller theo tập đang dùng RIÊNG của gameHome đó
+     * (Phase 15): bản đang dùng của hồ sơ trỏ vào gameHome này và
+     * loader hồ sơ đó ghim — kèm thông báo rõ theo từng trường hợp;
+     * tập chặn này cũng truyền xuống hàm thuần làm lớp thứ hai. Chỉ
+     * khi đổi tên bản ở THƯ MỤC GỐC thành công mới cập nhật như Phase
+     * 12: mọi hồ sơ đang dùng bản VANILLA này được trỏ sang tên mới, và
+     * `settings.selectedVersion` nếu trùng (phòng thủ). Đổi tên bản
+     * trong INSTANCE chỉ rename thư mục + file con, KHÔNG sửa hồ sơ
+     * hay settings nào (Phase 15). Trả true khi đã đổi xong.
      */
-    fun renameInstalledVersion(oldId: String, newIdRaw: String): Boolean {
+    /** Đổi tên bản ở thư mục gốc — chữ ký Phase 12 cũ. */
+    fun renameInstalledVersion(oldId: String, newIdRaw: String): Boolean =
+        renameInstalledVersion(oldId, context.filesDir, newIdRaw)
+
+    /** Đổi tên đúng mục đã chọn trên UI (đúng gameHome của mục đó, Phase 15). */
+    fun renameInstalledVersion(item: InstalledVersionItem, newIdRaw: String): Boolean =
+        renameInstalledVersion(item.versionId, item.gameHome, newIdRaw)
+
+    fun renameInstalledVersion(oldId: String, gameHome: File, newIdRaw: String): Boolean {
         val old = oldId.trim()
         val new = newIdRaw.trim()
         if (old.isEmpty()) {
@@ -1555,66 +1714,92 @@ class AppController(private val context: Context) {
             log("Chặn đổi tên phiên bản $old: tên mới trùng tên cũ")
             return false
         }
-        val selectedIds = mutableSetOf<String>()
-        settings.selectedVersion.trim().takeIf { it.isNotEmpty() }?.let { selectedIds.add(it) }
-        selectedProfile?.version?.trim()?.takeIf { it.isNotEmpty() }?.let { selectedIds.add(it) }
-        if (old in selectedIds) {
-            toast("Không đổi tên được $old: hồ sơ đang chọn đang dùng bản này. Hãy chọn bản khác trước.")
-            log("Chặn đổi tên phiên bản đang dùng: $old")
+        val sourceLabel = gameHomeSourceLabel(gameHome)
+        val isRoot = isRootGameHome(gameHome)
+        val blockedIds = inUseVersionIdsForGameHome(gameHome)
+        val usingProfile = installedVersionUsingProfile(old, gameHome)
+            ?: if (isRoot && old in blockedIds) selectedProfile?.name else null
+        if (old in blockedIds && usingProfile != null) {
+            toast("Không đổi tên được $old: hồ sơ $usingProfile đang dùng bản này trong $sourceLabel. Hãy chọn bản khác cho hồ sơ đó trước.")
+            log("Chặn đổi tên phiên bản đang dùng: $old ($sourceLabel, hồ sơ $usingProfile)")
             return false
         }
-        val pinningProfile = installedVersionPinningProfile(old)
+        val pinningProfile = installedVersionPinningProfile(old, gameHome)
         if (pinningProfile != null) {
-            toast("Không đổi tên được $old: hồ sơ $pinningProfile đang ghim loader này. Hãy bỏ ghim ở hồ sơ đó trước.")
-            log("Chặn đổi tên loader đang được ghim: $old (hồ sơ $pinningProfile)")
+            toast("Không đổi tên được $old: hồ sơ $pinningProfile đang ghim loader này trong $sourceLabel. Hãy bỏ ghim ở hồ sơ đó trước.")
+            log("Chặn đổi tên loader đang được ghim: $old (hồ sơ $pinningProfile, $sourceLabel)")
             return false
         }
-        val blockedIds = selectedIds + profiles.flatMap { loaderDirNamesPinnedBy(it) }
-        val ok = AppFileManager.renameInstalledVersion(
-            AppFileManager.dir(context, "versions"), old, new, blockedIds
-        )
+        if (old in blockedIds) {
+            toast("Không đổi tên được $old: bản này đang được giữ trong $sourceLabel. Hãy chọn bản khác trước.")
+            log("Chặn đổi tên phiên bản đang được giữ: $old ($sourceLabel)")
+            return false
+        }
+        val versionsDir = if (isRoot) {
+            AppFileManager.dir(context, "versions")
+        } else {
+            File(gameHome, "versions")
+        }
+        val ok = AppFileManager.renameInstalledVersion(versionsDir, old, new, blockedIds)
         if (!ok) {
-            toast("Chưa đổi tên được thư mục phiên bản $old (tên đích đã tồn tại hoặc thư mục không nằm trực tiếp trong versions/)")
-            log("Đổi tên phiên bản $old -> $new thất bại (đích đã tồn tại/bị chặn)")
+            toast("Chưa đổi tên được thư mục phiên bản $old trong $sourceLabel (tên đích đã tồn tại trong thư mục đó hoặc thư mục không nằm trực tiếp trong versions/)")
+            log("Đổi tên phiên bản $old -> $new thất bại ($sourceLabel, đích đã tồn tại/bị chặn)")
             return false
         }
+        // Phase 15: chỉ bản ở thư mục gốc mới trỏ lại hồ sơ/settings như
+        // Phase 12; bản trong instance chỉ rename thư mục, không sửa
+        // hồ sơ nào (kể cả hồ sơ sở hữu instance đó).
         var updatedProfiles = 0
-        for (idx in profiles.indices) {
-            if (profiles[idx].version.trim() == old) {
-                profiles[idx] = profiles[idx].copy(version = new)
-                updatedProfiles++
+        if (isRoot) {
+            for (idx in profiles.indices) {
+                if (profiles[idx].version.trim() == old) {
+                    profiles[idx] = profiles[idx].copy(version = new)
+                    updatedProfiles++
+                }
             }
-        }
-        if (updatedProfiles > 0) saveProfiles()
-        if (settings.selectedVersion.trim() == old) {
-            updateSettings {
-                selectedVersion = new
-                javaRuntime = suggestedJavaRuntime(new)
+            if (updatedProfiles > 0) saveProfiles()
+            if (settings.selectedVersion.trim() == old) {
+                updateSettings {
+                    selectedVersion = new
+                    javaRuntime = suggestedJavaRuntime(new)
+                }
             }
         }
         installedVersionRefreshTick++
         log(
-            "Đã đổi tên phiên bản $old -> $new" +
+            "Đã đổi tên phiên bản $old -> $new ($sourceLabel)" +
                 if (updatedProfiles > 0) {
                     " (đã trỏ $updatedProfiles hồ sơ sang bản mới)"
+                } else if (!isRoot) {
+                    " (chỉ đổi thư mục trong instance, không sửa hồ sơ)"
                 } else {
                     ""
                 }
         )
-        toast("Đã đổi tên phiên bản $old thành $new")
+        toast("Đã đổi tên phiên bản $old thành $new ($sourceLabel)")
         return true
     }
 
     /**
-     * Nhân bản thư mục phiên bản [srcId] thành [newIdRaw] trên scope IO
-     * sẵn có của controller (không progress bar; nút Nhân bản khoá tạm
-     * qua [copyingInstalledVersionId] để khỏi bấm chồng). Chặn ở cả
-     * controller lẫn hàm thuần khi tên xấu/trùng tên cũ/đích đã tồn
-     * tại; file `.part` bị bỏ qua, file `<srcId>.jar`/`.json` được chép
-     * thành `<newId>.*`. Xong thì tăng [installedVersionRefreshTick]
-     * để VersionsScreen tính lại danh sách.
+     * Nhân bản thư mục phiên bản [srcId] thành [newIdRaw] trong đúng
+     * `<gameHome>/versions/` của nguồn (Phase 15: đích chỉ cần chưa
+     * tồn tại trong thư mục đó, tên trùng ở gameHome khác không chặn)
+     * trên scope IO sẵn có của controller (không progress bar; nút
+     * Nhân bản khoá tạm qua [copyingInstalledVersionId] để khỏi bấm
+     * chồng). Chặn ở cả controller lẫn hàm thuần khi tên xấu/trùng tên
+     * cũ/đích đã tồn tại trong thư mục đó; file `.part` bị bỏ qua, file
+     * `<srcId>.jar`/`.json` được chép thành `<newId>.*`. Xong thì tăng
+     * [installedVersionRefreshTick] để VersionsScreen tính lại danh sách.
      */
-    fun copyInstalledVersion(srcId: String, newIdRaw: String) {
+    /** Nhân bản bản ở thư mục gốc — chữ ký Phase 12 cũ. */
+    fun copyInstalledVersion(srcId: String, newIdRaw: String) =
+        copyInstalledVersion(srcId, context.filesDir, newIdRaw)
+
+    /** Nhân bản đúng mục đã chọn trên UI (đúng gameHome của mục đó, Phase 15). */
+    fun copyInstalledVersion(item: InstalledVersionItem, newIdRaw: String) =
+        copyInstalledVersion(item.versionId, item.gameHome, newIdRaw)
+
+    fun copyInstalledVersion(srcId: String, gameHome: File, newIdRaw: String) {
         val src = srcId.trim()
         val new = newIdRaw.trim()
         if (copyingInstalledVersionId != null) {
@@ -1632,24 +1817,31 @@ class AppController(private val context: Context) {
             log("Chặn nhân bản phiên bản $src: nguồn = đích")
             return
         }
-        val versionsDir = AppFileManager.dir(context, "versions")
+        val sourceLabel = gameHomeSourceLabel(gameHome)
+        val versionsDir = if (isRootGameHome(gameHome)) {
+            AppFileManager.dir(context, "versions")
+        } else {
+            File(gameHome, "versions")
+        }
         if (File(versionsDir, new).exists()) {
-            toast("Đã có thư mục phiên bản $new nên chưa nhân bản được")
-            log("Chặn nhân bản phiên bản $src -> $new: đích đã tồn tại")
+            toast("Đã có thư mục phiên bản $new trong $sourceLabel nên chưa nhân bản được")
+            log("Chặn nhân bản phiên bản $src -> $new: đích đã tồn tại ($sourceLabel)")
             return
         }
         copyingInstalledVersionId = src
+        copyingInstalledVersionGameHome = gameHome
         scope.launch(Dispatchers.IO) {
             val copied = AppFileManager.copyInstalledVersion(versionsDir, src, new)
             kotlinx.coroutines.withContext(Dispatchers.Main) {
                 copyingInstalledVersionId = null
+                copyingInstalledVersionGameHome = null
                 if (copied < 0L) {
-                    toast("Chưa nhân bản được phiên bản $src (nguồn không có thật hoặc đích đã tồn tại)")
-                    log("Nhân bản phiên bản $src -> $new thất bại")
+                    toast("Chưa nhân bản được phiên bản $src trong $sourceLabel (nguồn không có thật hoặc đích đã tồn tại trong thư mục đó)")
+                    log("Nhân bản phiên bản $src -> $new thất bại ($sourceLabel)")
                 } else {
                     installedVersionRefreshTick++
-                    toast("Đã nhân bản $src thành $new (${formatBytes(copied)})")
-                    log("Đã nhân bản phiên bản $src -> $new, chép ${formatBytes(copied)}")
+                    toast("Đã nhân bản $src thành $new ($sourceLabel, ${formatBytes(copied)})")
+                    log("Đã nhân bản phiên bản $src -> $new ($sourceLabel), chép ${formatBytes(copied)}")
                 }
             }
         }

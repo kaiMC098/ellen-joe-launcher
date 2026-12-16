@@ -215,13 +215,22 @@ private fun Sidebar(controller: AppController, screen: AppScreen, onSelect: (App
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             HorizontalDivider(color = Color.White.copy(alpha = 0.14f))
             Spacer(Modifier.height(8.dp))
-            Surface(
-                shape = CircleShape,
-                color = primary.copy(alpha = 0.6f),
-                modifier = Modifier.size(42.dp).clickable { onSelect(AppScreen.ACCOUNT) }
+            // Vùng bấm 48dp chứa avatar tròn 42dp: hình hiển thị giữ nguyên, chạm đạt chuẩn.
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .clickable { onSelect(AppScreen.ACCOUNT) }
+                    .semantics(mergeDescendants = true) { contentDescription = "Tài khoản" },
+                contentAlignment = Alignment.Center
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text("EJ", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Surface(
+                    shape = CircleShape,
+                    color = primary.copy(alpha = 0.6f),
+                    modifier = Modifier.size(42.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text("EJ", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
                 }
             }
             Spacer(Modifier.height(4.dp))
@@ -236,13 +245,20 @@ private fun NavPill(screen: AppScreen, selected: Boolean, badge: String?, onClic
     Surface(
         shape = RoundedCornerShape(99.dp),
         color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f) else Color(0xFF24161D),
-        modifier = Modifier.clickable { onClick() }
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .clickable { onClick() }
+            .semantics(mergeDescendants = true) {
+                contentDescription = screen.label + (badge?.let { " ($it)" } ?: "")
+            }
     ) {
-        Text(
-            screen.glyph + " " + screen.label + (badge?.let { " ($it)" } ?: ""),
-            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White,
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
-        )
+        Box(contentAlignment = Alignment.Center) {
+            Text(
+                screen.glyph + " " + screen.label + (badge?.let { " ($it)" } ?: ""),
+                fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White,
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+            )
+        }
     }
 }
 
@@ -279,10 +295,11 @@ private fun TopBar(controller: AppController, screen: AppScreen, onSelect: (AppS
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
+                .heightIn(min = 48.dp)
                 .clip(RoundedCornerShape(99.dp))
                 .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.92f))
                 .clickable { onSelect(AppScreen.ACCOUNT) }
-                .padding(6.dp)
+                .padding(horizontal = 6.dp, vertical = 6.dp)
         ) {
             Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)) {
                 Text("EJ", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp))

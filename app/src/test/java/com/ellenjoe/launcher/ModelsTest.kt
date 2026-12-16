@@ -848,6 +848,191 @@ class ModelsTest {
     }
 
     @Test
+    fun installedVersionsAcrossGameHomesListDeleteRenameCopyOnlyInTargetInstance() {
+        val root = Files.createTempDirectory("ellen-phase15-gamehomes").toFile()
+        try {
+            // filesDir giả lập: versions/ gốc + hai instance cách ly + hai nguồn trống/thiếu.
+            val filesDir = File(root, "files")
+            val rootVersions = File(filesDir, "versions").apply { mkdirs() }
+            val instAHome = File(File(filesDir, "instances"), "inst-a")
+            val instBHome = File(File(filesDir, "instances"), "inst-b")
+            val instAVersions = File(instAHome, "versions").apply { mkdirs() }
+            val instBVersions = File(instBHome, "versions").apply { mkdirs() }
+            val missingHome = File(File(filesDir, "instances"), "missing")
+            val noVersionsHome = File(File(filesDir, "instances"), "no-versions").apply { mkdirs() }
+
+            fun writeVersion(versionsDir: File, id: String, jarText: String, jsonText: String = "{}"): File {
+                val dir = File(versionsDir, id).apply { mkdirs() }
+                File(dir, "$id.jar").writeText(jarText)
+                File(dir, "$id.json").writeText(jsonText)
+                return dir
+            }
+
+            writeVersion(rootVersions, "1.20.1", "root-1.20.1-jar", "{\"id\":\"root\"}")
+            writeVersion(rootVersions, "1.21.4", "root-1.21.4-jar")
+            writeVersion(instAVersions, "1.20.1", "inst-a-1.20.1-jar")
+            val fabricDir = writeVersion(
+                instAVersions, "fabric-loader-0.16.14-1.21.4", "unused", "{\"id\":\"fabric\"}"
+            )
+            File(fabricDir, "fabric-loader-0.16.14-1.21.4.jar").delete()
+            writeVersion(instBVersions, "1.20.1", "inst-b-1.20.1-jar")
+            val b194Dir = writeVersion(instBVersions, "1.19.4", "inst-b-1.19.4-jar")
+            File(b194Dir, "other.txt").writeText("giữ khi đổi tên")
+
+            // Liệt kê đa gameHome: đủ ba nguồn kèm đúng gameHome/nhãn; nguồn
+            // trùng (gốc và inst-a truyền hai lần) chỉ liệt kê một lần;
+            // thư mục thiếu/không có versions/ bỏ qua êm.
+            val labelsByCanonicalHome = mapOf(
+                instAHome.canonicalPath to "Hồ sơ A",
+                instBHome.canonicalPath to "Hồ sơ B"
+            )
+            val items = AppFileManager.listInstalledVersionsInGameHomes(
+                gameHomes = listOf(filesDir, instAHome, instBHome, missingHome, noVersionsHome, filesDir, instAHome),
+                instanceNameForGameHome = { gameHome -> labelsByCanonicalHome[gameHome.canonicalPath] }
+            )
+            assertEquals(6, items.size)
+            fun idsIn(home: File): List<String> = items.filter {
+                it.gameHome.canonicalPath == home.canonicalPath
+            }.map { it.versionId }
+            assertEquals(listOf("1.20.1", "1.21.4"), idsIn(filesDir))
+            assertEquals(listOf("1.20.1", "fabric-loader-0.16.14-1.21.4"), idsIn(instAHome))
+            assertEquals(listOf("1.19.4", "1.20.1"), idsIn(instBHome))
+            assertTrue(items.all { it.dir.isDirectory })
+            assertTrue(items.all { it.dir.canonicalPath.startsWith(it.versionsDir.canonicalPath) })
+            val rootItems = items.filter { it.instanceName == null }
+            assertEquals(listOf("1.20.1", "1.21.4"), rootItems.map { it.versionId })
+            assertTrue(rootItems.all {
+                it.gameHome.canonicalPath == filesDir.canonicalPath && it.sourceLabel == "Thư mục chung"
+            })
+            val aItems = items.filter { it.instanceName == "Hồ sơ A" }
+            assertEquals(2, aItems.size)
+            assertTrue(aItems.all {
+                it.gameHome.canonicalPath == instAHome.canonicalPath &&
+                    it.versionsDir.canonicalPath == instAVersions.canonicalPath &&
+                    it.sourceLabel == "Hồ sơ A"
+            })
+            assertTrue(items.filter { it.instanceName == "Hồ sơ B" }.all {
+                it.gameHome.canonicalPath == instBHome.canonicalPath &&
+                    it.versionsDir.canonicalPath == instBVersions.canonicalPath
+            })
+
+            // Mặc định thuần không cấp nhãn: suy tên thư mục instance, gốc là null.
+            assertEquals(null, AppFileManager.defaultInstanceNameForGameHome(filesDir))
+            assertEquals("inst-a", AppFileManager.defaultInstanceNameForGameHome(instAHome))
+            val defaultLabelled = AppFileManager.listInstalledVersionsInGameHomes(listOf(instAHome))
+            assertTrue(defaultLabelled.isNotEmpty() && defaultLabelled.all { it.instanceName == "inst-a" })
+            // Hàm một thư mục cũ vẫn gắn gameHome là thư mục cha, nhãn null (tương thích Phase 11).
+            val singleDirItems = AppFileManager.listInstalledVersions(rootVersions)
+            assertTrue(singleDirItems.all {
+                it.gameHome.canonicalPath == filesDir.canonicalPath && it.instanceName == null
+            })
+
+            // Xoá: chặn theo inUse RIÊNG của từng gameHome. Bản inst-a đang
+            // dùng bị chặn ở inst-a nhưng bản trùng tên ở gốc vẫn xoá được;
+            // ngược lại gốc đang dùng bị chặn thì bản ở inst-b vẫn xoá được.
+            val inUseA = setOf("1.20.1")
+            val inUseRoot = setOf("1.21.4")
+            assertEquals(null, AppFileManager.deleteInstalledVersionDir(instAVersions, "1.20.1", inUseA))
+            assertTrue(File(instAVersions, "1.20.1").isDirectory)
+            val freedRoot = AppFileManager.deleteInstalledVersionDir(rootVersions, "1.20.1", inUseRoot)
+            assertTrue(freedRoot != null && freedRoot > 0L)
+            assertFalse(File(rootVersions, "1.20.1").exists())
+            assertTrue(File(instAVersions, "1.20.1").isDirectory)
+            assertTrue(File(instBVersions, "1.20.1").isDirectory)
+            assertEquals(
+                "inst-a-1.20.1-jar",
+                File(instAVersions, "1.20.1/1.20.1.jar").readText()
+            )
+
+            writeVersion(rootVersions, "1.20.1", "root-1.20.1-jar", "{\"id\":\"root\"}")
+            assertEquals(
+                null,
+                AppFileManager.deleteInstalledVersionDir(rootVersions, "1.20.1", setOf("1.20.1"))
+            )
+            assertTrue(File(rootVersions, "1.20.1").isDirectory)
+            assertTrue(AppFileManager.deleteInstalledVersionDir(instBVersions, "1.20.1", emptySet()) != null)
+            assertFalse(File(instBVersions, "1.20.1").exists())
+            assertTrue(File(rootVersions, "1.20.1").isDirectory)
+            assertTrue(File(instAVersions, "1.20.1").isDirectory)
+
+            // Đổi tên: bị chặn ở đúng instance đang dùng; thành công chỉ
+            // đụng thư mục đích, đích chỉ cần chưa tồn tại trong thư mục
+            // đó (tên 1.21.4 đã có ở gốc không chặn đổi tên trong inst-b).
+            assertFalse(
+                AppFileManager.renameInstalledVersion(instAVersions, "1.20.1", "1.20.1-a", inUseA)
+            )
+            assertTrue(File(instAVersions, "1.20.1").isDirectory)
+            assertTrue(
+                AppFileManager.renameInstalledVersion(instBVersions, "1.19.4", "1.19.4-custom", emptySet())
+            )
+            val renamedBDir = File(instBVersions, "1.19.4-custom")
+            assertTrue(renamedBDir.isDirectory)
+            assertFalse(File(instBVersions, "1.19.4").exists())
+            assertEquals("inst-b-1.19.4-jar", File(renamedBDir, "1.19.4-custom.jar").readText())
+            assertEquals("giữ khi đổi tên", File(renamedBDir, "other.txt").readText())
+            assertFalse(File(rootVersions, "1.19.4-custom").exists())
+            assertFalse(File(instAVersions, "1.19.4-custom").exists())
+            assertTrue(File(rootVersions, "1.20.1").isDirectory)
+            assertTrue(File(instAVersions, "1.20.1").isDirectory)
+
+            assertTrue(
+                AppFileManager.renameInstalledVersion(instBVersions, "1.19.4-custom", "1.21.4", emptySet())
+            )
+            assertTrue(File(instBVersions, "1.21.4").isDirectory)
+            assertEquals("root-1.21.4-jar", File(rootVersions, "1.21.4/1.21.4.jar").readText())
+
+            // Nhân bản: chỉ chép trong thư mục của đúng instance; đích
+            // trùng tên ở gốc (1.21.4) không chặn nhân bản trong inst-a.
+            val fabricCopy = AppFileManager.copyInstalledVersion(
+                instAVersions,
+                "fabric-loader-0.16.14-1.21.4",
+                "fabric-loader-0.16.14-1.21.4-copy"
+            )
+            assertTrue(fabricCopy > 0L)
+            assertEquals(
+                "{\"id\":\"fabric\"}",
+                File(instAVersions, "fabric-loader-0.16.14-1.21.4-copy/fabric-loader-0.16.14-1.21.4-copy.json")
+                    .readText()
+            )
+            assertTrue(File(fabricDir, "fabric-loader-0.16.14-1.21.4.json").isFile)
+            assertFalse(File(rootVersions, "fabric-loader-0.16.14-1.21.4-copy").exists())
+            assertFalse(File(instBVersions, "fabric-loader-0.16.14-1.21.4-copy").exists())
+
+            val copiedA1214 = AppFileManager.copyInstalledVersion(instAVersions, "1.20.1", "1.21.4")
+            assertTrue(copiedA1214 > 0L)
+            assertEquals(
+                "inst-a-1.20.1-jar",
+                File(instAVersions, "1.21.4/1.21.4.jar").readText()
+            )
+            assertEquals("root-1.21.4-jar", File(rootVersions, "1.21.4/1.21.4.jar").readText())
+            assertEquals(
+                "inst-a-1.20.1-jar",
+                File(instAVersions, "1.20.1/1.20.1.jar").readText()
+            )
+
+            // Sau mọi thao tác, liệt kê lại thấy đúng trạng thái từng nguồn.
+            val finalItems = AppFileManager.listInstalledVersionsInGameHomes(
+                gameHomes = listOf(filesDir, instAHome, instBHome),
+                instanceNameForGameHome = { gameHome -> labelsByCanonicalHome[gameHome.canonicalPath] }
+            )
+            fun finalIdsIn(home: File): List<String> = finalItems.filter {
+                it.gameHome.canonicalPath == home.canonicalPath
+            }.map { it.versionId }
+            assertEquals(listOf("1.20.1", "1.21.4"), finalIdsIn(filesDir))
+            assertEquals(
+                listOf(
+                    "1.20.1", "1.21.4",
+                    "fabric-loader-0.16.14-1.21.4", "fabric-loader-0.16.14-1.21.4-copy"
+                ),
+                finalIdsIn(instAHome)
+            )
+            assertEquals(listOf("1.21.4"), finalIdsIn(instBHome))
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun contentTabsMapToFolders() {
         assertEquals("mods", ContentTab.MOD.targetFolder)
         assertEquals("modpacks", ContentTab.MODPACK.targetFolder)

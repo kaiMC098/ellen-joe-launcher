@@ -25,6 +25,7 @@ import com.ellenjoe.launcher.data.formatRamGB
 import com.ellenjoe.launcher.ui.AppController
 import com.ellenjoe.launcher.ui.components.PinkButton
 import com.ellenjoe.launcher.ui.components.TagChip
+import java.io.File
 
 data class VersionInfo(val id: String, val desc: String)
 
@@ -41,6 +42,18 @@ private fun suggestedProfileZipFileName(profileName: String): String {
     val safe = profileName.trim().replace(Regex("[\\\\/:*?\"<>|]"), "_").ifBlank { "profile" }
     return "ellen-$safe.zip"
 }
+
+/** Phase 15: hai gameHome có cùng thư mục vật lý không (so canonical, chịu được symlink/đường dẫn khác cách viết). */
+private fun sameInstalledVersionGameHome(a: File, b: File): Boolean =
+    runCatching { a.canonicalFile.path == b.canonicalFile.path }.getOrDefault(a.absolutePath == b.absolutePath)
+
+/** Phase 15: đường dẫn thư mục phiên bản của một mục để dialog nói đúng nguồn — gốc: `versions/<id>/`, instance: `instances/<tên thư mục>/versions/<id>/`. */
+private fun installedVersionSourcePath(item: InstalledVersionItem): String =
+    if (item.instanceName.isNullOrBlank()) {
+        "versions/${item.versionId}/"
+    } else {
+        "instances/${item.gameHome.name}/versions/${item.versionId}/"
+    }
 
 /** Hàng checkbox cách ly thư mục game (Phase 14): dùng chung ở dialog tạo hồ sơ và dialog Chi tiết hồ sơ. */
 @Composable
@@ -93,7 +106,10 @@ fun VersionsScreen(controller: AppController) {
         key2 = downloadsSnapshot.size,
         key3 = installedRefreshTick,
         // Nhân bản/nhập zip chạy nền ở controller xong mới tăng tick này.
-        key4 = controller.installedVersionRefreshTick
+        // Phase 15: danh sách nguồn suy từ hồ sơ isolated hiện có nên
+        // tạo hồ sơ cách ly mới / bật-tắt cờ cách ly cũng phải tính lại
+        // (produceState chỉ có tối đa key4 nên gộp hai khoá này một Pair).
+        key4 = controller.installedVersionRefreshTick to controller.profiles.toList()
     ) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             controller.listInstalledVersions()
@@ -259,13 +275,13 @@ fun VersionsScreen(controller: AppController) {
     }
     Text(
         "Thư mục versions/ thật của app: bản vanilla, loader (Fabric/Quilt/Forge/NeoForge) và thư mục lạ. " +
-            "Xoá chỉ xoá thư mục con trong versions/ — libraries/assets dùng chung không bị đụng. " +
-            "Đổi tên đổi cả file <tên>.jar/<tên>.json bên trong; nhân bản chép cả thư mục (bỏ file .part tải dở) trên luồng nền. " +
-            "Tải bản mới xong danh sách tự làm mới.",
+            "Phase 15: liệt kê cả versions/ trong instance của hồ sơ cách ly, gom nhóm theo nguồn (chip “Thư mục chung” ở gốc, chip tên hồ sơ trong instance). " +
+            "Xoá/đổi tên/nhân bản chỉ đụng thư mục con trong versions/ của đúng nguồn đó — bản trùng tên ở nguồn khác và libraries/assets dùng chung không bị đụng. " +
+            "Đổi tên đổi cả file <tên>.jar/<tên>.json bên trong (bản trong instance không sửa hồ sơ nào); nhân bản chép cả thư mục (bỏ file .part tải dở) trên luồng nền. " +
+            "Nút “Dùng bản này” chỉ hiện cho bản thuộc thư mục game của hồ sơ đang chọn. Tải bản mới xong danh sách tự làm mới.",
         color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, modifier = Modifier.padding(vertical = 8.dp)
     )
 
-    val selectedProfileVersion = controller.selectedProfile?.version
     if (installedVersions.isEmpty()) {
         Card(
             modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
@@ -273,18 +289,41 @@ fun VersionsScreen(controller: AppController) {
             shape = RoundedCornerShape(14.dp)
         ) {
             Text(
-                "Chưa có thư mục phiên bản nào trong versions/. Tải một bản ở mục Version Java đã cài phía trên " +
-                    "(hoặc chơi bằng loader) rồi quay lại đây — danh sách tự làm mới sau khi tải hoàn tất.",
+                "Chưa có thư mục phiên bản nào trong versions/ của thư mục chung hay của instance cách ly nào. " +
+                    "Tải một bản ở mục Version Java đã cài phía trên (hoặc chơi bằng loader) rồi quay lại đây — " +
+                    "danh sách tự làm mới sau khi tải hoàn tất. Hồ sơ cách ly chưa từng tải bản nào vào instance thì nhóm của hồ sơ đó được ẩn.",
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(14.dp)
             )
         }
     }
 
-    installedVersions.forEach { item ->
-        val isCurrent = item.versionId == settings.selectedVersion || item.versionId == selectedProfileVersion
-        val pinningProfile = controller.installedVersionPinningProfile(item.versionId)
-        val copyingThis = controller.copyingInstalledVersionId == item.versionId
+    // Phase 15: controller trả danh sách liền nhóm theo gameHome (thư
+    // mục gốc trước, rồi từng instance) nên mục đầu mỗi nhóm hiện
+    // header nguồn; nhóm rỗng không có mục nào nên tự ẩn. Chip nguồn
+    // vẫn nằm trên từng thẻ để nhìn rõ khi cuộn xa header.
+    installedVersions.forEachIndexed { itemIndex, item ->
+        if (itemIndex == 0 ||
+            !sameInstalledVersionGameHome(installedVersions[itemIndex - 1].gameHome, item.gameHome)
+        ) {
+            val groupSize = installedVersions.count { sameInstalledVersionGameHome(it.gameHome, item.gameHome) }
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.padding(top = 10.dp, bottom = 6.dp)
+            ) {
+                Text(item.sourceLabel, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                Text(
+                    "$groupSize bản",
+                    fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+        val isCurrent = controller.isInstalledVersionCurrent(item)
+        val pinningProfile = controller.installedVersionPinningProfile(item.versionId, item.gameHome)
+        val copyingThis = controller.copyingInstalledVersionId == item.versionId &&
+            controller.copyingInstalledVersionGameHome != null &&
+            sameInstalledVersionGameHome(controller.copyingInstalledVersionGameHome!!, item.gameHome)
         val modifiedText = if (item.lastModified > 0L) {
             " • sửa " + java.text.SimpleDateFormat("dd/MM/yyyy HH:mm").format(java.util.Date(item.lastModified))
         } else {
@@ -308,6 +347,7 @@ fun VersionsScreen(controller: AppController) {
                             modifier = Modifier.padding(top = 4.dp)
                         ) {
                             TagChip(item.kind.label)
+                            TagChip(item.sourceLabel)
                             if (isCurrent) {
                                 TagChip("Đang dùng", Color(0xCC3F9C26))
                             } else if (pinningProfile != null) {
@@ -327,9 +367,13 @@ fun VersionsScreen(controller: AppController) {
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
                 ) {
-                    // Chỉ bản vanilla đủ file mới đặt làm bản dùng cho hồ sơ
-                    // đang chọn; loader/khác và bản tải dở không có nút này.
-                    if (item.kind == InstalledVersionKind.VANILLA && item.hasJar) {
+                    // Chỉ bản vanilla đủ file thuộc thư mục game của hồ sơ
+                    // đang chọn mới đặt làm bản dùng được; loader/khác,
+                    // bản tải dở và bản ở instance của hồ sơ khác không có
+                    // nút này (chọn hồ sơ đó trước rồi nút sẽ hiện).
+                    if (item.kind == InstalledVersionKind.VANILLA && item.hasJar &&
+                        controller.isSelectedGameHome(item.gameHome)
+                    ) {
                         PinkButton("Dùng bản này", onClick = {
                             controller.updateSettings {
                                 selectedVersion = item.versionId
@@ -374,14 +418,16 @@ fun VersionsScreen(controller: AppController) {
     }
 
     pendingRenameInstalled?.let { item ->
-        var newName by remember(item.versionId) { mutableStateOf(item.versionId) }
+        var newName by remember(item.versionId, item.gameHome) { mutableStateOf(item.versionId) }
         val trimmedName = newName.trim()
         val nameError: String? = when {
             trimmedName == item.versionId ->
                 "Tên mới đang trùng tên cũ. Hãy nhập một tên khác."
             else -> AppFileManager.installedVersionIdError(trimmedName)
-                ?: if (installedVersions.any { it.versionId == trimmedName }) {
-                    "Đã có thư mục phiên bản “$trimmedName” trong versions/."
+                ?: if (installedVersions.any {
+                    it.versionId == trimmedName && sameInstalledVersionGameHome(it.gameHome, item.gameHome)
+                }) {
+                    "Đã có thư mục phiên bản “$trimmedName” trong ${item.sourceLabel}."
                 } else {
                     null
                 }
@@ -392,8 +438,14 @@ fun VersionsScreen(controller: AppController) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Text(
-                        "Thư mục versions/${item.versionId}/ và file ${item.versionId}.jar/${item.versionId}.json bên trong " +
-                            "sẽ đổi theo tên mới; các file còn lại giữ nguyên. Hồ sơ khác đang dùng bản vanilla này sẽ tự trỏ sang tên mới.",
+                        if (item.instanceName.isNullOrBlank()) {
+                            "Thư mục ${installedVersionSourcePath(item)} và file ${item.versionId}.jar/${item.versionId}.json bên trong " +
+                                "sẽ đổi theo tên mới; các file còn lại giữ nguyên. Hồ sơ khác đang dùng bản vanilla này sẽ tự trỏ sang tên mới."
+                        } else {
+                            "Thư mục ${installedVersionSourcePath(item)} và file ${item.versionId}.jar/${item.versionId}.json bên trong " +
+                                "sẽ đổi theo tên mới; các file còn lại giữ nguyên. Chỉ thư mục trong instance này bị đổi — không sửa hồ sơ hay cài đặt nào, " +
+                                "bản trùng tên ở thư mục chung và các instance khác giữ nguyên."
+                        },
                         fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
@@ -416,7 +468,7 @@ fun VersionsScreen(controller: AppController) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        if (controller.renameInstalledVersion(item.versionId, newName)) {
+                        if (controller.renameInstalledVersion(item, newName)) {
                             pendingRenameInstalled = null
                             installedRefreshTick++
                         }
@@ -429,22 +481,26 @@ fun VersionsScreen(controller: AppController) {
     }
 
     pendingBlockedRenameInstalled?.let { item ->
-        val isCurrent = item.versionId == settings.selectedVersion || item.versionId == selectedProfileVersion
-        val pinningProfile = controller.installedVersionPinningProfile(item.versionId)
+        val isCurrent = controller.isInstalledVersionCurrent(item)
+        val usingProfile = controller.installedVersionUsingProfile(item.versionId, item.gameHome)
+        val pinningProfile = controller.installedVersionPinningProfile(item.versionId, item.gameHome)
         AlertDialog(
             onDismissRequest = { pendingBlockedRenameInstalled = null },
             title = { Text("Chưa đổi tên được “${item.versionId}”") },
             text = {
                 Text(
                     when {
+                        isCurrent && usingProfile != null ->
+                            "Hồ sơ “$usingProfile” đang dùng phiên bản này trong ${item.sourceLabel} nên không đổi tên được lúc này. " +
+                                "Hãy chọn bản khác cho hồ sơ đó trước rồi mới đổi tên."
                         isCurrent ->
                             "Hồ sơ đang chọn đang dùng phiên bản này (selectedVersion hiện tại) nên không đổi tên được lúc này. " +
                                 "Hãy chọn bản khác ở mục Version Java đã cài phía trên trước rồi mới đổi tên."
                         pinningProfile != null ->
-                            "Hồ sơ “$pinningProfile” đang ghim loader này. " +
+                            "Hồ sơ “$pinningProfile” đang ghim loader này trong ${item.sourceLabel}. " +
                                 "Hãy bỏ ghim/đổi hồ sơ đó trước rồi mới đổi tên."
                         else ->
-                            "Phiên bản này đang được giữ nên chưa đổi tên được."
+                            "Phiên bản này đang được giữ trong ${item.sourceLabel} nên chưa đổi tên được."
                     }
                 )
             },
@@ -456,14 +512,16 @@ fun VersionsScreen(controller: AppController) {
     }
 
     pendingCopyInstalled?.let { item ->
-        var newName by remember(item.versionId) { mutableStateOf("${item.versionId}-copy") }
+        var newName by remember(item.versionId, item.gameHome) { mutableStateOf("${item.versionId}-copy") }
         val trimmedName = newName.trim()
         val nameError: String? = when {
             trimmedName == item.versionId ->
                 "Tên mới đang trùng tên nguồn. Hãy nhập một tên khác."
             else -> AppFileManager.installedVersionIdError(trimmedName)
-                ?: if (installedVersions.any { it.versionId == trimmedName }) {
-                    "Đã có thư mục phiên bản “$trimmedName” trong versions/."
+                ?: if (installedVersions.any {
+                    it.versionId == trimmedName && sameInstalledVersionGameHome(it.gameHome, item.gameHome)
+                }) {
+                    "Đã có thư mục phiên bản “$trimmedName” trong ${item.sourceLabel}."
                 } else {
                     null
                 }
@@ -474,8 +532,8 @@ fun VersionsScreen(controller: AppController) {
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
                     Text(
-                        "Toàn bộ thư mục versions/${item.versionId}/ (${formatBytes(item.sizeBytes)}) sẽ được chép sang tên mới trên luồng nền " +
-                            "(bỏ qua file .part tải dở); file ${item.versionId}.jar/.json đi kèm theo tên mới. Thư mục lớn có thể chép một lúc lâu.",
+                        "Toàn bộ thư mục ${installedVersionSourcePath(item)} (${formatBytes(item.sizeBytes)}) sẽ được chép sang tên mới trong ${item.sourceLabel} trên luồng nền " +
+                            "(bỏ qua file .part tải dở); file ${item.versionId}.jar/.json đi kèm theo tên mới. Tên đã tồn tại ở nguồn khác không chặn. Thư mục lớn có thể chép một lúc lâu.",
                         fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     OutlinedTextField(
@@ -498,7 +556,7 @@ fun VersionsScreen(controller: AppController) {
             confirmButton = {
                 TextButton(
                     onClick = {
-                        controller.copyInstalledVersion(item.versionId, newName)
+                        controller.copyInstalledVersion(item, newName)
                         pendingCopyInstalled = null
                     },
                     enabled = nameError == null && controller.copyingInstalledVersionId == null
@@ -514,16 +572,16 @@ fun VersionsScreen(controller: AppController) {
             title = { Text("Xoá phiên bản “${item.versionId}”?") },
             text = {
                 Text(
-                    "Thư mục versions/${item.versionId}/ (${formatBytes(item.sizeBytes)}) sẽ bị xoá hẳn, " +
-                        "giải phóng khoảng ${formatBytes(item.sizeBytes)}. Libraries/assets dùng chung, " +
-                        "file trong mods/ và saves/ không bị xoá. Hành động này không hoàn tác được; " +
-                        "muốn dùng lại phải tải lại."
+                    "Thư mục ${installedVersionSourcePath(item)} (${formatBytes(item.sizeBytes)}) sẽ bị xoá hẳn, " +
+                        "giải phóng khoảng ${formatBytes(item.sizeBytes)}. Chỉ bản trong ${item.sourceLabel} bị xoá — " +
+                        "bản trùng tên ở nguồn khác, libraries/assets dùng chung, file trong mods/ và saves/ không bị xoá. " +
+                        "Hành động này không hoàn tác được; muốn dùng lại phải tải lại."
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     pendingDeleteInstalled = null
-                    controller.deleteInstalledVersion(item.versionId)
+                    controller.deleteInstalledVersion(item)
                     installedRefreshTick++
                 }) { Text("Xoá hẳn") }
             },
@@ -532,22 +590,26 @@ fun VersionsScreen(controller: AppController) {
     }
 
     pendingBlockedInstalled?.let { item ->
-        val isCurrent = item.versionId == settings.selectedVersion || item.versionId == selectedProfileVersion
-        val pinningProfile = controller.installedVersionPinningProfile(item.versionId)
+        val isCurrent = controller.isInstalledVersionCurrent(item)
+        val usingProfile = controller.installedVersionUsingProfile(item.versionId, item.gameHome)
+        val pinningProfile = controller.installedVersionPinningProfile(item.versionId, item.gameHome)
         AlertDialog(
             onDismissRequest = { pendingBlockedInstalled = null },
             title = { Text("Chưa xoá được “${item.versionId}”") },
             text = {
                 Text(
                     when {
+                        isCurrent && usingProfile != null ->
+                            "Hồ sơ “$usingProfile” đang dùng phiên bản này trong ${item.sourceLabel}. " +
+                                "Hãy chọn bản khác cho hồ sơ đó trước rồi mới xoá ở nguồn này."
                         isCurrent ->
                             "Hồ sơ đang chọn đang dùng phiên bản này (selectedVersion hiện tại). " +
                                 "Hãy chọn bản khác ở mục Version Java đã cài phía trên trước rồi mới xoá."
                         pinningProfile != null ->
-                            "Hồ sơ “$pinningProfile” đang ghim loader này. " +
+                            "Hồ sơ “$pinningProfile” đang ghim loader này trong ${item.sourceLabel}. " +
                                 "Hãy bỏ ghim/đổi hồ sơ đó trước rồi mới xoá."
                         else ->
-                            "Phiên bản này đang được giữ nên chưa xoá được."
+                            "Phiên bản này đang được giữ trong ${item.sourceLabel} nên chưa xoá được."
                     }
                 )
             },

@@ -2306,6 +2306,153 @@ theo hồ sơ), test `ModelsTest`/`GameEngineTest`, tài liệu này. Không s�
   đồng bộ mod/pack lúc mở game, save tạo riêng không thấy ở hồ sơ gốc),
   và bật/tắt lại cách ly trên máy thật như các phase trước.
 
+## Phase 15 wiring — Quản lý phiên bản đã cài trong cả thư mục instance cách ly
+
+Ngày làm: 16/12/2026 · Nền: commit `c913eb9` (0.4.0 Phase 14 xanh trên GitHub).
+Phạm vi sửa: `data/AppFileManager.kt`, `ui/AppController.kt` (chỉ liệt
+kê/xoá/đổi tên/nhân bản phiên bản), `ui/screens/VersionsScreen.kt` (chỉ
+mục "Phiên bản đã cài trên máy"), `ModelsTest.kt`, tài liệu này. Không sửa
+GameActivity/engine/download, không sửa `zalith-engine/`, giữ nguyên header
+GPL. Vấn đề đóng ở đợt này: mục "Phiên bản đã cài trên máy" (Phase 11/12)
+chỉ đọc `filesDir/versions/` nên bản game nằm trong
+`instances/<tên>/versions/` của hồ sơ cách ly (Phase 14) không thấy,
+không xoá/đổi tên/nhân bản được.
+
+### 1. Logic thuần (`AppFileManager`)
+
+- `InstalledVersionItem` thêm hai trường cuối có mặc định để điểm dựng cũ
+  không vỡ: `gameHome: File` (mặc định suy từ thư mục cha của thư mục
+  cha của `dir`, tức `<gameHome>/versions/<id>`), và
+  `instanceName: String? = null` (null/rỗng = thư mục gốc). Thêm hai
+  thuộc tính suy ra không nằm trong constructor: `versionsDir`
+  (`File(gameHome, "versions")`) và `sourceLabel` (tên instance, hoặc
+  "Thư mục chung" ở gốc). Hàm một thư mục `listInstalledVersions`
+  giữ nguyên hành vi Phase 11, chỉ gắn thêm `gameHome` = thư mục cha
+  của `versionsDir` và `instanceName = null`.
+- Hàm mới `listInstalledVersionsInGameHomes(gameHomes, instanceNameForGameHome = mặc định)`:
+  liệt kê `<gameHome>/versions/` của từng gameHome theo đúng thứ tự
+  danh sách đã truyền (trong từng gameHome vẫn sắp theo tên như hàm
+  một thư mục), mỗi mục gắn lại đúng gameHome nguồn và nhãn instance
+  do lambda cấp. Nhãn mặc định `defaultInstanceNameForGameHome` suy
+  từ đường dẫn: thư mục nằm trực tiếp trong `instances/` (khớp
+  `ZalithMappings.INSTANCES_DIR_NAME`) thì là tên thư mục instance,
+  còn lại null. GameHome trùng canonical (truyền lặp, symlink, hai hồ
+  sơ chuẩn hoá về cùng instance) chỉ liệt kê một lần theo phần tử đầu;
+  gameHome không tồn tại/không có `versions/` bỏ qua êm.
+- Ba hàm `deleteInstalledVersionDir`/`renameInstalledVersion`/
+  `copyInstalledVersion` giữ nguyên chữ ký và toàn bộ logic chặn/
+  validate Phase 11/12 — chúng vốn nhận `versionsDir` tường minh nên
+  chỉ cần gọi với `item.versionsDir` của đúng nguồn, không viết lại
+  kiểm tra nào. Hệ quả: trùng tên đích chỉ chặn trong cùng
+  `versionsDir`, khác gameHome không chặn nhau.
+
+### 2. Controller (`AppController`)
+
+- `listInstalledVersions()` nay tập hợp nguồn từ hồ sơ hiện có: thư
+  mục gốc `filesDir` trước, rồi mỗi instance suy từ đúng các hồ sơ
+  `isolated` qua `gameHomeForProfile`/`ZalithMappings.resolveGameHome`
+  (bên trong dùng `sanitizeInstanceDirName`). Hai hồ sơ isolated chuẩn
+  hoá trùng tên thư mục coi là một instance vật lý, chỉ liệt kê một
+  lần và lấy tên hồ sơ đầu tiên làm nhãn `instanceName` hiển thị.
+  Liệt kê không tạo thư mục instance nào (chỉ giữ việc đảm bảo
+  `filesDir/versions/` tồn tại như trước).
+- Tập đang dùng tính riêng theo từng gameHome
+  (`inUseVersionIdsForGameHome`): chỉ hồ sơ mà `resolveGameHome` trỏ
+  vào đúng gameHome đó mới góp `profile.version` và loader đang ghim
+  của nó. Hồ sơ isolated chỉ chặn bản trong instance của nó, hồ sơ
+  thường chỉ chặn bản ở gốc. Riêng gốc còn tính
+  `settings.selectedVersion` toàn cục khi hồ sơ đang chọn dùng gốc
+  (hoặc chưa có hồ sơ), giữ hành vi chặn Phase 11/12 cho bản gốc.
+  Các helper công khai theo item/gameHome: `installedVersionUsingProfile`,
+  `installedVersionPinningProfile(versionId, gameHome)`,
+  `isInstalledVersionCurrent(item)`, `isSelectedGameHome(gameHome)`.
+- Xoá/đổi tên/nhân bản có overload nhận `InstalledVersionItem` (hoặc
+  `versionId + gameHome`) và truyền đúng `versionsDir` của gameHome
+  đó xuống hàm thuần, kèm tập chặn riêng của gameHome: bản trùng tên
+  ở nguồn khác không bị ngăn. Chữ ký cũ một-nhất-tham-số giữ nguyên,
+  nay là trường hợp thư mục gốc. Ngoại lệ hành vi có chủ đích theo
+  nguồn khi đổi tên: bản ở gốc đổi tên thành công vẫn trỏ lại mọi hồ
+  sơ đang dùng bản vanilla đó và `settings.selectedVersion` như Phase
+  12; bản trong instance CHỈ rename thư mục + file con
+  `<id>.jar`/`<id>.json`, không sửa hồ sơ hay settings nào. Nhân bản
+  ghi thêm `copyingInstalledVersionGameHome` để UI không tô trạng thái
+  "đang nhân bản" lên bản trùng tên ở gameHome khác. Xuất/nhập zip hồ
+  sơ Phase 12 không đổi (vẫn đọc/ghi thư mục gốc như cũ).
+
+### 3. UI (`VersionsScreen`, chỉ mục "Phiên bản đã cài trên máy")
+
+- Danh sách gom nhóm theo nguồn: controller trả liền nhóm (gốc trước,
+  từng instance theo thứ tự hồ sơ) nên mục đầu mỗi nhóm hiện header
+  nguồn kèm số bản, và từng thẻ có chip nguồn — "Thư mục chung" cho
+  bản ở gốc, chip tên hồ sơ cho bản trong instance — cạnh chip loại
+  (Vanilla/Fabric/…). Nhóm trống không có mục nào nên tự ẩn.
+- Các nút Xoá/Đổi tên/Nhân bản gọi controller bằng cả
+  `InstalledVersionItem` nên thao tác đúng thư mục của mục đó; dialog
+  kiểm tra trùng tên chỉ trong cùng gameHome (tên đã có ở nguồn khác
+  không chặn) và ghi rõ đường dẫn nguồn
+  (`versions/<id>/` hoặc `instances/<tên thư mục>/versions/<id>/`).
+  Dialog chặn xoá/đổi tên hiện đúng hồ sơ đang dùng/đang ghim trong
+  chính nguồn đó. Nút "Dùng bản này" chỉ hiện cho bản vanilla đủ jar
+  thuộc thư mục game của hồ sơ đang chọn (`isSelectedGameHome`) —
+  muốn dùng bản trong instance của hồ sơ khác thì chọn hồ sơ đó ở
+  mục Hồ sơ phía trên trước. Danh sách tính lại khi danh sách hồ sơ
+  thay đổi (tạo hồ sơ cách ly / bật-tắt cờ) bằng cách gộp
+  `profiles.toList()` vào khoá `key4` của `produceState` (API này chỉ
+  có tối đa key4).
+- Hành vi thư mục gốc giữ nguyên Phase 11/12: chip "Đang dùng"/"Đang
+  ghim", chặn xoá/đổi tên bản đang dùng, đổi tên trỏ lại hồ sơ, nhân
+  bản bỏ file `.part` trên luồng nền.
+
+### 4. Kiểm thử JVM
+
+- Test mới `ModelsTest.installedVersionsAcrossGameHomesListDeleteRenameCopyOnlyInTargetInstance`
+  dựng `filesDir` giả lập gồm `versions/` gốc,
+  `instances/inst-a/versions/`, `instances/inst-b/versions/` (cùng tên
+  `1.20.1` ở cả ba nguồn) cộng một instance thiếu thư mục và một
+  instance không có `versions/`: liệt kê đủ ba nguồn kèm đúng
+  gameHome/versionsDir/nhãn, nguồn trùng chỉ một lần, nguồn thiếu bỏ
+  qua êm; xoá bị chặn ở đúng instance đang dùng (`inUse` riêng) nhưng
+  bản trùng tên ở gốc xoá được và ngược lại; đổi tên/nhân bản chỉ
+  đụng thư mục đích (kể cả khi tên đích đã tồn tại ở gốc), thư mục
+  gốc và instance còn lại nguyên vẹn. Logic tính tập `inUse` theo hồ
+  sơ nằm ở controller (cần Android `Context`) nên không có test JVM
+  riêng; phần thuần kiểm chứng ở trên bao phủ cơ chế truyền đúng
+  `versionsDir` + tập chặn riêng.
+
+### 5. Kiểm chứng đợt Phase 15
+
+- Lệnh `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --tests
+  "com.ellenjoe.launcher.GameEngineTest" --tests
+  "com.ellenjoe.launcher.ModelsTest" --tests
+  "com.ellenjoe.launcher.NativeCoreFallbackTest" --tests
+  "com.ellenjoe.launcher.NetworkClientsTest" :app:lintDebug` chạy ở
+  worktree sạch tại `c913eb9` + riêng patch Phase 15 (cây chính đang có
+  thay đổi đồng thời ngoài phạm vi đợt này): compile xanh; test xanh —
+  GameEngineTest 42 + ModelsTest 23 (gồm test Phase 15 mới) +
+  NativeCoreFallbackTest 3 + NetworkClientsTest 6, tất cả 0 failures /
+  0 errors (đọc từ `app/build/test-results/testDebugUnitTest/*.xml`).
+  `lintDebug` đã chạy tới khâu `lintAnalyzeDebug` nhưng bị dừng trong lượt
+  chốt khẩn phát hành (tranh chấp tiến trình build của phiên chính, chưa
+  kịp sinh báo cáo lint) — cần chạy lại trọn vẹn trước khi phát hành.
+- Chưa kiểm chứng trên máy thật: tạo hồ sơ cách ly, tải bản vào
+  instance rồi xoá/đổi tên/nhân bản ngay trên máy như các phase trước.
+
+### 6. Giới hạn còn lại
+
+- Instance chỉ hiện trong danh sách khi còn hồ sơ `isolated` trỏ vào
+  nó: xoá hồ sơ cách ly hoặc tắt cờ cách ly thì thư mục
+  `instances/<tên>/versions/` còn nằm trên đĩa nhưng không hiện ở mục
+  này (quy ước suy nguồn từ hồ sơ của đợt này). Muốn quản lý thư mục
+  instance mồ côi thì cần đợt riêng quét `instances/` trên đĩa.
+- Hai hồ sơ isolated chuẩn hoá trùng tên thư mục dùng chung một
+  instance và một nhãn (hồ sơ đầu tiên) — giới hạn đặt tên đã ghi từ
+  Phase 14, không đổi ở đợt này.
+- Đổi tên bản trong instance không sửa hồ sơ nào theo thiết kế: hồ sơ
+  của instance đó (nếu không bị chặn vì đang dùng đúng bản đó) vẫn
+  trỏ tên cũ; người dùng tự chọn lại bản mới cho hồ sơ khi cần.
+- Xuất/nhập zip hồ sơ (Phase 12) vẫn chỉ mang thư mục phiên bản ở
+  thư mục gốc như cũ; bản trong instance không nằm trong zip v1.
+
 ---
 
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung

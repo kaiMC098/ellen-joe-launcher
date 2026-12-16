@@ -296,10 +296,68 @@ object AppFileManager {
                     hasJson = hasJson,
                     sizeBytes = sizeOf(dir),
                     lastModified = maxOf(dir.lastModified(), if (hasJson) jsonFile.lastModified() else 0L),
-                    kind = kindForInstalledVersion(dir.name, hasJar)
+                    kind = kindForInstalledVersion(dir.name, hasJar),
+                    // Phase 15: versionsDir thường là <gameHome>/versions nên
+                    // gameHome là thư mục cha; instanceName chỉ các hàm đa
+                    // gameHome mới biết chắc (hàm một thư mục giữ null = gốc).
+                    gameHome = versionsDir.parentFile ?: versionsDir,
+                    instanceName = null
                 )
             }
             .sortedBy { it.versionId.lowercase() }
+    }
+
+    // ------------------------------------------------------------------
+    // Phase 15: liệt kê phiên bản từ NHIỀU gameHome (thư mục gốc +
+    // các instance cách ly Phase 14). Mỗi mục vẫn liệt kê bằng hàm
+    // thuần một thư mục ở trên rồi gắn lại đúng gameHome nguồn + nhãn
+    // instance, để delete/rename/copy hiện có (đều nhận versionsDir
+    // tường minh) dùng lại nguyên vẹn với item.versionsDir của từng
+    // mục — không viết lại logic chặn/validate nào.
+    // ------------------------------------------------------------------
+
+    /**
+     * Nhãn instance mặc định suy từ đường dẫn: thư mục nằm trực tiếp
+     * trong `instances/` (khớp `ZalithMappings.INSTANCES_DIR_NAME` của
+     * Phase 14) thì nhãn là tên thư mục instance; còn lại (gốc) là null.
+     */
+    fun defaultInstanceNameForGameHome(gameHome: File): String? {
+        if (gameHome.parentFile?.name != "instances") return null
+        return gameHome.name.takeIf { it.isNotBlank() }
+    }
+
+    /**
+     * Liệt kê mọi phiên bản trong `<gameHome>/versions/` của từng
+     * gameHome trong [gameHomes] (thường là thư mục gốc trước, rồi mỗi
+     * instance cách ly `instances/<tên>/`): giữ nguyên thứ tự [gameHomes]
+     * đã truyền, trong từng gameHome sắp xếp theo tên như
+     * [listInstalledVersions]. Mỗi mục được gắn đúng `gameHome` nguồn
+     * và `instanceName` do [instanceNameForGameHome] cấp (mặc định suy
+     * từ đường dẫn như [defaultInstanceNameForGameHome]; controller
+     * truyền tên hồ sơ isolated tương ứng làm nhãn hiển thị).
+     * GameHome trùng nhau (cùng canonical — kể cả hai hồ sơ chuẩn hoá
+     * về cùng một thư mục instance, hoặc symlink) chỉ liệt kê một lần
+     * theo phần tử đầu tiên. GameHome không tồn tại/không có `versions/`
+     * được bỏ qua êm như thư mục trống. Các hàm xoá/đổi tên/nhân bản
+     * thuần phải gọi với `versionsDir` của đúng gameHome của mục
+     * (xem `InstalledVersionItem.versionsDir`).
+     */
+    fun listInstalledVersionsInGameHomes(
+        gameHomes: List<File>,
+        instanceNameForGameHome: (File) -> String? = { gameHome -> defaultInstanceNameForGameHome(gameHome) }
+    ): List<InstalledVersionItem> {
+        val seenCanonical = mutableSetOf<String>()
+        val result = mutableListOf<InstalledVersionItem>()
+        for (gameHome in gameHomes) {
+            val canonical = runCatching { gameHome.canonicalFile.path }
+                .getOrElse { gameHome.absolutePath }
+            if (!seenCanonical.add(canonical)) continue
+            val instanceName = instanceNameForGameHome(gameHome)?.trim()?.takeIf { it.isNotEmpty() }
+            for (item in listInstalledVersions(File(gameHome, "versions"))) {
+                result.add(item.copy(gameHome = gameHome, instanceName = instanceName))
+            }
+        }
+        return result
     }
 
     /**
@@ -710,6 +768,14 @@ enum class InstalledVersionKind(val label: String) {
  * thư mục con trong `versions/`, [kind] suy từ tên + [hasJar],
  * [sizeBytes] là tổng dung lượng đệ quy, [lastModified] là lần sửa
  * gần nhất giữa thư mục và `<id>.json` (ms epoch).
+ *
+ * Phase 15: [gameHome] là thư mục game chứa `versions/` của mục này
+ * (thư mục gốc của app, hoặc `instances/<tên>/` của hồ sơ cách ly) và
+ * [instanceName] là nhãn nguồn hiển thị — tên hồ sơ isolated (controller
+ * cấp) hoặc tên thư mục instance (hàm thuần suy từ đường dẫn); null/rỗng
+ * nghĩa là thư mục gốc. Hai mặc định ở cuối giữ các điểm dựng cũ không
+ * truyền hai trường này vẫn biên dịch (gameHome mặc định suy từ thư
+ * mục cha của thư mục cha của [dir] — tức `<gameHome>/versions/<id>`).
  */
 data class InstalledVersionItem(
     val versionId: String,
@@ -718,5 +784,15 @@ data class InstalledVersionItem(
     val hasJson: Boolean,
     val sizeBytes: Long,
     val lastModified: Long,
-    val kind: InstalledVersionKind
-)
+    val kind: InstalledVersionKind,
+    val gameHome: File = dir.parentFile?.parentFile ?: dir,
+    val instanceName: String? = null
+) {
+    /** Thư mục `versions/` của đúng [gameHome] — truyền thẳng cho delete/rename/copy thuần Phase 11/12. */
+    val versionsDir: File
+        get() = File(gameHome, "versions")
+
+    /** Nhãn nguồn ngắn cho UI/log: tên instance, hoặc “Thư mục chung” khi ở gốc. */
+    val sourceLabel: String
+        get() = instanceName?.trim()?.takeIf { it.isNotEmpty() } ?: "Thư mục chung"
+}

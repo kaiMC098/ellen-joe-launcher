@@ -2,7 +2,10 @@
 
 package com.ellenjoe.launcher.ui.components
 
+import android.content.Context
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas as AndroidCanvas
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -29,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -40,9 +44,30 @@ import com.ellenjoe.launcher.data.AppSettings
 import com.ellenjoe.launcher.data.engine.ZalithMappings
 import com.ellenjoe.launcher.ui.AppController
 import com.ellenjoe.launcher.ui.theme.accentColors
+import coil3.BitmapImage
+import coil3.DrawableImage
+import coil3.ImageLoader
+import coil3.decode.DataSource
+import coil3.decode.ImageSource
+import coil3.disk.DiskCache
+import coil3.fetch.FetchResult
+import coil3.fetch.Fetcher
+import coil3.fetch.SourceFetchResult
+import coil3.gif.GifDecoder
+import coil3.memory.MemoryCache
+import coil3.request.CachePolicy
+import coil3.request.ImageRequest
+import coil3.request.Options
+import coil3.request.SuccessResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okio.Buffer
+import okio.Path.Companion.toOkioPath
 import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 
 /** Avatar EJ vẽ bằng Canvas: nền tối, vây cá hồng, vết nứt neon và mắt đỏ như ảnh chủ đề. */
 @Composable
@@ -387,7 +412,10 @@ fun ToggleRow(title: String, desc: String, checked: Boolean, onChange: (Boolean)
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column(modifier = Modifier.weight(1f).clickable { onChange(!checked) }) {
+        Column(
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).clickable { onChange(!checked) },
+            verticalArrangement = Arrangement.Center
+        ) {
             Text(title, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             if (desc.isNotBlank()) Text(desc, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
@@ -464,40 +492,123 @@ fun SettingsCard(title: String, modifier: Modifier = Modifier, content: @Composa
 
 fun <T> simpleText(v: T): String = v.toString()
 
-/** Tải icon thật của dự án từ Modrinth; lỗi mạng hoặc chưa có icon thì hiện chữ cái đầu dự phòng. */
+/**
+ * Fetcher http tối thiểu cho icon Modrinth.
+ *
+ * Ellen hiện chỉ khai `coil` + `coil-gif` (3.6.3): artifact `coil-compose`
+ * (chứa `coil3.compose.AsyncImage`) và `coil-network-*` không có trên
+ * classpath, nên `ImageLoader` core tự nó không tải được URL http. Fetcher
+ * này chỉ làm phần mạng (giữ giới hạn 512KB như cũ) rồi giao bytes cho Coil:
+ * memory/disk cache và giải mã/giảm kích thước vẫn do Coil đảm nhiệm.
+ */
+private class HttpModIconFetcher(private val url: String) : Fetcher {
+    override suspend fun fetch(): FetchResult = withContext(Dispatchers.IO) {
+        val conn = (URL(url).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 10_000; readTimeout = 15_000
+            setRequestProperty("User-Agent", "ellen-joe-launcher/0.2.0")
+        }
+        try {
+            val code = conn.responseCode
+            if (code !in 200..299) throw IOException("HTTP $code cho icon Modrinth")
+            val buffer = Buffer()
+            conn.inputStream.use { ins ->
+                val buf = ByteArray(16 * 1024)
+                var total = 0
+                while (true) {
+                    val n = ins.read(buf)
+                    if (n <= 0) break
+                    total += n
+                    // Giới hạn cứng 512KB cho một icon, như cơ chế cũ.
+                    if (total > 512 * 1024) throw IOException("Icon Modrinth vượt quá 512KB")
+                    buffer.write(buf, 0, n)
+                }
+            }
+            val mimeType = conn.contentType?.substringBefore(';')?.trim()?.takeIf { it.isNotEmpty() }
+            SourceFetchResult(
+                source = ImageSource(buffer, okio.FileSystem.SYSTEM),
+                mimeType = mimeType,
+                dataSource = DataSource.NETWORK
+            )
+        } finally { conn.disconnect() }
+    }
+}
+
+private object HttpModIconFetcherFactory : Fetcher.Factory<String> {
+    override fun create(data: String, options: Options, imageLoader: ImageLoader): Fetcher? =
+        if (data.startsWith("https://", ignoreCase = true) || data.startsWith("http://", ignoreCase = true)) {
+            HttpModIconFetcher(data)
+        } else {
+            null
+        }
+}
+
+/** Một [ImageLoader] dùng chung cho mọi icon: cache cấu hình một lần, disk cache nằm trong `cacheDir` của app. */
+private object ModIconImageLoaderHolder {
+    @Volatile private var loader: ImageLoader? = null
+
+    fun get(context: Context): ImageLoader {
+        loader?.let { return it }
+        return synchronized(this) {
+            loader ?: buildLoader(context.applicationContext).also { loader = it }
+        }
+    }
+
+    private fun buildLoader(context: Context): ImageLoader = ImageLoader.Builder(context)
+        .components {
+            add(HttpModIconFetcherFactory)
+            add(GifDecoder.Factory())
+        }
+        .memoryCachePolicy(CachePolicy.ENABLED)
+        .diskCachePolicy(CachePolicy.ENABLED)
+        .memoryCache {
+            MemoryCache.Builder().maxSizePercent(context, 0.25).build()
+        }
+        .diskCache {
+            DiskCache.Builder()
+                .directory(File(context.cacheDir, "modrinth_icons").toOkioPath())
+                .maximumMaxSizeBytes(32L * 1024 * 1024)
+                .build()
+        }
+        .build()
+}
+
+private fun coil3.Image.toComposeImageBitmap(): androidx.compose.ui.graphics.ImageBitmap? = when (val img = this) {
+    is BitmapImage -> img.bitmap.asImageBitmap()
+    is DrawableImage -> try {
+        val w = img.drawable.intrinsicWidth.coerceIn(1, 256)
+        val h = img.drawable.intrinsicHeight.coerceIn(1, 256)
+        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        img.drawable.setBounds(0, 0, w, h)
+        img.drawable.draw(AndroidCanvas(bmp))
+        bmp.asImageBitmap()
+    } catch (_: Exception) { null }
+    else -> null
+}
+
+/** Tải icon thật của dự án từ Modrinth qua Coil (memory + disk cache); lỗi mạng hoặc chưa có icon thì hiện chữ cái đầu dự phòng. */
 @Composable
 fun AsyncModIcon(url: String?, letter: String, modifier: Modifier = Modifier) {
-    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(initialValue = null, key1 = url) {
-        value = if (url.isNullOrBlank()) null else withContext(Dispatchers.IO) {
-            try {
-                val conn = (java.net.URL(url).openConnection() as java.net.HttpURLConnection).apply {
-                    connectTimeout = 10_000; readTimeout = 15_000
-                    setRequestProperty("User-Agent", "ellen-joe-launcher/0.2.0")
-                }
-                try {
-                    // Giới hạn cứng 512KB cho một icon: file lớn bất thường sẽ bị bỏ qua thay vì nạp hết vào RAM.
-                    val bytes = conn.inputStream.use { ins ->
-                        val out = java.io.ByteArrayOutputStream()
-                        val buf = ByteArray(16 * 1024)
-                        var total = 0
-                        while (true) {
-                            val n = ins.read(buf)
-                            if (n <= 0) break
-                            total += n
-                            if (total > 512 * 1024) return@use null
-                            out.write(buf, 0, n)
-                        }
-                        out.toByteArray()
-                    } ?: return@withContext null
-                    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
-                    var sample = 1
-                    var w = bounds.outWidth; var h = bounds.outHeight
-                    while ((w > 256 || h > 256) && w > 0 && h > 0) { sample *= 2; w /= 2; h /= 2 }
-                    val opts = BitmapFactory.Options().apply { inSampleSize = sample }
-                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size, opts)?.asImageBitmap()
-                } finally { conn.disconnect() }
-            } catch (_: Exception) { null }
+    val context = LocalContext.current
+    val appContext = remember(context) { context.applicationContext }
+    val loader = remember(appContext) { ModIconImageLoaderHolder.get(appContext) }
+    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+        initialValue = null, key1 = url, key2 = loader
+    ) {
+        value = if (url.isNullOrBlank()) null else try {
+            val request = ImageRequest.Builder(appContext)
+                .data(url)
+                .size(256, 256)
+                .memoryCachePolicy(CachePolicy.ENABLED)
+                .diskCachePolicy(CachePolicy.ENABLED)
+                .build()
+            when (val result = loader.execute(request)) {
+                is SuccessResult -> result.image.toComposeImageBitmap()
+                else -> null
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
         }
     }
     if (bitmap != null) {
