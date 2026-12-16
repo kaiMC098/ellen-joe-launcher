@@ -130,11 +130,16 @@ import com.movtery.zalithlauncher.game.launch.loadLanguage
 import com.movtery.zalithlauncher.game.plugin.PluginLoader
 import com.movtery.zalithlauncher.game.plugin.driver.DriverPluginManager
 import com.movtery.zalithlauncher.game.renderer.Renderers
+import com.movtery.zalithlauncher.game.renderer.config.ConfigScalar
+import com.movtery.zalithlauncher.game.renderer.config.GlobalRendererConfigStore
 import com.movtery.zalithlauncher.game.sdl.SdlBridge
+import com.movtery.zalithlauncher.setting.GameSettings
+import com.movtery.zalithlauncher.setting.RendererSettings
 import com.movtery.zalithlauncher.game.version.download.BaseMinecraftDownloader
 import com.movtery.zalithlauncher.game.version.download.DownloadMode
 import com.movtery.zalithlauncher.game.version.download.MinecraftDownloader
 import com.movtery.zalithlauncher.game.version.installed.GraphicsApi
+import com.movtery.zalithlauncher.game.version.installed.SettingState
 import com.movtery.zalithlauncher.game.version.installed.Version
 import com.movtery.zalithlauncher.game.version.installed.VersionConfig
 import com.movtery.zalithlauncher.game.version.installed.VersionInfoParser
@@ -143,6 +148,7 @@ import com.movtery.zalithlauncher.game.version.installed.utils.isLowerVer
 import com.movtery.zalithlauncher.notification.NotificationManager
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.ui.androidText
+import com.movtery.zalithlauncher.ui.screens.content.elements.QuickPlay
 import com.movtery.zalithlauncher.ui.toAndroidString
 import com.movtery.zalithlauncher.ui.control.input.TextInputMode
 import com.movtery.zalithlauncher.utils.getDisplayFriendlyRes
@@ -202,6 +208,16 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         const val EXTRA_TOUCH_SENSITIVITY = "ELLEN_TOUCH_SENSITIVITY"
         const val EXTRA_PAD_DEADZONE = "ELLEN_PAD_DEADZONE"
         const val EXTRA_PAD_VIBRATION = "ELLEN_PAD_VIBRATION"
+        // Phase 9: JVM args + server chơi nhanh theo hồ sơ và driver đồ hoạ
+        // chi tiết do ZalithGameEngine truyền từ hồ sơ/cài đặt đã lưu. Thiếu
+        // extra thì giữ nguyên VersionConfig đã parcel sang (đường vanilla)
+        // và shim về mặc định thuần — không đọc hồ sơ/SettingsStore ở :game.
+        const val EXTRA_JVM_ARGS = "ELLEN_JVM_ARGS"
+        const val EXTRA_SERVER_ADDRESS = "ELLEN_SERVER_ADDRESS"
+        const val EXTRA_VULKAN_DRIVER = "ELLEN_VULKAN_DRIVER"
+        const val EXTRA_ZINK_PREFER_SYSTEM_DRIVER = "ELLEN_ZINK_PREFER_SYSTEM_DRIVER"
+        const val EXTRA_SFPEW_PLUGIN_LAYER = "ELLEN_SFPEW_PLUGIN_LAYER"
+        const val EXTRA_SFPEW_RELAXED_CONTEXT = "ELLEN_SFPEW_RELAXED_CONTEXT"
 
         /**
          * [loader]/[loaderVersion] rỗng (mặc định, vd đường `RunGameShim` cũ)
@@ -225,7 +241,13 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             btnOffsetY: Float? = null,
             touchSensitivity: Int? = null,
             padDeadzone: Int? = null,
-            padVibration: Boolean? = null
+            padVibration: Boolean? = null,
+            jvmArgs: String? = null,
+            serverAddress: String? = null,
+            vulkanDriver: String? = null,
+            zinkPreferSystemDriver: Boolean? = null,
+            sfpewPluginLayer: Boolean? = null,
+            sfpewRelaxedContext: Boolean? = null
         ): Intent {
             return Intent(context, GameActivity::class.java).apply {
                 putExtra(EXTRA_RUN_GAME, true)
@@ -244,6 +266,12 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
                 touchSensitivity?.let { putExtra(EXTRA_TOUCH_SENSITIVITY, it) }
                 padDeadzone?.let { putExtra(EXTRA_PAD_DEADZONE, it) }
                 padVibration?.let { putExtra(EXTRA_PAD_VIBRATION, it) }
+                jvmArgs?.let { putExtra(EXTRA_JVM_ARGS, it) }
+                serverAddress?.let { putExtra(EXTRA_SERVER_ADDRESS, it) }
+                vulkanDriver?.let { putExtra(EXTRA_VULKAN_DRIVER, it) }
+                zinkPreferSystemDriver?.let { putExtra(EXTRA_ZINK_PREFER_SYSTEM_DRIVER, it) }
+                sfpewPluginLayer?.let { putExtra(EXTRA_SFPEW_PLUGIN_LAYER, it) }
+                sfpewRelaxedContext?.let { putExtra(EXTRA_SFPEW_RELAXED_CONTEXT, it) }
                 if (context !is Activity) {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
@@ -294,6 +322,17 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
     private var requestedTouchSensitivity: Int = 5
     private var requestedPadDeadzone: Int = 12
     private var requestedPadVibration: Boolean = true
+
+    // Phase 9: JVM args/server/driver từ intent extras. Thiếu extra -> mặc
+    // định thuần của shim Zalith (rỗng/null/"default turnip"/false), không
+    // đọc hồ sơ hay SettingsStore ở tiến trình :game.
+    private var requestedJvmArgs: String = ""
+    private var requestedServerAddress: String? = null
+    private var requestedVulkanDriver: String = ZalithMappings.VULKAN_DRIVER_DEFAULT_TURNIP
+    private var requestedZinkPreferSystemDriver: Boolean = false
+    private var requestedSfpewPluginLayer: Boolean = false
+    private var requestedSfpewRelaxedContext: Boolean = false
+    private var hasSfpewPluginLayerExtra: Boolean = false
 
     // Phase 7: tiến độ tải/cài thật của Task Zalith đang chạy (-1 = không xác định).
     private val downloadProgress = mutableFloatStateOf(-1f)
@@ -391,6 +430,31 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             intent.getBooleanExtra(EXTRA_PAD_VIBRATION, true)
         } else {
             true
+        }
+        // Phase 9: nhận JVM args/server/driver từ extras (engine đã phân giải
+        // theo hồ sơ + cài đặt ở tiến trình chính). Driver luôn chuẩn hoá về
+        // id Zalith hợp lệ; server rỗng -> null = vào menu chính.
+        requestedJvmArgs = intent.getStringExtra(EXTRA_JVM_ARGS)?.trim().orEmpty()
+        requestedServerAddress = intent.getStringExtra(EXTRA_SERVER_ADDRESS)
+            ?.trim()?.takeIf { it.isNotEmpty() }
+        requestedVulkanDriver = ZalithMappings.normalizeVulkanDriver(
+            intent.getStringExtra(EXTRA_VULKAN_DRIVER)
+        )
+        requestedZinkPreferSystemDriver = if (intent.hasExtra(EXTRA_ZINK_PREFER_SYSTEM_DRIVER)) {
+            intent.getBooleanExtra(EXTRA_ZINK_PREFER_SYSTEM_DRIVER, false)
+        } else {
+            false
+        }
+        hasSfpewPluginLayerExtra = intent.hasExtra(EXTRA_SFPEW_PLUGIN_LAYER)
+        requestedSfpewPluginLayer = if (hasSfpewPluginLayerExtra) {
+            intent.getBooleanExtra(EXTRA_SFPEW_PLUGIN_LAYER, false)
+        } else {
+            false
+        }
+        requestedSfpewRelaxedContext = if (intent.hasExtra(EXTRA_SFPEW_RELAXED_CONTEXT)) {
+            intent.getBooleanExtra(EXTRA_SFPEW_RELAXED_CONTEXT, false)
+        } else {
+            false
         }
 
         onBackPressedDispatcher.addCallback(
@@ -785,6 +849,98 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
         if (text != null) showStatus.value = true
     }
 
+    /**
+     * Phase 9: áp JVM args/server/driver từ intent extras lên shim setting
+     * của Zalith trong tiến trình `:game` và lên `VersionConfig` của phiên
+     * bản hiệu lực, ngay trước khi dựng `GameLauncher`/`initRendererConfig`.
+     *
+     * - Shim `GameSettings.jvmArgs`/`RendererSettings.*` là in-memory trong
+     *   tiến trình này nên phải đặt từ extras (cùng mẫu Phase 7/8 cho ctl);
+     *   đọc lại hồ sơ/settings đa tiến trình ở đây không bền.
+     * - `GameLauncher` đọc `version.getJvmArgs()` (VersionConfig) trước shim,
+     *   SFPEW/Zink đọc qua `VersionConfig` dạng FOLLOW_GLOBAL -> shim, driver
+     *   qua `Version.getDriver()` — đặt cả VersionConfig để bản loader (đối
+     *   tượng mới, không được chép các SettingState SFPEW/Zink bởi
+     *   `copyVersionConfig`) cũng nhận đúng giá trị. Chỉ áp lên VersionConfig
+     *   khi extra thật sự có mặt để không đè giá trị đã parcel sang ở đường cũ.
+     * - MobileGlues mang công tắc `sfpewLayer` riêng trong
+     *   `GlobalRendererConfigStore` (mặc định bật) và thắng setting toàn cục
+     *   trong `isSfpewEnabledFor`; ghi cùng giá trị vào store đó để công tắc
+     *   của Ellen có tác dụng thật với ANGLE. Lỗi store chỉ ghi log.
+     * - Quick-play: gắn `Version.quickPlaySingle` + `serverIp` (LaunchConfig
+     *   không có trường quick-play riêng) để `LaunchArgs` phát
+     *   `--quickPlayMultiplayer`/`--server` như bản gốc.
+     */
+    private fun applyPhase9LaunchSettings(effectiveVersion: Version) {
+        GameSettings.jvmArgs.save(requestedJvmArgs)
+        RendererSettings.vulkanDriver.save(requestedVulkanDriver)
+        RendererSettings.zinkPreferSystemDriver.save(requestedZinkPreferSystemDriver)
+        RendererSettings.sfpewPluginLayer.save(requestedSfpewPluginLayer)
+        RendererSettings.sfpewRelaxedContext.save(requestedSfpewRelaxedContext)
+
+        effectiveVersion.getVersionConfig().apply {
+            if (intent.hasExtra(EXTRA_JVM_ARGS)) {
+                jvmArgs = requestedJvmArgs
+            }
+            if (intent.hasExtra(EXTRA_SERVER_ADDRESS)) {
+                serverIp = requestedServerAddress ?: ""
+            }
+            if (intent.hasExtra(EXTRA_VULKAN_DRIVER)) {
+                driver = requestedVulkanDriver
+            }
+            if (intent.hasExtra(EXTRA_ZINK_PREFER_SYSTEM_DRIVER)) {
+                zinkPreferSystemDriver = if (requestedZinkPreferSystemDriver) {
+                    SettingState.ENABLE
+                } else {
+                    SettingState.DISABLE
+                }
+            }
+            if (hasSfpewPluginLayerExtra) {
+                sfpewPluginLayer = if (requestedSfpewPluginLayer) {
+                    SettingState.ENABLE
+                } else {
+                    SettingState.DISABLE
+                }
+            }
+            if (intent.hasExtra(EXTRA_SFPEW_RELAXED_CONTEXT)) {
+                sfpewRelaxedContext = if (requestedSfpewRelaxedContext) {
+                    SettingState.ENABLE
+                } else {
+                    SettingState.DISABLE
+                }
+            }
+        }
+        if (intent.hasExtra(EXTRA_SERVER_ADDRESS)) {
+            effectiveVersion.quickPlaySingle =
+                requestedServerAddress?.let { QuickPlay.Server(it) }
+        }
+        if (hasSfpewPluginLayerExtra) {
+            runCatching {
+                GlobalRendererConfigStore.putValue(
+                    ZalithMappings.RENDERER_MOBILE_GLUES,
+                    "sfpewLayer",
+                    ConfigScalar.BooleanValue(requestedSfpewPluginLayer)
+                )
+            }.onFailure { e ->
+                Logger.warning(
+                    "GameActivity",
+                    "Could not apply SFPEW layer switch to MobileGlues renderer config " +
+                        "(${e.javaClass.simpleName}); keeping its own default",
+                    e
+                )
+            }
+        }
+        Logger.info(
+            "GameActivity",
+            "Phase 9 launch settings applied: driver=$requestedVulkanDriver, " +
+                "jvmArgsCustom=${requestedJvmArgs.isNotBlank()}, " +
+                "quickPlay=${requestedServerAddress != null}, " +
+                "zinkPreferSystemDriver=$requestedZinkPreferSystemDriver, " +
+                "sfpewPluginLayer=$requestedSfpewPluginLayer, " +
+                "sfpewRelaxedContext=$requestedSfpewRelaxedContext"
+        )
+    }
+
     private suspend fun prepare() {
         val cfg = config ?: return
         try {
@@ -857,6 +1013,10 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
 
             setStatus("Đang kiểm tra/tải thư viện & assets của game…")
             downloadGameFiles(effectiveVersion)
+
+            // Phase 9: đặt shim GameSettings/RendererSettings + VersionConfig
+            // của bản hiệu lực từ extras TRƯỚC initRendererConfig/launch.
+            applyPhase9LaunchSettings(effectiveVersion)
 
             setStatus("Đang khởi tạo renderer…")
             val gameLauncher = GameLauncher(

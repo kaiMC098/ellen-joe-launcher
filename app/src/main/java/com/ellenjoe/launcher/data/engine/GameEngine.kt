@@ -55,7 +55,28 @@ data class LaunchRequest(
     /** Deadzone gamepad (%); null = dùng giá trị đã lưu (Phase 8 mục gamepad). */
     val padDeadzone: Int? = null,
     /** Rung tay cầm; null = dùng giá trị đã lưu. */
-    val padVibration: Boolean? = null
+    val padVibration: Boolean? = null,
+    // ---- Phase 9: JVM args theo hồ sơ + driver đồ hoạ chi tiết ----
+    // Cùng quy ước với loaderVersion Phase 7 cho jvmArgs: không rỗng thắng,
+    // rỗng thì ZalithGameEngine tra hồ sơ đã lưu theo profileName. serverAddress
+    // có từ trước: không null/không rỗng thắng, còn lại lấy của hồ sơ.
+    /**
+     * JVM args tuỳ chỉnh của lần chơi này; rỗng = dùng JVM args của hồ sơ
+     * (Phase 9, `PlayerProfile.jvmArgs`), vẫn rỗng = không thêm args nào.
+     */
+    val jvmArgs: String = "",
+    /**
+     * Id driver Vulkan của Zalith (`RendererSettings.vulkanDriver`, vd
+     * `"default turnip"` hoặc tên gói plugin driver); null = dùng giá trị đã
+     * lưu trong AppSettings, thiếu nữa thì mặc định đóng gói.
+     */
+    val vulkanDriver: String? = null,
+    /** Ưu tiên driver hệ thống cho Zink; null = dùng giá trị đã lưu. */
+    val zinkPreferSystemDriver: Boolean? = null,
+    /** Lớp SFPEW cho renderer plugin; null = dùng giá trị đã lưu. */
+    val sfpewPluginLayer: Boolean? = null,
+    /** SFPEW relaxed context; null = dùng giá trị đã lưu. */
+    val sfpewRelaxedContext: Boolean? = null
 )
 
 sealed interface LaunchResult {

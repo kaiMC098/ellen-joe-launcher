@@ -17,6 +17,7 @@
 package com.ellenjoe.launcher.data.engine
 
 import android.content.Context
+import com.ellenjoe.launcher.data.PlayerProfile
 import com.ellenjoe.launcher.data.PlayerProfileStore
 import com.ellenjoe.launcher.data.SettingsStore
 import com.ellenjoe.launcher.data.decodePlayerProfiles
@@ -33,6 +34,7 @@ import com.movtery.zalithlauncher.game.account.wardrobe.SkinModelType
 import com.movtery.zalithlauncher.game.launch.LaunchConfig
 import com.movtery.zalithlauncher.game.version.installed.SettingState
 import com.movtery.zalithlauncher.game.version.installed.VersionsManager
+import com.movtery.zalithlauncher.ui.screens.content.elements.QuickPlay
 import com.movtery.zalithlauncher.path.PathManager
 import com.movtery.zalithlauncher.utils.logging.Logger
 import com.movtery.zalithlauncher.utils.network.TLSSecurity
@@ -104,8 +106,26 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
             // ứng còn null trong request và tra bản loader ghim của hồ sơ khi
             // request để trống — HomeScreen giữ nguyên không sửa.
             val appSettings = runCatching { SettingsStore(appContext).load() }.getOrNull()
+            // Phase 7/9: hồ sơ được chọn (theo profileName của request) tra một
+            // lần ở tiến trình chính để phân giải bản loader ghim, JVM args và
+            // server chơi nhanh của hồ sơ khi request để trống — HomeScreen
+            // giữ nguyên không sửa (nó truyền serverAddress = null như cũ).
+            val profile = loadProfileForRequest(appContext, request)
             val effectiveRequest = request.copy(
-                loaderVersion = resolvePinnedLoaderVersion(appContext, request),
+                loaderVersion = ZalithMappings.resolvePinnedLoaderVersion(
+                    requestedLoaderVersion = request.loaderVersion,
+                    profileLoaderVersion = profile?.loaderVersion,
+                    requestLoader = request.loader,
+                    profileLoader = profile?.loader
+                ),
+                jvmArgs = ZalithMappings.resolveProfileJvmArgs(
+                    requestedJvmArgs = request.jvmArgs,
+                    profileJvmArgs = profile?.jvmArgs
+                ),
+                serverAddress = ZalithMappings.resolveProfileServerAddress(
+                    requested = request.serverAddress,
+                    profileServerAddress = profile?.serverAddress
+                ),
                 ctlSize = request.ctlSize ?: appSettings?.ctlSize,
                 ctlOpacity = request.ctlOpacity ?: appSettings?.ctlOpacity,
                 joySide = request.joySide ?: appSettings?.joySide,
@@ -120,7 +140,14 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 btnOffsetY = request.btnOffsetY ?: appSettings?.btnOffsetY,
                 touchSensitivity = request.touchSensitivity ?: appSettings?.touchSensitivity,
                 padDeadzone = request.padDeadzone ?: appSettings?.padDeadzone,
-                padVibration = request.padVibration ?: appSettings?.padVibration
+                padVibration = request.padVibration ?: appSettings?.padVibration,
+                // Phase 9: driver đồ hoạ chi tiết điền từ cài đặt đã lưu khi
+                // tầng gọi để null (cùng mẫu Phase 7/8 cho ctl/offset).
+                vulkanDriver = request.vulkanDriver ?: appSettings?.vulkanDriver,
+                zinkPreferSystemDriver = request.zinkPreferSystemDriver
+                    ?: appSettings?.zinkPreferSystemDriver,
+                sfpewPluginLayer = request.sfpewPluginLayer ?: appSettings?.sfpewPluginLayer,
+                sfpewRelaxedContext = request.sfpewRelaxedContext ?: appSettings?.sfpewRelaxedContext
             )
             val plan = ZalithMappings.buildPlan(effectiveRequest)
 
@@ -145,9 +172,41 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 javaRuntime = plan.internalJavaRuntime
                 renderer = plan.rendererUuid
                 ramAllocation = plan.ramMb
+                // Phase 9: đúng các trường VersionConfig mà Zalith đọc lúc
+                // launch — GameLauncher lấy jvmArgs của version trước
+                // GameSettings.jvmArgs toàn cục; driver qua Version.getDriver();
+                // ba SettingState dưới đây có FOLLOW_GLOBAL -> shim
+                // RendererSettings ở tiến trình :game (GameActivity đặt từ
+                // extras), đặt ENABLE/DISABLE ở đây để đường vanilla không
+                // phụ thuộc shim. Bản loader được GameActivity áp lại từ
+                // extras lên VersionConfig của nó trước launch.
+                jvmArgs = plan.jvmArgs
                 serverIp = plan.serverAddress ?: ""
+                driver = plan.vulkanDriver
+                sfpewPluginLayer = if (plan.sfpewPluginLayer) {
+                    SettingState.ENABLE
+                } else {
+                    SettingState.DISABLE
+                }
+                sfpewRelaxedContext = if (plan.sfpewRelaxedContext) {
+                    SettingState.ENABLE
+                } else {
+                    SettingState.DISABLE
+                }
+                zinkPreferSystemDriver = if (plan.zinkPreferSystemDriver) {
+                    SettingState.ENABLE
+                } else {
+                    SettingState.DISABLE
+                }
                 isolationType = SettingState.DISABLE
             }
+            // Phase 9 quick-play đúng đường Zalith: LaunchConfig không có
+            // trường quick-play riêng (chỉ version+account); Server được gắn
+            // vào Version.quickPlaySingle (Parcelize) và VersionConfig.serverIp
+            // ở trên. LaunchArgs ưu tiên quickPlaySingle, trống mới dùng
+            // serverIp — cả hai đều dẫn tới --quickPlayMultiplayer hoặc
+            // --server/--port tuỳ cờ của bản game. Server rỗng -> null như cũ.
+            version.quickPlaySingle = plan.serverAddress?.let { QuickPlay.Server(it) }
 
             // Phase 6 wiring: accountMode/Client ID đọc trực tiếp từ
             // SettingsStore (HomeScreen chỉ truyền offlineName trong
@@ -186,12 +245,23 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
                 btnOffsetY = plan.btnOffsetY,
                 touchSensitivity = plan.touchSensitivity,
                 padDeadzone = plan.padDeadzone,
-                padVibration = plan.padVibration
+                padVibration = plan.padVibration,
+                // Phase 9: JVM args/server/driver xuống GameActivity qua
+                // intent extras như ctl Phase 7/8 (shim ở :game là in-memory,
+                // đọc lại SettingsStore đa tiến trình không bền).
+                jvmArgs = plan.jvmArgs,
+                serverAddress = plan.serverAddress,
+                vulkanDriver = plan.vulkanDriver,
+                zinkPreferSystemDriver = plan.zinkPreferSystemDriver,
+                sfpewPluginLayer = plan.sfpewPluginLayer,
+                sfpewRelaxedContext = plan.sfpewRelaxedContext
             )
             appContext.startActivity(intent)
             Logger.info(TAG, "Launch requested: MC ${plan.version} (${plan.loader}" +
                 "${plan.loaderVersion.takeIf { it.isNotBlank() }?.let { " $it" } ?: ""}), " +
                 "runtime=${plan.internalJavaRuntime}, renderer=${plan.rendererUuid}, ram=${plan.ramMb}MB, " +
+                "driver=${plan.vulkanDriver}, jvmArgsCustom=${plan.jvmArgs.isNotBlank()}, " +
+                "quickPlay=${plan.serverAddress != null}, " +
                 "account=${account.username} type=${account.accountType}")
             LaunchResult.Started
         } catch (e: Throwable) {
@@ -201,18 +271,17 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
     }
 
     /**
-     * Phase 7: bản loader ghim của hồ sơ được chọn, để truyền xuống
-     * GameActivity. Request đã có `loaderVersion` thì giữ nguyên; trống thì
-     * tra kho hồ sơ đã lưu (`PlayerProfileStore`) theo `profileName` — đúng
-     * hồ sơ HomeScreen đang chọn — rồi để hàm thuần
-     * [ZalithMappings.resolvePinnedLoaderVersion] quyết định (chỉ ghim khi
-     * loader trùng). Tra không được/lỗi thì giữ nguyên request (rỗng = bản
-     * mới nhất ở GameActivity như trước), chỉ ghi log tên lỗi.
+     * Phase 7/9: tra hồ sơ đã lưu (`PlayerProfileStore`) theo `profileName`
+     * của request — đúng hồ sơ HomeScreen đang chọn — để phân giải bản
+     * loader ghim (Phase 7), JVM args và server chơi nhanh của hồ sơ
+     * (Phase 9) ở tiến trình chính bằng các hàm thuần của
+     * [ZalithMappings]. Không có hồ sơ/lỗi đọc thì trả null để tầng trên
+     * giữ nguyên giá trị của request (loader mới nhất / không JVM args
+     * tuỳ chỉnh / vào menu chính như trước), chỉ ghi log tên lỗi.
      */
-    private fun resolvePinnedLoaderVersion(appContext: Context, request: LaunchRequest): String {
-        if (request.loaderVersion.isNotBlank()) return request.loaderVersion.trim()
+    private fun loadProfileForRequest(appContext: Context, request: LaunchRequest): PlayerProfile? {
         val profileName = request.profileName.trim()
-        if (profileName.isEmpty()) return ""
+        if (profileName.isEmpty()) return null
         return runCatching {
             val prefs = appContext.getSharedPreferences(
                 PlayerProfileStore.PREFS_NAME, Context.MODE_PRIVATE
@@ -220,20 +289,14 @@ class ZalithGameEngine(private val context: Context) : GameEngine {
             val profiles = decodePlayerProfiles(
                 prefs.getString(PlayerProfileStore.KEY_PROFILES_JSON, null)
             )
-            val profile = profiles.firstOrNull { it.name == profileName } ?: return ""
-            ZalithMappings.resolvePinnedLoaderVersion(
-                requestedLoaderVersion = request.loaderVersion,
-                profileLoaderVersion = profile.loaderVersion,
-                requestLoader = request.loader,
-                profileLoader = profile.loader
-            )
+            profiles.firstOrNull { it.name == profileName }
         }.onFailure {
             Logger.warning(
                 TAG,
-                "Could not resolve pinned loader version for profile $profileName " +
-                    "(${it.javaClass.simpleName}); using latest"
+                "Could not load profile $profileName for launch resolution " +
+                    "(${it.javaClass.simpleName}); falling back to request values"
             )
-        }.getOrDefault("")
+        }.getOrNull()
     }
 
     /**

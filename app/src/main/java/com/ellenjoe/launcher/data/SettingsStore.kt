@@ -12,6 +12,13 @@ import kotlinx.serialization.json.Json
  * chuyển cụm joystick/cụm nút so với vị trí neo mặc định, dạng Float đã
  * chuẩn hoá -1..1 (pixel dịch = offset × nửa kích thước khung ngang/dọc).
  * JSON cũ chưa có bốn trường này đọc ra 0 (vị trí neo mặc định).
+ *
+ * Phase 9: [vulkanDriver] là id driver Vulkan của Zalith (`RendererSettings.
+ * vulkanDriver`, mặc định `"default turnip"` của driver Turnip đóng gói;
+ * id của plugin driver FCL là tên gói), [zinkPreferSystemDriver] là env
+ * `POJAV_ZINK_PREFER_SYSTEM_DRIVER` cho Zink, [sfpewPluginLayer]/
+ * [sfpewRelaxedContext] là hai setting SFPEW toàn cục của Zalith. JSON cũ
+ * thiếu các trường này rơi về đúng mặc định của shim Zalith.
  */
 @Serializable
 data class AppSettings(
@@ -60,7 +67,14 @@ data class AppSettings(
     var batterySaver: Boolean = false,
     var wifiOnly: Boolean = true,
     var autoUpdate: Boolean = true,
-    var autoBackup: Boolean = true
+    var autoBackup: Boolean = true,
+
+    // Phase 9: driver đồ hoạ chi tiết (Vulkan/Zink/SFPEW), khớp mặc định shim
+    // com.movtery.zalithlauncher.setting.RendererSettings.
+    var vulkanDriver: String = ZalithMappings.VULKAN_DRIVER_DEFAULT_TURNIP,
+    var zinkPreferSystemDriver: Boolean = false,
+    var sfpewPluginLayer: Boolean = false,
+    var sfpewRelaxedContext: Boolean = false
 ) {
     companion object {
         fun defaultKeyMap(): MutableMap<String, String> = linkedMapOf(
@@ -97,7 +111,8 @@ fun encodeAppSettings(s: AppSettings): String =
             joyOffsetX = ZalithMappings.normalizeCtlOffset(s.joyOffsetX),
             joyOffsetY = ZalithMappings.normalizeCtlOffset(s.joyOffsetY),
             btnOffsetX = ZalithMappings.normalizeCtlOffset(s.btnOffsetX),
-            btnOffsetY = ZalithMappings.normalizeCtlOffset(s.btnOffsetY)
+            btnOffsetY = ZalithMappings.normalizeCtlOffset(s.btnOffsetY),
+            vulkanDriver = ZalithMappings.normalizeVulkanDriver(s.vulkanDriver)
         )
     )
 
@@ -121,7 +136,8 @@ fun decodeAppSettings(raw: String?): AppSettings {
             joyOffsetX = ZalithMappings.normalizeCtlOffset(decoded.joyOffsetX),
             joyOffsetY = ZalithMappings.normalizeCtlOffset(decoded.joyOffsetY),
             btnOffsetX = ZalithMappings.normalizeCtlOffset(decoded.btnOffsetX),
-            btnOffsetY = ZalithMappings.normalizeCtlOffset(decoded.btnOffsetY)
+            btnOffsetY = ZalithMappings.normalizeCtlOffset(decoded.btnOffsetY),
+            vulkanDriver = ZalithMappings.normalizeVulkanDriver(decoded.vulkanDriver)
         )
     }.getOrDefault(AppSettings())
 }

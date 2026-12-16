@@ -770,6 +770,163 @@ class GameEngineTest {
     }
 
     @Test
+    fun profileJvmArgsAndServerResolveRequestFirstThenProfile() {
+        // Request đã đặt thắng hồ sơ; khoảng trắng thừa bị trim.
+        assertEquals(
+            "-Drequest=1",
+            ZalithMappings.resolveProfileJvmArgs("  -Drequest=1 ", "-Dprofile=1")
+        )
+        assertEquals(
+            "play.request.net:25566",
+            ZalithMappings.resolveProfileServerAddress(
+                " play.request.net:25566 ", "play.profile.net:25565"
+            )
+        )
+        // Request trống/null: lấy của hồ sơ (đường HomeScreen cũ luôn truyền
+        // serverAddress = null và jvmArgs rỗng nên hồ sơ Phase 9 có tác dụng).
+        assertEquals(
+            "-Dprofile=1",
+            ZalithMappings.resolveProfileJvmArgs("", " -Dprofile=1 ")
+        )
+        assertEquals(
+            "play.profile.net:25565",
+            ZalithMappings.resolveProfileServerAddress(null, " play.profile.net:25565 ")
+        )
+        assertEquals(
+            "play.profile.net",
+            ZalithMappings.resolveProfileServerAddress("  ", "play.profile.net")
+        )
+        // Cả hai trống: không JVM tuỳ chỉnh / vào menu chính như trước.
+        assertEquals("", ZalithMappings.resolveProfileJvmArgs("", ""))
+        assertEquals("", ZalithMappings.resolveProfileJvmArgs(null, null))
+        assertEquals(null, ZalithMappings.resolveProfileServerAddress(null, null))
+        assertEquals(null, ZalithMappings.resolveProfileServerAddress("", "  "))
+    }
+
+    @Test
+    fun buildPlanCarriesPhase9JvmArgsServerAndDriverSettings() {
+        // Không truyền gì Phase 9: mặc định đúng shim Zalith (không JVM tuỳ
+        // chỉnh, Turnip đóng gói, ba toggle false).
+        val defaults = ZalithMappings.buildPlan(
+            LaunchRequest("P", "1.21.4", "fabric", "Java 21", 2f, "OpenGL ES")
+        )
+        assertEquals("", defaults.jvmArgs)
+        assertEquals(null, defaults.serverAddress)
+        assertEquals("default turnip", defaults.vulkanDriver)
+        assertEquals(false, defaults.zinkPreferSystemDriver)
+        assertEquals(false, defaults.sfpewPluginLayer)
+        assertEquals(false, defaults.sfpewRelaxedContext)
+
+        // Giá trị truyền rõ ràng thắng và được chuẩn hoá/trim.
+        val custom = ZalithMappings.buildPlan(
+            LaunchRequest(
+                "P", "1.21.4", "fabric", "Java 21", 2f, "Vulkan (Zink)",
+                serverAddress = " play.example.net:25565 ",
+                jvmArgs = "  -Dfile.encoding=UTF-8 -XX:+UseG1GC  ",
+                vulkanDriver = " Default Turnip ",
+                zinkPreferSystemDriver = true,
+                sfpewPluginLayer = true,
+                sfpewRelaxedContext = true
+            )
+        )
+        assertEquals("-Dfile.encoding=UTF-8 -XX:+UseG1GC", custom.jvmArgs)
+        assertEquals("play.example.net:25565", custom.serverAddress)
+        assertEquals("default turnip", custom.vulkanDriver)
+        assertEquals(true, custom.zinkPreferSystemDriver)
+        assertEquals(true, custom.sfpewPluginLayer)
+        assertEquals(true, custom.sfpewRelaxedContext)
+
+        // Id plugin driver thật (tên gói) được giữ nguyên qua buildPlan.
+        val plugin = ZalithMappings.buildPlan(
+            LaunchRequest(
+                "P", "1.21.4", "fabric", "Java 21", 2f, "Vulkan Native",
+                vulkanDriver = "org.example.fclturnip"
+            )
+        )
+        assertEquals("org.example.fclturnip", plugin.vulkanDriver)
+    }
+
+    @Test
+    fun vulkanDriverMappingUsesOnlyRealZalithIds() {
+        // Lựa chọn UI duy nhất luôn có mặt map đúng id Zalith thật.
+        assertEquals(1, ZalithMappings.VULKAN_DRIVER_OPTIONS.size)
+        assertEquals("default turnip", ZalithMappings.VULKAN_DRIVER_OPTIONS[0].value)
+        assertEquals(
+            "default turnip",
+            ZalithMappings.normalizeVulkanDriver(ZalithMappings.VULKAN_DRIVER_OPTIONS[0].value)
+        )
+        // Trống/null/chuỗi lạ (kể cả "system" bịa — Zalith không có id đó) -> mặc định đóng gói.
+        assertEquals("default turnip", ZalithMappings.normalizeVulkanDriver(null))
+        assertEquals("default turnip", ZalithMappings.normalizeVulkanDriver(""))
+        assertEquals("default turnip", ZalithMappings.normalizeVulkanDriver("  "))
+        assertEquals("default turnip", ZalithMappings.normalizeVulkanDriver("system"))
+        assertEquals("default turnip", ZalithMappings.normalizeVulkanDriver("không phải driver"))
+        assertEquals("default turnip", ZalithMappings.normalizeVulkanDriver(" DEFAULT TURNIP "))
+        // Id plugin driver là tên gói APK -> giữ nguyên (DriverPluginManager đặt id = packageName).
+        assertEquals(
+            "com.example.turnipdriver",
+            ZalithMappings.normalizeVulkanDriver(" com.example.turnipdriver ")
+        )
+        assertEquals(
+            ZalithMappings.VULKAN_DRIVER_OPTIONS[0].label,
+            ZalithMappings.vulkanDriverLabel("default turnip")
+        )
+        assertEquals(
+            "com.example.turnipdriver",
+            ZalithMappings.vulkanDriverLabel("com.example.turnipdriver")
+        )
+        assertEquals(
+            ZalithMappings.VULKAN_DRIVER_OPTIONS[0].label,
+            ZalithMappings.vulkanDriverLabel(null)
+        )
+    }
+
+    @Test
+    fun driverSettingsRelevanceFollowsRendererLabels() {
+        // Driver Vulkan: chỉ hai renderer Vulkan của Ellen qua đường Mesa/Turnip.
+        assertTrue(ZalithMappings.rendererUsesVulkanDriver("Vulkan (Zink)"))
+        assertTrue(ZalithMappings.rendererUsesVulkanDriver("Vulkan Native"))
+        assertTrue(!ZalithMappings.rendererUsesVulkanDriver("OpenGL ES"))
+        assertTrue(!ZalithMappings.rendererUsesVulkanDriver("ANGLE"))
+        assertTrue(!ZalithMappings.rendererUsesVulkanDriver("VirGL"))
+        assertTrue(!ZalithMappings.rendererUsesVulkanDriver(""))
+        // Ưu tiên driver hệ thống: chỉ Kopper Zink (needsZinkDriverOverride).
+        assertTrue(ZalithMappings.rendererUsesZinkSystemDriverPreference("Vulkan (Zink)"))
+        assertTrue(!ZalithMappings.rendererUsesZinkSystemDriverPreference("Vulkan Native"))
+        assertTrue(!ZalithMappings.rendererUsesZinkSystemDriverPreference("ANGLE"))
+        // SFPEW trong nhóm chọn được: MobileGlues (ANGLE) khai supportsSfpewByDefault.
+        assertTrue(ZalithMappings.rendererUsesSfpew("ANGLE"))
+        assertTrue(!ZalithMappings.rendererUsesSfpew("Vulkan (Zink)"))
+        assertTrue(!ZalithMappings.rendererUsesSfpew("OpenGL ES"))
+    }
+
+    @Test
+    fun instanceSyncSkipsDisabledPacksAndMods() {
+        val root = Files.createTempDirectory("ellen-sync-disabled").toFile()
+        try {
+            val sourceRoot = File(root, "files").apply { mkdirs() }
+            val instanceDir = File(root, "instance").apply { mkdirs() }
+
+            fun write(dir: File, name: String, bytes: Int) {
+                dir.mkdirs()
+                File(dir, name).writeBytes(ByteArray(bytes))
+            }
+
+            write(File(sourceRoot, "mods"), "on.jar", 3)
+            write(File(sourceRoot, "mods"), "off.jar.disabled", 3)
+            write(File(sourceRoot, "resourcepacks"), "on.zip", 4)
+            write(File(sourceRoot, "resourcepacks"), "off.zip.disabled", 4)
+            write(File(sourceRoot, "shaderpacks"), "s.zip", 5)
+            write(File(sourceRoot, "shaderpacks"), "old.zip.disabled", 5)
+
+            val plan = ZalithMappings.planInstanceContentSync(sourceRoot, instanceDir)
+            assertEquals(setOf("on.jar", "on.zip", "s.zip"), plan.map { it.target.name }.toSet())
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
     fun startedResultExistsAlongsideFailedAndNotReady() {
         val results: List<LaunchResult> = listOf(
             LaunchResult.Started,

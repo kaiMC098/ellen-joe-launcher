@@ -1,5 +1,6 @@
 package com.ellenjoe.launcher
 
+import com.ellenjoe.launcher.data.AppFileManager
 import com.ellenjoe.launcher.data.AppSettings
 import com.ellenjoe.launcher.data.ContentTab
 import com.ellenjoe.launcher.data.PlayerProfile
@@ -11,8 +12,11 @@ import com.ellenjoe.launcher.data.formatBytes
 import com.ellenjoe.launcher.data.formatRamGB
 import com.ellenjoe.launcher.data.suggestedJavaRuntime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
+import java.nio.file.Files
 
 class ModelsTest {
 
@@ -147,6 +151,177 @@ class ModelsTest {
         assertEquals(AppSettings(), decodeAppSettings(null))
         assertEquals(AppSettings(), decodeAppSettings("  "))
         assertEquals(AppSettings(), decodeAppSettings("không phải json"))
+    }
+
+    @Test
+    fun profileJsonRoundTripsJvmArgsAndQuickPlayServer() {
+        val profiles = listOf(
+            PlayerProfile(
+                "Chơi Với Bạn", "1.21.4", "fabric", 3f, "Vulkan (Zink)", "ellen",
+                loaderVersion = "0.16.14",
+                jvmArgs = "-Dfile.encoding=UTF-8 -XX:+UseG1GC",
+                serverAddress = "play.example.net:25565"
+            ),
+            PlayerProfile("Vào Menu Chính", "1.20.1", "forge", 2f, "OpenGL ES", "grass")
+        )
+        val encoded = encodePlayerProfiles(profiles)
+        assertTrue(encoded.contains("\"jvmArgs\":\"-Dfile.encoding=UTF-8 -XX:+UseG1GC\""))
+        assertTrue(encoded.contains("\"serverAddress\":\"play.example.net:25565\""))
+        assertTrue(encoded.contains("\"jvmArgs\":\"\""))
+        assertTrue(encoded.contains("\"serverAddress\":\"\""))
+        assertEquals(profiles, decodePlayerProfiles(encoded))
+        assertEquals(profiles, decodePlayerProfiles(encodePlayerProfiles(decodePlayerProfiles(encoded))))
+    }
+
+    @Test
+    fun profileJsonFromBeforePhase9DefaultsJvmArgsAndServerToEmpty() {
+        // JSON cũ trước Phase 9: có loaderVersion (Phase 7) nhưng chưa có jvmArgs/serverAddress.
+        val legacy = """[{"name":"Hồ sơ Ellen","version":"1.21.4","loader":"fabric",""" +
+            """"ramGB":2.0,"renderer":"OpenGL ES","wallpaperPreset":"ellen",""" +
+            """"loaderVersion":"0.16.14"}]"""
+        val decoded = decodePlayerProfiles(legacy)
+        assertEquals(1, decoded.size)
+        assertEquals("0.16.14", decoded[0].loaderVersion)
+        assertEquals("", decoded[0].jvmArgs)
+        assertEquals("", decoded[0].serverAddress)
+
+        // JSON cũ hơn nữa (trước cả Phase 7) thiếu cả ba trường: đều rơi về rỗng.
+        val older = """[{"name":"X","version":"1.20.1"}]"""
+        val olderDecoded = decodePlayerProfiles(older)
+        assertEquals("", olderDecoded[0].loaderVersion)
+        assertEquals("", olderDecoded[0].jvmArgs)
+        assertEquals("", olderDecoded[0].serverAddress)
+    }
+
+    @Test
+    fun appSettingsJsonRoundTripsPhase9DriverSettings() {
+        val settings = AppSettings(
+            vulkanDriver = "org.example.fclturnip",
+            zinkPreferSystemDriver = true,
+            sfpewPluginLayer = true,
+            sfpewRelaxedContext = true
+        )
+        val encoded = encodeAppSettings(settings)
+        assertTrue(encoded.contains("\"vulkanDriver\":\"org.example.fclturnip\""))
+        assertTrue(encoded.contains("\"zinkPreferSystemDriver\":true"))
+        assertTrue(encoded.contains("\"sfpewPluginLayer\":true"))
+        assertTrue(encoded.contains("\"sfpewRelaxedContext\":true"))
+        assertEquals(settings, decodeAppSettings(encoded))
+
+        // Driver đóng gói mặc định ghi đúng id Zalith; giá trị rác bị chuẩn hoá về mặc định.
+        val defaults = decodeAppSettings(encodeAppSettings(AppSettings()))
+        assertEquals("default turnip", defaults.vulkanDriver)
+        assertEquals(false, defaults.zinkPreferSystemDriver)
+        assertEquals(false, defaults.sfpewPluginLayer)
+        assertEquals(false, defaults.sfpewRelaxedContext)
+        assertEquals(
+            "default turnip",
+            decodeAppSettings("""{"vulkanDriver":"không phải driver"}""").vulkanDriver
+        )
+    }
+
+    @Test
+    fun appSettingsJsonFromBeforePhase9DefaultsDriverSettings() {
+        // JSON cũ trước Phase 9: thiếu bốn trường driver -> đúng mặc định shim Zalith.
+        val decoded = decodeAppSettings("""{"selectedVersion":"1.20.1","renderer":"ANGLE"}""")
+        assertEquals("default turnip", decoded.vulkanDriver)
+        assertEquals(false, decoded.zinkPreferSystemDriver)
+        assertEquals(false, decoded.sfpewPluginLayer)
+        assertEquals(false, decoded.sfpewRelaxedContext)
+        assertEquals(decoded, decodeAppSettings(encodeAppSettings(decoded)))
+    }
+
+    @Test
+    fun downloadedContentListsTogglesAndDeletesRealFiles() {
+        val root = Files.createTempDirectory("ellen-downloaded-content").toFile()
+        try {
+            fun write(folder: String, name: String, bytes: Int): File {
+                val dir = File(root, folder).apply { mkdirs() }
+                return File(dir, name).apply { writeBytes(ByteArray(bytes)) }
+            }
+
+            val modA = write("mods", "a-mod.jar", 3)
+            val modBOff = write("mods", "b-mod.jar.disabled", 5)
+            write("mods", "note.txt", 4) // không phải nội dung nạp được -> bỏ qua
+            write("mods", "downloading.jar.part", 9) // tải dở -> bỏ qua
+            File(root, "mods/dir.jar").mkdirs() // thư mục trùng tên jar -> bỏ qua
+
+            val packZip = write("resourcepacks", "pack.zip", 4)
+            val packOff = write("resourcepacks", "old.zip.disabled", 2)
+            write("resourcepacks", "readme.txt", 6)
+            File(root, "resourcepacks/folder.zip").mkdirs() // thư mục pack không liệt kê ở đường file
+
+            val shader = write("shaderpacks", "s.zip", 7)
+
+            val items = AppFileManager.listDownloadedContent(root)
+            assertEquals(
+                listOf("a-mod.jar", "b-mod.jar", "old.zip", "pack.zip", "s.zip"),
+                items.map { it.displayName }
+            )
+            assertEquals(
+                listOf("mods", "mods", "resourcepacks", "resourcepacks", "shaderpacks"),
+                items.map { it.folderKey }
+            )
+            assertEquals(
+                listOf("Mod", "Mod", "Resource pack", "Resource pack", "Shader"),
+                items.map { it.kindLabel }
+            )
+            assertEquals(listOf(true, false, false, true, true), items.map { it.enabled })
+            assertEquals(listOf(3L, 5L, 2L, 4L, 7L), items.map { it.sizeBytes })
+            assertTrue(items.all { it.file.isFile })
+
+            // Thư mục trống/chưa có con thư mục nào: danh sách rỗng, không ném lỗi.
+            val empty = Files.createTempDirectory("ellen-downloaded-empty").toFile()
+            try {
+                assertTrue(AppFileManager.listDownloadedContent(empty).isEmpty())
+                assertTrue(AppFileManager.listDownloadedContent(File(root, "không-có")).isEmpty())
+            } finally {
+                empty.deleteRecursively()
+            }
+
+            // Tắt mod: .jar -> .jar.disabled; bật lại: ngược lại. Cùng quy ước với pack .zip.
+            val modAOff = AppFileManager.toggleDownloaded(modA)
+            assertEquals("a-mod.jar.disabled", modAOff?.name)
+            assertFalse(modA.exists())
+            assertTrue(modAOff!!.isFile)
+            assertFalse(AppFileManager.isDownloadedEnabled(modAOff))
+            val modBackOn = AppFileManager.toggleDownloaded(modAOff)
+            assertEquals("a-mod.jar", modBackOn?.name)
+            assertTrue(modA.isFile)
+
+            val packOffNow = AppFileManager.toggleDownloaded(packZip)
+            assertEquals("pack.zip.disabled", packOffNow?.name)
+            assertTrue(packOffNow!!.exists())
+            val packBackOn = AppFileManager.setDownloadedEnabled(packOffNow, enabled = true)
+            assertEquals("pack.zip", packBackOn?.name)
+
+            // Đã đúng trạng thái yêu cầu: trả nguyên file, không đổi tên thừa đuôi.
+            assertEquals(modA, AppFileManager.setDownloadedEnabled(modA, enabled = true))
+            assertEquals("pack.zip", packBackOn?.name)
+            assertEquals("s.zip", shader.name)
+
+            // Chặn ghi đè: cả hai bản bật/tắt cùng tồn tại thì toggle trả null, giữ nguyên cả hai.
+            val clashOn = write("mods", "clash.jar", 1)
+            val clashOff = write("mods", "clash.jar.disabled", 1)
+            assertEquals(null, AppFileManager.toggleDownloaded(clashOn))
+            assertTrue(clashOn.exists() && clashOff.exists())
+
+            // Xoá chỉ xoá file thật; thư mục không xoá qua đường này.
+            assertTrue(AppFileManager.deleteDownloaded(modBOff))
+            assertFalse(modBOff.exists())
+            assertFalse(AppFileManager.deleteDownloaded(File(root, "mods/dir.jar")))
+            assertTrue(File(root, "mods/dir.jar").isDirectory)
+            assertEquals(null, AppFileManager.toggleDownloaded(File(root, "mods/dir.jar")))
+
+            // Sau các thao tác, danh sách thấy đúng trạng thái mới nhất.
+            val relisted = AppFileManager.listDownloadedContent(root)
+            assertEquals(
+                listOf("a-mod.jar", "clash.jar", "clash.jar", "old.zip", "pack.zip", "s.zip"),
+                relisted.map { it.displayName }
+            )
+        } finally {
+            root.deleteRecursively()
+        }
     }
 
     @Test

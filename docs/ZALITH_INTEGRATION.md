@@ -1561,6 +1561,102 @@ WASD bất kể scheme.
   số vị trí cực trị trong game không đặt được từ preview (kẹp lại trong game vẫn đảm bảo
   không ra khỏi màn hình).
 
+## Phase 9 wiring (đã làm) — Nội dung đã tải, JVM args/quick-play theo hồ sơ, driver đồ hoạ chi tiết
+
+### 1. Quản lý nội dung đã tải (màn Tải nội dung → “📂 Đã tải trên máy”)
+
+Logic thuần đặt ở `data/AppFileManager.kt` (theo `java.io.File`, không chạm Android API để test JVM
+bằng thư mục tạm được), giao diện Ellen tự vẽ thẻ mới (`DownloadedContentCard` trong
+`ui/screens/ContentScreen.kt`, bo góc 16dp + dải gradient theo loại) — không bê danh sách của Zalith:
+
+- `listDownloadedContent(root)` / `listDownloadedContentIn(dir, folderKey)`: liệt kê tầng trên cùng của
+  `mods/`, `resourcepacks/`, `shaderpacks/` trong `filesDir` — mods chỉ `.jar`/`.jar.disabled`,
+  hai pack chỉ `.zip`/`.zip.disabled`; bỏ qua `.part` và thư mục con. Mỗi mục có tên (đã bỏ hậu tố
+  `.disabled`), thư mục, nhãn loại, dung lượng và trạng thái bật/tắt. Hàng đợi trong `AppFileManager.dir`
+  qua `context.filesDir` ở tầng gọi.
+- `setDownloadedEnabled(file, enabled)` / `toggleDownloaded(file)`: đổi tên trong cùng thư mục theo đúng
+  quy ước Zalith `LocalMod.DISABLED_MOD_SUFFIX = ".disabled"` (`x.jar` <-> `x.jar.disabled`,
+  `x.zip` <-> `x.zip.disabled`); đích đã tồn tại thì trả null chứ không ghi đè. `deleteDownloaded(file)`
+  chỉ xoá file thật.
+- Màn hình (chế độ mới cạnh 🔎 Khám phá): chip lọc theo loại + nút ↻ Làm mới, thẻ Ellen hiện tên loại/
+  dung lượng/trạng thái, nút Bật/Tắt và nút Xoá (hỏi xác nhận bằng AlertDialog trước khi xoá hẳn).
+  Danh sách tính lại (`produceState`) khi tăng tick làm mới, sau bật/tắt/xoá và khi số lượt tải hoàn tất
+  thay đổi — nên file vừa tải xong ở tab Khám phá xuất hiện ngay không cần khởi động lại app.
+- Đồng bộ vào instance lúc chơi (`ZalithMappings.planInstanceContentSync`) nay loại cả pack đã tắt
+  `.zip.disabled` (trước đây collect nhận mọi mục); mod tắt vẫn tự bị loại vì đuôi thực là `.disabled`.
+
+Giới hạn ghi rõ: chỉ quản lý file `.jar`/`.zip` ở tầng trên cùng như yêu cầu — pack đã bung thành thư
+mục, file `.jar` trong resourcepacks và modpack (`.mrpack`) không nằm trong danh sách này.
+
+### 2. Chi tiết hồ sơ: JVM args + server chơi nhanh
+
+- `PlayerProfile` thêm hai trường cuối `jvmArgs`, `serverAddress` (đều mặc định `""`), lưu bền cùng JSON
+  hồ sơ như `loaderVersion` Phase 7 (`PlayerProfileJson` + encode/decode trim, `encodeDefaults` luôn ghi
+  cả trường rỗng). JSON cũ trước Phase 9 thiếu hai trường đọc ra rỗng nguyên vẹn.
+- `VersionsScreen`: mỗi thẻ hồ sơ thêm nút “Chi tiết” mở dialog Ellen gồm ô JVM args (nhiều dòng, ví dụ
+  `-Dfile.encoding=UTF-8`) và ô Server chơi nhanh (ví dụ `play.example.net:25565`) + nút Lưu;
+  `AppController.updateProfileDetail` chỉ ghi hai trường này, không log nội dung JVM args.
+- Đường đọc thật của Zalith đã đối chiếu: `GameLauncher.launch` lấy `version.getJvmArgs()`
+  (`VersionConfig.jvmArgs`) trước, trống mới rơi về `GameSettings.jvmArgs` toàn cục của shim;
+  quick-play không nằm trong `LaunchConfig` (chỉ `version` + `account`) mà ở `Version.quickPlaySingle`
+  (Parcelize `QuickPlay.Server`) và `VersionConfig.serverIp`, với `LaunchArgs` ưu tiên quickPlaySingle
+  rồi mới serverIp, phát `--quickPlayMultiplayer host:port` hoặc `--server/--port` tuỳ cờ của bản game.
+- Nối dây: `LaunchRequest.jvmArgs` (mặc định `""`, cùng quy ước loaderVersion) + `serverAddress` có sẵn;
+  `ZalithGameEngine` tra hồ sơ theo `profileName` một lần ở tiến trình chính (`loadProfileForRequest`)
+  và phân giải bằng hàm thuần `ZalithMappings.resolveProfileJvmArgs`/`resolveProfileServerAddress`
+  (request không rỗng thắng, trống lấy hồ sơ — HomeScreen truyền `serverAddress = null` như cũ nên
+  không phải sửa). Engine đặt `VersionConfig.jvmArgs/serverIp/driver` và `Version.quickPlaySingle` cho
+  đường vanilla, đồng thời truyền tất cả qua intent extras `ELLEN_JVM_ARGS`/`ELLEN_SERVER_ADDRESS`/
+  `ELLEN_VULKAN_DRIVER`/`ELLEN_ZINK_PREFER_SYSTEM_DRIVER`/`ELLEN_SFPEW_PLUGIN_LAYER`/
+  `ELLEN_SFPEW_RELAXED_CONTEXT` xuống `GameActivity` như Phase 7/8 đã làm cho ctl (shim setting ở `:game`
+  là in-memory nên không đọc lại hồ sơ/settings đa tiến trình ở đó được).
+
+### 3. Driver đồ hoạ chi tiết (Cài đặt → RAM & Trình kết xuất)
+
+- `AppSettings` thêm cuối bốn trường khớp mặc định shim `setting/RendererSettings.kt`:
+  `vulkanDriver = "default turnip"`, `zinkPreferSystemDriver/sfpewPluginLayer/sfpewRelaxedContext = false`;
+  lưu bền bằng cùng mẫu kotlinx.serialization của `SettingsStore` (JSON cũ thiếu trường rơi về mặc định,
+  driver lạ chuẩn hoá bằng `ZalithMappings.normalizeVulkanDriver` khi đọc/ghi).
+- Lựa chọn Vulkan driver trung thực với mã đã chép: chỉ một lựa chọn luôn có mặt — id
+  `"default turnip"` là đúng giá trị mặc định của `RendererSettings.vulkanDriver` và id của driver
+  built-in “Turnip 24.3.4” (`libvulkan_freedreno.so`) do `DriverPluginManager.initDriver` đăng ký.
+  Driver plugin FCL cài ngoài máy được Zalith định danh bằng tên gói APK; Ellen chưa liệt kê plugin ở
+  màn Cài đặt nên không bịa thêm lựa chọn (vd chuỗi “system” không tồn tại trong Zalith) — id plugin đã
+  lưu vẫn được giữ nguyên và hiện thành một chip riêng.
+- Cách hiện: nhóm “DRIVER ĐỒ HOẠ (Vulkan / Zink / SFPEW)” hiện mờ kèm chú thích khi renderer hiện hành
+  không dùng tới (chọn cách này thay vì ẩn hẳn để thấy giá trị đã lưu và biết phải đổi renderer nào):
+  Vulkan driver + `zinkPreferSystemDriver` chỉ sáng với “Vulkan (Zink)”/“Vulkan Native” (Zink: chỉ
+  “Vulkan (Zink)”); hai toggle SFPEW chỉ sáng với “ANGLE” (MobileGlues, renderer built-in khai
+  `supportsSfpewByDefault()`). Logic liên quan nằm ở hàm thuần `rendererUsesVulkanDriver`/
+  `rendererUsesZinkSystemDriverPreference`/`rendererUsesSfpew`.
+- Truyền vào game: extras như mục 2, `GameActivity.applyPhase9LaunchSettings` đặt shim
+  `GameSettings.jvmArgs` + `RendererSettings.vulkanDriver/zinkPreferSystemDriver/sfpewPluginLayer/
+  sfpewRelaxedContext` và áp lên `VersionConfig` của bản hiệu lực (kể cả bản loader vốn không được
+  `copyVersionConfig` chép ba SettingState SFPEW/Zink) ngay trước `initRendererConfig`.
+  Lưu ý SFPEW: MobileGlues mang công tắc `sfpewLayer` riêng trong `GlobalRendererConfigStore` (mặc định
+  bật) và thắng setting toàn cục trong `isSfpewEnabledFor`, nên GameActivity ghi cùng giá trị vào đúng
+  store đó (bọc runCatching) để công tắc có tác dụng thật; `sfpewRelaxedContext` đọc qua
+  `Version.isSfpewRelaxedContextEnabled()` nên áp dụng khi lớp SFPEW đang bật ở mọi đường.
+
+### 4. Kiểm chứng đợt Phase 9
+
+- `ModelsTest` thêm: round-trip hồ sơ có `jvmArgs`+`serverAddress` (kèm trường rỗng), JSON cũ trước
+  Phase 9 (và trước Phase 7) thiếu cả ba trường mới -> rỗng; round-trip `AppSettings` bốn trường driver
+  + JSON cũ thiếu chúng -> mặc định shim + driver rác chuẩn hoá; và test thư mục tạm cho
+  `AppFileManager` (liệt kê đúng file/thứ tự/dung lượng/trạng thái, bỏ `.part`/thư mục/txt, bật-tắt
+  `.jar`/`.zip`, chặn ghi đè khi cả hai bản cùng tồn tại, xoá file thật, thư mục rỗng -> rỗng).
+- `GameEngineTest` thêm: phân giải JVM/server (request thắng, trống lấy hồ sơ, cả hai trống -> mặc định);
+  `buildPlan` mang đủ Phase 9 (mặc định shim, giá trị truyền thắng, id plugin giữ nguyên); map driver
+  (`VULKAN_DRIVER_OPTIONS` duy nhất map `"default turnip"`, “system”/rác -> mặc định, tên gói giữ nguyên);
+  liên quan renderer; và đồng bộ instance bỏ qua pack/mod đã tắt.
+- Lệnh xanh: `./gradlew :app:compileDebugKotlin :app:testDebugUnitTest --tests "...GameEngineTest"
+  --tests "...ModelsTest" --tests "...NativeCoreFallbackTest"` và `./gradlew :app:lintDebug` đều
+  `BUILD SUCCESSFUL`. Không chạy assemble native trong máy theo yêu cầu.
+- Chưa kiểm chứng trên máy thật: thao tác bật/tắt/xoá chạm thật ở màn Đã tải (đổi tên trên filesDir
+  thật), JVM args tuỳ chỉnh có vào tiến trình game, quick-play vào server thật theo cờ từng bản game,
+  và các tổ hợp Vulkan/Zink/SFPEW trên GPU thật (Turnip/Adreno/Mali) — đều cần máy thật như các phase
+  trước. Không sửa file Zalith đã chép nào ở Phase 9 (chỉ gọi API sẵn có của chúng từ phía Ellen).
+
 ---
 
 *Tài liệu đối chiếu với `docs/ENGINE_RESEARCH.md` (nghiên cứu lõi Amethyst/Pojav trước đó): đợt này bổ sung

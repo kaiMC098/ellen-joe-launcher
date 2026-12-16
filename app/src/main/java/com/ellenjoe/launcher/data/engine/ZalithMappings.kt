@@ -36,7 +36,14 @@ data class LaunchPlan(
     val btnOffsetY: Float = 0f,
     val touchSensitivity: Int = 5,
     val padDeadzone: Int = 12,
-    val padVibration: Boolean = true
+    val padVibration: Boolean = true,
+    // Phase 9: JVM args theo hồ sơ (đã phân giải request/hồ sơ, rỗng = không
+    // thêm) và driver đồ hoạ chi tiết đã chuẩn hoá theo id Zalith thật.
+    val jvmArgs: String = "",
+    val vulkanDriver: String = ZalithMappings.VULKAN_DRIVER_DEFAULT_TURNIP,
+    val zinkPreferSystemDriver: Boolean = false,
+    val sfpewPluginLayer: Boolean = false,
+    val sfpewRelaxedContext: Boolean = false
 )
 
 /** Một ứng viên đồng bộ nội dung: file nguồn, file đích và kích thước hai phía. */
@@ -167,7 +174,15 @@ object ZalithMappings {
             btnOffsetY = normalizeCtlOffset(request.btnOffsetY),
             touchSensitivity = normalizeTouchSensitivity(request.touchSensitivity),
             padDeadzone = normalizePadDeadzone(request.padDeadzone),
-            padVibration = request.padVibration ?: true
+            padVibration = request.padVibration ?: true,
+            // Phase 9: JVM args đã được engine phân giải theo hồ sơ trước khi
+            // gọi buildPlan (request trống -> hồ sơ); ở đây chỉ trim. Driver:
+            // null ở request (engine chưa điền) rơi về mặc định shim Zalith.
+            jvmArgs = request.jvmArgs.trim(),
+            vulkanDriver = normalizeVulkanDriver(request.vulkanDriver),
+            zinkPreferSystemDriver = request.zinkPreferSystemDriver ?: false,
+            sfpewPluginLayer = request.sfpewPluginLayer ?: false,
+            sfpewRelaxedContext = request.sfpewRelaxedContext ?: false
         )
     }
 
@@ -327,6 +342,115 @@ object ZalithMappings {
         val profile = profileLoader?.trim()?.lowercase().orEmpty()
         return if (requested.isNotEmpty() && requested == profile) pinned else ""
     }
+
+    // ------------------------------------------------------------------
+    // Phase 9 wiring: JVM args + server chơi nhanh theo hồ sơ, và driver
+    // đồ hoạ chi tiết theo đúng setting Zalith đã chép
+    // (`setting/RendererSettings.kt`: vulkanDriver="default turnip",
+    // zinkPreferSystemDriver/sfpewPluginLayer/sfpewRelaxedContext=false).
+    // Đường đọc thật ở Zalith: `GameLauncher.launch` lấy
+    // `version.getJvmArgs()` (VersionConfig.jvmArgs) trước, trống mới rơi
+    // về `GameSettings.jvmArgs`; quick-play lấy `Version.getServerIp()`
+    // (VersionConfig.serverIp) / `Version.quickPlaySingle`.
+    // ------------------------------------------------------------------
+
+    /**
+     * Phase 9: phân giải JVM args cuối cùng cho lần chơi — giá trị tầng gọi
+     * truyền (request) không rỗng thì thắng, trống thì lấy của hồ sơ, cả hai
+     * trống -> "" = không thêm JVM args tuỳ chỉnh nào (như trước Phase 9).
+     */
+    fun resolveProfileJvmArgs(requestedJvmArgs: String?, profileJvmArgs: String?): String =
+        requestedJvmArgs?.trim()?.takeIf { it.isNotEmpty() }
+            ?: profileJvmArgs?.trim().orEmpty()
+
+    /**
+     * Phase 9: phân giải địa chỉ server chơi nhanh cuối cùng — request không
+     * null/không rỗng thì thắng, còn lại lấy của hồ sơ; cả hai trống -> null
+     * = vào menu chính như trước.
+     */
+    fun resolveProfileServerAddress(requested: String?, profileServerAddress: String?): String? =
+        requested?.trim()?.takeIf { it.isNotEmpty() }
+            ?: profileServerAddress?.trim()?.takeIf { it.isNotEmpty() }
+
+    /**
+     * Id driver Vulkan đóng gói sẵn của Zalith: đúng giá trị mặc định của
+     * `RendererSettings.vulkanDriver` và cũng là id của driver built-in mà
+     * `DriverPluginManager.initDriver` đăng ký (tên hiển thị "Turnip 24.3.4",
+     * thư viện mặc định `libvulkan_freedreno.so`).
+     */
+    const val VULKAN_DRIVER_DEFAULT_TURNIP: String = "default turnip"
+
+    /**
+     * Một lựa chọn driver Vulkan mà UI Ellen được phép hiện. [value] là id
+     * Zalith thật để lưu/truyền nguyên vẹn, không phải nhãn hiển thị.
+     */
+    data class VulkanDriverOption(
+        val label: String,
+        val value: String,
+        val description: String
+    )
+
+    /**
+     * Các driver Vulkan UI được hiện ở bản này. Chỉ có driver Turnip đóng
+     * gói là luôn có mặt: driver ngoài (plugin FCL cài trên máy) được Zalith
+     * định danh bằng tên gói APK (`DriverPluginManager.parseApkPlugin` đặt
+     * `id = packageName`) và Ellen chưa liệt kê plugin ở màn Cài đặt, nên
+     * không bịa thêm lựa chọn nào khác — id plugin đã lưu trước đó vẫn được
+     * [normalizeVulkanDriver] giữ nguyên và UI hiện riêng một chip cho nó.
+     */
+    val VULKAN_DRIVER_OPTIONS: List<VulkanDriverOption> = listOf(
+        VulkanDriverOption(
+            label = "Turnip đóng gói trong app",
+            value = VULKAN_DRIVER_DEFAULT_TURNIP,
+            description = "Turnip 24.3.4 (libvulkan_freedreno.so) đi kèm APK — lựa chọn mặc định của Zalith."
+        )
+    )
+
+    /**
+     * Chuẩn hoá id driver về đúng dạng Zalith dùng: trống/không phải id nào
+     * (kể cả chuỗi bịa kiểu "system" — Zalith không có id đó) -> driver đóng
+     * gói mặc định; tên gói hợp lệ (id của plugin driver thật) giữ nguyên.
+     */
+    fun normalizeVulkanDriver(raw: String?): String {
+        val value = raw?.trim().orEmpty()
+        if (value.isEmpty() || value.equals(VULKAN_DRIVER_DEFAULT_TURNIP, ignoreCase = true)) {
+            return VULKAN_DRIVER_DEFAULT_TURNIP
+        }
+        val looksLikePackageName =
+            Regex("""[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+""").matches(value)
+        return if (looksLikePackageName) value else VULKAN_DRIVER_DEFAULT_TURNIP
+    }
+
+    /** Nhãn hiển thị cho một id driver đã chuẩn hoá. */
+    fun vulkanDriverLabel(raw: String?): String {
+        val normalized = normalizeVulkanDriver(raw)
+        return VULKAN_DRIVER_OPTIONS.firstOrNull { it.value == normalized }?.label ?: normalized
+    }
+
+    /**
+     * Renderer Ellen hiện hành có đi qua đường driver Vulkan không: chỉ hai
+     * nhãn Vulkan dùng Mesa/Turnip ở Zalith (Kopper Zink cần override driver
+     * Zink, Freedreno Gallium chạy trên Vulkan). Các renderer còn lại không
+     * đọc `Version.getDriver()` để nạp driver ngoài nên UI làm mờ nhóm này.
+     */
+    fun rendererUsesVulkanDriver(rendererLabel: String): Boolean = when (rendererLabel.trim()) {
+        "Vulkan (Zink)", "Vulkan Native" -> true
+        else -> false
+    }
+
+    /** Chỉ Kopper Zink (`needsZinkDriverOverride`) đọc env ưu tiên driver hệ thống. */
+    fun rendererUsesZinkSystemDriverPreference(rendererLabel: String): Boolean =
+        rendererLabel.trim() == "Vulkan (Zink)"
+
+    /**
+     * Renderer hiện hành dùng tới SFPEW: trong nhóm renderer Ellen chọn được,
+     * MobileGlues (nhãn "ANGLE") là renderer built-in khai
+     * `supportsSfpewByDefault() == true` và có công tắc `sfpewLayer` riêng
+     * trong cấu hình renderer; renderer plugin (không có trong danh sách UI
+     * Ellen) mới đọc trực tiếp setting toàn cục `sfpewPluginLayer`.
+     */
+    fun rendererUsesSfpew(rendererLabel: String): Boolean =
+        rendererLabel.trim() == "ANGLE"
 
     /**
      * Phase 7: dòng trạng thái OSD ngắn gọn từ tiến độ thật của một `Task`
@@ -752,8 +876,15 @@ object ZalithMappings {
         }
 
         collect("mods") { it.isFile && it.extension.equals("jar", ignoreCase = true) }
-        collect("resourcepacks") { it.isFile || it.isDirectory }
-        collect("shaderpacks") { it.isFile || it.isDirectory }
+        // Phase 9: file đã tắt (`.zip.disabled`) không được đồng bộ vào
+        // instance — trước đây collect nhận mọi mục nên pack tắt vẫn bị chép
+        // chép sang. Mod tắt tự bị loại vì đuôi thực của chúng là `.disabled`.
+        collect("resourcepacks") {
+            (it.isFile || it.isDirectory) && !it.name.endsWith(".disabled", ignoreCase = true)
+        }
+        collect("shaderpacks") {
+            (it.isFile || it.isDirectory) && !it.name.endsWith(".disabled", ignoreCase = true)
+        }
 
         return planContentCopies(candidates)
     }

@@ -37,6 +37,7 @@ fun VersionsScreen(controller: AppController) {
     val downloadsSnapshot = controller.downloads.toList()
     var showCreate by remember { mutableStateOf(false) }
     var pendingDeleteProfile by remember { mutableStateOf<PlayerProfile?>(null) }
+    var detailProfile by remember { mutableStateOf<PlayerProfile?>(null) }
     // Kiểm tra file trên luồng nền, chỉ tính lại khi số lượt tải hoàn tất thay đổi.
     val doneCount = downloadsSnapshot.count { it.progress >= 1f }
     val installedMap by produceState<Map<String, Boolean>>(
@@ -78,7 +79,10 @@ fun VersionsScreen(controller: AppController) {
                     Text(
                         "MC ${profile.version} • ${profile.loader.uppercase()}" +
                             profile.loaderVersion.trim().takeIf { it.isNotEmpty() }?.let { " = $it" }.orEmpty() +
-                            " • ${suggestedRuntime(profile.version)} • RAM ${formatRamGB(profile.ramGB)} • ${profile.renderer}",
+                            " • ${suggestedRuntime(profile.version)} • RAM ${formatRamGB(profile.ramGB)} • ${profile.renderer}" +
+                            profile.jvmArgs.trim().takeIf { it.isNotEmpty() }?.let { " • JVM tuỳ chỉnh" }.orEmpty() +
+                            profile.serverAddress.trim().takeIf { it.isNotEmpty() }
+                                ?.let { " • Server ${it.take(28)}" }.orEmpty(),
                         fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
@@ -88,6 +92,8 @@ fun VersionsScreen(controller: AppController) {
                     PinkButton("Dùng", onClick = { controller.selectProfile(profile) })
                     Spacer(Modifier.width(6.dp))
                 }
+                OutlinedButton(onClick = { detailProfile = profile }) { Text("Chi tiết") }
+                Spacer(Modifier.width(4.dp))
                 IconButton(onClick = { pendingDeleteProfile = profile }) {
                     Text("🗑", fontSize = 16.sp)
                 }
@@ -155,6 +161,66 @@ fun VersionsScreen(controller: AppController) {
                 }) { Text("Xoá hồ sơ") }
             },
             dismissButton = { TextButton(onClick = { pendingDeleteProfile = null }) { Text("Huỷ") } }
+        )
+    }
+
+    // Phase 9: chi tiết hồ sơ — JVM args riêng + server chơi nhanh, lưu bền
+    // vào chính hồ sơ này (engine phân giải và truyền xuống game khi chơi).
+    detailProfile?.let { p ->
+        var jvmArgs by remember(p.name) { mutableStateOf(p.jvmArgs) }
+        var serverAddress by remember(p.name) { mutableStateOf(p.serverAddress) }
+        AlertDialog(
+            onDismissRequest = { detailProfile = null },
+            title = { Text("Chi tiết hồ sơ “${p.name}”") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {
+                    Text(
+                        "MC ${p.version} • ${p.loader.uppercase()}" +
+                            p.loaderVersion.trim().takeIf { it.isNotEmpty() }?.let { " = $it" }.orEmpty() +
+                            " • RAM ${formatRamGB(p.ramGB)} • ${p.renderer}",
+                        fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    OutlinedTextField(
+                        value = jvmArgs,
+                        onValueChange = { jvmArgs = it },
+                        label = { Text("JVM args (tuỳ chọn)") },
+                        supportingText = {
+                            Text(
+                                "Tham số JVM thêm riêng cho hồ sơ này, ví dụ -Dfile.encoding=UTF-8 hoặc -XX:+UseG1GC. " +
+                                    "RAM tối đa do mục RAM lo sẵn nên không cần -Xmx ở đây. Để trống = không thêm tham số nào."
+                            )
+                        },
+                        minLines = 2,
+                        maxLines = 4,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    OutlinedTextField(
+                        value = serverAddress,
+                        onValueChange = { serverAddress = it },
+                        label = { Text("Server chơi nhanh (tuỳ chọn)") },
+                        supportingText = {
+                            Text(
+                                "Địa chỉ máy chủ vào thẳng khi bấm Chơi hồ sơ này, ví dụ play.example.net:25565. " +
+                                    "Để trống = vào menu chính như trước."
+                            )
+                        },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        "Lưu xong, JVM args và server này được truyền xuống game mỗi lần chơi bằng hồ sơ này.",
+                        fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    controller.updateProfileDetail(p, jvmArgs, serverAddress)
+                    controller.toast("Đã lưu chi tiết hồ sơ ${p.name}")
+                    detailProfile = null
+                }) { Text("Lưu") }
+            },
+            dismissButton = { TextButton(onClick = { detailProfile = null }) { Text("Huỷ") } }
         )
     }
 

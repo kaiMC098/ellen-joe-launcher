@@ -93,6 +93,13 @@ fun suggestedJavaRuntime(version: String): String = when {
  * (vd Fabric "0.16.14", Forge "47.2.0"); rỗng nghĩa là mỗi lần chơi lấy bản mới
  * nhất tương thích (hoặc bản đã cài sẵn) như trước Phase 7. Đặt cuối để không
  * phá các điểm dựng hồ sơ theo vị trí hiện có.
+ *
+ * Phase 9: [jvmArgs] là JVM args tuỳ chỉnh riêng của hồ sơ (vd `-D...`), rỗng
+ * nghĩa là không thêm args nào ngoài mặc định của engine/ramAllocation;
+ * [serverAddress] là địa chỉ server chơi nhanh (quick-play, vd
+ * `play.example.net:25565`), rỗng nghĩa là vào menu chính như trước. Cả hai
+ * đều đặt cuối cùng, lưu bền cùng JSON hồ sơ và có mặc định "" để JSON cũ
+ * (trước Phase 9) đọc được nguyên vẹn.
  */
 data class PlayerProfile(
     val name: String,
@@ -101,7 +108,9 @@ data class PlayerProfile(
     val ramGB: Float = 2f,
     val renderer: String = "OpenGL ES",
     val wallpaperPreset: String = "ellen",
-    val loaderVersion: String = ""
+    val loaderVersion: String = "",
+    val jvmArgs: String = "",
+    val serverAddress: String = ""
 )
 
 /** Tên SharedPreferences + khoá lưu hồ sơ (dùng chung bởi AppController và engine). */
@@ -113,8 +122,9 @@ object PlayerProfileStore {
 
 /**
  * Dạng JSON trên đĩa của một hồ sơ. Mọi trường đều có giá trị mặc định để JSON
- * cũ (từ trước Phase 7, chưa có `loaderVersion`) đọc được nguyên vẹn — trường
- * thiếu rơi về mặc định, tức `loaderVersion = ""` = "mới nhất".
+ * cũ (từ trước Phase 7, chưa có `loaderVersion`; từ trước Phase 9, chưa có
+ * `jvmArgs`/`serverAddress`) đọc được nguyên vẹn — trường thiếu rơi về mặc
+ * định, tức `loaderVersion = ""` = "mới nhất", JVM/server rỗng = không dùng.
  */
 @Serializable
 private data class PlayerProfileJson(
@@ -124,7 +134,9 @@ private data class PlayerProfileJson(
     val ramGB: Float = 2f,
     val renderer: String = "OpenGL ES",
     val wallpaperPreset: String = "ellen",
-    val loaderVersion: String = ""
+    val loaderVersion: String = "",
+    val jvmArgs: String = "",
+    val serverAddress: String = ""
 )
 
 private val playerProfilesJson = Json {
@@ -134,8 +146,8 @@ private val playerProfilesJson = Json {
 
 /**
  * Mã hoá danh sách hồ sơ thành một chuỗi JSON để lưu bền (hàm thuần JVM,
- * không chạm Android API — test được trực tiếp). Luôn ghi cả `loaderVersion`
- * (kể cả khi rỗng) để JSON trên đĩa tự mô tả rõ ràng.
+ * không chạm Android API — test được trực tiếp). Luôn ghi cả `loaderVersion`,
+ * `jvmArgs`, `serverAddress` (kể cả khi rỗng) để JSON trên đĩa tự mô tả rõ ràng.
  */
 fun encodePlayerProfiles(profiles: List<PlayerProfile>): String =
     playerProfilesJson.encodeToString(
@@ -147,14 +159,17 @@ fun encodePlayerProfiles(profiles: List<PlayerProfile>): String =
                 ramGB = it.ramGB,
                 renderer = it.renderer,
                 wallpaperPreset = it.wallpaperPreset,
-                loaderVersion = it.loaderVersion.trim()
+                loaderVersion = it.loaderVersion.trim(),
+                jvmArgs = it.jvmArgs.trim(),
+                serverAddress = it.serverAddress.trim()
             )
         }
     )
 
 /**
  * Giải mã chuỗi JSON hồ sơ đã lưu. Tương thích ngược: JSON cũ thiếu
- * `loaderVersion` (hoặc thiếu bất kỳ trường nào) dùng mặc định tương ứng.
+ * `loaderVersion`, `jvmArgs` hoặc `serverAddress` (hoặc thiếu bất kỳ trường
+ * nào) dùng mặc định tương ứng (rỗng = mới nhất / không dùng).
  * Chuỗi hỏng/blank/trống -> danh sách rỗng để người gọi dựng hồ sơ mặc định.
  */
 fun decodePlayerProfiles(raw: String?): List<PlayerProfile> {
@@ -168,7 +183,9 @@ fun decodePlayerProfiles(raw: String?): List<PlayerProfile> {
                 ramGB = it.ramGB,
                 renderer = it.renderer,
                 wallpaperPreset = it.wallpaperPreset,
-                loaderVersion = it.loaderVersion.trim()
+                loaderVersion = it.loaderVersion.trim(),
+                jvmArgs = it.jvmArgs.trim(),
+                serverAddress = it.serverAddress.trim()
             )
         }
     }.getOrDefault(emptyList())

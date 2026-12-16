@@ -543,6 +543,29 @@ class AppController(private val context: Context) {
         return profile
     }
 
+    /**
+     * Phase 9: lưu JVM args + server chơi nhanh sửa trong dialog "Chi tiết"
+     * của một hồ sơ (VersionsScreen). Chỉ ghi hai trường này — các trường
+     * còn lại (kể cả bản loader ghim Phase 7) giữ nguyên; lưu bền cùng JSON
+     * hồ sơ qua [saveProfiles]. Log không ghi nội dung JVM args (có thể chứa
+     * tham số nhạy cảm người dùng tự nhập), chỉ ghi đã đặt hay trống.
+     */
+    fun updateProfileDetail(profile: PlayerProfile, jvmArgs: String, serverAddress: String) {
+        val idx = profiles.indexOfFirst { it.name == profile.name }
+        if (idx < 0) return
+        val updated = profiles[idx].copy(
+            jvmArgs = jvmArgs.trim(),
+            serverAddress = serverAddress.trim()
+        )
+        profiles[idx] = updated
+        saveProfiles()
+        log(
+            "Đã lưu chi tiết hồ sơ ${updated.name}: JVM args " +
+                (if (updated.jvmArgs.isBlank()) "trống" else "đã đặt") +
+                " • server chơi nhanh ${updated.serverAddress.ifBlank { "(vào menu chính)" }}"
+        )
+    }
+
     fun deleteProfile(profile: PlayerProfile) {
         if (profiles.size <= 1) {
             toast("Cần giữ ít nhất một hồ sơ")
