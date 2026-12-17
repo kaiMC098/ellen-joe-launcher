@@ -54,7 +54,7 @@ Trình khởi chạy **Minecraft: Java Edition** dành cho Android, tối ưu ch
 ## 📸 Hình ảnh giao diện
 
 ### Màn hình chính
-![Màn hình chính](docs/screenshots/home.jpg)
+![Màn hình chính](docs/screenshots/home-v2.jpg)
 
 ### Kho tải Mod / Modpack / Shader (Modrinth)
 ![Kho tải Mod](docs/screenshots/mods.jpg)
