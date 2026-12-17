@@ -32,7 +32,6 @@ import com.ellenjoe.launcher.ui.AppController
 import com.ellenjoe.launcher.ui.AppScreen
 import com.ellenjoe.launcher.ui.components.PinkButton
 import com.ellenjoe.launcher.ui.components.TagChip
-import com.ellenjoe.launcher.ui.components.TouchPreview
 
 fun suggestedRuntime(version: String): String = suggestedJavaRuntime(version)
 
@@ -162,11 +161,7 @@ fun HomeScreen(
             }
 
             Spacer(Modifier.height(14.dp))
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text("Hồ sơ của bạn", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                Spacer(Modifier.height(2.dp))
-                Text("Mỗi hồ sơ giữ riêng phiên bản, loader, RAM và renderer như Prism — nhưng bấm vào là áp ngay.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text("Hồ sơ của bạn", fontWeight = FontWeight.Bold, fontSize = 16.sp)
             Spacer(Modifier.height(8.dp))
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -190,9 +185,6 @@ fun HomeScreen(
                     }
                 }
             }
-
-            Spacer(Modifier.height(14.dp))
-            TouchPreview(controller)
         }
 
         // ---------- Cột phải: máy thật + tối ưu + lối tắt ----------
@@ -219,7 +211,7 @@ fun HomeScreen(
                 Column(modifier = Modifier.padding(14.dp)) {
                     Text("Chế độ hiệu năng", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                     Spacer(Modifier.height(4.dp))
-                    Text("Áp dụng ngay RAM/phân giải/renderer/FPS. Tiết kiệm pin chỉ bật khi bạn muốn.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("Áp dụng nhanh RAM, phân giải & FPS.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         OutlinedButton(onClick = { controller.applyPerformancePreset("battery"); snapshotTick++ }, modifier = Modifier.weight(1f)) { Text("Pin", fontSize = 12.sp) }
@@ -235,8 +227,6 @@ fun HomeScreen(
                     Spacer(Modifier.height(10.dp))
                     val actions = listOf(
                         Triple("⬇", "Tải nội dung", AppScreen.CONTENT to null),
-                        Triple("☁", "Máy chủ", AppScreen.SERVERS to null),
-                        Triple("⇩", "Đang tải (${downloadsSnapshot.count { it.status == "Đang tải" }})", AppScreen.DOWNLOADS to null),
                         Triple("🎮", "Điều khiển", AppScreen.SETTINGS to SettingsSection.CONTROL),
                         Triple("⌨", "Bàn phím", AppScreen.SETTINGS to SettingsSection.KEYBOARD),
                         Triple("📁", "Quản lý file", AppScreen.SETTINGS to SettingsSection.FILES)

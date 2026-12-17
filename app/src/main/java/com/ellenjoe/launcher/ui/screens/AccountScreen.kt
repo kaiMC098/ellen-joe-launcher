@@ -109,17 +109,10 @@ fun AccountScreen(controller: AppController) {
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         SettingsCard("Tài khoản Microsoft", modifier = Modifier.weight(1f)) {
             Text(
-                "Chơi bản quyền Minecraft Java, lấy đúng skin và vào được máy chủ online. " +
-                    "Đăng nhập bằng mã thiết bị của Microsoft: app không bao giờ thấy mật khẩu của bạn.",
+                "Đăng nhập bằng mã thiết bị Microsoft (không cần nhập mật khẩu trên app).",
                 fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text("1. Điền Client ID ở ô dưới (Azure app registration loại Consumers)", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("2. Bấm Đăng nhập, app hiện mã thiết bị — nhập mã đó trên trang Microsoft", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text("3. Duyệt xong app tự lấy tên + UUID Minecraft và tự đăng nhập hẳn", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
             OutlinedTextField(
                 value = clientId,
                 onValueChange = { clientId = it },

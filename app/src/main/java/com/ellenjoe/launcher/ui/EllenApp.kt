@@ -29,22 +29,18 @@ import com.ellenjoe.launcher.ui.components.EJLogo
 import com.ellenjoe.launcher.ui.components.WallpaperBackground
 import com.ellenjoe.launcher.ui.screens.AccountScreen
 import com.ellenjoe.launcher.ui.screens.ContentScreen
-import com.ellenjoe.launcher.ui.screens.DownloadsScreen
 import com.ellenjoe.launcher.ui.screens.HomeScreen
-import com.ellenjoe.launcher.ui.screens.ServersScreen
 import com.ellenjoe.launcher.ui.screens.SettingsScreen
 import com.ellenjoe.launcher.ui.screens.SettingsSection
 import com.ellenjoe.launcher.ui.screens.VersionsScreen
 import com.ellenjoe.launcher.ui.theme.accentColors
 
-enum class AppScreen(val label: String, val shortLabel: String, val glyph: String, val subtitle: String) {
-    HOME("Chơi ngay", "Chơi", "▶", "Minecraft Java trên Android, tối ưu màn hình ngang — chọn phiên bản, bấm Play."),
-    VERSIONS("Phiên bản & Hồ sơ", "Hồ sơ", "▦", "Quản lý bản Java đã tải và từng hồ sơ chơi riêng mod/shader."),
-    CONTENT("Tải nội dung", "Nội dung", "⬇", "Mod • Modpack • Thế giới/Map • Resource Pack • Shader — tải đúng phiên bản game."),
-    SERVERS("Máy chủ", "Server", "☁", "Chơi chung qua mạng với bạn bè. Đo thời gian phản hồi cổng server thật."),
-    DOWNLOADS("Tải xuống", "Tải xuống", "⇩", "Hàng đợi tải của bạn — có thể tạm dừng và chạy lại từ chỗ dở dang."),
-    ACCOUNT("Tài khoản", "Tài khoản", "👤", "Microsoft bản quyền hoặc Offline bằng tên tự đặt."),
-    SETTINGS("Cài đặt", "Cài đặt", "⚙", "Hình nền, điều khiển, bàn phím, tay cầm, RAM/trình kết xuất, quản lý file.")
+enum class AppScreen(val label: String, val shortLabel: String, val glyph: String) {
+    HOME("Chơi ngay", "Chơi", "▶"),
+    VERSIONS("Phiên bản & Hồ sơ", "Hồ sơ", "▦"),
+    CONTENT("Tải nội dung", "Nội dung", "⬇"),
+    ACCOUNT("Tài khoản", "Tài khoản", "👤"),
+    SETTINGS("Cài đặt", "Cài đặt", "⚙")
 }
 
 @Composable
@@ -118,11 +114,7 @@ fun EllenApp(controller: AppController) {
     }
 }
 
-private fun badgeFor(controller: AppController, screen: AppScreen): String? = when (screen) {
-    AppScreen.DOWNLOADS -> controller.downloads.count { it.status == "Đang tải" }
-        .takeIf { it > 0 }?.toString()
-    else -> null
-}
+private fun badgeFor(controller: AppController, screen: AppScreen): String? = null
 
 @Composable
 private fun ScreenContent(
@@ -144,8 +136,6 @@ private fun ScreenContent(
             AppScreen.HOME -> HomeScreen(controller, navigate)
             AppScreen.VERSIONS -> VersionsScreen(controller)
             AppScreen.CONTENT -> ContentScreen(controller)
-            AppScreen.SERVERS -> ServersScreen(controller)
-            AppScreen.DOWNLOADS -> DownloadsScreen(controller)
             AppScreen.ACCOUNT -> AccountScreen(controller)
             AppScreen.SETTINGS -> SettingsScreen(controller, settingsSection)
         }
@@ -277,13 +267,15 @@ private fun TopBar(controller: AppController, screen: AppScreen, onSelect: (AppS
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(screen.label, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-            Text(screen.subtitle, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(screen.label, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         }
-        IconButton(onClick = { onSelect(AppScreen.DOWNLOADS) }, modifier = Modifier.semantics { contentDescription = "Tải xuống" }) {
-            Box(contentAlignment = Alignment.TopEnd) {
-                Text("⬇", fontSize = 19.sp)
-                if (activeDownloads > 0) {
+        if (activeDownloads > 0) {
+            IconButton(
+                onClick = { controller.toast("Đang tải $activeDownloads tệp…") },
+                modifier = Modifier.semantics { contentDescription = "Đang tải" }
+            ) {
+                Box(contentAlignment = Alignment.TopEnd) {
+                    Text("⬇", fontSize = 18.sp)
                     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.align(Alignment.TopEnd)) {
                         Text(activeDownloads.toString(), fontSize = 9.sp, fontWeight = FontWeight.Bold, color = Color.White, modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp))
                     }
