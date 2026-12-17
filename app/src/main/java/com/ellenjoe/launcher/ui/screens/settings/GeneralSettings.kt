@@ -176,12 +176,15 @@ fun GeneralSettings(controller: AppController) {
         Spacer(Modifier.height(16.dp))
         HorizontalDivider()
         Spacer(Modifier.height(10.dp))
-        Text("Về Ellen Joe Launcher", fontWeight = FontWeight.Bold, fontSize = 13.sp)
-        Text("Phiên bản 0.4.0 • Package com.ellenjoe.launcher", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text("Thư mục dữ liệu: ${context.filesDir.absolutePath}", fontSize = 11.sp, fontFamily = FontFamily.Monospace, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text("Ghi công & Nguồn mở (Credits)", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text("Ellen Joe Launcher • GPL-3.0", fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
-            "Bản này là app thật chạy được với giao diện ngang, tải nội dung/phiên bản thật từ Modrinth và Mojang, lưu cài đặt thật. Phần lõi vào game (Java Runtime nhúng + LWJGL/OpenGL) và đăng nhập Xbox Live đầy đủ thuộc giai đoạn 2 — giao diện đã chừa sẵn vị trí nối vào, xem README trong mã nguồn dự án.",
-            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp)
+            "Xin chân thành cảm ơn các dự án nguồn mở đã đóng góp nền tảng, giao diện và hình ảnh:\n" +
+                "• AmberLauncher (ItsVynzzzz) & Amber Desktop — cảm hứng giao diện Amber Nocturne/Alloy và ảnh nền\n" +
+                "• Zalith Launcher 2 (MovTery) & NUX Launcher (IsraaDeveloper) — lõi khởi chạy Android\n" +
+                "• PojavLauncher & Fold Craft Launcher (FCL) — nền tảng Minecraft Java trên Android\n" +
+                "• MobileGlues, GL4ES, LWJGL, SDL3, Mesa 3D, Modrinth, Fabric / Forge / NeoForge",
+            fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)
         )
     }
 }

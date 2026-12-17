@@ -25,6 +25,23 @@
 
 ---
 
+## Ghi công & Cảm ơn (Credits)
+
+Xin chân thành cảm ơn các dự án nguồn mở và tác giả đã truyền cảm hứng, cung cấp nền tảng, giao diện và hình ảnh cho **Ellen Joe Launcher**:
+
+| Dự án | Tác giả / Đóng góp | Giấy phép |
+|---|---|---|
+| [AmberLauncher](https://github.com/ItsVynzzzz/AmberLauncher) | **ItsVynzzzz** — Cảm hứng giao diện tối Amber Nocturne / Alloy và hình nền `mc_hero_bg` | GPL-3.0 |
+| Amber Desktop (`amber-launcher`) | Bố cục thẻ gọn, bảng màu hổ phách & hệ thống theme | — |
+| [NUX Launcher](https://github.com/IsraaDeveloper/nuxlabs) | **IsraaDeveloper** — Nền tảng fork của AmberLauncher | GPL-3.0 |
+| [Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2) | **MovTery & cộng tác viên** — Lõi khởi chạy Minecraft Java trên Android | GPL-3.0 |
+| [PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher) | **artdeell, khanhtran & nhóm PojavLauncher** | LGPL-3.0 |
+| [Fold Craft Launcher](https://github.com/FCL-Team/FoldCraftLauncher) | **FCL Team** | GPL-3.0 |
+
+Cảm ơn các thư viện và dịch vụ: **MobileGlues**, **GL4ES**, **LWJGL**, **SDL3**, **Mesa 3D (Zink/Turnip/VirGL)**, **ByteHook**, **Jetpack Compose**, **Modrinth**, **CurseForge**, **Fabric**, **Forge**, **NeoForge**, **Mojang Studios & Microsoft**.
+
+---
+
 ## Giấy phép
 
 Dự án phát hành theo giấy phép **GNU General Public License v3.0 (GPL-3.0)** — xem chi tiết tại [LICENSE](LICENSE) và [NOTICE.md](NOTICE.md).

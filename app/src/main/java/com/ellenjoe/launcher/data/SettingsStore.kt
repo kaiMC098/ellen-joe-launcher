@@ -46,7 +46,7 @@ data class AppSettings(
     var wallpaperDim: Int = 18,
     var hasCustomWallpaper: Boolean = false,
     var customWallpaperStamp: Long = 0L,
-    var accent: String = "Hồng Ellen",
+    var accent: String = "Amber Nocturne",
 
     var ctlSize: Int = 58,
     var ctlOpacity: Int = 100,

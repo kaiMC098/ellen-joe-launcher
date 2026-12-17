@@ -147,12 +147,14 @@ fun WallpaperBackground(controller: AppController) {
         } else null
     }
 
+    val isAmber = settings.accent == "Amber Nocturne" || settings.accent == "Amber Alloy"
     val presetRes = when (settings.wallpaperPreset) {
-        "ellen" -> R.drawable.art2_ellen
+        "amber" -> R.drawable.mc_hero_bg
+        "ellen" -> if (isAmber) R.drawable.mc_hero_bg else R.drawable.art2_ellen
         "grass" -> R.drawable.art2_grass
         "diamond" -> R.drawable.art2_diamond
         "ender" -> R.drawable.art2_ender
-        else -> null
+        else -> if (isAmber) R.drawable.mc_hero_bg else null
     }
     Box(modifier = Modifier.fillMaxSize()) {
         if (settings.hasCustomWallpaper && customBitmap != null) {

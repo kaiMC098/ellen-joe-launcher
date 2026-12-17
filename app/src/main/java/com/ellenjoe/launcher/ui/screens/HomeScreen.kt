@@ -35,12 +35,13 @@ import com.ellenjoe.launcher.ui.components.TagChip
 
 fun suggestedRuntime(version: String): String = suggestedJavaRuntime(version)
 
-private fun presetImage(preset: String): Int? = when (preset) {
+private fun presetImage(preset: String, accent: String): Int? = when (preset) {
+    "amber" -> R.drawable.mc_hero_bg
     "grass" -> R.drawable.art2_grass
     "diamond" -> R.drawable.art2_diamond
     "ender" -> R.drawable.art2_ender
-    "ellen", "neon" -> R.drawable.art2_ellen
-    else -> null
+    "ellen", "neon" -> if (accent == "Amber Nocturne" || accent == "Amber Alloy") R.drawable.mc_hero_bg else R.drawable.art2_ellen
+    else -> if (accent == "Amber Nocturne" || accent == "Amber Alloy") R.drawable.mc_hero_bg else null
 }
 
 /**
@@ -82,7 +83,7 @@ fun HomeScreen(
                     .clip(RoundedCornerShape(18.dp))
                     .border(1.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(18.dp))
             ) {
-                val img = presetImage(profile?.wallpaperPreset ?: settings.wallpaperPreset)
+                val img = presetImage(profile?.wallpaperPreset ?: settings.wallpaperPreset, settings.accent)
                 if (img != null) {
                     Image(painterResource(img), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 } else {
@@ -303,7 +304,7 @@ private fun ProfileMiniCard(controller: AppController, profile: PlayerProfile, s
             .border(if (selected) 2.dp else 1.dp, if (selected) primary else Color.White.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
             .clickable { onClick() }
     ) {
-        val img = presetImage(profile.wallpaperPreset)
+        val img = presetImage(profile.wallpaperPreset, controller.settings.accent)
         if (img != null) {
             Image(painterResource(img), contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         } else {
