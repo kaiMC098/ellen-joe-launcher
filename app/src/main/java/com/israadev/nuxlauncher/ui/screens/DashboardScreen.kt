@@ -1932,9 +1932,9 @@ private fun BackgroundDialog(
     val presets = remember {
         listOf(
             Triple("default", "Mặc định", R.drawable.mc_hero_bg),
-            Triple("ellen", "Ellen Joe", R.drawable.art2_ellen),
-            Triple("ender", "Ender", R.drawable.art2_ender),
-            Triple("diamond", "Kim cương", R.drawable.art2_diamond)
+            Triple("ellen", "Ellen Chiến", R.drawable.art2_ellen),
+            Triple("ender", "Ellen Đêm", R.drawable.art2_ender),
+            Triple("diamond", "Ellen Eridu", R.drawable.art2_diamond)
         )
     }
     val themeAccents = remember {
