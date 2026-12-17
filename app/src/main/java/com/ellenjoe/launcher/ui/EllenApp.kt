@@ -48,7 +48,7 @@ fun EllenApp(controller: AppController) {
     val settings = controller.settings
     val context = LocalContext.current
     var screen by remember { mutableStateOf(AppScreen.HOME) }
-    var settingsSection by remember { mutableStateOf(SettingsSection.WALLPAPER) }
+    var settingsSection by remember { mutableStateOf(SettingsSection.GENERAL) }
     val navigate: (AppScreen, SettingsSection?) -> Unit = { target, section ->
         if (section != null) settingsSection = section
         screen = target

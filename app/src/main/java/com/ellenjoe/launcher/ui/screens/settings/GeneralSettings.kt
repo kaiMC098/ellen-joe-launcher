@@ -66,7 +66,14 @@ fun GeneralSettings(controller: AppController) {
 
         Text("Màu nhấn giao diện", fontWeight = FontWeight.Bold, fontSize = 13.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 8.dp)) {
-            listOf("Hồng Ellen" to "Hồng", "Tím Ender" to "Tím Ender", "Đỏ TNT" to "Đỏ TNT", "Xanh Kim Cương" to "Kim Cương").forEach { (accent, label) ->
+            listOf(
+                "Hồng Ellen" to "Hồng Ellen",
+                "Amber Nocturne" to "Amber Nocturne",
+                "Amber Alloy" to "Amber Alloy",
+                "Tím Ender" to "Tím Ender",
+                "Đỏ TNT" to "Đỏ TNT",
+                "Xanh Kim Cương" to "Kim Cương"
+            ).forEach { (accent, label) ->
                 FilterChip(
                     selected = settings.accent == accent,
                     onClick = { controller.updateSettings { this.accent = accent } },

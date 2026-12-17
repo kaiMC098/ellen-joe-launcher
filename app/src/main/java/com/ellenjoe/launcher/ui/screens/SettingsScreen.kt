@@ -16,26 +16,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ellenjoe.launcher.ui.AppController
-import com.ellenjoe.launcher.ui.screens.settings.FileManagerSettings
-import com.ellenjoe.launcher.ui.screens.settings.GamepadSettings
 import com.ellenjoe.launcher.ui.screens.settings.GeneralSettings
 import com.ellenjoe.launcher.ui.screens.settings.KeyboardSettings
 import com.ellenjoe.launcher.ui.screens.settings.RamRenderSettings
 import com.ellenjoe.launcher.ui.screens.settings.TouchControlSettings
-import com.ellenjoe.launcher.ui.screens.settings.WallpaperSettings
 
 enum class SettingsSection(val label: String, val glyph: String) {
-    WALLPAPER("Hình nền", "🖼"),
+    GENERAL("Chung & Giao diện", "✨"),
     CONTROL("Điều khiển cảm ứng", "🎮"),
     KEYBOARD("Bàn phím", "⌨"),
-    GAMEPAD("Tay cầm", "🕹"),
-    RAM("RAM & Kết xuất", "⚙"),
-    FILES("Quản lý file app", "📁"),
-    GENERAL("Chung & Hệ thống", "✨")
+    RAM("RAM & Kết xuất", "⚙")
 }
 
 @Composable
-fun SettingsScreen(controller: AppController, initialSection: SettingsSection = SettingsSection.WALLPAPER) {
+fun SettingsScreen(controller: AppController, initialSection: SettingsSection = SettingsSection.GENERAL) {
     var section by remember(initialSection) { mutableStateOf(initialSection) }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
         Column(
@@ -65,13 +59,10 @@ fun SettingsScreen(controller: AppController, initialSection: SettingsSection = 
         }
         Box(modifier = Modifier.weight(1f)) {
             when (section) {
-                SettingsSection.WALLPAPER -> WallpaperSettings(controller)
+                SettingsSection.GENERAL -> GeneralSettings(controller)
                 SettingsSection.CONTROL -> TouchControlSettings(controller)
                 SettingsSection.KEYBOARD -> KeyboardSettings(controller)
-                SettingsSection.GAMEPAD -> GamepadSettings(controller)
                 SettingsSection.RAM -> RamRenderSettings(controller)
-                SettingsSection.FILES -> FileManagerSettings(controller)
-                SettingsSection.GENERAL -> GeneralSettings(controller)
             }
         }
     }

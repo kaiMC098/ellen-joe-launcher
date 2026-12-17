@@ -35,7 +35,7 @@ class MainActivitySmokeTest {
     fun settingsNavigationWorks() {
         // Nút Cài đặt ở cuối rail có thể khuất dưới mép màn hình 460dp: cuộn tới rồi mới bấm.
         composeRule.onNodeWithText("Cài đặt").performScrollTo().performClick()
-        composeRule.onNodeWithText("Hình nền tuỳ chỉnh").assertExists()
+        composeRule.onNodeWithText("Chung & Giao diện").assertExists()
         composeRule.onNodeWithText("RAM & Kết xuất").performClick()
         composeRule.onNodeWithText("RAM cấp cho game").assertExists()
         composeRule.onNodeWithText("TRÌNH KẾT XUẤT ĐỒ HOẠ").assertExists()
