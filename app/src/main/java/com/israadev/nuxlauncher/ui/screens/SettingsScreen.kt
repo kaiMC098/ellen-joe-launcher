@@ -383,14 +383,16 @@ fun SettingsScreen(
         Tr.FIL to "Filipino"
     )
 
-    // Mesin Rust punya pengaturan sendiri yang berbeda dari jalur Java, jadi tidak digabung ke Game.
-    val categories = listOf(
-        Triple(0, "Game", Icons.Outlined.ViewInAr),
-        Triple(4, "Rust", Icons.Outlined.Memory),
-        Triple(1, "Kontrol", Icons.Outlined.SportsEsports),
-        Triple(2, "Tampilan", Icons.Outlined.Image),
-        Triple(3, "Tentang", Icons.Outlined.Info)
-    )
+    val hasRustEngine = remember(context) { com.israadev.nuxlauncher.core.horizon.StarlingEngine.isBundled(context) }
+    val categories = remember(hasRustEngine) {
+        buildList {
+            add(Triple(0, "Game", Icons.Outlined.ViewInAr))
+            if (hasRustEngine) add(Triple(4, "Rust", Icons.Outlined.Memory))
+            add(Triple(1, "Kontrol", Icons.Outlined.SportsEsports))
+            add(Triple(2, "Tampilan", Icons.Outlined.Image))
+            add(Triple(3, "Tentang", Icons.Outlined.Info))
+        }
+    }
     val chipNav = embedded && compactNav
 
     Column(
@@ -886,25 +888,27 @@ fun SettingsScreen(
                         }
 
                         // ===================== RUST =====================
-                        // Pengaturan mesin Rust (Starling). Disimpan di config mesin sendiri, tidak lewat LauncherSettings.
-                        if (searching || section == 4) {
-                            RustSettingsLoader()
-                        }
-                        SettingsPage("Rust › Umum", searching || (section == 4 && rustTab == 0)) {
-                            SettingsGroup("Mesin Rust") { RustStatusRows() }
-                            SettingsGroup("Permainan") { RustGameRows() }
-                            SettingsGroup("Layar") { RustScreenRows() }
-                        }
+                        // Pengaturan mesin Rust (Starling). Hanya tampil bila mesin Rust terpasang di build ini.
+                        if (hasRustEngine) {
+                            if (searching || section == 4) {
+                                RustSettingsLoader()
+                            }
+                            SettingsPage("Rust › Umum", searching || (section == 4 && rustTab == 0)) {
+                                SettingsGroup("Mesin Rust") { RustStatusRows() }
+                                SettingsGroup("Permainan") { RustGameRows() }
+                                SettingsGroup("Layar") { RustScreenRows() }
+                            }
 
-                        SettingsPage("Rust › Grafis & performa", searching || (section == 4 && rustTab == 1)) {
-                            SettingsGroup("Grafis") { RustGraphicsRows() }
-                            SettingsGroup("Performa") { RustPerformanceRows() }
-                        }
+                            SettingsPage("Rust › Grafis & performa", searching || (section == 4 && rustTab == 1)) {
+                                SettingsGroup("Grafis") { RustGraphicsRows() }
+                                SettingsGroup("Performa") { RustPerformanceRows() }
+                            }
 
-                        SettingsPage("Rust › Kontrol & lainnya", searching || (section == 4 && rustTab == 2)) {
-                            SettingsGroup("Kontrol") { RustControlRows() }
-                            SettingsGroup("Diagnostik") { RustDiagnosticRows() }
-                            SettingsGroup("Lirik") { RustLyricsRows() }
+                            SettingsPage("Rust › Kontrol & lainnya", searching || (section == 4 && rustTab == 2)) {
+                                SettingsGroup("Kontrol") { RustControlRows() }
+                                SettingsGroup("Diagnostik") { RustDiagnosticRows() }
+                                SettingsGroup("Lirik") { RustLyricsRows() }
+                            }
                         }
 
                         // ===================== KONTROL =====================

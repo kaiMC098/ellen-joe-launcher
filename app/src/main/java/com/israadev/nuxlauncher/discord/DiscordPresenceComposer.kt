@@ -30,7 +30,7 @@ internal object PresenceComposer {
 
     /** Logo launcher dari repo publik; Discord mengambilnya lewat URL, jadi tidak perlu mengunggah aset di Developer Portal. */
     const val LOGO_URL =
-        "https://raw.githubusercontent.com/ItsVynzzzz/AmberLauncher/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+        "https://raw.githubusercontent.com/kaiMC098/ellen-joe-launcher/main/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
 
     /** Layanan pihak ketiga yang mengembalikan ikon server (PNG 64x64) dari alamatnya. */
     const val SERVER_ICON_URL = "https://api.mcsrvstat.us/icon/"

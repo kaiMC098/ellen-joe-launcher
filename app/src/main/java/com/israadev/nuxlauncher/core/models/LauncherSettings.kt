@@ -152,7 +152,7 @@ data class LauncherSettings(
     // Tampilan: warna aksen (id pilihan seperti "navy", atau warna sendiri "c:RRGGBB" / "g:RRGGBB:RRGGBB"),
     // gaya ("default" atau "liquid"; "simple" dari versi lama dipindah ke Default oleh SettingsManager),
     // dan seberapa gelap latar di layar selain Home (0 - 100)
-    val accentColor: String = "navy",
+    val accentColor: String = "red",
     val uiStyle: String = "default",
     val bgDim: Int = 50,
     // Warna UI (pengganti gaya Simple): bila uiTintOn nyala, panel, tepi, dan kartu diwarnai tipis dari satu warna,

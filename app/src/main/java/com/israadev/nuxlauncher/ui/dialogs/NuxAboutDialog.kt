@@ -85,6 +85,13 @@ private data class OpenSourceLibrary(
 
 private val PROJECTS = listOf(
     AboutProject(
+        title = "Ellen Joe Launcher",
+        copyright = "$COPY 2026 kaiMC098",
+        license = "GNU General Public License v3.0 (GPL-3.0)",
+        description = "Trình khởi chạy Minecraft Java Edition cho Android, tùy biến giao diện và tổng hợp tính năng từ các dự án nguồn mở.",
+        url = "https://github.com/kaiMC098/ellen-joe-launcher"
+    ),
+    AboutProject(
         title = "AmberLauncher",
         copyright = "$COPY 2026 ItsVynzzzz",
         license = "GNU General Public License v3.0 (GPL-3.0)",

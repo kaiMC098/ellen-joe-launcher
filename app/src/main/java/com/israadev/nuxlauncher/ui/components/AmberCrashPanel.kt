@@ -175,7 +175,7 @@ fun AmberCrashPanel(
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         CrashHeader(
-            title = if (launcherCrash) "AmberLauncher berhenti" else "Minecraft berhenti mendadak",
+            title = if (launcherCrash) "Ellen Joe Launcher berhenti" else "Minecraft berhenti mendadak",
             subtitle = if (launcherCrash) {
                 "Aplikasi tertutup karena kesalahan tak terduga"
             } else {
@@ -348,7 +348,7 @@ private fun CrashExplainContent(info: GameCrashInfo, source: CrashSource, modifi
             Spacer(modifier = Modifier.height(6.dp))
             if (launcherCrash) {
                 Text(
-                    text = "AmberLauncher",
+                    text = "Ellen Joe Launcher",
                     color = Amber.Text,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold
@@ -633,7 +633,7 @@ private fun CrashRule() {
 }
 
 private fun sourceLabel(source: CrashSource): String = when (source) {
-    CrashSource.LAUNCHER -> "Kesalahan di dalam AmberLauncher"
+    CrashSource.LAUNCHER -> "Kesalahan di dalam Ellen Joe Launcher"
     CrashSource.MEMORY -> "Memori (RAM) HP habis"
     CrashSource.JAVA_MEMORY -> "Memori game (Java) habis"
     CrashSource.KILLED -> "Game dihentikan mendadak"

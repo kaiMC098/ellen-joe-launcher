@@ -66,7 +66,7 @@ object NuxModManager {
         .followSslRedirects(false)
         .build()
 
-    internal const val USER_AGENT = "AmberLauncher/1.0 (+https://github.com/ItsVynzzzz/AmberLauncher)"
+    internal const val USER_AGENT = "EllenJoeLauncher/1.0 (+https://github.com/kaiMC098/ellen-joe-launcher)"
 
     /** Batas total isi yang boleh diekstrak dari satu modpack (cegah arsip "bom" yang memenuhi penyimpanan). */
     private const val MAX_MODPACK_EXTRACT_BYTES = 1_500L * 1024L * 1024L

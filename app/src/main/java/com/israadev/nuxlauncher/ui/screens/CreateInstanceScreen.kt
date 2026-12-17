@@ -578,7 +578,11 @@ fun CreateInstanceScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                CI_LOADERS.forEach { loader ->
+                val availableLoaders = remember(context) {
+                    if (StarlingEngine.isBundled(context)) CI_LOADERS
+                    else CI_LOADERS.filterNot { it.id == StarlingEngine.LOADER_ID }
+                }
+                availableLoaders.forEach { loader ->
                     val glyph: (@Composable () -> Unit)? =
                         if (hasLoaderGlyph(loader.id)) ({ LoaderGlyph(loader.id, Modifier.size(22.dp)) }) else null
                     AmberSideItem(

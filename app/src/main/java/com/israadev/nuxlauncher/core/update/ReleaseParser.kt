@@ -98,9 +98,12 @@ object ReleaseParser {
     fun evaluateJson(json: String, current: AppVersion, want32Bit: Boolean): Evaluation =
         evaluate(parse(json), current, want32Bit)
 
-    /** APK "...32bit..." untuk HP 32-bit, APK lainnya untuk 64-bit. */
-    fun chooseApk(apks: List<ApkAsset>, want32Bit: Boolean): ApkAsset? =
-        apks.firstOrNull { it.name.contains("32bit", ignoreCase = true) == want32Bit }
+    /** APK "...32bit..." untuk HP 32-bit, APK lainnya untuk 64-bit (utamakan release). */
+    fun chooseApk(apks: List<ApkAsset>, want32Bit: Boolean): ApkAsset? {
+        val matchingAbi = apks.filter { it.name.contains("32bit", ignoreCase = true) == want32Bit }
+        return matchingAbi.firstOrNull { !it.name.contains("debug", ignoreCase = true) }
+            ?: matchingAbi.firstOrNull()
+    }
 
     /**
      * Catatan rilis dirapikan untuk pop-up: tanpa judul, tautan, dan petunjuk memilih APK (aplikasi
