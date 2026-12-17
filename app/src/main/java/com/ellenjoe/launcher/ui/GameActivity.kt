@@ -549,17 +549,51 @@ class GameActivity : ComponentActivity(), TextureView.SurfaceTextureListener {
             }
 
             exitDialogCode.value?.let { code ->
+                val logFile = launcher?.getLogFile()
+                val logTail = remember(code) {
+                    runCatching {
+                        if (logFile != null && logFile.exists()) {
+                            logFile.readLines().takeLast(25).joinToString("\n")
+                        } else ""
+                    }.getOrDefault("")
+                }
                 AlertDialog(
                     onDismissRequest = { /* bắt buộc chọn nút bên dưới */ },
                     title = { Text("Game đã dừng (mã $code)") },
                     text = {
-                        Text(
-                            "Xem nhật ký chi tiết tại:\n" +
-                                (launcher?.getLogFile()?.absolutePath ?: "(không rõ)") +
-                                "\n\nBấm nút dưới để khởi động lại app. Đây là cơ chế " +
-                                "đã biết của lõi JVM-nhúng: thoát game = khởi động lại tiến trình app."
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                "Nhật ký: ${logFile?.absolutePath ?: "(không rõ)"}\n" +
+                                    "Thoát game sẽ khởi động lại tiến trình app (cơ chế lõi JVM-nhúng).",
+                                fontSize = 12.sp
+                            )
+                            if (logTail.isNotBlank()) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .heightIn(max = 160.dp)
+                                        .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(8.dp))
+                                        .padding(8.dp)
+                                        .verticalScroll(rememberScrollState())
+                                ) {
+                                    Text(
+                                        logTail,
+                                        fontSize = 10.sp,
+                                        fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                                        color = Color(0xFFFFD6DF)
+                                    )
+                                }
+                            }
+                        }
                     },
+                    dismissButton = if (logTail.isNotBlank()) {
+                        {
+                            TextButton(onClick = {
+                                val cm = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                                cm?.setPrimaryClip(android.content.ClipData.newPlainText("latest_game.log", logTail))
+                            }) { Text("Sao chép log") }
+                        }
+                    } else null,
                     confirmButton = {
                         TextButton(onClick = { rebirthApp() }) { Text("Về màn hình chính") }
                     }

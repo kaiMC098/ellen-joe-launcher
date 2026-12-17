@@ -78,9 +78,10 @@ fun EllenApp(controller: AppController) {
         color = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onBackground
     ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+    Box(modifier = Modifier.fillMaxSize()) {
         WallpaperBackground(controller)
-        val compact = maxWidth < 900.dp
+        BoxWithConstraints(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
+            val compact = maxWidth < 900.dp
 
         if (compact) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -90,7 +91,7 @@ fun EllenApp(controller: AppController) {
                         .fillMaxWidth()
                         .background(Color.Black.copy(alpha = 0.85f))
                         .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     AppScreen.entries.forEach { s ->
@@ -114,12 +115,12 @@ fun EllenApp(controller: AppController) {
         }
     }
     }
+    }
 }
 
 private fun badgeFor(controller: AppController, screen: AppScreen): String? = when (screen) {
     AppScreen.DOWNLOADS -> controller.downloads.count { it.status == "Đang tải" }
         .takeIf { it > 0 }?.toString()
-    AppScreen.CONTENT -> "Real"
     else -> null
 }
 
@@ -246,7 +247,7 @@ private fun NavPill(screen: AppScreen, selected: Boolean, badge: String?, onClic
         shape = RoundedCornerShape(99.dp),
         color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f) else Color(0xFF24161D),
         modifier = Modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = 38.dp)
             .clickable { onClick() }
             .semantics(mergeDescendants = true) {
                 contentDescription = screen.label + (badge?.let { " ($it)" } ?: "")
@@ -256,7 +257,7 @@ private fun NavPill(screen: AppScreen, selected: Boolean, badge: String?, onClic
             Text(
                 screen.glyph + " " + screen.label + (badge?.let { " ($it)" } ?: ""),
                 fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
             )
         }
     }
@@ -272,8 +273,8 @@ private fun TopBar(controller: AppController, screen: AppScreen, onSelect: (AppS
         settings.offlineName
     }
     Row(
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.Top
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 6.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(screen.label, fontSize = 21.sp, fontWeight = FontWeight.Bold)

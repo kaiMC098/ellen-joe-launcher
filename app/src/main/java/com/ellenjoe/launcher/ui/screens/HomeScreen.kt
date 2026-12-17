@@ -162,8 +162,9 @@ fun HomeScreen(
             }
 
             Spacer(Modifier.height(14.dp))
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text("Hồ sơ của bạn", fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text("Hồ sơ của bạn", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Spacer(Modifier.height(2.dp))
                 Text("Mỗi hồ sơ giữ riêng phiên bản, loader, RAM và renderer như Prism — nhưng bấm vào là áp ngay.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.height(8.dp))
