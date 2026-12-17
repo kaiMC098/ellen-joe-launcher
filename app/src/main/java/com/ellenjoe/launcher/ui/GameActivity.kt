@@ -23,6 +23,8 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.InputDevice
 import android.view.KeyEvent
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.view.MotionEvent
 import android.graphics.SurfaceTexture
 import android.view.Surface
