@@ -1,6 +1,7 @@
 package com.israadev.nuxlauncher.core.instance
 
 import android.content.Context
+import android.net.Uri
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.israadev.nuxlauncher.core.crash.LauncherLog
@@ -11,8 +12,12 @@ import com.israadev.nuxlauncher.core.models.Instance
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.BufferedOutputStream
 import java.io.File
+import java.io.FileInputStream
 import java.util.UUID
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 object InstanceManager {
     private val gson = Gson()
@@ -804,6 +809,48 @@ object InstanceManager {
             }
         } catch (e: Exception) {
             e.printStackTrace()
+        }
+    }
+
+    /** Đóng gói toàn bộ dữ liệu instance (mods, config, saves, shaderpacks, ...) ra tệp .zip. */
+    fun exportInstanceZip(context: Context, instance: Instance, outUri: Uri): Result<Long> {
+        return try {
+            val dir = getInstanceDir(context, instance)
+            if (!dir.exists() || !dir.isDirectory) {
+                return Result.failure(IllegalStateException("Thư mục instance không tồn tại"))
+            }
+            var fileCount = 0L
+            val os = context.contentResolver.openOutputStream(outUri)
+                ?: return Result.failure(IllegalStateException("Không mở được tệp đích để ghi"))
+            val buffer = ByteArray(8192)
+            ZipOutputStream(BufferedOutputStream(os)).use { zos ->
+                fun walk(current: File, prefix: String) {
+                    val children = current.listFiles() ?: return
+                    for (child in children) {
+                        val name = child.name
+                        if (name.endsWith(".lock") || name == "crash-reports" || name == "logs") continue
+                        val entryName = if (prefix.isEmpty()) name else "$prefix/$name"
+                        if (child.isDirectory) {
+                            walk(child, entryName)
+                        } else {
+                            zos.putNextEntry(ZipEntry(entryName))
+                            FileInputStream(child).use { fis ->
+                                while (true) {
+                                    val read = fis.read(buffer)
+                                    if (read <= 0) break
+                                    zos.write(buffer, 0, read)
+                                }
+                            }
+                            zos.closeEntry()
+                            fileCount++
+                        }
+                    }
+                }
+                walk(dir, "")
+            }
+            Result.success(fileCount)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 }

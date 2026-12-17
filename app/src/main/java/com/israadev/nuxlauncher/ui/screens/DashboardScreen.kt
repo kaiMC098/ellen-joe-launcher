@@ -84,10 +84,13 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.BatterySaver
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
@@ -550,6 +553,7 @@ fun DashboardScreen() {
             ) {
                 HomeBackground(
                     customFile = if (hasCustomBg) bgFile else null,
+                    bgPreset = launcherSettings.bgPreset,
                     version = bgVersion,
                     videoFile = if (hasVideoBg && hasCustomBg) bgVideoFile else null,
                     animate = animateBackground,
@@ -642,6 +646,25 @@ fun DashboardScreen() {
                             showSkin = launcherSettings.homeSkinPreview,
                             skinScale = launcherSettings.homeSkinScalePercent.coerceIn(50, 130) / 100f,
                             rendererLabel = rendererLabel,
+                            performanceProfile = launcherSettings.performanceProfile,
+                            onCyclePerformance = {
+                                val next = when (launcherSettings.performanceProfile) {
+                                    "balanced" -> "performance"
+                                    "performance" -> "battery"
+                                    else -> "balanced"
+                                }
+                                val updated = SettingsManager.applyPerformanceProfile(context, next)
+                                val label = when (next) {
+                                    "battery" -> "Tiết kiệm pin"
+                                    "performance" -> "Hiệu năng tối đa"
+                                    else -> "Cân bằng"
+                                }
+                                Toast.makeText(
+                                    context,
+                                    "$label • RAM ${updated.ramMb} MB • ${updated.resolutionRatio}%",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
                             onOpenAbout = { showAboutDialog = true },
                             onPickInstance = { showInstancePicker = true },
                             onPlay = { selectedInstance?.let { startInstance(it) } },
@@ -762,6 +785,27 @@ fun DashboardScreen() {
         if (showBgDialog) {
             BackgroundDialog(
                 hasCustom = hasCustomBg,
+                currentPreset = launcherSettings.bgPreset,
+                currentAccent = launcherSettings.accentColor,
+                onSelectPreset = { presetId ->
+                    bgFile.delete()
+                    bgVideoFile.delete()
+                    hasCustomBg = false
+                    hasVideoBg = false
+                    bgVersion++
+                    SettingsManager.updateSettings(
+                        context,
+                        SettingsManager.settings.value.copy(bgPreset = presetId)
+                    )
+                    showBgDialog = false
+                },
+                onSelectAccent = { accentId ->
+                    AmberUi.setAccent(accentId)
+                    SettingsManager.updateSettings(
+                        context,
+                        SettingsManager.settings.value.copy(accentColor = accentId)
+                    )
+                },
                 onPick = {
                     showBgDialog = false
                     pickBackground.launch(arrayOf("image/*", "video/*"))
@@ -773,6 +817,10 @@ fun DashboardScreen() {
                     hasCustomBg = false
                     hasVideoBg = false
                     bgVersion++
+                    SettingsManager.updateSettings(
+                        context,
+                        SettingsManager.settings.value.copy(bgPreset = "default")
+                    )
                     Toast.makeText(context, "Latar belakang dikembalikan ke bawaan", Toast.LENGTH_SHORT).show()
                 },
                 onDismiss = { showBgDialog = false }
@@ -952,6 +1000,8 @@ private fun HomeScene(
     showSkin: Boolean,
     skinScale: Float,
     rendererLabel: String,
+    performanceProfile: String,
+    onCyclePerformance: () -> Unit,
     onOpenAbout: () -> Unit,
     onPickInstance: () -> Unit,
     onPlay: () -> Unit,
@@ -1101,6 +1151,40 @@ private fun HomeScene(
                 }
 
                 Spacer(modifier = Modifier.weight(1f))
+
+                // Chế độ hiệu năng nhanh: Pin / Cân bằng / Hiệu năng
+                val (perfIcon, perfLabel) = when (performanceProfile) {
+                    "battery" -> Icons.Outlined.BatterySaver to "Pin"
+                    "performance" -> Icons.Outlined.Bolt to "Hiệu năng"
+                    else -> Icons.Outlined.Speed to "Cân bằng"
+                }
+                Row(
+                    modifier = Modifier
+                        .height(40.dp)
+                        .amberPress()
+                        .clip(CircleShape)
+                        .amberGlass(CircleShape)
+                        .clickable { onCyclePerformance() }
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = perfIcon,
+                        contentDescription = perfLabel,
+                        tint = AmberUi.AccentSoft,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = perfLabel,
+                        color = AmberUi.Text,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 // Tentang & Lisensi (memuat pemberitahuan versi modifikasi tidak resmi dan lisensi GPL-3.0)
                 Box(
@@ -1695,6 +1779,7 @@ private fun importMedia(context: Context, uri: Uri, imageTarget: File, videoTarg
 @Composable
 private fun HomeBackground(
     customFile: File?,
+    bgPreset: String,
     version: Int,
     videoFile: File?,
     animate: Boolean,
@@ -1730,6 +1815,7 @@ private fun HomeBackground(
             if (!videoReady) {
                 HomeStillBackground(
                     customFile = customFile,
+                    bgPreset = bgPreset,
                     version = version,
                     animate = false,
                     ambient = null,
@@ -1740,6 +1826,7 @@ private fun HomeBackground(
     } else {
         HomeStillBackground(
             customFile = customFile,
+            bgPreset = bgPreset,
             version = version,
             animate = animate,
             ambient = ambient,
@@ -1748,18 +1835,27 @@ private fun HomeBackground(
     }
 }
 
+private fun presetBgDrawable(preset: String): Int = when (preset) {
+    "ellen" -> R.drawable.art2_ellen
+    "ender" -> R.drawable.art2_ender
+    "diamond" -> R.drawable.art2_diamond
+    else -> R.drawable.mc_hero_bg
+}
+
 /** Gambar bawaan, atau foto/GIF pilihan pengguna bila ada (GIF bergerak bila [animate]). */
 @Composable
 private fun HomeStillBackground(
     customFile: File?,
+    bgPreset: String,
     version: Int,
     animate: Boolean,
     ambient: AmbientState?,
     modifier: Modifier = Modifier
 ) {
+    val presetDrawable = presetBgDrawable(bgPreset)
     if (customFile == null) {
         Image(
-            painter = painterResource(id = R.drawable.mc_hero_bg),
+            painter = painterResource(id = presetDrawable),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = modifier
@@ -1775,7 +1871,7 @@ private fun HomeStillBackground(
     when {
         st == null -> Box(modifier = modifier.background(NuxColors.Ink))
         drawable == null -> Image(
-            painter = painterResource(id = R.drawable.mc_hero_bg),
+            painter = painterResource(id = presetDrawable),
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = modifier
@@ -1821,17 +1917,37 @@ private fun HomeStillBackground(
     }
 }
 
-/** Dialog kecil: pilih foto, GIF, atau video dari galeri, atau kembali ke latar bawaan. */
+/** Dialog nhỏ: chọn hình nền có sẵn, màu chủ đề nhanh, hoặc chọn ảnh/GIF/video từ máy. */
 @Composable
 private fun BackgroundDialog(
     hasCustom: Boolean,
+    currentPreset: String,
+    currentAccent: String,
+    onSelectPreset: (String) -> Unit,
+    onSelectAccent: (String) -> Unit,
     onPick: () -> Unit,
     onReset: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    val presets = remember {
+        listOf(
+            Triple("default", "Mặc định", R.drawable.mc_hero_bg),
+            Triple("ellen", "Ellen Joe", R.drawable.art2_ellen),
+            Triple("ender", "Ender", R.drawable.art2_ender),
+            Triple("diamond", "Kim cương", R.drawable.art2_diamond)
+        )
+    }
+    val themeAccents = remember {
+        listOf(
+            "red" to "Đỏ Ellen",
+            "pink" to "Hồng",
+            "amber" to "Amber",
+            "purple" to "Tím"
+        )
+    }
     NuxDialog(
         onDismissRequest = onDismiss,
-        modifier = Modifier.widthIn(max = 460.dp)
+        modifier = Modifier.widthIn(max = 520.dp)
     ) {
         Column(
             modifier = Modifier
@@ -1843,7 +1959,7 @@ private fun BackgroundDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "LATAR BELAKANG",
+                    text = "HÌNH NỀN & CHỦ ĐỀ",
                     color = NuxColors.DarkGray,
                     fontWeight = FontWeight.Black,
                     fontSize = 17.sp,
@@ -1858,23 +1974,95 @@ private fun BackgroundDialog(
                 )
             }
 
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Foto paling ringan. GIF bergerak dengan ringan. Video paling halus dan bisa HD 60 fps " +
-                    "(MP4 H.264, maksimal 200 MB), tapi memakai baterai lebih banyak. " +
-                    "Suara video, ambient, dan hemat baterai diatur di Pengaturan > Tampilan > Latar & efek.",
-                color = NuxColors.GrayNeutral,
-                fontSize = 12.sp,
-                lineHeight = 17.sp
+                text = "Bộ sưu tập có sẵn",
+                color = NuxColors.DarkGray,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp
             )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                presets.forEach { (id, label, resId) ->
+                    val selected = !hasCustom && currentPreset == id
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(10.dp))
+                            .border(
+                                width = if (selected) 2.dp else 1.dp,
+                                color = if (selected) AmberUi.AccentSoft else NuxColors.DarkGray.copy(alpha = 0.25f),
+                                shape = RoundedCornerShape(10.dp)
+                            )
+                            .clickable { onSelectPreset(id) }
+                            .padding(4.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Image(
+                            painter = painterResource(id = resId),
+                            contentDescription = label,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                                .clip(RoundedCornerShape(7.dp))
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = label,
+                            color = if (selected) AmberUi.AccentSoft else NuxColors.DarkGray,
+                            fontSize = 10.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
 
-            Spacer(modifier = Modifier.height(14.dp))
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = "Màu chủ đề nhanh",
+                color = NuxColors.DarkGray,
+                fontWeight = FontWeight.Bold,
+                fontSize = 12.sp
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                themeAccents.forEach { (id, label) ->
+                    val selected = currentAccent == id
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(if (selected) AmberUi.Accent else NuxColors.SurfaceWhite)
+                            .clickable { onSelectAccent(id) }
+                            .padding(vertical = 7.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = label,
+                            color = if (selected) Color.White else NuxColors.DarkGray,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
 
             NuxButton(
                 onClick = onPick,
-                backgroundColor = NuxColors.Yellow,
-                contentColor = NuxColors.Ink,
+                backgroundColor = AmberUi.Accent,
+                contentColor = Color.White,
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
             ) {
@@ -1885,15 +2073,15 @@ private fun BackgroundDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "PILIH FOTO / GIF / VIDEO",
+                    text = "CHỌN ẢNH / GIF / VIDEO TỪ MÁY",
                     fontWeight = FontWeight.Black,
-                    fontSize = 15.sp,
+                    fontSize = 14.sp,
                     letterSpacing = 0.5.sp
                 )
             }
 
             if (hasCustom) {
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 NuxButton(
                     onClick = onReset,
                     backgroundColor = NuxColors.SurfaceWhite,
@@ -1902,9 +2090,9 @@ private fun BackgroundDialog(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     Text(
-                        text = "KEMBALI KE BAWAAN",
+                        text = "KHÔI PHỤC MẶC ĐỊNH",
                         fontWeight = FontWeight.Black,
-                        fontSize = 14.sp,
+                        fontSize = 13.sp,
                         letterSpacing = 0.5.sp
                     )
                 }

@@ -1,5 +1,7 @@
 package com.israadev.nuxlauncher.ui.dialogs
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.israadev.nuxlauncher.ui.components.clickable
@@ -18,6 +20,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Archive
+import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
@@ -34,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +67,7 @@ import com.israadev.nuxlauncher.ui.screens.AmberPillButton
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import com.israadev.nuxlauncher.ui.theme.amberGlass
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -90,6 +96,29 @@ fun NuxEditInstanceDialog(
     var showDeleteConfirm by remember { mutableStateOf(false) }
     // Penggandaan instance sedang berjalan (dunia besar bisa menyalin lama): tombolnya dikunci selama itu
     var duplicating by remember { mutableStateOf(false) }
+    var exporting by remember { mutableStateOf(false) }
+    var fpsInstallStatus by remember { mutableStateOf<String?>(null) }
+    val scope = rememberCoroutineScope()
+    val exportZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri ->
+        if (uri != null && !exporting) {
+            exporting = true
+            Toast.makeText(context, "Đang nén bản sao lưu...", Toast.LENGTH_SHORT).show()
+            scope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    InstanceManager.exportInstanceZip(context, instance, uri)
+                }
+                exporting = false
+                if (res.isSuccess) {
+                    val count = res.getOrNull() ?: 0L
+                    Toast.makeText(context, "Đã xuất $count tệp vào file .zip!", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(context, "Xuất sao lưu thất bại: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
     var showInstanceSettings by remember { mutableStateOf(false) }
     var showControls by remember { mutableStateOf(false) }
     var showStorage by remember { mutableStateOf(false) }
@@ -211,6 +240,49 @@ fun NuxEditInstanceDialog(
             trailing = modCount?.let { "$it terpasang" },
             showChevron = true,
             onClick = onOpenContent
+        )
+        val supportsFpsPack = !rustEngine && instance.loader.lowercase() in setOf("fabric", "quilt", "neoforge", "forge")
+        if (supportsFpsPack) {
+            AmberActionPill(
+                icon = Icons.Outlined.Bolt,
+                label = "Cài gói tối ưu FPS",
+                trailing = fpsInstallStatus ?: if (instance.loader.lowercase() in setOf("fabric", "quilt")) "Sodium/Iris" else "Embeddium",
+                showChevron = fpsInstallStatus == null,
+                onClick = {
+                    if (fpsInstallStatus == null) {
+                        fpsInstallStatus = "Đang tải..."
+                        scope.launch {
+                            val res = NuxModManager.installFpsOptimizationPack(context, instance) { st ->
+                                fpsInstallStatus = st
+                            }
+                            fpsInstallStatus = null
+                            if (res.isSuccess) {
+                                val count = res.getOrNull() ?: 0
+                                modCount = withContext(Dispatchers.IO) {
+                                    NuxModManager.getTargetDir(context, instance, "mods").listFiles()?.count { f ->
+                                        f.isFile && (f.name.endsWith(".jar", true) || f.name.endsWith(".jar.disabled", true))
+                                    } ?: 0
+                                }
+                                Toast.makeText(context, "Đã cài $count mod tối ưu FPS!", Toast.LENGTH_LONG).show()
+                            } else {
+                                Toast.makeText(context, res.exceptionOrNull()?.localizedMessage ?: "Không thể cài gói FPS", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                }
+            )
+        }
+        AmberActionPill(
+            icon = Icons.Outlined.Archive,
+            label = "Xuất sao lưu (.zip)",
+            trailing = if (exporting) "Đang nén..." else null,
+            showChevron = !exporting,
+            onClick = {
+                if (!exporting) {
+                    val safeName = instance.name.replace(Regex("[^A-Za-z0-9._-]"), "_").ifBlank { "instance" }
+                    exportZipLauncher.launch("$safeName.zip")
+                }
+            }
         )
         AmberActionPill(
             icon = Icons.Outlined.Folder,

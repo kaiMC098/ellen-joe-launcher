@@ -219,6 +219,12 @@ data class LauncherSettings(
     // pernah). Dipakai SettingsManager supaya perubahan bawaan hanya diterapkan sekali.
     val perfRev: Int = 0,
 
+    // Mode performa cepat: "battery" (tiết kiệm pin), "balanced" (cân bằng), "performance" (hiệu năng cao)
+    val performanceProfile: String = "balanced",
+
+    // Preset ảnh nền chọn sẵn: "default", "ellen", "ender", "diamond"
+    val bgPreset: String = "default",
+
     // Ubahan tombol controller (mode terjemahan ke keyboard/mouse) untuk saat bermain dan di menu:
     // nama tombol -> isi, lihat GamepadMapping. Hanya yang diubah yang disimpan; kosong = bawaan semua.
     val gamepadGameMap: Map<String, String> = emptyMap(),

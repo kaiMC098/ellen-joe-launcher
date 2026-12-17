@@ -1894,4 +1894,43 @@ object NuxModManager {
         // Path dari arsip luar tidak boleh keluar dari folder instance (mis. "../../")
         return files.distinct().filter { SafePaths.isSafeRelative(it) }
     }
+
+    /**
+     * Cài đặt nhanh bộ mod tối ưu FPS từ Modrinth phù hợp với loader và phiên bản game của instance.
+     */
+    suspend fun installFpsOptimizationPack(
+        context: Context,
+        instance: Instance,
+        onProgress: (String) -> Unit = {}
+    ): Result<Int> = withContext(Dispatchers.IO) {
+        val loader = instance.loader.lowercase()
+        val slugs = when (loader) {
+            "fabric", "quilt" -> listOf("sodium", "lithium", "ferrite-core", "entityculling", "iris")
+            "neoforge", "forge" -> listOf("embeddium", "ferrite-core", "entityculling")
+            else -> return@withContext Result.failure(
+                IllegalStateException("Loader ${instance.loader} không hỗ trợ cài mod tối ưu tự động")
+            )
+        }
+        var installedCount = 0
+        for ((index, slug) in slugs.withIndex()) {
+            onProgress("${index + 1}/${slugs.size}: $slug...")
+            val versionsRes = getCompatibleVersions(slug, instance, "mods", filterByGameVersion = true, source = SOURCE_MODRINTH)
+            val bestVersion = versionsRes.getOrNull()?.firstOrNull() ?: continue
+            val dlRes = downloadVersionAndDependencies(
+                context = context,
+                instance = instance,
+                version = bestVersion,
+                itemType = "mods",
+                onProgress = {}
+            )
+            if (dlRes.isSuccess) {
+                installedCount++
+            }
+        }
+        if (installedCount == 0) {
+            Result.failure(IllegalStateException("Không tìm thấy mod tối ưu tương thích cho MC ${instance.mcVersion} ($loader)"))
+        } else {
+            Result.success(installedCount)
+        }
+    }
 }

@@ -311,4 +311,39 @@ object SettingsManager {
     fun getCpuCoreCount(): Int {
         return Runtime.getRuntime().availableProcessors()
     }
+
+    /** Áp dụng nhanh chế độ Pin / Cân bằng / Hiệu năng dựa trên RAM máy thật. */
+    fun applyPerformanceProfile(context: Context, mode: String): LauncherSettings {
+        val totalRam = getTotalDeviceMemoryMb(context)
+        val cur = _settings.value
+        val updated = when (mode) {
+            "battery" -> cur.copy(
+                performanceProfile = "battery",
+                ramMb = (totalRam * 0.30).toInt().coerceIn(1024, 2048),
+                resolutionRatio = 75,
+                powerSaverMode = true,
+                sustainedPerformanceMode = true,
+                vsyncInZink = true
+            )
+            "performance" -> cur.copy(
+                performanceProfile = "performance",
+                ramMb = (totalRam * 0.60).toInt().coerceIn(2048, 6144),
+                resolutionRatio = 100,
+                powerSaverMode = false,
+                sustainedPerformanceMode = false,
+                vsyncInZink = false,
+                selectedRenderer = "auto"
+            )
+            else -> cur.copy(
+                performanceProfile = "balanced",
+                ramMb = (totalRam * 0.45).toInt().coerceIn(1536, 4096),
+                resolutionRatio = 90,
+                powerSaverMode = false,
+                sustainedPerformanceMode = false,
+                vsyncInZink = false
+            )
+        }
+        updateSettings(context, updated)
+        return updated
+    }
 }
