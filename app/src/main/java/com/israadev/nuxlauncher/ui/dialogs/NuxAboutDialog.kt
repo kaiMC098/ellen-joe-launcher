@@ -3,6 +3,7 @@ package com.israadev.nuxlauncher.ui.dialogs
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.israadev.nuxlauncher.ui.components.clickable
@@ -42,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.israadev.nuxlauncher.AppLinks
+import com.israadev.nuxlauncher.R
 import com.israadev.nuxlauncher.core.update.WhatsNewStore
 import com.israadev.nuxlauncher.ui.components.AmberActionButton
 import com.israadev.nuxlauncher.ui.components.AmberChoicePill
@@ -95,7 +98,7 @@ private val PROJECTS = listOf(
         title = "AmberLauncher",
         copyright = "$COPY 2026 ItsVynzzzz",
         license = "GNU General Public License v3.0 (GPL-3.0)",
-        description = "Peluncur ini. Kode sumbernya terbuka dan boleh dipelajari, diubah, dan dibagikan lagi dengan syarat GPL-3.0 yang sama.",
+        description = "Mã nguồn nền tảng giao diện tối, hệ thống control và quản lý instance.",
         url = "https://github.com/ItsVynzzzz/AmberLauncher"
     ),
     AboutProject(
@@ -113,10 +116,10 @@ private val PROJECTS = listOf(
         url = "https://github.com/PojavLauncherTeam/PojavLauncher"
     ),
     AboutProject(
-        title = "NUX Launcher (sumber asal fork)",
+        title = "NUX Launcher (nguồn gốc fork)",
         copyright = "$COPY 2026 IsraaDeveloper & Contributors",
         license = "GNU General Public License v3.0 (GPL-3.0)",
-        description = "Proyek asal yang di-fork oleh AmberLauncher. Kode sumber terbuka di bawah GNU GPL-3.0.",
+        description = "Dự án nguồn gốc mà AmberLauncher được fork từ đó. Mã nguồn mở theo GNU GPL-3.0.",
         url = "https://github.com/IsraaDeveloper/nuxlabs"
     )
 )
@@ -385,13 +388,13 @@ private fun AboutContent(
 @Composable
 private fun OverviewTab(onOpen: (String) -> Unit, columns: Int) {
     AboutTitle(
-        title = "Tentang AmberLauncher",
-        subtitle = "Peluncur Minecraft Java untuk Android, ringan dan sederhana.",
+        title = "Giới thiệu Ellen Joe Launcher",
+        subtitle = "Launcher Minecraft Java cho Android, gọn nhẹ và tùy biến mạnh mẽ.",
         trailing = { SocialLinks(onOpen) }
     )
     AboutNotice(
         title = "Unofficial Modified Version",
-        body = "AmberLauncher adalah peluncur independen hasil modifikasi dari NUX Launcher, yang sendirinya berasal dari Zalith Launcher 2 dan PojavLauncher. Aplikasi ini bukan aplikasi resmi Zalith Launcher Team, NUX Launcher, maupun Mojang Studios.",
+        body = "Ellen Joe Launcher là launcher độc lập được tùy biến từ AmberLauncher, NUX Launcher, Zalith Launcher 2 và PojavLauncher. Ứng dụng này không phải ứng dụng chính thức của AmberLauncher, Zalith Launcher Team, NUX Launcher hay Mojang Studios.",
         highlight = true
     )
     Column {
@@ -445,7 +448,7 @@ private fun LibrariesTab(onOpen: (String) -> Unit, columns: Int) {
 private fun LicenseTab(onOpen: (String) -> Unit) {
     AboutTitle(
         title = "GNU GPL-3.0",
-        subtitle = "Lisensi yang menaungi AmberLauncher."
+        subtitle = "Giấy phép áp dụng cho Ellen Joe Launcher."
     )
     AmberPanel {
         Text(
@@ -527,25 +530,19 @@ private fun <T> CardGrid(
 private fun BrandCard(version: String) {
     AmberPanel(padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
+            Image(
+                painter = painterResource(id = R.drawable.nux_icon),
+                contentDescription = "Ellen Joe Launcher",
+                contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(46.dp)
                     .clip(RoundedCornerShape(15.dp))
-                    .background(AmberUi.AccentBrush, RoundedCornerShape(15.dp))
-                    .border(1.dp, AmberUi.AccentEdge, RoundedCornerShape(15.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "A",
-                    color = AmberUi.Text,
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Black
-                )
-            }
+                    .border(1.dp, AmberUi.AccentEdge, RoundedCornerShape(15.dp))
+            )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "AmberLauncher",
+                    text = "Ellen Joe Launcher",
                     color = AmberUi.Text,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Black,

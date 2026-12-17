@@ -755,11 +755,7 @@ fun DashboardScreen() {
                 )
             }
 
-            // Rangkaian lampu tipis di tepi atas (di atas UI, tidak menangkap sentuhan). Lebih tipis di layar selain Home
-            // dan di Mode Desktop, tempat tepi atasnya lebih ramai.
-            if (christmasDecor) {
-                ChristmasGarlandLayer(compact = currentTab != "home" || launcherSettings.desktopMode)
-            }
+            // Không vẽ dây đèn Giáng Sinh đè lên thanh điều hướng trên cùng.
         }
 
         // Dialog ganti latar belakang

@@ -311,9 +311,14 @@ fun ModsScreen(
         }
     }
 
+    val browseFallbackInstance = remember {
+        Instance(id = "", name = "Chưa có instance", version = "1.21.4", loader = "fabric")
+    }
+
     // Search Modrinth
     fun performSearch(page: Int = 1) {
-        val inst = selectedInstance ?: return
+        val inst = selectedInstance ?: browseFallbackInstance
+        val hasRealInstance = selectedInstance != null
         isSearching = true
         searchErrorMessage = null
         keyProblem = false
@@ -325,10 +330,10 @@ fun ModsScreen(
                 itemType = activeType,
                 instance = inst,
                 category = cat,
-                filterByGameVersion = filterByGameVersion,
+                filterByGameVersion = hasRealInstance && filterByGameVersion,
                 page = page,
                 sortIndex = selectedSort,
-                filterByLoader = filterByLoader,
+                filterByLoader = hasRealInstance && filterByLoader,
                 source = source
             )
             if (res.isSuccess) {
@@ -354,9 +359,9 @@ fun ModsScreen(
         if (selectedInstance != null) {
             reloadWorlds()
             reloadInstalled()
-            if (mainMode == "browse") {
-                performSearch(1)
-            }
+        }
+        if (mainMode == "browse") {
+            performSearch(1)
         }
     }
 
@@ -612,7 +617,7 @@ fun ModsScreen(
 
     // Buka jendela detail untuk satu proyek Modrinth
     fun openDetail(hit: ModrinthSearchHit) {
-        val inst = selectedInstance ?: return
+        val inst = selectedInstance ?: browseFallbackInstance
         detailModalHit = hit
         detailProject = null
         detailTab = "overview"
@@ -632,7 +637,10 @@ fun ModsScreen(
 
     // Pasang cepat dari daftar (versi paling cocok + dependensi)
     fun quickInstall(hit: ModrinthSearchHit) {
-        val inst = selectedInstance ?: return
+        val inst = selectedInstance ?: run {
+            Toast.makeText(context, "Hãy tạo instance ở Trang chủ trước khi cài đặt!", Toast.LENGTH_SHORT).show()
+            return
+        }
         scope.launch {
             downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mencari versi...")
             val vRes = NuxModManager.getCompatibleVersions(hit.projectId, inst, activeType, source = activeSource)
@@ -695,8 +703,11 @@ fun ModsScreen(
     // Pasang dari jendela detail (versi yang dipilih)
     fun installFromDetail(hit: ModrinthSearchHit) {
         val ver = selectedVersion ?: compatibleVersions.firstOrNull()
-        val inst = selectedInstance
-        if (ver == null || inst == null) return
+        val inst = selectedInstance ?: run {
+            Toast.makeText(context, "Hãy tạo instance ở Trang chủ trước khi cài đặt!", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (ver == null) return
         scope.launch {
             isDetailInstalling = true
             detailProgressText = "Memulai pengunduhan..."
@@ -810,7 +821,7 @@ fun ModsScreen(
             )
         }
 
-        if (selectedInstance == null) {
+        if (selectedInstance == null && mainMode != "browse") {
             ModsMessage(
                 icon = Icons.Outlined.ExtensionOff,
                 title = "Belum ada instance",
@@ -821,7 +832,7 @@ fun ModsScreen(
             return
         }
 
-        val currentInst = selectedInstance!!
+        val currentInst = selectedInstance ?: browseFallbackInstance
         val categories = CATEGORIES_MAP[activeType] ?: listOf(ModCategoryItem("Semua", "Semua"))
         val selectedCategoryLabel = categories.firstOrNull { it.id == selectedCategory }?.label ?: "Semua"
         val sortOptions = if (isCurseForge) MODS_SORT_OPTIONS_CF else MODS_SORT_OPTIONS
