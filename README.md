@@ -17,25 +17,6 @@
 
 ---
 
-## Hình ảnh giao diện
-
-### Màn hình chính (Chơi ngay)
-![Màn hình chính](docs/screenshots/home.jpg)
-
-### Thử điều khiển cảm ứng
-![Điều khiển cảm ứng](docs/screenshots/touch-preview.jpg)
-
-### Phiên bản & Hồ sơ
-![Phiên bản và Hồ sơ](docs/screenshots/versions-profiles.jpg)
-
-### Tải nội dung (Mod / Shader / Resource Pack)
-![Tải nội dung](docs/screenshots/content-download.jpg)
-
-### Tài khoản (Microsoft & Offline)
-![Tài khoản](docs/screenshots/account.jpg)
-
----
-
 ## Tải về & Cài đặt
 
 1. Vào tab **Actions** trên GitHub repository này.
