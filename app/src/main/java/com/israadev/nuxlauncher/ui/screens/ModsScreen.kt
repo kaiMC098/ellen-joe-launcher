@@ -312,7 +312,7 @@ fun ModsScreen(
     }
 
     val browseFallbackInstance = remember {
-        Instance(id = "", name = "Chưa có instance", version = "1.21.4", loader = "fabric")
+        Instance(id = "", name = "Chưa có instance", mcVersion = "1.21.4", loader = "fabric")
     }
 
     // Search Modrinth
