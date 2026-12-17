@@ -1,0 +1,210 @@
+# Editor tata letak kontrol
+\u2713 Layout tombol in-game disimpan!	\u2713 In-game button layout saved!
+Selesai	Done
+Kembali	Back
+Tombol baru ditambahkan di tengah layar!	New button added at the center of the screen!
++ TOMBOL	+ BUTTON
+Joystick WASD ditambahkan!	WASD joystick added!
+\u2713 Layout GUI berhasil disimpan!	\u2713 GUI layout saved!
+PENGATURAN TOMBOL	BUTTON SETTINGS
+Posisi: {0}% x {1}%	Position: {0}% x {1}%
+Label Teks Tombol:	Button Text Label:
+\ud83d\udd12 Tetap	\ud83d\udd12 Fixed
+Label tombol...	Button label...
+Tipe Kontrol:	Control Type:
+Analog 8-arah halus menggerakkan karakter menggantikan tombol W, A, S, D.	A smooth 8-direction analog stick that moves the character in place of the W, A, S, D keys.
+Ukuran Joystick (Diameter):	Joystick Size (Diameter):
+Transparansi (Opacity):	Transparency (Opacity):
+Lari otomatis:	Auto sprint:
+Dorong sampai tepi lingkaran untuk berlari. Matikan bila ingin berlari lewat tombol CTRL sendiri.	Push to the edge of the circle to sprint. Turn this off if you want to sprint with your own CTRL button.
+Tombol / Aksi Input:	Button / Input Action:
+Indikator FPS In-Game	In-Game FPS Indicator
+Toggle Keyboard Layar	Toggle On-Screen Keyboard
+Sembunyikan/Tampilkan GUI	Hide/Show GUI
+Buka Menu (pengaturan dan keluar)	Open Menu (settings and exit)
+Aksi Sistem Launcher	Launcher System Action
+Mouse Kiri (Attack)	Left Mouse (Attack)
+Mouse Kanan (Use)	Right Mouse (Use)
+Mouse Tengah (Pick)	Middle Mouse (Pick)
+Ubah >	Change >
+Lebar (Width):	Width:
+Tinggi (Height):	Height:
+Kebulatan Sudut:	Corner Roundness:
+Mode Toggle:	Toggle Mode:
+Sekali tap untuk kunci	Tap once to lock
+\u26a1 FITUR MAKRO	\u26a1 MACRO FEATURE
+Jadikan tombol ini sebagai makro otomatis	Make this button an automatic macro
+Pilih Mode Makro:	Choose Macro Mode:
+\u2328 Chat/Perintah	\u2328 Chat/Command
+Ketik otomatis	Auto-type
+\ud83d\udd17 Kombinasi	\ud83d\udd17 Combo
+Teks / Perintah yang diketik otomatis:	Text / command typed automatically:
+Misal: /gamemode creative atau /home	Example: /gamemode creative or /home
+Template Cepat:	Quick Templates:
+Urutan Key Kombinasi:	Key Combo Sequence:
+Hapus Semua	Clear All
+Belum ada key kombinasi. Tambahkan key di bawah.	No combo keys yet. Add keys below.
+Tambah Key ke Kombinasi	Add Key to Combo
+Tambah Cepat:	Quick Add:
+Dieksekusi berurutan dari atas (#1) ke bawah saat ditekan.	Executed in order from top (#1) to bottom when pressed.
+Interval Auto-Click:	Auto-Click Interval:
+Tombol akan menekan & melepas berulang-ulang sangat cepat secara otomatis saat ditekan.	The button automatically presses and releases repeatedly, very quickly, while it is held.
+Tombol dihapus	Button deleted
+HAPUS TOMBOL	DELETE BUTTON
+\ud83d\udd12 Tombol sistem tidak dapat dihapus	\ud83d\udd12 System buttons cannot be deleted
+MODE IN-GAME \u00b7 Geser tombol sesuai HUD game lalu klik SELESAI	IN-GAME MODE \u00b7 Drag the buttons to match the game HUD, then tap DONE
+Reset Layout GUI?	Reset GUI Layout?
+Semua posisi tombol dan kustomisasi akan dikembalikan ke tata letak awal standar AmberLauncher.	All button positions and customizations will be restored to the standard AmberLauncher default layout.
+Layout direset ke standar	Layout reset to default
+Tampil saat:	Show when:
+Selalu	Always
+Saat main	In game
+Saat menu	In menus
+Menu = inventori, chat, dan layar lain di dalam game.	Menus = inventory, chat, and other screens inside the game.
+Semua tombol	All buttons
+# Makro urutan aksi
+Variasi Waktu Acak:	Random Timing Variation:
+Mati	Off
+Cara Jalan:	Run Mode:
+Sekali	Once
+Tahan	Hold
+Nyala/Mati	On/Off
+Diulang terus selama tombol ditahan.	Repeats continuously while the button is held.
+Diulang terus sampai tombol diketuk lagi.	Repeats continuously until the button is tapped again.
+Jalan sekali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	Runs once per tap. Tap again while it runs to stop it.
+Ulangi:	Repeat:
+Jeda Antar Putaran:	Delay Between Loops:
+Waktu tunggu dan tahan digeser acak sedikit supaya tidak terlalu kaku.	Wait and hold times are shifted randomly a little so it feels less robotic.
+Langkah Makro:	Macro Steps:
+Belum ada langkah. Tambahkan lewat tombol di bawah, atau pilih templat.	No steps yet. Add some with the buttons below, or pick a template.
+Tambah Langkah:	Add Step:
+Tekan	Press
+Tekan terus	Hold Down
+Lepas	Release
+Tunggu	Wait
+Gulir	Scroll
+Ketik	Type
+Pindah Slot Hotbar:	Switch Hotbar Slot:
+Templat Cepat (mengganti urutan):	Quick Templates (replaces the sequence):
+Perkiraan satu putaran:	Estimated per loop:
+Tombol yang masih tertahan otomatis dilepas saat makro berhenti.	Keys still held are released automatically when the macro stops.
+Catatan: sebagian server melarang makro. Gunakan dengan bijak.	Note: some servers ban macros. Use them wisely.
+Klik	Click
+Naik	Up
+Turun	Down
+Lama Tunggu:	Wait Duration:
+Lama Tahan:	Hold Duration:
+(kosong)	(empty)
+Mouse Kiri	Left Mouse
+Mouse Kanan	Right Mouse
+Mouse Tengah	Middle Mouse
+Auto Gali	Auto Mine
+Auto Klik Kanan	Auto Right-Click
+Lompat Terus	Keep Jumping
+Lari + Lompat	Sprint + Jump
+Makan	Eat
+Buang Item x10	Drop Item x10
+\ud83c\udfac Urutan Aksi	\ud83c\udfac Action Sequence
+Beberapa key, klik, jeda, dan ketik dalam satu tombol.	Several keys, clicks, waits, and typing in one button.
+# Pembuat Makro (layar menyusun urutan aksi)
+Maksimal {0} aksi	Maximum {0} actions
+Contoh dipakai	Example applied
+Pembuat Makro	Macro Builder
+Susun aksi, lalu pilih kapan makro dijalankan	Arrange the actions, then choose when the macro runs
+Cara Jalan	How It Runs
+Contoh	Examples
+Belum ada aksi. Mulai dari contoh atau tambah aksi sendiri.	No actions yet. Start from an example or add your own.
+{0} aksi \u00b7 sekitar {1} detik per putaran	{0} actions \u00b7 about {1} seconds per loop
+Diulang {0} kali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	Repeats {0} times per tap. Tap again while it runs to stop it.
+Susun aksi	Arrange Actions
+Aksi dijalankan berurutan dari atas ke bawah.	Actions run in order, from top to bottom.
+Yakin hapus?	Delete all?
+Tambah aksi baru	Add a new action
+Tekan / Klik	Press / Click
+Tombol keyboard atau klik mouse	A keyboard key or a mouse click
+Tekan dan tahan beberapa detik	Press and hold for a few seconds
+Jeda sebelum aksi berikutnya	A pause before the next action
+Pindah Slot	Switch Slot
+Ganti item yang dipegang	Change the item you hold
+Ketik Chat	Type Chat
+Kirim pesan atau perintah	Send a message or command
+Tahan Terus	Keep Holding
+Tahan sampai dilepas atau makro berhenti	Hold until released or the macro stops
+Lepas tombol yang sedang ditahan	Release a key that is being held
+Geser Slot	Shift Slot
+Ke slot sebelum atau sesudahnya	To the previous or next slot
+Lainnya	More
+Tutup aksi lanjutan	Hide advanced actions
+Aksi lanjutan	Advanced actions
+Pilih nomor slot hotbar yang dituju	Choose the hotbar slot number to switch to
+Belum ada aksi	No actions yet
+Tambahkan aksi lewat kotak di bawah, atau mulai cepat dari contoh siap pakai.	Add actions with the boxes below, or get started quickly with a ready-made example.
+Lihat contoh siap pakai	See ready-made examples
+Pindah slot hotbar	Switch hotbar slot
+Slot sebelumnya	Previous slot
+Slot berikutnya	Next slot
+Ketik di chat	Type in chat
+Aksi tidak dikenal	Unknown action
+Berapa lama menunggu?	How long to wait?
+Berapa lama ditahan?	How long to hold?
+detik	seconds
+Diawali / untuk perintah, tanpa / untuk pesan chat biasa.	Start with / for a command, or leave it out for a normal chat message.
+Kapan makro berjalan?	When does the macro run?
+Pilih cara tombol ini dipakai.	Choose how this button is used.
+Sekali Jalan	Run Once
+Selama Ditahan	While Held
+Nyala / Mati	On / Off
+Diulang berapa kali?	How many repeats?
+Berapa kali urutan dijalankan setiap ketukan.	How many times the sequence runs per tap.
+kali	times
+Jeda antar putaran	Pause between loops
+Waktu istirahat sebelum urutan diulang lagi.	Rest time before the sequence repeats again.
+Tanpa jeda	No pause
+Pengaturan lanjutan	Advanced settings
+Waktu acak	Random timing
+Geser waktu tunggu dan tahan sedikit secara acak supaya terasa lebih alami.	Shifts wait and hold times slightly at random so it feels more natural.
+Contoh siap pakai	Ready-made examples
+Ketuk contoh untuk memakainya, lalu ubah sesukamu.	Tap an example to use it, then change it however you like.
+Menahan klik kiri terus-menerus untuk menggali atau menyerang.	Holds left click continuously to mine or attack.
+Klik kanan berulang, cocok untuk membangun atau memancing.	Repeated right-clicks, good for building or fishing.
+Melompat terus-menerus tanpa berhenti.	Jumps nonstop.
+Berlari sambil melompat terus (bunny hop).	Sprints while jumping nonstop (bunny hop).
+Menahan klik kanan 1,8 detik untuk makan atau minum.	Holds right click for 1.8 seconds to eat or drink.
+Membuang item 10 kali berturut-turut.	Drops an item 10 times in a row.
+Mengganti urutan yang sekarang. Lanjutkan?	This replaces the current sequence. Continue?
+Ya, ganti	Yes, replace
+Buat Urutan Aksi	Create Action Sequence
+Atur Urutan Aksi	Edit Action Sequence
+# Contoh makro PvP (Crystal, Elytra + Spear, PvP umum)
+Dasar	Basics
+PvP Umum	General PvP
+Roket + Spear	Rocket + Spear
+Roket Otomatis + Spear	Auto Rocket + Spear
+Roket + Charge Spear	Rocket + Charge Spear
+Totem Cepat	Quick Totem
+Makan Gapple + Balik	Eat Gapple + Switch Back
+Lempar Pearl / Potion + Balik	Throw Pearl / Potion + Switch Back
+Pegang end crystal dan arahkan ke obsidian: memasang lalu memecahkan bergantian.	Hold an end crystal and aim at obsidian: places and breaks it in turns.
+Pasang obsidian, taruh end crystal di atasnya, lalu pecahkan. Satu ketukan.	Place obsidian, put an end crystal on top, then break it. One tap.
+Pasang respawn anchor, isi dengan glowstone, lalu ledakkan. Satu ketukan.	Place a respawn anchor, charge it with glowstone, then detonate it. One tap.
+Pindah ke roket, tembakkan, lalu kembali ke spear. Satu ketukan = satu dorongan.	Switch to a rocket, fire it, then go back to the spear. One tap = one boost.
+Menembak roket berkala sambil tetap memegang spear. Ketuk lagi untuk berhenti.	Fires rockets periodically while you keep holding the spear. Tap again to stop.
+Roket, lalu spear dengan klik kanan ditahan untuk charge attack, diulang terus.	Rocket, then the spear with right-click held for a charge attack, repeated nonstop.
+Pindah ke totem, taruh di tangan kiri (offhand), lalu kembali ke senjata.	Switch to a totem, move it to your offhand, then go back to your weapon.
+Pindah ke golden apple, makan sampai habis, lalu kembali ke senjata.	Switch to a golden apple, eat it fully, then go back to your weapon.
+Pindah ke ender pearl atau splash potion, lempar, lalu kembali ke senjata.	Switch to an ender pearl or splash potion, throw it, then go back to your weapon.
+Pukul sekali dengan kapak untuk menjatuhkan shield lawan, lalu kembali ke pedang.	Hit once with an axe to knock down the opponent's shield, then go back to your sword.
+Lompat lalu memukul saat mulai jatuh (critical hit). Ubah Tunggu bila kurang pas.	Jump, then hit as you start falling (critical hit). Adjust the Wait if the timing is off.
+Ketuk S sebentar di tengah duel untuk mereset sprint dan mengatur jarak.	Tap S briefly mid-duel to reset your sprint and manage spacing.
+Slot obsidian	Obsidian slot
+Slot end crystal	End crystal slot
+Slot respawn anchor	Respawn anchor slot
+Slot glowstone	Glowstone slot
+Slot roket	Rocket slot
+Slot spear	Spear slot
+Slot totem	Totem slot
+Slot senjata	Weapon slot
+Slot golden apple	Golden apple slot
+Slot item lempar	Throwable item slot
+Slot kapak	Axe slot
+Slot pedang	Sword slot

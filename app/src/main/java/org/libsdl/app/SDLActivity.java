@@ -27,7 +27,6 @@ import android.os.LocaleList;
 import android.os.Looper;
 import android.os.Message;
 import android.os.ParcelFileDescriptor;
-import android.provider.DocumentsContract;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Display;
@@ -39,27 +38,16 @@ import android.view.Surface;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowInsets;
-import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.view.inputmethod.InputConnection;
 import android.webkit.MimeTypeMap;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
 import android.widget.Toast;
-import android.window.OnBackInvokedCallback;
-import android.window.OnBackInvokedDispatcher;
 
 import androidx.annotation.Keep;
-import androidx.appcompat.app.AlertDialog;
-
-import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.movtery.zalithlauncher.bridge.ZLNativeInvoker;
+import android.app.AlertDialog;
+import android.widget.Button;
 import com.movtery.zalithlauncher.game.sdl.SdlBridge;
-import com.movtery.zalithlauncher.ui.theme.NativeThemeUtilsKt;
-import com.movtery.zalithlauncher.utils.logging.Logger;
 
 import java.io.FileNotFoundException;
 import java.util.ArrayList;
@@ -75,8 +63,8 @@ import java.util.concurrent.CountDownLatch;
 public class SDLActivity extends Activity implements View.OnSystemUiVisibilityChangeListener {
     private static final String TAG = "SDL";
     private static final int SDL_MAJOR_VERSION = 3;
-    private static final int SDL_MINOR_VERSION = 5;
-    private static final int SDL_MICRO_VERSION = 0;
+    private static final int SDL_MINOR_VERSION = 4;
+    private static final int SDL_MICRO_VERSION = 12;
 /*
     // Display InputType.SOURCE/CLASS of events and devices
     //
@@ -185,40 +173,26 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
     // Cursor types
     // private static final int SDL_SYSTEM_CURSOR_NONE = -1;
-    private static final int SDL_SYSTEM_CURSOR_DEFAULT = 0;
-    private static final int SDL_SYSTEM_CURSOR_TEXT = 1;
+    private static final int SDL_SYSTEM_CURSOR_ARROW = 0;
+    private static final int SDL_SYSTEM_CURSOR_IBEAM = 1;
     private static final int SDL_SYSTEM_CURSOR_WAIT = 2;
     private static final int SDL_SYSTEM_CURSOR_CROSSHAIR = 3;
-    private static final int SDL_SYSTEM_CURSOR_PROGRESS = 4;
-    private static final int SDL_SYSTEM_CURSOR_NWSE_RESIZE = 5;
-    private static final int SDL_SYSTEM_CURSOR_NESW_RESIZE = 6;
-    private static final int SDL_SYSTEM_CURSOR_EW_RESIZE = 7;
-    private static final int SDL_SYSTEM_CURSOR_NS_RESIZE = 8;
-    private static final int SDL_SYSTEM_CURSOR_MOVE = 9;
-    private static final int SDL_SYSTEM_CURSOR_NOT_ALLOWED = 10;
-    private static final int SDL_SYSTEM_CURSOR_POINTER = 11;
-    private static final int SDL_SYSTEM_CURSOR_NW_RESIZE = 12;
-    private static final int SDL_SYSTEM_CURSOR_N_RESIZE = 13;
-    private static final int SDL_SYSTEM_CURSOR_NE_RESIZE = 14;
-    private static final int SDL_SYSTEM_CURSOR_E_RESIZE = 15;
-    private static final int SDL_SYSTEM_CURSOR_SE_RESIZE = 16;
-    private static final int SDL_SYSTEM_CURSOR_S_RESIZE = 17;
-    private static final int SDL_SYSTEM_CURSOR_SW_RESIZE = 18;
-    private static final int SDL_SYSTEM_CURSOR_W_RESIZE = 19;
-    private static final int SDL_SYSTEM_CURSOR_CONTEXT_MENU = 20;
-    private static final int SDL_SYSTEM_CURSOR_HELP = 21;
-    private static final int SDL_SYSTEM_CURSOR_CELL = 22;
-    private static final int SDL_SYSTEM_CURSOR_VERTICAL_TEXT = 23;
-    private static final int SDL_SYSTEM_CURSOR_ALIAS = 24;
-    private static final int SDL_SYSTEM_CURSOR_COPY = 25;
-    private static final int SDL_SYSTEM_CURSOR_NO_DROP = 26;
-    private static final int SDL_SYSTEM_CURSOR_GRAB = 27;
-    private static final int SDL_SYSTEM_CURSOR_GRABBING = 28;
-    private static final int SDL_SYSTEM_CURSOR_COL_RESIZE = 29;
-    private static final int SDL_SYSTEM_CURSOR_ROW_RESIZE = 30;
-    private static final int SDL_SYSTEM_CURSOR_ALL_SCROLL = 31;
-    private static final int SDL_SYSTEM_CURSOR_ZOOM_IN = 32;
-    private static final int SDL_SYSTEM_CURSOR_ZOOM_OUT = 33;
+    private static final int SDL_SYSTEM_CURSOR_WAITARROW = 4;
+    private static final int SDL_SYSTEM_CURSOR_SIZENWSE = 5;
+    private static final int SDL_SYSTEM_CURSOR_SIZENESW = 6;
+    private static final int SDL_SYSTEM_CURSOR_SIZEWE = 7;
+    private static final int SDL_SYSTEM_CURSOR_SIZENS = 8;
+    private static final int SDL_SYSTEM_CURSOR_SIZEALL = 9;
+    private static final int SDL_SYSTEM_CURSOR_NO = 10;
+    private static final int SDL_SYSTEM_CURSOR_HAND = 11;
+    private static final int SDL_SYSTEM_CURSOR_WINDOW_TOPLEFT = 12;
+    private static final int SDL_SYSTEM_CURSOR_WINDOW_TOP = 13;
+    private static final int SDL_SYSTEM_CURSOR_WINDOW_TOPRIGHT = 14;
+    private static final int SDL_SYSTEM_CURSOR_WINDOW_RIGHT = 15;
+    private static final int SDL_SYSTEM_CURSOR_WINDOW_BOTTOMRIGHT = 16;
+    private static final int SDL_SYSTEM_CURSOR_WINDOW_BOTTOM = 17;
+    private static final int SDL_SYSTEM_CURSOR_WINDOW_BOTTOMLEFT = 18;
+    private static final int SDL_SYSTEM_CURSOR_WINDOW_LEFT = 19;
 
     protected static final int SDL_ORIENTATION_UNKNOWN = 0;
     protected static final int SDL_ORIENTATION_LANDSCAPE = 1;
@@ -351,20 +325,6 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
      */
     protected String[] getArguments() {
         return new String[0];
-    }
-
-    /**
-     * This method returns the SDL_INIT_* subsystems this activity should set up on the Java side.
-     * It can be overridden to skip the surface/layout creation, device listener and input event
-     * routing for unused subsystems. Manager JNI setup always follows the subsystems compiled
-     * into the native library, regardless of this mask. The native app must not SDL_Init() a
-     * subsystem excluded here: it would initialize without Java-side events (no window surface,
-     * no controller hotplug or input). Called from onCreate(); overrides must not depend on
-     * state the subclass assigns after super.onCreate().
-     * @return mask of SDL.SDL_INIT_* values.
-     */
-    protected int getInitSubsystems() {
-        return SDL.SDL_INIT_EVERYTHING;
     }
 
     public static void initialize() {
@@ -626,7 +586,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         if (mHIDDeviceManager != null) {
             mHIDDeviceManager.setFrozen(true);
-        }
+        }        
 
         if (!mHasMultiWindow) {
             pauseNativeThread();
@@ -640,7 +600,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         if (mHIDDeviceManager != null) {
             mHIDDeviceManager.setFrozen(false);
-        }
+        }        
 
         if (!mHasMultiWindow) {
             resumeNativeThread();
@@ -719,7 +679,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         if (hasFocus || !SDLActivity.nativeGetHintBoolean("SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", false)) {
             if (mHIDDeviceManager != null) {
                 mHIDDeviceManager.setFrozen(!hasFocus);
-            }
+            }            
         }
 
         if (SDLActivity.mBrokenLibraries) {
@@ -837,55 +797,6 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         }
     }
 
-    static OnBackInvokedCallback backButtonCallback;
-    static boolean mBackKeyTrapEnabled = false;
-    public static void setBackButtonTrapEnabled(boolean enabled) {
-
-        if ( Build.VERSION.SDK_INT < 33 ) {
-            // We're old enough that we just use the old onBackPressed behavior.
-            return;
-        }
-
-        // Check so we don't register the same callback twice.
-        if (enabled == mBackKeyTrapEnabled) {
-            return;
-        }
-
-        if (backButtonCallback == null) {
-            backButtonCallback = new OnBackInvokedCallback() {
-                Handler mBackKeyHandler;
-
-                @Override
-                public void onBackInvoked() {
-                    if (mBackKeyHandler == null) {
-                        mBackKeyHandler = new Handler(Looper.getMainLooper());
-                    }
-
-                    onNativeKeyDown(KeyEvent.KEYCODE_BACK);
-                    mBackKeyHandler.postDelayed(new Runnable() {
-                        @Override
-                        public void run() {
-                            onNativeKeyUp(KeyEvent.KEYCODE_BACK);
-                        }
-                    }, 500);
-                }
-            };
-        }
-
-        if (enabled) {
-            mSingleton.getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, backButtonCallback);
-        }
-        else {
-            mSingleton.getOnBackInvokedDispatcher().unregisterOnBackInvokedCallback(backButtonCallback);
-        }
-        mBackKeyTrapEnabled = enabled;
-    }
-
-    // File dialog types
-    private static final int SDL_FILEDIALOG_OPENFILE = 0;
-    private static final int SDL_FILEDIALOG_SAVEFILE = 1;
-    private static final int SDL_FILEDIALOG_OPENFOLDER = 2;
-
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -895,7 +806,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
             /* This is our file dialog */
             String[] filelist = null;
 
-            if (data != null && resultCode == Activity.RESULT_OK) {
+            if (data != null) {
                 Uri singleFileUri = data.getData();
 
                 if (singleFileUri == null) {
@@ -910,13 +821,6 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
                         filelist[i] = uri;
                     }
                 } else {
-                    /* If the user selected a directory and the persistent permission hint has been set,
-                       make the permission persistable */
-                    if (mFileDialogState.type == SDL_FILEDIALOG_OPENFOLDER && mFileDialogState.persistable) {
-                        mSingleton.getContentResolver().takePersistableUriPermission(singleFileUri,
-                            Intent.FLAG_GRANT_READ_URI_PERMISSION |
-                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
-                    }
                     /* Only one file is selected. */
                     filelist = new String[]{singleFileUri.toString()};
                 }
@@ -1158,8 +1062,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
                 DisplayMetrics realMetrics = new DisplayMetrics();
                 display.getRealMetrics(realMetrics);
 
-                boolean bFullscreenLayout = (mSurface != null) &&
-                        ((realMetrics.widthPixels == mSurface.getWidth()) &&
+                boolean bFullscreenLayout = ((realMetrics.widthPixels == mSurface.getWidth()) &&
                         (realMetrics.heightPixels == mSurface.getHeight()));
 
                 if ((Integer) data == 1) {
@@ -1203,8 +1106,6 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     // C functions we call
     public static native String nativeGetVersion();
     public static native void nativeSetupJNI();
-    public static native int nativeGetCompiledSubsystems();
-    public static native boolean nativeIsHIDAPIEnabled();
     public static native void nativeInitMainThread();
     public static native void nativeCleanupMainThread();
     public static native int nativeRunMain(String library, String function, Object arguments);
@@ -1216,7 +1117,6 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     public static native void nativeFocusChanged(boolean hasFocus);
     public static native void onNativeDropFile(String filename);
     public static native void nativeSetScreenResolution(int surfaceWidth, int surfaceHeight, int deviceWidth, int deviceHeight, float density, float rate);
-    public static native void nativeSetScreenHDRHeadroom(float headroom);
     public static native void onNativeResize();
     public static native void onNativeKeyDown(int keycode);
     public static native void onNativeKeyUp(int keycode);
@@ -1227,6 +1127,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
                                             int action, float x,
                                             float y, float p);
     public static native void onNativePen(int penId, int device_type, int button, int action, float x, float y, float p);
+    public static native void onNativeAccel(float x, float y, float z);
     public static native void onNativeClipboardChanged();
     public static native void onNativeSurfaceCreated();
     public static native void onNativeSurfaceChanged();
@@ -1246,8 +1147,8 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     public static native boolean nativeAllowRecreateActivity();
     public static native int nativeCheckSDLThreadCounter();
     public static native void onNativeFileDialog(int requestCode, String[] filelist, int filter);
-    public static native void onNativePinchStart(float span_x, float span_y, float focus_x, float focus_y);
-    public static native void onNativePinchUpdate(float scale, float span_x, float span_y, float focus_x, float focus_y);
+    public static native void onNativePinchStart();
+    public static native void onNativePinchUpdate(float scale);
     public static native void onNativePinchEnd();
 
     /**
@@ -1279,96 +1180,48 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     }
 
     /**
-     * This can be overridden
+     * AmberLauncher: GameActivity dikunci sensorLandscape di manifest dan seluruh UI-nya (kontrol,
+     * menu, perekam layar) dirancang landscape. SDL3 di Minecraft 26.x memanggil ini setiap kali
+     * jendela dibuat; versi bawaan SDL lalu menimpa orientasi Activity sesuai ukuran jendela atau
+     * hint (SENSOR_PORTRAIT bila lebar <= tinggi, USER_LANDSCAPE yang ikut kunci rotasi pengguna,
+     * dsb), sehingga layar bisa berpindah orientasi di tengah permainan. Di sini permintaan game
+     * diabaikan dan orientasi dipastikan tetap sensorLandscape seperti manifest.
      */
     public static void setOrientationBis(int w, int h, boolean resizable, String hint)
     {
-        int orientation_landscape = -1;
-        int orientation_portrait = -1;
-
         if (w <= 1 || h <= 1) {
             // Invalid width/height, ignore this request
             return;
         }
 
-        /* If set, hint "explicitly controls which UI orientations are allowed". */
-        if (hint.contains("LandscapeRight") && hint.contains("LandscapeLeft")) {
-            orientation_landscape = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE;
-        } else if (hint.contains("LandscapeLeft")) {
-            orientation_landscape = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE;
-        } else if (hint.contains("LandscapeRight")) {
-            orientation_landscape = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE;
+        final Activity activity = mSingleton;
+        if (activity == null) {
+            return;
         }
 
-        /* exact match to 'Portrait' to distinguish with PortraitUpsideDown */
-        boolean contains_Portrait = hint.contains("Portrait ") || hint.endsWith("Portrait");
-
-        if (contains_Portrait && hint.contains("PortraitUpsideDown")) {
-            orientation_portrait = ActivityInfo.SCREEN_ORIENTATION_USER_PORTRAIT;
-        } else if (contains_Portrait) {
-            orientation_portrait = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT;
-        } else if (hint.contains("PortraitUpsideDown")) {
-            orientation_portrait = ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT;
-        }
-
-        boolean is_landscape_allowed = (orientation_landscape != -1);
-        boolean is_portrait_allowed = (orientation_portrait != -1);
-        int req; /* Requested orientation */
-
-        /* No valid hint, nothing is explicitly allowed */
-        if (!is_portrait_allowed && !is_landscape_allowed) {
-            if (resizable) {
-                /* All orientations are allowed, respecting user orientation lock setting */
-                req = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE;
-            } else {
-                /* Fixed window and nothing specified. Get orientation from w/h of created window */
-                req = (w > h ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT);
+        final int req = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE;
+        Log.v(TAG, "setOrientation() diabaikan, tetap sensorLandscape. width=" + w + " height=" + h + " resizable=" + resizable + " hint=" + hint);
+        activity.runOnUiThread(() -> {
+            if (activity.getRequestedOrientation() != req) {
+                activity.setRequestedOrientation(req);
             }
-        } else {
-            /* At least one orientation is allowed */
-            if (resizable) {
-                if (is_portrait_allowed && is_landscape_allowed) {
-                    /* hint allows both landscape and portrait, prefer landscape*/
-                    req = ActivityInfo.SCREEN_ORIENTATION_USER_LANDSCAPE;
-                } else {
-                    /* Use the only one allowed "orientation" */
-                    req = (is_landscape_allowed ? orientation_landscape : orientation_portrait);
-                }
-            } else {
-                /* Fixed window and both orientations are allowed. Choose one. */
-                if (is_portrait_allowed && is_landscape_allowed) {
-                    req = (w > h ? orientation_landscape : orientation_portrait);
-                } else {
-                    /* Use the only one allowed "orientation" */
-                    req = (is_landscape_allowed ? orientation_landscape : orientation_portrait);
-                }
-            }
-        }
-
-        Log.v(TAG, "setOrientation() requestedOrientation=" + req + " width=" + w +" height="+ h +" resizable=" + resizable + " hint=" + hint);
-        mSingleton.setRequestedOrientation(req);
+        });
     }
 
     /**
-     * This method is called by SDL using JNI.
+     * AmberLauncher: onCreate() SDLActivity asli mengirim orientasi bawaan layar dan rotasi saat
+     * ini ke SDL, tetapi launcher tidak memakai onCreate itu sehingga SDL3 tidak pernah tahu
+     * (orientasi bawaan UNKNOWN; di tablet/HP layar-landscape-alami orientasinya terbaca terbalik).
+     * Dipanggil sekali begitu JNI SDL siap.
      */
-    public static void setDesiredHDRHeadroom(final float headroom) {
-        if (Build.VERSION.SDK_INT < 35 /* Android 15 (V) */) {
-            return;
+    public static void sendInitialOrientation() {
+        try {
+            SDLActivity.nativeSetNaturalOrientation(SDLActivity.getNaturalOrientation());
+            mCurrentRotation = SDLActivity.getCurrentRotation();
+            SDLActivity.onNativeRotationChanged(mCurrentRotation);
+        } catch (Throwable t) {
+            Log.w(TAG, "sendInitialOrientation() gagal: " + t);
         }
-
-        if (mSingleton == null) {
-            return;
-        }
-
-        mSingleton.runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                if (mSurface != null) {
-                    mSurface.setDesiredHDRHeadroom(headroom);
-                }
-            }
-        });
     }
 
     /**
@@ -1469,25 +1322,6 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
             return true;
         }
         return false;
-    }
-
-    /**
-     * This method is called by SDL using JNI.
-     */
-    static String getDeviceFormFactor()
-    {
-        // TODO: WearOS
-        if (isAndroidTV()) {
-            return "tv";
-        } else if (isVRHeadset()) {
-            return "headset";
-        } else if (isTablet()) {
-            return "tablet";
-        //} else if (isAndroidAutomotive()) {
-        //    return "car";
-        } else {
-            return "phone";
-        }
     }
 
     public static double getDiagonal()
@@ -1591,7 +1425,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     }
 
     /**
-     * VMActivity 的 TextureView 的 IME 可见性上报入口
+     * VMActivity 的 TextureView/SurfaceView 的 IME 可见性上报入口
      */
     public static void notifyImeVisibilityChanged(boolean visible) {
         SdlImeController.notifyVisibilityChanged(visible);
@@ -1623,23 +1457,11 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
     public static boolean handleKeyEvent(View v, int keyCode, KeyEvent event, InputConnection ic) {
         if (!SdlBridge.getSdlEnabled()) return false;
-        //输入法（软键盘）合成的可打印字符事件不代表游戏按键：
-        //不生成 SDL 按键事件，仅在文本通道可接收时转为文本提交
-        if ((event.getFlags() & KeyEvent.FLAG_SOFT_KEYBOARD) != 0 && isTextInputEvent(event)) {
-            if (event.getAction() == KeyEvent.ACTION_DOWN && SdlImeController.isInputAccepted()) {
-                if (ic != null) {
-                    ic.commitText(String.valueOf((char) event.getUnicodeChar()), 1);
-                } else {
-                    SDLInputConnection.nativeCommitText(String.valueOf((char) event.getUnicodeChar()), 1);
-                }
-            }
-            return true;
-        }
         int deviceId = event.getDeviceId();
         int source = event.getSource();
-        InputDevice device = InputDevice.getDevice(deviceId);
 
         if (source == InputDevice.SOURCE_UNKNOWN) {
+            InputDevice device = InputDevice.getDevice(deviceId);
             if (device != null) {
                 source = device.getSources();
             }
@@ -1658,7 +1480,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         // Furthermore, it's possible a game controller has SOURCE_KEYBOARD and
         // SOURCE_JOYSTICK, while its key events arrive from the keyboard source
         // So, retrieve the device itself and check all of its sources
-        if (SDL.isControllerManagerReady() && SDLControllerManager.isDeviceSDLJoystick(device)) {
+        if (SDLControllerManager.isDeviceSDLJoystick(deviceId)) {
             // Note that we process events with specific key codes here
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 if (SDLControllerManager.onNativePadDown(deviceId, keyCode, event.getScanCode())) {
@@ -1692,8 +1514,8 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             onNativeKeyDown(keyCode);
 
-            //仅当 SDL 文本输入通道可接收输入时才合成文本，通道关闭时按键按事件原样上交
-            if (isTextInputEvent(event) && SdlImeController.isInputAccepted()) {
+            //仅当 SDL 文本输入通道激活时才合成文本，通道关闭时按键按事件原样上交
+            if (isTextInputEvent(event) && SdlImeController.isTextInputActive()) {
                 if (ic != null) {
                     ic.commitText(String.valueOf((char) event.getUnicodeChar()), 1);
                 } else {
@@ -1773,30 +1595,9 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
 
         host.runOnUiThread(() -> {
             try {
-                final MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(host).setCancelable(false);
+                final AlertDialog.Builder builder = new AlertDialog.Builder(host).setCancelable(false);
                 if (title != null) builder.setTitle(title);
-
-                final ArrayList<MaterialButton> extraButtons = new ArrayList<>();
-                if (buttonIds.length > 3) {
-                    LinearLayout customView = new LinearLayout(host);
-                    customView.setOrientation(LinearLayout.VERTICAL);
-                    if (message != null) {
-                        ScrollView messageScroll = new ScrollView(host);
-                        TextView messageView = new TextView(host);
-                        messageView.setText(message);
-                        messageScroll.addView(messageView);
-                        customView.addView(messageScroll);
-                    }
-                    for (int i = 3; i < buttonIds.length; ++i) {
-                        MaterialButton button = new MaterialButton(host);
-                        button.setText(buttonTexts[i]);
-                        customView.addView(button);
-                        extraButtons.add(button);
-                    }
-                    builder.setView(customView);
-                } else if (message != null) {
-                    builder.setMessage(message);
-                }
+                if (message != null) builder.setMessage(message);
 
                 final int slotCount = Math.min(buttonIds.length, 3);
                 for (int i = 0; i < slotCount; ++i) {
@@ -1814,7 +1615,20 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
                     }
                 }
 
-                AlertDialog dialog = NativeThemeUtilsKt.createThemed(builder);
+                final ArrayList<Button> extraButtons = new ArrayList<>();
+                if (buttonIds.length > 3) {
+                    LinearLayout extraButtonsRow = new LinearLayout(host);
+                    extraButtonsRow.setOrientation(LinearLayout.VERTICAL);
+                    for (int i = 3; i < buttonIds.length; ++i) {
+                        Button button = new Button(host);
+                        button.setText(buttonTexts[i]);
+                        extraButtonsRow.addView(button);
+                        extraButtons.add(button);
+                    }
+                    builder.setView(extraButtonsRow);
+                }
+
+                AlertDialog dialog = builder.create();
                 dialog.setOnDismissListener(unused -> latch.countDown());
                 for (int i = 3; i < buttonIds.length; ++i) {
                     final int id = buttonIds[i];
@@ -1825,7 +1639,7 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
                 }
                 dialog.show();
             } catch (Throwable e) {
-                Logger.INSTANCE.error(TAG, "Failed to show SDL message box", e);
+                Log.e(TAG, "Failed to show SDL message box", e);
                 latch.countDown();
             }
         });
@@ -1866,22 +1680,14 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     private final Runnable rehideSystemUi = new Runnable() {
         @Override
         public void run() {
-            if (Build.VERSION.SDK_INT >= 30 /* Android 11 (R) */) {
-                final WindowInsetsController controller =
-                        SDLActivity.this.getWindow().getInsetsController();
-                if (controller != null) {
-                    controller.hide(WindowInsets.Type.systemBars());
-                }
-            } else {
-                int flags = View.SYSTEM_UI_FLAG_FULLSCREEN |
-                        View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
-                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
-                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
-                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
-                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.INVISIBLE;
+            int flags = View.SYSTEM_UI_FLAG_FULLSCREEN |
+                    View.SYSTEM_UI_FLAG_HIDE_NAVIGATION |
+                    View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY |
+                    View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN |
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION |
+                    View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.INVISIBLE;
 
-                SDLActivity.this.getWindow().getDecorView().setSystemUiVisibility(flags);
-            }
+            SDLActivity.this.getWindow().getDecorView().setSystemUiVisibility(flags);
         }
     };
 
@@ -1973,10 +1779,10 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     public static boolean setSystemCursor(int cursorID) {
         int cursor_type = 0; //PointerIcon.TYPE_NULL;
         switch (cursorID) {
-        case SDL_SYSTEM_CURSOR_DEFAULT:
+        case SDL_SYSTEM_CURSOR_ARROW:
             cursor_type = 1000; //PointerIcon.TYPE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_TEXT:
+        case SDL_SYSTEM_CURSOR_IBEAM:
             cursor_type = 1008; //PointerIcon.TYPE_TEXT;
             break;
         case SDL_SYSTEM_CURSOR_WAIT:
@@ -1985,95 +1791,53 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
         case SDL_SYSTEM_CURSOR_CROSSHAIR:
             cursor_type = 1007; //PointerIcon.TYPE_CROSSHAIR;
             break;
-        case SDL_SYSTEM_CURSOR_PROGRESS:
+        case SDL_SYSTEM_CURSOR_WAITARROW:
             cursor_type = 1004; //PointerIcon.TYPE_WAIT;
             break;
-        case SDL_SYSTEM_CURSOR_NWSE_RESIZE:
+        case SDL_SYSTEM_CURSOR_SIZENWSE:
             cursor_type = 1017; //PointerIcon.TYPE_TOP_LEFT_DIAGONAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_NESW_RESIZE:
+        case SDL_SYSTEM_CURSOR_SIZENESW:
             cursor_type = 1016; //PointerIcon.TYPE_TOP_RIGHT_DIAGONAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_EW_RESIZE:
+        case SDL_SYSTEM_CURSOR_SIZEWE:
             cursor_type = 1014; //PointerIcon.TYPE_HORIZONTAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_NS_RESIZE:
+        case SDL_SYSTEM_CURSOR_SIZENS:
             cursor_type = 1015; //PointerIcon.TYPE_VERTICAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_MOVE:
+        case SDL_SYSTEM_CURSOR_SIZEALL:
             cursor_type = 1020; //PointerIcon.TYPE_GRAB;
             break;
-        case SDL_SYSTEM_CURSOR_NOT_ALLOWED:
+        case SDL_SYSTEM_CURSOR_NO:
             cursor_type = 1012; //PointerIcon.TYPE_NO_DROP;
             break;
-        case SDL_SYSTEM_CURSOR_POINTER:
+        case SDL_SYSTEM_CURSOR_HAND:
             cursor_type = 1002; //PointerIcon.TYPE_HAND;
             break;
-        case SDL_SYSTEM_CURSOR_NW_RESIZE:
+        case SDL_SYSTEM_CURSOR_WINDOW_TOPLEFT:
             cursor_type = 1017; //PointerIcon.TYPE_TOP_LEFT_DIAGONAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_N_RESIZE:
+        case SDL_SYSTEM_CURSOR_WINDOW_TOP:
             cursor_type = 1015; //PointerIcon.TYPE_VERTICAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_NE_RESIZE:
+        case SDL_SYSTEM_CURSOR_WINDOW_TOPRIGHT:
             cursor_type = 1016; //PointerIcon.TYPE_TOP_RIGHT_DIAGONAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_E_RESIZE:
+        case SDL_SYSTEM_CURSOR_WINDOW_RIGHT:
             cursor_type = 1014; //PointerIcon.TYPE_HORIZONTAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_SE_RESIZE:
+        case SDL_SYSTEM_CURSOR_WINDOW_BOTTOMRIGHT:
             cursor_type = 1017; //PointerIcon.TYPE_TOP_LEFT_DIAGONAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_S_RESIZE:
+        case SDL_SYSTEM_CURSOR_WINDOW_BOTTOM:
             cursor_type = 1015; //PointerIcon.TYPE_VERTICAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_SW_RESIZE:
+        case SDL_SYSTEM_CURSOR_WINDOW_BOTTOMLEFT:
             cursor_type = 1016; //PointerIcon.TYPE_TOP_RIGHT_DIAGONAL_DOUBLE_ARROW;
             break;
-        case SDL_SYSTEM_CURSOR_W_RESIZE:
+        case SDL_SYSTEM_CURSOR_WINDOW_LEFT:
             cursor_type = 1014; //PointerIcon.TYPE_HORIZONTAL_DOUBLE_ARROW;
-            break;
-        case SDL_SYSTEM_CURSOR_CONTEXT_MENU:
-            cursor_type = 1001; //PointerIcon.TYPE_CONTEXT_MENU;
-            break;
-        case SDL_SYSTEM_CURSOR_HELP:
-            cursor_type = 1003; //PointerIcon.TYPE_HELP;
-            break;
-        case SDL_SYSTEM_CURSOR_CELL:
-            cursor_type = 1006; //PointerIcon.TYPE_CELL;
-            break;
-        case SDL_SYSTEM_CURSOR_VERTICAL_TEXT:
-            cursor_type = 1009; //PointerIcon.TYPE_VERTICAL_TEXT;
-            break;
-        case SDL_SYSTEM_CURSOR_ALIAS:
-            cursor_type = 1010; //PointerIcon.TYPE_ALIAS;
-            break;
-        case SDL_SYSTEM_CURSOR_COPY:
-            cursor_type = 1011; //PointerIcon.TYPE_COPY;
-            break;
-        case SDL_SYSTEM_CURSOR_NO_DROP:
-            cursor_type = 1012; //PointerIcon.TYPE_NO_DROP;
-            break;
-        case SDL_SYSTEM_CURSOR_GRAB:
-            cursor_type = 1020; //PointerIcon.TYPE_GRAB;
-            break;
-        case SDL_SYSTEM_CURSOR_GRABBING:
-            cursor_type = 1021; //PointerIcon.TYPE_GRABBING;
-            break;
-        case SDL_SYSTEM_CURSOR_COL_RESIZE:
-            cursor_type = 1014; //PointerIcon.TYPE_HORIZONTAL_DOUBLE_ARROW;
-            break;
-        case SDL_SYSTEM_CURSOR_ROW_RESIZE:
-            cursor_type = 1015; //PointerIcon.TYPE_VERTICAL_DOUBLE_ARROW;
-            break;
-        case SDL_SYSTEM_CURSOR_ALL_SCROLL:
-            cursor_type = 1013; //PointerIcon.TYPE_ALL_SCROLL;
-            break;
-        case SDL_SYSTEM_CURSOR_ZOOM_IN:
-            cursor_type = 1018; //PointerIcon.TYPE_ZOOM_IN;
-            break;
-        case SDL_SYSTEM_CURSOR_ZOOM_OUT:
-            cursor_type = 1019; //PointerIcon.TYPE_ZOOM_OUT;
             break;
         }
         if (Build.VERSION.SDK_INT >= 24 /* Android 7.0 (N) */) {
@@ -2115,7 +1879,15 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     public static boolean openURL(String url)
     {
         try {
-            ZLNativeInvoker.openLink(url);
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setData(Uri.parse(url));
+
+            int flags = Intent.FLAG_ACTIVITY_NO_HISTORY
+                      | Intent.FLAG_ACTIVITY_MULTIPLE_TASK
+                      | Intent.FLAG_ACTIVITY_NEW_DOCUMENT;
+            i.addFlags(flags);
+
+            mSingleton.startActivity(i);
         } catch (Exception ex) {
             return false;
         }
@@ -2188,16 +1960,19 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
     /**
      * This method is called by SDL using JNI.
      */
-    public static boolean showFileDialog(String[] filters, boolean allowMultiple,
-        int type, String initialPath, int requestCode) {
+    public static boolean showFileDialog(String[] filters, boolean allowMultiple, boolean forWrite, int requestCode) {
         if (mSingleton == null) {
             return false;
         }
 
-        /* Convert string list of extensions to their respective MIME types (not needed for folder selection) */
+        if (forWrite) {
+            allowMultiple = false;
+        }
+
+        /* Convert string list of extensions to their respective MIME types */
         ArrayList<String> mimes = new ArrayList<>();
         MimeTypeMap mimeTypeMap = MimeTypeMap.getSingleton();
-        if (filters != null && type != SDL_FILEDIALOG_OPENFOLDER) {
+        if (filters != null) {
             for (String pattern : filters) {
                 String[] extensions = pattern.split(";");
 
@@ -2215,102 +1990,40 @@ public class SDLActivity extends Activity implements View.OnSystemUiVisibilityCh
             }
         }
 
-        /* Handle the initial path, if set */
-        Uri initialPathUri = null;
-
-        if (initialPath != null && !initialPath.isEmpty()) {
-            try {
-                initialPathUri = Uri.parse(initialPath);
-            } catch (Exception e) {
-                Log.e(TAG, "Failed to parse initial path URI, ignoring initial path", e);
-            }
-        }
-
-        boolean persistable = SDLActivity.nativeGetHintBoolean("SDL_ANDROID_ALLOW_PERSISTENT_FOLDER_ACCESS", false);
-
-        /* Select the intent based on the type */
-        String action;
-        switch (type) {
-            case SDL_FILEDIALOG_OPENFILE:
-                action = Intent.ACTION_OPEN_DOCUMENT;
+        /* Display the file dialog */
+        Intent intent = new Intent(forWrite ? Intent.ACTION_CREATE_DOCUMENT : Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, allowMultiple);
+        switch (mimes.size()) {
+            case 0:
+                intent.setType("*/*");
                 break;
-            case SDL_FILEDIALOG_SAVEFILE:
-                action = Intent.ACTION_CREATE_DOCUMENT;
-                allowMultiple = false;
-                break;
-            case SDL_FILEDIALOG_OPENFOLDER:
-                action = Intent.ACTION_OPEN_DOCUMENT_TREE;
+            case 1:
+                intent.setType(mimes.get(0));
                 break;
             default:
-                Log.e(TAG, "Unsupported file dialog type: " + type);
-                return false;
+                intent.setType("*/*");
+                intent.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toArray(new String[]{}));
         }
 
-        /* Prepare the intent with the proper values */
-        Intent intent = new Intent(action);
-        if (type != SDL_FILEDIALOG_OPENFOLDER) {
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, allowMultiple);
-            switch (mimes.size()) {
-                case 0:
-                    intent.setType("*/*");
-                    break;
-                case 1:
-                    intent.setType(mimes.get(0));
-                    break;
-                default:
-                    intent.setType("*/*");
-                    intent.putExtra(Intent.EXTRA_MIME_TYPES, mimes.toArray(new String[]{}));
-            }
-        } else {
-            int intent_flags = Intent.FLAG_GRANT_READ_URI_PERMISSION |
-                Intent.FLAG_GRANT_WRITE_URI_PERMISSION;
-            if (persistable) {
-                intent_flags |= Intent.FLAG_GRANT_PREFIX_URI_PERMISSION |
-                    Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION;
-            }
-            intent.addFlags(intent_flags);
-        }
-
-        if (initialPathUri != null) {
-            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, initialPathUri);
-        }
-
-        /* Handle a suggested filename when saving */
-        if (type == SDL_FILEDIALOG_SAVEFILE && initialPath != null && !initialPath.isEmpty() &&
-            !initialPath.endsWith("/") && !initialPath.endsWith("\\")) {
-            String title = initialPath;
-            int lastSeparator = Math.max(title.lastIndexOf('/'), title.lastIndexOf('\\'));
-            if (lastSeparator >= 0) {
-                title = title.substring(lastSeparator + 1);
-            }
-            if (!title.isEmpty()) {
-                intent.putExtra(Intent.EXTRA_TITLE, title);
-            }
-        }
-
-        /* Display the file/folder dialog */
         try {
             mSingleton.startActivityForResult(intent, requestCode);
         } catch (ActivityNotFoundException e) {
-            Log.e(TAG, "Unable to open dialog.", e);
+            Log.e(TAG, "Unable to open file dialog.", e);
             return false;
         }
 
         /* Save current dialog state */
         mFileDialogState = new SDLFileDialogState();
         mFileDialogState.requestCode = requestCode;
-        mFileDialogState.type = type;
-        mFileDialogState.persistable = persistable;
-
+        mFileDialogState.multipleChoice = allowMultiple;
         return true;
     }
 
-    /* Internal class used to track active file dialog */
+    /* Internal class used to track active open file dialog */
     static class SDLFileDialogState {
         int requestCode;
-        int type;
-        boolean persistable;
+        boolean multipleChoice;
     }
 
     /**

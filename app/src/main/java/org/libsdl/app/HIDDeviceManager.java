@@ -7,7 +7,6 @@ package org.libsdl.app;
 
 import androidx.annotation.Keep;
 
-import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
@@ -33,8 +32,6 @@ import java.util.HashMap;
 import java.util.List;
 
 @Keep
-// SDL gốc: xem ghi chú SuppressLint ở HIDDeviceBLESteamController (quyền BLUETOOTH_CONNECT xin runtime ở tầng tay cầm).
-@SuppressLint("MissingPermission")
 public class HIDDeviceManager {
     private static final String TAG = "hidapi";
     private static final String ACTION_USB_PERMISSION = "org.libsdl.app.USB_PERMISSION";
@@ -206,8 +203,7 @@ public class HIDDeviceManager {
         if (Build.VERSION.SDK_INT >= 33) { /* Android 13.0 (TIRAMISU) */
             mContext.registerReceiver(mUsbBroadcast, filter, Context.RECEIVER_EXPORTED);
         } else {
-            androidx.core.content.ContextCompat.registerReceiver(
-                    mContext, mUsbBroadcast, filter, androidx.core.content.ContextCompat.RECEIVER_EXPORTED);
+            mContext.registerReceiver(mUsbBroadcast, filter);
         }
 
         for (UsbDevice usbDevice : mUsbManager.getDeviceList().values()) {
@@ -243,7 +239,6 @@ public class HIDDeviceManager {
         final int XB360W_IFACE_PROTOCOL = 129; // Wireless
         final int[] SUPPORTED_VENDORS = {
             0x0079, // GPD Win 2
-            0x0351, // CRKD
             0x044f, // Thrustmaster
             0x045e, // Microsoft
             0x046d, // Logitech
@@ -254,9 +249,7 @@ public class HIDDeviceManager {
             0x0e6f, // PDP
             0x0f0d, // Hori
             0x1038, // SteelSeries
-            0x10f5, // Turtle Beach
             0x11c9, // Nacon
-            0x1209, // Generic
             0x12ab, // Unknown
             0x1430, // RedOctane
             0x146b, // BigBen
@@ -271,9 +264,7 @@ public class HIDDeviceManager {
             0x2c22, // Qanba
             0x2dc8, // 8BitDo
             0x3537, // GameSir
-            0x3651, // CRKD
             0x37d7, // Flydigi
-            0x3958, // Red Octane Games
             0x9886, // ASTRO Gaming
         };
 
@@ -295,7 +286,6 @@ public class HIDDeviceManager {
         final int XB1_IFACE_SUBCLASS = 71;
         final int XB1_IFACE_PROTOCOL = 208;
         final int[] SUPPORTED_VENDORS = {
-            0x0351, // CRKD
             0x03f0, // HP
             0x044f, // Thrustmaster
             0x045e, // Microsoft
@@ -304,7 +294,6 @@ public class HIDDeviceManager {
             0x0e6f, // PDP
             0x0f0d, // Hori
             0x10f5, // Turtle Beach
-            0x1209, // Generic
             0x1532, // Razer Wildcat
             0x20d6, // PowerA
             0x24c6, // PowerA
@@ -314,9 +303,7 @@ public class HIDDeviceManager {
             0x2e95, // SCUF
             0x3285, // Nacon
             0x3537, // GameSir
-            0x3651, // CRKD
             0x366c, // ByoWave
-            0x3958, // Red Octane Games
         };
 
         if (usbInterface.getId() == 0 &&

@@ -1,16 +1,48 @@
 *.iml
-.gradle/
+.gradle
+/local.properties
 local.properties
 /.idea/
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+
+# Keystores & credentials
+*.keystore
+*.jks
+*.p12
+*.pfx
+*.key
+google-services.json
+
+# Built outputs
+*.apk
+*.aab
 build/
 app/build/
-captures/
-.externalNativeBuild/
-.cxx/
-*.apk
-!gradle/wrapper/gradle-wrapper.jar
-native-core/target/
-app/src/main/jniLibs/*.so
-dist-github/
-# Thư mục engine Zalith chép tạm ở máy phát triển (236MB) — chỉ đưa vào repo khi đã nối dây thành module thật.
-zalith-engine/
+
+# Mesin Rust (Starling): dipasang saat build oleh scripts/fetch-horizon-engine.sh, tidak disimpan di repo
+/app/src/starling/
+/app/src/main/jniLibs/*/libhorizon_android.so
+/app/src/main/jniLibs/*/libstarling_java.so
+/app/src/main/jniLibs/*/libstarling_javac.so
+/app/src/main/jniLibs/*/libadrenotools.so
+/app/src/main/jniLibs/*/libhook_impl.so
+/app/src/main/jniLibs/*/libmain_hook.so
+/app/src/main/jniLibs/*/libfile_redirect_hook.so
+/app/src/main/assets/licenses/starling/
+/app/src/main/assets/licenses/rust-engine/
+/app/src/main/jniLibs/*/libstarling_android.so
+/.horizon-engine-installed
+
+# Kotlin / OS specific
+.kotlin/
+Thumbs.db
+
+# SDK Discord (berlisensi, tidak boleh dibagikan ulang): diunduh workflow dari repo privat saat build
+/app/libs/discord_partner_sdk.aar
+
+# Catatan "Yang baru" dibuat saat build oleh scripts/release-notes.py, tidak disimpan di repo
+/app/src/main/assets/whatsnew.json

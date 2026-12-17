@@ -7,8 +7,6 @@ package org.libsdl.app;
 
 import androidx.annotation.Keep;
 
-import android.annotation.SuppressLint;
-
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothGatt;
 import android.bluetooth.BluetoothGattCallback;
@@ -34,9 +32,6 @@ import java.util.regex.Pattern;
 //import com.android.internal.util.HexDump;
 
 @Keep
-// SDL gốc: quyền BLUETOOTH_CONNECT (đã khai báo trong Manifest) được xin runtime
-// ở tầng tay cầm trước khi dùng BLE ở giai đoạn 2; tắt lint cục bộ cho file chép nguyên văn này.
-@SuppressLint("MissingPermission")
 class HIDDeviceBLESteamController extends BluetoothGattCallback implements HIDDevice {
 
     private static final String TAG = "hidapi";
@@ -552,15 +547,10 @@ class HIDDeviceBLESteamController extends BluetoothGattCallback implements HIDDe
             mIsConnected = true;
             // Run directly, without GattOperation
             if (!isRegistered()) {
-                final BluetoothGatt gatt = g;
                 mHandler.post(new Runnable() {
                     @Override
                     public void run() {
-                        if (mManager == null) {
-                            // We've been shut down
-                            return;
-                        }
-                        gatt.discoverServices();
+                        mGatt.discoverServices();
                     }
                 });
             }

@@ -1,0 +1,139 @@
+# Tambah/Ubah instance, unduhan, Java
+Semua	Todas
+INSTANCE ARCHITECT	ARQUITECTO DE INSTANCIAS
+Buat Instance Baru	Crear nueva instancia
+NAMA INSTANCE	NOMBRE DE LA INSTANCIA
+Default: {0} {1}	Predeterminado: {0} {1}
+MOD LOADER ENGINE	MOTOR DE MOD LOADER
+Memuat loader Fabric...	Cargando el loader de Fabric...
+\u26a0\ufe0f Fabric belum tersedia untuk {0}	\u26a0\ufe0f Fabric a\u00fan no est\u00e1 disponible para {0}
+SPESIFIKASI TARGET	ESPECIFICACIONES DE DESTINO
+Memuat Fabric...	Cargando Fabric...
+Fabric Tidak Tersedia	Fabric no disponible
+Buat Instance Sekarang	Crear instancia ahora
+Cari versi ({0})...	Buscar versi\u00f3n ({0})...
+DAFTAR VERSI	LISTA DE VERSIONES
+{0} versi ditemukan	{0} versiones encontradas
+Memuat manifest Mojang...	Cargando el manifiesto de Mojang...
+Tidak ada versi yang cocok	No hay versiones que coincidan
+Auto ({0})	Autom\u00e1tico ({0})
+Nama	Nombre
+Nama instance	Nombre de la instancia
+Lihat mod	Ver mods
+{0} terpasang	{0} instalados
+Hapus '{0}'?	\u00bfEliminar '{0}'?
+Semua world, mod, dan file instance dihapus permanen.	Todos los mundos, mods y archivos de la instancia se eliminar\u00e1n de forma permanente.
+Ya, hapus	S\u00ed, eliminar
+Nama instance tidak boleh kosong	El nombre de la instancia no puede estar vac\u00edo
+Instance berhasil diperbarui!	\u00a1Instancia actualizada!
+Simpan	Guardar
+Mengambil metadata versi {0}...	Obteniendo los metadatos de la versi\u00f3n {0}...
+Versi {0} tidak ditemukan di manifest Mojang	No se encontr\u00f3 la versi\u00f3n {0} en el manifiesto de Mojang
+Membaca konfigurasi versi...	Leyendo la configuraci\u00f3n de la versi\u00f3n...
+Mengunduh client Minecraft ({0} / {1} MB - {2}%)...	Descargando el cliente de Minecraft ({0} / {1} MB - {2}%)...
+Mengunduh libraries ({0}/{1})...	Descargando bibliotecas ({0}/{1})...
+Memverifikasi asset index {0}...	Verificando el \u00edndice de recursos {0}...
+Mengunduh aset game ({0}/{1})...	Descargando recursos del juego ({0}/{1})...
+Menyiapkan Fabric Loader...	Preparando Fabric Loader...
+Tidak dapat menemukan Fabric loader untuk versi {0}	No se encontr\u00f3 un loader de Fabric para la versi\u00f3n {0}
+Mengambil profil Fabric ({0})...	Obteniendo el perfil de Fabric ({0})...
+Gagal memuat profil Fabric: {~0}	No se pudo cargar el perfil de Fabric: {0}
+Mengunduh library Fabric ({0}/{1})...	Descargando bibliotecas de Fabric ({0}/{1})...
+Instalasi selesai!	\u00a1Instalaci\u00f3n completada!
+Alamat unduhan ditolak karena tidak memakai HTTPS: {0}	Direcci\u00f3n de descarga rechazada porque no usa HTTPS: {0}
+Isi unduhan tidak cocok dengan sidik jari resmi: {0}	El contenido descargado no coincide con la huella oficial: {0}
+Failed to download {0}: {1}	No se pudo descargar {0}: {1}
+Failed to download {0}	No se pudo descargar {0}
+Empty body for {0}	Respuesta vac\u00eda para {0}
+HTTP Error {0} from {1}	Error HTTP {0} de {1}
+HTTP Error {0}	Error HTTP {0}
+Empty response body	Respuesta vac\u00eda
+Tidak dapat memuat versi Fabric untuk {0}	No se pudieron cargar las versiones de Fabric para {0}
+Gagal memuat profil Fabric untuk {0} ({1})	No se pudo cargar el perfil de Fabric para {0} ({1})
+Mengekstrak Java Runtime ({0} universal)...	Extrayendo el runtime de Java ({0} universal)...
+Mengekstrak runtime universal ({0})	Extrayendo el runtime universal ({0})
+Mengekstrak Java Runtime ({0} bin-{1})...	Extrayendo el runtime de Java ({0} bin-{1})...
+Mengekstrak native binary ({0} {1})	Extrayendo el binario nativo ({0} {1})
+Memverifikasi izin sistem OpenJDK...	Verificando los permisos del sistema de OpenJDK...
+Verifikasi OpenJDK {0} tidak lengkap setelah ekstraksi.	La verificaci\u00f3n de OpenJDK {0} est\u00e1 incompleta tras la extracci\u00f3n.
+Ekstraksi OpenJDK {0} selesai!	\u00a1Extracci\u00f3n de OpenJDK {0} completada!
+Membongkar bytecode Java 8: {0} ({1}/{2})...	Descomprimiendo el bytecode de Java 8: {0} ({1}/{2})...
+Profil Fabric ({0}) belum terpasang. Silakan tekan tombol UNDUH pada instance!	El perfil de Fabric ({0}) a\u00fan no est\u00e1 instalado. \u00a1Toca el bot\u00f3n DESCARGAR en la instancia!
+Lokasi folder disalin ke clipboard:\n{0}	Ubicaci\u00f3n de la carpeta copiada al portapapeles:\n{0}
+Folder: {0}	Carpeta: {0}
+Buka Folder	Abrir carpeta
+Unable to resolve host "{0}": System DNS and Fallback DoH failed	No se pudo resolver el host "{0}": fallaron el DNS del sistema y el DoH de respaldo
+Memuat versi Forge...	Cargando versiones de Forge...
+\u26a0\ufe0f Forge belum tersedia untuk {0}	\u26a0\ufe0f Forge a\u00fan no est\u00e1 disponible para {0}
+\u26a0\ufe0f Forge hanya untuk Minecraft 1.13 ke atas	\u26a0\ufe0f Forge solo es para Minecraft 1.13 o superior
+Disarankan	Recomendada
+Terbaru	\u00daltima
+Memuat Forge...	Cargando Forge...
+Forge Tidak Tersedia	Forge no disponible
+Profil Forge ({0}) belum terpasang. Silakan tekan tombol UNDUH pada instance!	El perfil de Forge ({0}) a\u00fan no est\u00e1 instalado. \u00a1Toca el bot\u00f3n DESCARGAR en la instancia!
+Mengunduh installer Forge {0}...	Descargando el instalador de Forge {0}...
+Mengunduh library Forge ({0}/{1})...	Descargando bibliotecas de Forge ({0}/{1})...
+Menyiapkan Java ({0})...	Preparando Java ({0})...
+Memasang Forge {0}...	Instalando Forge {0}...
+Memasang Forge {0} ({1}/{2})...	Instalando Forge {0} ({1}/{2})...
+Forge {0} terpasang	Forge {0} instalado
+Tidak dapat menemukan Forge untuk versi {0}	No se encontr\u00f3 Forge para la versi\u00f3n {0}
+Tidak ada versi Forge untuk {0}	No hay versiones de Forge para {0}
+Versi Forge belum dipilih	No se ha elegido una versi\u00f3n de Forge
+Forge hanya mendukung Minecraft 1.13 ke atas	Forge solo es compatible con Minecraft 1.13 o superior
+Installer Forge {0} rusak atau tidak lengkap	El instalador de Forge {0} est\u00e1 da\u00f1ado o incompleto
+Format installer Forge ini tidak dikenali (Amber butuh Forge 1.7.10 ke atas)	No se reconoce el formato de este instalador de Forge (Amber necesita Forge 1.7.10 o superior)
+Installer Forge untuk Minecraft {0}, bukan {1}	Este instalador de Forge es para Minecraft {0}, no {1}
+Gagal mengunduh library Forge: {0}. Periksa koneksi lalu coba lagi.	No se pudieron descargar las bibliotecas de Forge: {0}. Revisa tu conexi\u00f3n e int\u00e9ntalo de nuevo.
+Installer Forge selesai tetapi jar Minecraft hasil tambalan tidak ditemukan ({0})	El instalador de Forge termin\u00f3 pero no se encontr\u00f3 el jar de Minecraft parcheado ({0})
+Gagal menyiapkan Java {0}: {1}	No se pudo preparar Java {0}: {1}
+Installer Forge gagal (kode {0}): {1}	El instalador de Forge fall\u00f3 (c\u00f3digo {0}): {1}
+Installer Forge gagal (kode {0})	El instalador de Forge fall\u00f3 (c\u00f3digo {0})
+Mojang tidak menyediakan mappings untuk Minecraft {0}	Mojang no proporciona mappings para Minecraft {0}
+Pemasangan Forge	Instalaci\u00f3n de Forge
+Memasang Forge	Instalando Forge
+Proses ini hanya berjalan sekali per versi Forge.	Esto solo se ejecuta una vez por versi\u00f3n de Forge.
+Forge dipasang sekali saat instance diunduh pertama kali.	Forge se instala una sola vez, cuando la instancia se descarga por primera vez.
+Ruang penyimpanan tidak cukup untuk memasang Forge (tersisa {0} MB, butuh minimal {1} MB)	No hay suficiente almacenamiento para instalar Forge (quedan {0} MB, se necesitan al menos {1} MB)
+Memuat versi NeoForge...	Cargando versiones de NeoForge...
+\u26a0\ufe0f NeoForge belum tersedia untuk {0}	\u26a0\ufe0f NeoForge a\u00fan no est\u00e1 disponible para {0}
+\u26a0\ufe0f NeoForge hanya untuk Minecraft 1.20.2 ke atas	\u26a0\ufe0f NeoForge solo es para Minecraft 1.20.2 o superior
+Memuat NeoForge...	Cargando NeoForge...
+NeoForge Tidak Tersedia	NeoForge no disponible
+Profil NeoForge ({0}) belum terpasang. Silakan tekan tombol UNDUH pada instance!	El perfil de NeoForge ({0}) a\u00fan no est\u00e1 instalado. \u00a1Toca el bot\u00f3n DESCARGAR en la instancia!
+Mengunduh installer NeoForge {0}...	Descargando el instalador de NeoForge {0}...
+Mengunduh library NeoForge ({0}/{1})...	Descargando bibliotecas de NeoForge ({0}/{1})...
+Memasang NeoForge {0}...	Instalando NeoForge {0}...
+Memasang NeoForge {0} ({1}/{2})...	Instalando NeoForge {0} ({1}/{2})...
+NeoForge {0} terpasang	NeoForge {0} instalado
+Tidak dapat menemukan NeoForge untuk versi {0}	No se encontr\u00f3 NeoForge para la versi\u00f3n {0}
+Tidak ada versi NeoForge untuk {0}	No hay versiones de NeoForge para {0}
+Versi NeoForge belum dipilih	No se ha elegido una versi\u00f3n de NeoForge
+NeoForge hanya mendukung Minecraft 1.20.2 ke atas	NeoForge solo es compatible con Minecraft 1.20.2 o superior
+Installer NeoForge {0} rusak atau tidak lengkap	El instalador de NeoForge {0} est\u00e1 da\u00f1ado o incompleto
+Format installer NeoForge ini tidak dikenali (Amber butuh NeoForge 1.20.2 ke atas)	No se reconoce el formato de este instalador de NeoForge (Amber necesita NeoForge 1.20.2 o superior)
+Installer NeoForge untuk Minecraft {0}, bukan {1}	Este instalador de NeoForge es para Minecraft {0}, no {1}
+Gagal mengunduh library NeoForge: {0}. Periksa koneksi lalu coba lagi.	No se pudieron descargar las bibliotecas de NeoForge: {0}. Revisa tu conexi\u00f3n e int\u00e9ntalo de nuevo.
+Installer NeoForge selesai tetapi jar Minecraft hasil tambalan tidak ditemukan ({0})	El instalador de NeoForge termin\u00f3 pero no se encontr\u00f3 el jar de Minecraft parcheado ({0})
+Installer NeoForge gagal (kode {0}): {1}	El instalador de NeoForge fall\u00f3 (c\u00f3digo {0}): {1}
+Installer NeoForge gagal (kode {0})	El instalador de NeoForge fall\u00f3 (c\u00f3digo {0})
+Memasang NeoForge	Instalando NeoForge
+Proses ini hanya berjalan sekali per versi NeoForge.	Esto solo se ejecuta una vez por versi\u00f3n de NeoForge.
+NeoForge dipasang sekali saat instance diunduh pertama kali.	NeoForge se instala una sola vez, cuando la instancia se descarga por primera vez.
+Ruang penyimpanan tidak cukup untuk memasang NeoForge (tersisa {0} MB, butuh minimal {1} MB)	No hay suficiente almacenamiento para instalar NeoForge (quedan {0} MB, se necesitan al menos {1} MB)
+Buat Instance	Crear instancia
+Cari versi...	Buscar versi\u00f3n...
+Memuat versi Minecraft...	Cargando versiones de Minecraft...
+Memuat versi yang didukung {0}...	Cargando versiones compatibles con {0}...
+Gagal memuat daftar versi Minecraft	No se pudo cargar la lista de versiones de Minecraft
+Dirilis {0}	Lanzada {0}
+LOADER {0}	LOADER {0}
+Memuat loader {0}...	Cargando el loader de {0}...
+Loader {0} belum tersedia untuk Minecraft {1}	El loader de {0} a\u00fan no est\u00e1 disponible para Minecraft {1}
+Versi terbaru dipilih otomatis. Ketuk versi lain bila butuh loader yang lebih lama.	La versi\u00f3n m\u00e1s reciente se elige autom\u00e1ticamente. Toca otra si necesitas un loader m\u00e1s antiguo.
+Installer Forge ini tidak dikenali	No se reconoce este instalador de Forge
+Installer Forge ini tidak memuat jar Forge utama	Este instalador de Forge no contiene el jar principal de Forge
+Jar Forge utama rusak atau tidak lengkap	El jar principal de Forge est\xe1 da\xf1ado o incompleto
+Unduhan kosong: {0}	Descarga vac\xeda: {0}
+Tidak ada alamat unduhan	No hay direcci\xf3n de descarga
+Minecraft 1.13.2 ke bawah memakai Legacy Fabric. Banyak mod di sana butuh mod Legacy Fabric API.	Minecraft 1.13.2 y anteriores usa Legacy Fabric. Muchos mods de ah\u00ed necesitan el mod Legacy Fabric API.

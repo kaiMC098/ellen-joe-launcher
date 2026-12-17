@@ -1,0 +1,183 @@
+# Editor tata letak kontrol
+\u2713 Layout tombol in-game disimpan!	\u2713 Layout dos bot\u00f5es no jogo salvo!
+Selesai	Concluir
+Kembali	Voltar
+Tombol baru ditambahkan di tengah layar!	Novo bot\u00e3o adicionado no centro da tela!
++ TOMBOL	+ BOT\u00c3O
+Joystick WASD ditambahkan!	Joystick WASD adicionado!
+\u2713 Layout GUI berhasil disimpan!	\u2713 Layout da GUI salvo com sucesso!
+PENGATURAN TOMBOL	CONFIGURA\u00c7\u00d5ES DO BOT\u00c3O
+Posisi: {0}% x {1}%	Posi\u00e7\u00e3o: {0}% x {1}%
+Label Teks Tombol:	Texto do bot\u00e3o:
+\ud83d\udd12 Tetap	\ud83d\udd12 Fixo
+Label tombol...	Texto do bot\u00e3o...
+Tipe Kontrol:	Tipo de controle:
+\ud83d\udd79 Virtual Analog Joystick (WASD)	\ud83d\udd79 Joystick anal\u00f3gico virtual (WASD)
+Analog 8-arah halus menggerakkan karakter menggantikan tombol W, A, S, D.	Anal\u00f3gico suave de 8 dire\u00e7\u00f5es que move o personagem no lugar das teclas W, A, S, D.
+Ukuran Joystick (Diameter):	Tamanho do joystick (di\u00e2metro):
+Transparansi (Opacity):	Transpar\u00eancia (opacidade):
+Lari otomatis:	Correr automaticamente:
+Dorong sampai tepi lingkaran untuk berlari. Matikan bila ingin berlari lewat tombol CTRL sendiri.	Empurre at\u00e9 a borda do c\u00edrculo para correr. Desative se preferir correr com o seu pr\u00f3prio bot\u00e3o CTRL.
+Tombol / Aksi Input:	Bot\u00e3o / a\u00e7\u00e3o de entrada:
+Indikator FPS In-Game	Indicador de FPS no jogo
+Toggle Keyboard Layar	Alternar teclado na tela
+Sembunyikan/Tampilkan GUI	Ocultar/Mostrar GUI
+Buka Menu (pengaturan dan keluar)	Abrir menu (configura\u00e7\u00f5es e sair)
+Aksi Sistem Launcher	A\u00e7\u00f5es do sistema do launcher
+Mouse Kiri (Attack)	Mouse esquerdo (Attack)
+Mouse Kanan (Use)	Mouse direito (Use)
+Mouse Tengah (Pick)	Mouse do meio (Pick)
+Mouse Btn {0}	Bot\u00e3o {0} do mouse
+Key Code {0}	Key Code {0}
+Ubah >	Alterar >
+Lebar (Width):	Largura (Width):
+Tinggi (Height):	Altura (Height):
+Kebulatan Sudut:	Arredondamento dos cantos:
+Mode Toggle:	Modo Toggle:
+Sekali tap untuk kunci	Um toque para travar
+\u26a1 FITUR MAKRO	\u26a1 RECURSO DE MACRO
+Jadikan tombol ini sebagai makro otomatis	Transforme este bot\u00e3o em um macro autom\u00e1tico
+Pilih Mode Makro:	Escolha o modo de macro:
+\u2328 Chat/Perintah	\u2328 Chat/Comando
+Ketik otomatis	Digita automaticamente
+\ud83d\udd17 Kombinasi	\ud83d\udd17 Combina\u00e7\u00e3o
+Multi-Key	Multi-Key
+\u26a1 Turbo Click	\u26a1 Turbo Click
+Auto-clicker	Auto-clicker
+Teks / Perintah yang diketik otomatis:	Texto / comando digitado automaticamente:
+Misal: /gamemode creative atau /home	Ex.: /gamemode creative ou /home
+Template Cepat:	Modelos r\u00e1pidos:
+Urutan Key Kombinasi:	Sequ\u00eancia de teclas da combina\u00e7\u00e3o:
+Hapus Semua	Limpar tudo
+Belum ada key kombinasi. Tambahkan key di bawah.	Ainda n\u00e3o h\u00e1 teclas na combina\u00e7\u00e3o. Adicione teclas abaixo.
+Tambah Key ke Kombinasi	Adicionar tecla \u00e0 combina\u00e7\u00e3o
+Tambah Cepat:	Adi\u00e7\u00e3o r\u00e1pida:
+Dieksekusi berurutan dari atas (#1) ke bawah saat ditekan.	Executado em sequ\u00eancia, de cima (#1) para baixo, ao ser pressionado.
+Interval Auto-Click:	Intervalo do auto-click:
+Tombol akan menekan & melepas berulang-ulang sangat cepat secara otomatis saat ditekan.	O bot\u00e3o pressiona e solta repetidamente, muito r\u00e1pido e de forma autom\u00e1tica, enquanto estiver pressionado.
+Tombol dihapus	Bot\u00e3o exclu\u00eddo
+HAPUS TOMBOL	EXCLUIR BOT\u00c3O
+\ud83d\udd12 Tombol sistem tidak dapat dihapus	\ud83d\udd12 Bot\u00f5es do sistema n\u00e3o podem ser exclu\u00eddos
+MODE IN-GAME \u00b7 Geser tombol sesuai HUD game lalu klik SELESAI	MODO NO JOGO \u00b7 Arraste os bot\u00f5es conforme o HUD do jogo e toque em CONCLUIR
+Reset Layout GUI?	Redefinir o layout da GUI?
+Semua posisi tombol dan kustomisasi akan dikembalikan ke tata letak awal standar AmberLauncher.	Todas as posi\u00e7\u00f5es dos bot\u00f5es e personaliza\u00e7\u00f5es voltar\u00e3o ao layout inicial padr\u00e3o do AmberLauncher.
+Layout direset ke standar	Layout redefinido para o padr\u00e3o
+Tampil saat:	Exibir quando:
+Selalu	Sempre
+Saat main	Jogando
+Saat menu	No menu
+Menu = inventori, chat, dan layar lain di dalam game.	Menu = invent\u00e1rio, chat e outras telas dentro do jogo.
+Semua tombol	Todos os bot\u00f5es
+# Makro urutan aksi
+Variasi Waktu Acak:	Varia\u00e7\u00e3o aleat\u00f3ria de tempo:
+Mati	Desativado
+Cara Jalan:	Modo de execu\u00e7\u00e3o:
+Sekali	Uma vez
+Tahan	Segurar
+Nyala/Mati	Lig./Desl.
+Diulang terus selama tombol ditahan.	Repete continuamente enquanto o bot\u00e3o \u00e9 mantido pressionado.
+Diulang terus sampai tombol diketuk lagi.	Repete continuamente at\u00e9 o bot\u00e3o ser tocado novamente.
+Jalan sekali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	Executa uma vez por toque. Toque novamente durante a execu\u00e7\u00e3o para parar.
+Ulangi:	Repetir:
+Jeda Antar Putaran:	Pausa entre repeti\u00e7\u00f5es:
+Waktu tunggu dan tahan digeser acak sedikit supaya tidak terlalu kaku.	Os tempos de espera e de segurar variam um pouco aleatoriamente para parecer menos rob\u00f3tico.
+Langkah Makro:	Passos da macro:
+Belum ada langkah. Tambahkan lewat tombol di bawah, atau pilih templat.	Ainda n\u00e3o h\u00e1 passos. Adicione com os bot\u00f5es abaixo ou escolha um modelo.
+Tambah Langkah:	Adicionar passo:
+Tekan	Pressionar
+Tekan terus	Manter pressionado
+Lepas	Soltar
+Tunggu	Esperar
+Gulir	Rolar
+Ketik	Digitar
+Pindah Slot Hotbar:	Trocar slot da hotbar:
+Templat Cepat (mengganti urutan):	Modelos r\u00e1pidos (substituem a sequ\u00eancia):
+Perkiraan satu putaran:	Estimado por ciclo:
+Tombol yang masih tertahan otomatis dilepas saat makro berhenti.	As teclas ainda seguradas s\u00e3o soltas automaticamente quando a macro para.
+Catatan: sebagian server melarang makro. Gunakan dengan bijak.	Nota: alguns servidores pro\u00edbem macros. Use com sabedoria.
+Klik	Clicar
+Naik	Para cima
+Turun	Para baixo
+Lama Tunggu:	Dura\u00e7\u00e3o da espera:
+Lama Tahan:	Dura\u00e7\u00e3o de press\u00e3o:
+(kosong)	(vazio)
+Mouse Kiri	Mouse esquerdo
+Mouse Kanan	Mouse direito
+Mouse Tengah	Mouse central
+Auto Gali	Minerar autom\u00e1tico
+Auto Klik Kanan	Clique direito autom\u00e1tico
+Lompat Terus	Pular sem parar
+Lari + Lompat	Correr + Pular
+Makan	Comer
+Buang Item x10	Largar item x10
+\ud83c\udfac Urutan Aksi	\ud83c\udfac Sequ\u00eancia de a\u00e7\u00f5es
+Beberapa key, klik, jeda, dan ketik dalam satu tombol.	V\u00e1rias teclas, cliques, esperas e digita\u00e7\u00e3o em um \u00fanico bot\u00e3o.
+# Pembuat Makro (layar menyusun urutan aksi)
+Maksimal {0} aksi	M\u00e1ximo de {0} a\u00e7\u00f5es
+Contoh dipakai	Exemplo aplicado
+Pembuat Makro	Criador de macros
+Susun aksi, lalu pilih kapan makro dijalankan	Organize as a\u00e7\u00f5es e escolha quando a macro \u00e9 executada
+Cara Jalan	Como executa
+Contoh	Exemplos
+Belum ada aksi. Mulai dari contoh atau tambah aksi sendiri.	Ainda n\u00e3o h\u00e1 a\u00e7\u00f5es. Comece por um exemplo ou adicione as suas.
+{0} aksi \u00b7 sekitar {1} detik per putaran	{0} a\u00e7\u00f5es \u00b7 cerca de {1} segundos por ciclo
+Diulang {0} kali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	Repete {0} vezes por toque. Toque novamente durante a execu\u00e7\u00e3o para parar.
+Susun aksi	Organizar a\u00e7\u00f5es
+Aksi dijalankan berurutan dari atas ke bawah.	As a\u00e7\u00f5es s\u00e3o executadas em ordem, de cima para baixo.
+Yakin hapus?	Apagar tudo?
+Tambah aksi baru	Adicionar nova a\u00e7\u00e3o
+Tekan / Klik	Pressionar / Clicar
+Tombol keyboard atau klik mouse	Uma tecla ou um clique do mouse
+Tekan dan tahan beberapa detik	Segure por alguns segundos
+Jeda sebelum aksi berikutnya	Uma pausa antes da pr\u00f3xima a\u00e7\u00e3o
+Pindah Slot	Trocar slot
+Ganti item yang dipegang	Troque o item na m\u00e3o
+Ketik Chat	Digitar chat
+Kirim pesan atau perintah	Envie uma mensagem ou comando
+Tahan Terus	Continuar segurando
+Tahan sampai dilepas atau makro berhenti	Segure at\u00e9 soltar ou at\u00e9 a macro parar
+Lepas tombol yang sedang ditahan	Solte uma tecla que est\u00e1 sendo segurada
+Geser Slot	Mover slot
+Ke slot sebelum atau sesudahnya	Para o slot anterior ou seguinte
+Lainnya	Mais
+Tutup aksi lanjutan	Ocultar a\u00e7\u00f5es avan\u00e7adas
+Aksi lanjutan	A\u00e7\u00f5es avan\u00e7adas
+Pilih nomor slot hotbar yang dituju	Escolha o n\u00famero do slot da hotbar
+Belum ada aksi	Ainda n\u00e3o h\u00e1 a\u00e7\u00f5es
+Tambahkan aksi lewat kotak di bawah, atau mulai cepat dari contoh siap pakai.	Adicione a\u00e7\u00f5es pelas caixas abaixo ou comece r\u00e1pido com um exemplo pronto.
+Lihat contoh siap pakai	Ver exemplos prontos
+Pindah slot hotbar	Trocar slot da hotbar
+Slot sebelumnya	Slot anterior
+Slot berikutnya	Pr\u00f3ximo slot
+Ketik di chat	Digitar no chat
+Aksi tidak dikenal	A\u00e7\u00e3o desconhecida
+Berapa lama menunggu?	Quanto tempo esperar?
+Berapa lama ditahan?	Quanto tempo segurar?
+detik	segundos
+Diawali / untuk perintah, tanpa / untuk pesan chat biasa.	Comece com / para um comando; sem / \u00e9 uma mensagem de chat normal.
+Kapan makro berjalan?	Quando a macro executa?
+Pilih cara tombol ini dipakai.	Escolha como este bot\u00e3o \u00e9 usado.
+Sekali Jalan	Executar uma vez
+Selama Ditahan	Enquanto segura
+Nyala / Mati	Ligar / Desligar
+Diulang berapa kali?	Quantas repeti\u00e7\u00f5es?
+Berapa kali urutan dijalankan setiap ketukan.	Quantas vezes a sequ\u00eancia \u00e9 executada por toque.
+kali	vezes
+Jeda antar putaran	Pausa entre repeti\u00e7\u00f5es
+Waktu istirahat sebelum urutan diulang lagi.	Tempo de descanso antes de repetir a sequ\u00eancia.
+Tanpa jeda	Sem pausa
+Pengaturan lanjutan	Configura\u00e7\u00f5es avan\u00e7adas
+Waktu acak	Tempo aleat\u00f3rio
+Geser waktu tunggu dan tahan sedikit secara acak supaya terasa lebih alami.	Varia um pouco aleatoriamente os tempos de espera e de press\u00e3o para parecer mais natural.
+Contoh siap pakai	Exemplos prontos
+Ketuk contoh untuk memakainya, lalu ubah sesukamu.	Toque em um exemplo para us\u00e1-lo e altere como quiser.
+Menahan klik kiri terus-menerus untuk menggali atau menyerang.	Mant\u00e9m o clique esquerdo para minerar ou atacar.
+Klik kanan berulang, cocok untuk membangun atau memancing.	Cliques direitos repetidos, bons para construir ou pescar.
+Melompat terus-menerus tanpa berhenti.	Pula sem parar.
+Berlari sambil melompat terus (bunny hop).	Corre enquanto pula sem parar (bunny hop).
+Menahan klik kanan 1,8 detik untuk makan atau minum.	Mant\u00e9m o clique direito por 1,8 segundo para comer ou beber.
+Membuang item 10 kali berturut-turut.	Larga um item 10 vezes seguidas.
+Mengganti urutan yang sekarang. Lanjutkan?	Isto substitui a sequ\u00eancia atual. Continuar?
+Ya, ganti	Sim, substituir
+Buat Urutan Aksi	Criar sequ\u00eancia de a\u00e7\u00f5es
+Atur Urutan Aksi	Editar sequ\u00eancia de a\u00e7\u00f5es

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Nền mới: dùng nguyên avatar (ảnh vuông) làm nền adaptive. -->
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
-    android:src="@drawable/avatar_icon"
-    android:gravity="center" />

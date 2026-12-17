@@ -1,0 +1,499 @@
+# Teks tambahan (audit 12 Nov 2026): label huruf kapital, subjudul, pesan CurseForge, TextureView, impor layout, judul berbagi log, deskripsi aksesibilitas.
+SELESAI	完成
+SIMPAN	保存
+KEMBALI	返回
+AKTIF	使用中
+DIPILIH	已选择
+MENGERTI	知道了
+Hapus akun	删除账号
+Populer	热门
+Hijau	绿色
+Ungu	紫色
+Navy	藏青色
+Teal	青色
+Gagal terhubung ke CurseForge	无法连接到 CurseForge
+Memuat data dari CurseForge...	正在从 CurseForge 加载数据…
+Gagal memuat dari CurseForge	从 CurseForge 加载失败
+Permukaan game TextureView	TextureView 游戏画面
+Nyalakan bila tampilan game terputar 90 derajat atau terlihat miring padahal launcher landscape (kasus yang dilaporkan di Minecraft 26.x dengan renderer Zink). Sedikit lebih berat dari bawaan. Berlaku saat game dibuka lagi.	如果游戏画面旋转了 90 度，或在启动器为横屏时画面仍然倾斜，请开启此项（在使用 Zink 渲染器的 Minecraft 26.x 上有此类反馈）。比默认方式稍重。下次打开游戏时生效。
+{0} entri dilewati atau digabung karena tidak ada padanannya di Amber (misalnya laci, mouse virtual, layer tersembunyi, dan tombol scroll kedua).	有 {0} 个条目被跳过或合并，因为 Amber 中没有对应的功能（例如抽屉、虚拟鼠标、隐藏图层和第二个滚动按键）。
+Semua tombol berhasil diubah. Periksa posisinya di editor kontrol.	所有按键都已成功转换。请在控制编辑器中检查它们的位置。
+Layout ini berasal dari {0} dan diubah ke format Amber. {~1}	此布局来自 {0}，已转换为 Amber 格式。{1}
+Log game AmberLauncher	AmberLauncher 游戏日志
+Bagikan log game	分享游戏日志
+Log launcher AmberLauncher	AmberLauncher 启动器日志
+Bagikan log launcher	分享启动器日志
+Batal dan keluar	取消并退出
+Ubah skin & jubah	更换皮肤和披风
+Hapus teks	清除文字
+Efek	特效
+Efek salju	雪花特效
+Jumlah salju	雪花数量
+Salju turun di Beranda dan layar lain. Bawaan mati.	主页和其他界面会飘落雪花。默认关闭。
+# Preset kontrol dan preset bawaan (13 Nov 2026)
+Preset	预设
+Preset kontrol	控制预设
+Simpan beberapa layout kontrol, lalu ganti kapan saja dengan satu ketukan. Layout yang sedang dipakai disimpan otomatis sebelum diganti.	可以保存多套控制布局，并随时一键切换。替换之前，当前使用的布局会自动保存。
+Nama preset	预设名称
+Simpan layout saat ini	保存当前布局
+Simpan nama	保存名称
+Impor berkas	导入文件
+Belum ada preset. Simpan layout saat ini, atau impor berkas dari Amber, Pojav, Zalith, atau Mojo.	还没有预设。请保存当前布局，或导入来自 Amber、Pojav、Zalith 或 Mojo 的文件。
+Berisi {0} tombol	包含 {0} 个按钮
+Pakai	使用
+Ubah nama	重命名
+Yakin?	确定吗？
+Kembalikan layout sebelumnya	恢复之前的布局
+Pakai preset ini?	使用此预设？
+Layout tombol saat ini akan diganti dengan preset "{0}" ({1} tombol). Layout saat ini disimpan dulu supaya bisa dikembalikan.	当前的按钮布局将被预设“{0}”（{1} 个按钮）替换。会先保存当前布局，以便恢复。
+Preset ini berisi {0} tombol makro yang mengetik chat atau perintah otomatis. Periksa dulu sebelum dipakai di server.	此预设包含 {0} 个会自动发送聊天消息或命令的宏按钮。在服务器上使用前请先检查。
+Preset ini memakai tombol panah. Atur tombol gerak di opsi Kontrol Minecraft ke tombol panah supaya karakter bergerak.	此预设使用方向键。请在 Minecraft 的控制选项中把移动按键设为方向键，角色才能移动。
+Preset disimpan	预设已保存
+Preset dipakai	已应用预设
+Preset dihapus	预设已删除
+Nama preset diubah	预设已重命名
+Gagal mengubah nama preset	重命名预设失败
+Layout sebelumnya dikembalikan	已恢复之前的布局
+Gagal menyimpan preset	保存预设失败
+Nama preset tidak boleh kosong	预设名称不能为空
+Terlalu banyak preset. Hapus salah satu dulu (maksimal {0}).	预设太多了。请先删除一个（最多 {0} 个）。
+Preset tidak bisa dibaca	无法读取预设
+Layout tidak bisa disimpan sebagai preset	此布局无法保存为预设
+Preset bawaan dipulihkan	已恢复内置预设
+Pulihkan preset bawaan	恢复内置预设
+Standar (joystick)	标准（摇杆）
+WASD tanpa analog	WASD（无摇杆）
+Panah tanpa analog	方向键（无摇杆）
+# Dialog preset kontrol: edit, duplikat, ekspor (13 Nov 2026)
+Opsi	选项
+Edit	编辑
+Duplikat	复制
+Simpan layout ke sini	将当前布局保存到此预设
+Dipakai	使用中
+Sedang dipakai	当前使用中
+Simpan perubahan	保存更改
+Mengedit preset "{0}"	正在编辑预设“{0}”
+Setelah selesai mengedit, buka Preset lagi lalu pilih Simpan perubahan.	编辑完成后，请再次打开预设并选择“保存更改”。
+Preset diperbarui	预设已更新
+Gagal memperbarui preset	更新预设失败
+Preset diduplikat	预设已复制
+# Tampilan FPS dan RAM di game (14 Nov 2026)
+Tampilan di game	游戏内显示
+Tampilkan FPS dan RAM	显示 FPS 和内存
+Angka FPS dan pemakaian RAM di sudut layar game. Ketuk angkanya di dalam game untuk membuka menu dan mematikannya.	在游戏画面角落显示 FPS 和内存占用。在游戏中点按数字即可打开菜单并关闭。
+Angka FPS dan pemakaian RAM di sudut layar game	在游戏画面角落显示 FPS 和内存占用
+# Efek beranda: sakura, daun, hujan, dan lainnya (16 Nov 2026)
+Efek di beranda	主页特效
+Partikel yang turun atau melayang di Beranda dan layar lain: salju, sakura, daun, hujan, dan lainnya. Bawaan mati.	在主页和其他界面飘落或漂浮的粒子：雪花、樱花、落叶、雨滴等。默认关闭。
+Jenis efek	特效类型
+Pilih yang cocok dengan wallpaper-mu. Sakura dan daun cocok untuk pemandangan, kunang-kunang dan kilau bintang untuk wallpaper gelap, hujan dan gelembung untuk suasana sejuk.	选择与壁纸相配的特效。樱花和落叶适合风景，萤火虫和星光适合深色壁纸，雨滴和气泡适合清凉的氛围。
+Jumlah efek	特效数量
+Salju	雪花
+Sakura	樱花
+Daun musim gugur	秋叶
+Hujan	雨滴
+Kunang-kunang	萤火虫
+Kilau bintang	星光闪烁
+Bara api	火星
+Gelembung	气泡
+Biru	蓝色
+Biru langit	天蓝色
+Merah muda	粉色
+Merah	红色
+Jingga	橙色
+Hutan	森林绿
+Abu-abu	灰色
+Senja	黄昏
+Fajar	黎明
+Samudra	海洋
+Tengah malam	午夜
+Bara	余烬
+Gradient halus	柔和渐变
+Memberi ruang lebih bagi HP. Bisa dinaikkan lagi di Ubah instance > Pengaturan instance.	为手机腾出更多空间。可在 编辑实例 > 实例设置 中再调高。
+RAM instance ini diturunkan ke {0} MB.	此实例的内存已降至 {0} MB。
+Renderer instance ini dikembalikan ke Otomatis.	此实例的渲染器已恢复为自动。
+Renderer instance ini diganti ke {0}.	此实例的渲染器已更换为 {0}。
+Tidak dapat menemukan {0} untuk versi {1}	找不到适用于版本 {1} 的 {0}
+Installer {0} gagal (kode {1})	{0} 安装器失败（代码 {1}）
+Proses ini hanya berjalan sekali per versi {0}.	此步骤对每个 {0} 版本只运行一次。
+Versi {0} belum dipilih	尚未选择 {0} 版本
+{0} hanya mendukung Minecraft {1} ke atas	{0} 仅支持 Minecraft {1} 及以上版本
+Ruang penyimpanan tidak cukup untuk memasang {0} (tersisa {1} MB, butuh minimal {2} MB)	存储空间不足，无法安装 {0}（剩余 {1} MB，至少需要 {2} MB）
+Installer {0} {1} rusak atau tidak lengkap	{0} {1} 安装器已损坏或不完整
+Format installer {0} ini tidak dikenali (Amber butuh {1} {2} ke atas)	无法识别此 {0} 安装器的格式（Amber 需要 {1} {2} 及以上版本）
+Installer {0} untuk Minecraft {1}, bukan {2}	此 {0} 安装器适用于 Minecraft {1}，而不是 {2}
+version.json di installer {0} tidak terbaca	无法读取 {0} 安装器中的 version.json
+Installer {0} gagal	{0} 安装器失败
+Installer {0} selesai tetapi jar Minecraft hasil tambalan tidak ditemukan ({1})	{0} 安装器已运行完毕，但找不到打过补丁的 Minecraft jar（{1}）
+Gagal mengunduh library {0}: {1}{2}. Periksa koneksi lalu coba lagi.	下载 {0} 库失败：{1}{2}。请检查网络连接后重试。
+Path library {0} tidak aman: {1}	{0} 库路径不安全：{1}
+Gagal mengunduh library {0}: {1}. Periksa koneksi lalu coba lagi.	下载 {0} 库失败：{1}。请检查网络连接后重试。
+install_profile.json tidak ada di installer {0}	{0} 安装器中缺少 install_profile.json
+versionInfo tidak ada di installer {0}	{0} 安装器中缺少 versionInfo
+{0} tidak ada di installer {1}	{1} 安装器中缺少 {0}
+Tidak ada versi {0} yang didukung	没有受支持的 {0} 版本
+Rust tidak lagi menjalankan mod WebAssembly (mod.wasm). Mod ini harus dibuat ulang sebagai mod native (.hnmod).	Rust 不再运行 WebAssembly 模组（mod.wasm）。需要把此模组重新制作为原生模组（.hnmod）。
+Ini bukan mod native yang bisa dibaca Rust: horizon-native.json tidak ada atau tidak sah.	这不是 Rust 可读取的原生模组：缺少 horizon-native.json 或文件无效。
+Mod native tidak dihidupkan dari sini: buka Options > Mods di dalam game lalu pilih Compile supaya mod masuk ke game.	无法在此启用原生模组：请在游戏中打开 Options > Mods 并选择 Compile，让模组进入游戏。
+Mod native (.hnmod) hanya didukung mesin Rust. Buat instance Rust untuk memakainya.	原生模组（.hnmod）仅受 Rust 引擎支持。请创建 Rust 实例来使用。
+Mod native (.hnmod). Belum ikut di game: buka Options > Mods di dalam game lalu pilih Compile.	原生模组（.hnmod）。尚未进入游戏：请在游戏中打开 Options > Mods 并选择 Compile。
+Modul native bawaan Rust. Pengaturannya ada di Options > Mods dalam game.	Rust 内置原生模块。其设置在游戏中的 Options > Mods。
+Rust hanya tersedia untuk HP 64-bit (arm64).	Rust 仅适用于 64 位手机（arm64）。
+Rust belum disertakan di build ini. Cara menambahkannya ada di docs/rust-engine.md.	此构建未包含 Rust。添加方法见 docs/rust-engine.md。
+Rust baru mendukung akun Offline dan Microsoft. Pilih salah satunya di tab Akun.	Rust 目前仅支持离线和 Microsoft 账号。请在账号标签页中选择其中之一。
+Nama akun offline untuk Rust harus 1 sampai 16 huruf, angka, atau garis bawah. Buat akun offline baru di tab Akun.	Rust 的离线账号名称必须为 1 到 16 个字符，可使用字母、数字或下划线。请在账号标签页中新建离线账号。
+Pertama kali dibuka: layar Rust menyiapkan game (unduhan sekitar 500 MiB). Ikuti layarnya sampai selesai.	首次打开：Rust 界面会准备游戏（下载约 500 MiB）。请按界面提示操作直到完成。
+Rust gagal dibuka: {0}	Rust 打开失败：{0}
+Folder akun mesin tidak bisa dibuat	无法创建引擎账号文件夹
+{0} tidak bisa disimpan	无法保存 {0}
+Patokan berkas Rust tidak tersedia di aplikasi ini.	此应用中没有 Rust 的文件基准。
+Folder data Rust tidak bisa dibuat.	无法创建 Rust 数据文件夹。
+Berkas versi {0} dari Mojang tidak valid.	来自 Mojang 的版本文件 {0} 无效。
+Berkas versi {0} tidak mendaftar unduhan.	版本文件 {0} 没有列出任何下载项。
+Berkas versi {0} tidak mendaftar unduhan {1}.	版本文件 {0} 没有列出下载项 {1}。
+Berkas versi {0} memuat jar {1} yang lain dari yang dipatok Rust.	版本文件 {0} 包含的 {1} jar 与 Rust 预期的不同。
+Berkas versi {0} tidak mendaftar indeks aset.	版本文件 {0} 没有列出资源索引。
+Nama indeks aset tidak valid.	资源索引名称无效。
+Indeks aset dari Mojang tidak valid.	来自 Mojang 的资源索引无效。
+Ruang penyimpanan tidak cukup: butuh sekitar {0} MB lagi.	存储空间不足：还需要约 {0} MB。
+Berkas {0} belum ada setelah diunduh.	下载后仍然找不到文件 {0}。
+Game belum bisa dimulai.	游戏暂时无法启动。
+Game belum bisa dimulai: {0}. Rincian ada di log launcher.	游戏暂时无法启动：{0}。详情见启动器日志。
+Profil {0} ({1}) belum terpasang. Silakan tekan tombol UNDUH pada instance!	配置 {0}（{1}）尚未安装。请点击实例上的“下载”按钮！
+{0} file library game hilang (unduhan belum lengkap atau terhapus). Tekan UNDUH pada instance ini untuk melengkapinya.	缺少 {0} 个游戏库文件（下载不完整或已被删除）。请点击此实例上的“下载”来补全。
+Modpack ini membutuhkan Quilt, sedangkan AmberLauncher saat ini hanya mendukung Fabric, Forge, dan NeoForge.	此整合包需要 Quilt，但 AmberLauncher 目前只支持 Fabric、Forge 和 NeoForge。
+Daftar modpack terlalu besar	整合包列表过大
+Gagal menyiapkan folder modpack	无法准备整合包文件夹
+Gagal menyimpan berkas modpack	无法保存整合包文件
+Berkas lama tidak ditemukan	找不到旧文件
+Berkas {0} berubah sejak diperiksa	文件 {0} 在检查后发生了变化
+Nama berkas baru tidak valid	新文件名无效
+Berkas baru tanpa sidik jari tidak dipasang	没有指纹的新文件未被安装
+Berkas {0} sudah ada	文件 {0} 已存在
+Gagal menyiapkan penggantian berkas	无法准备文件替换
+Gagal menyimpan berkas baru	无法保存新文件
+Gagal menghapus berkas lama	无法删除旧文件
+{0} mod tidak bisa diunduh karena penulisnya menutup unduhan lewat launcher. Pasang manual dari situs CurseForge bila perlu.	有 {0} 个模组无法下载，因为作者禁止通过启动器下载。如有需要，请从 CurseForge 网站手动安装。
+Modpack ini membutuhkan {0}. Buat instance {1} dulu, lalu pasang modpack di instance itu.	此整合包需要 {0}。请先创建 {1} 实例，再把整合包安装到该实例中。
+Pilih APK	选择 APK
+Izinkan dari sumber ini	允许来自此来源
+Terjadi masalah yang tidak diketahui. Coba lagi.	发生了未知问题。请重试。
+Tidak bisa terhubung ke server unduhan. Periksa koneksi internet, lalu coba lagi.	无法连接到下载服务器。请检查网络连接后重试。
+Server terlalu lama menjawab. Koneksi mungkin lambat atau tidak stabil; coba lagi.	服务器响应太慢。网络可能较慢或不稳定，请重试。
+Sambungan aman ke server gagal. Periksa tanggal dan jam HP serta koneksi internet, lalu coba lagi.	与服务器的安全连接失败。请检查手机的日期和时间以及网络连接后重试。
+Koneksi terputus di tengah jalan. Coba lagi; file yang sudah selesai tidak diunduh ulang.	连接中途断开。请重试；已完成的文件不会重新下载。
+Penyimpanan HP penuh. Kosongkan ruang (sekitar 500 MB untuk satu versi), lalu coba lagi.	手机存储空间已满。请释放一些空间（一个版本约需 500 MB）后重试。
+Terjadi masalah yang tidak terduga. Coba lagi.	发生了意外问题。请重试。
+Game langsung tertutup atau tidak mau mulai	游戏立即闪退或无法启动
+Buka Pengaturan > Tentang > Log game. Di sana tercatat sebab terakhir; bagikan isinya bila meminta bantuan.	打开 设置 > 关于 > 游戏日志。最近一次的原因记录在那里；求助时请分享其中的内容。
+Bila pesannya menyebut file atau library hilang: buka Ubah instance (ikon pensil di Beranda) lalu tekan "Verifikasi & perbaiki".	如果提示信息提到缺少文件或库：打开 编辑实例（主页上的铅笔图标），然后点击“验证并修复”。
+Turunkan "Memori game (RAM)" di Pengaturan > Game. RAM yang diminta terlalu besar untuk HP bisa membuat Android menutup game.	在 设置 > 游戏 中调低“游戏内存（RAM）”。向手机申请过多内存可能导致 Android 关闭游戏。
+Coba versi Java lain di Ubah instance (mis. Java 17 atau 21 untuk Minecraft baru, Java 8 untuk yang lama).	在 编辑实例 中尝试其他 Java 版本（例如较新的 Minecraft 用 Java 17 或 21，旧版本用 Java 8）。
+FPS rendah atau game patah-patah	FPS 低或游戏卡顿
+Turunkan "Skala resolusi layar" di Pengaturan > Game: layar digambar lebih kasar tetapi jauh lebih ringan.	在 设置 > 游戏 中调低“屏幕分辨率缩放”：画面会更粗糙，但负担轻得多。
+Di dalam game, kecilkan Render Distance dan Simulation Distance, dan matikan efek grafis yang berat.	在游戏中调小 Render Distance 和 Simulation Distance，并关闭较重的画面效果。
+Nyalakan "Tampilkan FPS dan RAM" di Pengaturan > Game > Performa untuk melihat apakah masalahnya RAM yang hampir habis atau prosesor yang terlalu sibuk.	在 设置 > 游戏 > 性能 中打开“显示 FPS 和内存”，查看问题是内存快用完还是处理器太忙。
+Tutup aplikasi lain, dan beri HP waktu dingin bila terasa panas: HP yang panas menurunkan kecepatannya sendiri.	关闭其他应用；如果手机发烫，让它先降温：过热的手机会自动降速。
+Matikan "Gerakkan GIF dan video" dan "Efek di beranda" di Pengaturan > Tampilan > Latar & efek; latar yang bergerak memakai tenaga HP.	在 设置 > 显示 > 背景与特效 中关闭“让 GIF 和视频动起来”和“主页特效”；动态背景会消耗手机电量。
+Pakai latar foto biasa, bukan video atau GIF besar.	使用普通照片作为背景，不要用大的视频或 GIF。
+Unduhan gagal atau terputus	下载失败或被中断
+Tekan UNDUH lagi. Hanya file yang kurang yang diunduh ulang, jadi tidak mulai dari nol.	再次点击“下载”。只会重新下载缺少的文件，所以不用从头开始。
+Pastikan ruang kosong di HP cukup (sekitar 500 MB untuk satu versi); lihat di Pengaturan bawaan HP > Penyimpanan.	确保手机有足够的可用空间（一个版本约需 500 MB）；可在手机自带的 设置 > 存储 中查看。
+Bila game terasa tidak lengkap sesudah selesai, tekan "Verifikasi & perbaiki" di Ubah instance.	如果完成后觉得游戏不完整，请在 编辑实例 中点击“验证并修复”。
+Login Microsoft gagal atau diminta masuk lagi	Microsoft 登录失败或被要求重新登录
+Sesi bisa kedaluwarsa. Buka layar Akun dan masuk lagi dengan akun Microsoft yang sama.	会话可能已过期。请打开账号界面，用同一个 Microsoft 账号重新登录。
+Akunnya harus memiliki Minecraft Java Edition; akun tanpa itu tidak bisa dipakai bermain online.	账号必须拥有 Minecraft Java 版；没有的账号无法进行在线游戏。
+Ikuti kode dan alamat yang ditampilkan launcher; kodenya berlaku singkat, jadi selesaikan segera.	请按启动器显示的代码和地址操作；代码有效期很短，请尽快完成。
+Apa itu akun offline?	什么是离线账号？
+Akun offline hanya berupa nama pemain di HP ini, tanpa login. Cocok untuk dunia sendiri (satu pemain) atau LAN.	离线账号只是这台手机上的一个玩家名称，无需登录。适合玩自己的世界（单人）或局域网。
+Namanya 3-16 karakter: huruf, angka, atau garis bawah.	名称为 3-16 个字符：字母、数字或下划线。
+Sebagian besar server online hanya menerima akun resmi, jadi akun offline biasanya ditolak di sana.	大多数在线服务器只接受正版账号，所以离线账号通常会被拒绝。
+Di mana dunia dan mod disimpan? Cara mencadangkan	世界和模组存放在哪里？如何备份
+Lihat lokasinya di Pengaturan > Tentang > Penyimpanan data ("Lokasi data").	在 设置 > 关于 > 数据存储（“数据位置”）中查看位置。
+Setiap instance punya folder sendiri. Tekan "Buka folder instance" di Ubah instance untuk menuju ke sana; dunia ada di folder saves.	每个实例都有自己的文件夹。在 编辑实例 中点击“打开实例文件夹”即可前往；世界在 saves 文件夹中。
+Data di folder AmberLauncher sendiri (Android/data) ikut terhapus bila aplikasi dihapus, jadi salin dunia yang penting ke tempat lain lebih dulu.	AmberLauncher 自己的文件夹（Android/data）里的数据会在卸载应用时一并删除，所以请先把重要的世界复制到别处。
+Bila datamu masih di folder nuxlauncher yang lama, tombol "Pindahkan" di Penyimpanan data memindahkannya ke Android/data tanpa izin akses semua file.	如果你的数据仍在旧的 nuxlauncher 文件夹，数据存储 中的“移动”按钮会把它移到 Android/data，无需“所有文件”访问权限。
+Buka Ubah instance > Mod & konten untuk mencari dan memasang mod, atau tambahkan file yang sudah kamu unduh.	打开 编辑实例 > 模组与内容 来搜索和安装模组，或添加你已下载的文件。
+Berkas .jar atau .mrpack juga bisa dibuka langsung dengan AmberLauncher dari pengelola file.	.jar 或 .mrpack 文件也可以直接从文件管理器用 AmberLauncher 打开。
+Pastikan mod cocok dengan versi Minecraft dan loader (Fabric atau Forge) instance itu.	确保模组与该实例的 Minecraft 版本和加载器（Fabric 或 Forge）相符。
+Pertanyaan yang sering muncul	常见问题
+Unduhan atau pemasangan instance masih berjalan. Tunggu sampai selesai, lalu coba lagi.	实例的下载或安装仍在进行中。请等它完成后重试。
+Geser antar tombol	在按钮间滑动
+Geser jari dari W ke D untuk menekan tombol yang dilewati tanpa mengangkat jari.	把手指从 W 滑到 D，即可在不抬手的情况下按下中间经过的按钮。
+Pengaturan instance	实例设置
+Pengaturan instance disimpan	实例设置已保存
+Nilai yang dipilih di sini hanya berlaku untuk instance ini. "Ikuti global" memakai Pengaturan umum, dan ikut berubah bila Pengaturan umum diubah.	此处选择的值只对此实例生效。“跟随全局”使用通用设置，并会随之变化。
+Mode Hemat sedang menyala: resolusi dibatasi {0}%.	省电模式已开启：分辨率限制为 {0}%。
+Hanya renderer yang cocok dengan Minecraft {0} yang ditampilkan.	只显示与 Minecraft {0} 匹配的渲染器。
+Ikuti global (kosong)	跟随全局（空）
+Khusus instance ini	仅此实例
+Untuk pengguna mahir; salah isi bisa membuat game gagal jalan. Dikosongkan = tanpa argumen tambahan untuk instance ini.	供高级用户使用；填错可能导致游戏无法运行。留空 = 此实例不使用额外参数。
+Untuk pengguna mahir. Pengaturan umum tidak memakai argumen tambahan.	供高级用户使用。通用设置不使用额外参数。
+Memakai argumen dari Pengaturan umum: {0}	正在使用通用设置中的参数：{0}
+Kembalikan semua ke global	全部恢复为全局
+Nama harus 3-16 karakter: huruf, angka, atau garis bawah (_)	名称为 3-16 个字符：字母、数字或下划线（_）
+Nama harus 3-16 karakter: huruf, angka, atau garis bawah (_).	名称为 3-16 个字符：字母、数字或下划线（_）。
+Akun offline tidak butuh login. Tidak bisa masuk server premium (online-mode), dan skin kustom biasanya hanya terlihat olehmu. Mengganti nama dianggap pemain baru di server, jadi inventori dan progres tidak ikut.	离线账号无需登录。无法进入正版（online-mode）服务器，自定义皮肤通常也只有你自己能看到。改名会被服务器视为新玩家，所以背包和进度不会保留。
+Kategori Semua \u2304	类别 全部 ⌄
+Hanya mendukung Minecraft {0}. Pertama kali dibuka, layar Rust menyiapkan game (unduhan sekitar 500 MiB). Mesin ini terpisah dari Horizon, dengan shader, mod, dan menu miliknya sendiri.	仅支持 Minecraft {0}。首次打开时，Rust 界面会准备游戏（下载约 500 MiB）。此引擎与 Horizon 相互独立，有自己的光影、模组和菜单。
+Gagal menyiapkan folder sementara	无法准备临时文件夹
+Gagal membaca berkas	无法读取文件
+Gagal memasang {0}	安装 {0} 失败
+Gagal menyiapkan Java	无法准备 Java
+terlalu besar	过大
+tambah aksi	添加动作
+Memuat data dari {0}...	正在从 {0} 加载数据...
+Gagal memuat dari {0}	从 {0} 加载失败
+Mod Rust: .hmod (konten, atau berkode native) dan .hnmod (mod native), bukan .jar Fabric atau Forge. Mod WebAssembly (mod.wasm) tidak jalan lagi di Rust. Mod .hnmod baru ikut di game setelah dikompilasi dari dalam game (Options > Mods > Compile). Modul bawaan hidup lewat saklar di daftar.	Rust 模组：.hmod（内容，或带原生代码）和 .hnmod（原生模组），不是 Fabric 或 Forge 的 .jar 文件。WebAssembly 模组（mod.wasm）不再能在 Rust 上运行。.hnmod 模组需要在游戏内编译后（Options > Mods > Compile）才会生效。内置模块通过列表中的开关启用。
+Menggeser jari dari satu tombol ke tombol lain (mis. dari W ke D) langsung menekan tombol yang dilewati, tanpa mengangkat jari. Tombol pukul dan pakai tidak ikut.	把手指从一个按钮滑到另一个按钮（例如从 W 到 D），会在不抬手的情况下按下中间经过的按钮。攻击和使用按钮不包含在内。
+Discord Rich Presence saat bermain	游玩时显示 Discord Rich Presence
+Menampilkan AmberLauncher beserta versi Minecraft dan loader (atau mesin Rust) di profil Discord saat bermain. Nama instance dan akunmu tidak ikut. Butuh aplikasi Discord terpasang dan sudah login di HP ini; tidak memakai login atau token. Tidak untuk pengguna di bawah 13 tahun. Berlaku mulai game berikutnya.	游玩时，在你的 Discord 个人资料中显示 AmberLauncher 以及 Minecraft 版本和加载器（或 Rust 引擎）。不会共享你的实例名称和账号。需要在这台手机上安装并登录 Discord 应用；不使用登录信息或令牌。不适用于 13 岁以下用户。从下一次游戏开始生效。
+Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Menyiapkan game. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	启动器打开而你尚未游玩时，你的 Discord 个人资料会显示 AmberLauncher，状态为“正在准备游戏”。下次打开启动器时生效。与你已登录的 Discord 应用配合使用；不适用于 13 岁以下用户。
+Jawaban untuk masalah yang sering muncul: game tertutup, FPS rendah, unduhan gagal, login, dan lokasi data.	常见问题解答：游戏闪退、FPS 低、下载失败、登录以及数据存放位置。
+Sebagian file game belum terunduh ({~0}), biasanya karena koneksi terputus. Tekan UNDUH lagi: hanya file yang kurang yang diunduh ulang.	部分游戏文件尚未下载（{0}），通常是因为连接中断。再次点击“下载”：只会重新下载缺少的文件。
+{0} library	{0} 个库
+{0} aset suara/bahasa	{0} 个声音/语言资源
+Sebagian berkas gagal diunduh. Periksa koneksi internet lalu tekan UNDUH lagi untuk melanjutkan. ({0})	部分文件下载失败。请检查网络连接，然后再次点击“下载”继续。（{0}）
+Gagal memeriksa pembaruan: {0}	检查更新失败：{0}
+Gagal terhubung ke {0}	连接 {0} 失败
+{0} library dan {1} aset suara/bahasa	{0} 个库和 {1} 个声音/语言资源
+Ikuti global	跟随全局
+Khusus	自定义
+Verifikasi & perbaiki	验证并修复
+Gagal	失败
+Akun Ely.by ini memakai verifikasi dua langkah (2FA). Masukkan kode dari aplikasi autentikator.	此 Ely.by 账号启用了两步验证（2FA）。请输入验证器应用中的代码。
+Email atau username Ely.by	Ely.by 邮箱或用户名
+Email/username atau password Ely.by salah.	Ely.by 邮箱/用户名或密码错误。
+Email/username, password, atau kode 2FA Ely.by salah.	Ely.by 邮箱/用户名、密码或 2FA 验证码错误。
+Gagal masuk ke Ely.by.	登录 Ely.by 失败。
+Kode 2FA (6 digit)	2FA 验证码（6 位）
+Kode 2FA salah atau sudah kedaluwarsa. Coba kode terbaru.	2FA 验证码错误或已过期。请使用最新的验证码。
+Masuk dengan email atau username dan password akun Ely.by. Mendukung verifikasi dua langkah (2FA).	使用 Ely.by 账号的邮箱或用户名和密码登录。支持两步验证（2FA）。
+Masuk ke Ely.by	登录 Ely.by
+Password hanya dikirim ke server Ely.by dan tidak disimpan di launcher. Yang disimpan hanya token login.	你的密码只会发送到 Ely.by 服务器，不会保存在启动器中。只保存登录令牌。
+Respon Ely.by tidak berisi token akses.	Ely.by 的响应中不包含访问令牌。
+Sesi Ely.by sudah tidak berlaku. Hapus akun ini lalu masuk lagi.	Ely.by 会话已失效。请删除此账号后重新登录。
+Tidak bisa terhubung ke Ely.by. Periksa koneksi internet.	无法连接到 Ely.by。请检查网络连接。
+\u25b7 [Kinerja] RAM HP hampir habis (tingkat {0} dari 15): Android meminta aplikasi melepas memori	▷ [性能] 手机内存快满了（等级 {0}/15）：Android 要求应用释放内存
+\u25b7 [In-Game Resolution] Dinamis diperbarui ke {0}% ({1}x{2})	▷ [In-Game Resolution] 已动态更新为 {0}%（{1}x{2}）
+\u25b7 [TouchController] Game sudah tampil tetapi mod belum tersambung; kontrol bawaan tetap dipakai	▷ [TouchController] 游戏已显示但模组尚未连接；继续使用内置控制
+\u25b7 [Layar] Meminta {0} Hz (modeId={1})	▷ [显示] 正在请求 {0} Hz（modeId={1}）
+\u25b7 [Layar] Gagal mengunci refresh rate: {0}	▷ [显示] 锁定刷新率失败：{0}
+\u25b7 [Kontrol] Tombol layar disembunyikan otomatis: {~0}	▷ [控制] 已自动隐藏屏幕按钮：{0}
+[AmberLauncher] Menyiapkan environment JVM...	[AmberLauncher] 正在准备 JVM 环境...
+[Amber Runtime] Mempersiapkan OpenJDK ({0})...	[Amber Runtime] 正在准备 OpenJDK（{0}）...
+[ERROR] Gagal mengekstrak OpenJDK {0}: {1}	[ERROR] 解压 OpenJDK {0} 失败：{1}
+[ERROR] Gagal mengekstrak OpenJDK: {0}	[ERROR] 解压 OpenJDK 失败：{0}
+[Amber Runtime] OpenJDK ({0}) siap digunakan!	[Amber Runtime] OpenJDK（{0}）已就绪！
+\u25b7 [Plugin Native] dilewati - {0}	▷ [原生插件] 已跳过 - {0}
+\u25b7 [Renderer V2 Env Warning] Gagal menginjeksi V2 env: {0}	▷ [Renderer V2 Env Warning] 注入 V2 env 失败：{0}
+\u25b7 [MobileGlues] Config launcher dipakai: {0}	▷ [MobileGlues] 正在使用启动器配置：{0}
+\u25b7 [MobileGlues Warning] Config launcher tidak bisa disiapkan, MobileGlues memakai bawaannya	▷ [MobileGlues Warning] 无法准备启动器配置，MobileGlues 使用自己的默认配置
+\u25b7 [MobileGlues Warning] Config launcher dilewati: {0}	▷ [MobileGlues Warning] 已跳过启动器配置：{0}
+\u25b7 [Renderer] Minecraft {0} memeriksa glGetError: LIBGL_NOERROR dimatikan	▷ [Renderer] Minecraft {0} 会检查 glGetError：已关闭 LIBGL_NOERROR
+\u25b7 [Plugin Dependency] {0} dimuat dari {1}	▷ [Plugin Dependency] 已从 {1} 加载 {0}
+\u25b7 [Plugin Dependency Warning] {0} gagal dimuat	▷ [Plugin Dependency Warning] {0} 加载失败
+\u25b7 [Plugin GL Warning] {0}: dlopen gagal (dependensi tidak ditemukan?)	▷ [Plugin GL Warning] {0}：dlopen 失败（找不到依赖？）
+\u25b7 [TouchController] Mod tersambung ({0}s setelah dimulai): sentuhan juga diteruskan ke mod, kontrol bawaan tetap aktif	▷ [TouchController] 模组已连接（启动后 {0} 秒）：触摸也会转发给模组，内置控制仍然有效
+\u25b7 [JNA] Memakai libjnidispatch untuk JNA {0}	▷ [JNA] 为 JNA {0} 使用 libjnidispatch
+\u25b7 [JVM] Proses 32-bit: heap maksimum dibatasi {0} MB (diminta {1} MB)	▷ [JVM] 32 位进程：最大堆限制为 {0} MB（请求 {1} MB）
+\u25b7 [JVM] RAM game diminta {0} MB, RAM HP {1} MB: heap dibatasi {2} MB	▷ [JVM] 游戏请求内存 {0} MB，手机内存 {1} MB：堆限制为 {2} MB
+\u25b7 [JVM] Heap awal {0} MB, maksimum {1} MB | RAM HP total {2} MB, tersedia {3} MB	▷ [JVM] 初始堆 {0} MB，最大 {1} MB | 手机总内存 {2} MB，可用 {3} MB
+[Amber Engine] Memulai eksekusi VMLauncher.launchJVM()...	[Amber Engine] 开始运行 VMLauncher.launchJVM()...
+[Amber Engine] JVM selesai dengan kode keluar: {0}	[Amber Engine] JVM 已结束，退出代码：{0}
+\u25b7 [Kontrol] Tombol layar disembunyikan otomatis: mouse terdeteksi di lapisan sentuh	▷ [控制] 已自动隐藏屏幕按钮：在触摸层检测到鼠标
+(dibuat ulang oleh sistem)	（由系统重新创建）
+Android meminta aplikasi melepas memori (tingkat {0})	Android 要求应用释放内存（等级 {0}）
+PAKAI	使用
+(salinan {0})	（副本 {0}）
+fungsi tak dikenal	未知函数
+karakter tak dikenal	未知字符
+kurang {0}	缺少 {0}
+diteruskan ke mod (GLFW)	已转发给模组（GLFW）
+diteruskan ke mod (SDL)	已转发给模组（SDL）
+Bagikan Log Crash	分享崩溃日志
+Pemasangan {0} berhenti karena galat tak terduga	{0} 的安装因意外错误而停止
+Pemasangan berhenti: {0}	安装已停止：{0}
+Mulai mengunduh {0} (Minecraft {1}, loader={2})	开始下载 {0}（Minecraft {1}，loader={2}）
+Unduhan {0} selesai	{0} 下载完成
+Unduhan {0} dibatalkan	{0} 的下载已取消
+Unduhan {0} gagal: {1}	{0} 下载失败：{1}
+{0} library LWJGL Mojang dilewati ({1} KiB), Amber memakai LWJGL sendiri	已跳过 {0} 个 Mojang LWJGL 库（{1} KiB），Amber 使用自己的 LWJGL
+Library gagal: {0}: {1}	库失败：{0}：{1}
+{0} dari {1} library gagal diunduh (game bisa gagal dimulai)	{1} 个库中有 {0} 个下载失败（游戏可能无法启动）
+Aset gagal: {0}: {1}	资源失败：{0}：{1}
+{0} dari {1} aset gagal diunduh (suara atau bahasa bisa hilang di game)	{1} 个资源中有 {0} 个下载失败（游戏中可能缺少声音或语言）
+Daftar aset tidak bisa diproses: {0}	无法处理资源列表：{0}
+Gagal mengunduh library Fabric: {0}	下载 Fabric 库失败：{0}
+{0} aset belum terunduh (di bawah batas toleransi {1}); instalasi tetap dianggap selesai	有 {0} 个资源尚未下载（低于容许上限 {1}）；仍视为安装完成
+[{0}] Proses pemasangan tidak bisa dimulai	[{0}] 无法启动安装进程
+[{0}] Proses installer berhenti mendadak (kemungkinan RAM HP habis)	[{0}] 安装器进程突然停止（手机可能内存耗尽）
+[{0}] Waktu pemasangan habis	[{0}] 安装超时
+Memasang {0}	正在安装 {0}
+[{0}] JVM keluar dengan kode {1}	[{0}] JVM 以代码 {1} 退出
+Pemasangan {0} gagal	{0} 安装失败
+Mengunduh installer {0} {1}...	正在下载 {0} {1} 安装器...
+Memasang {0} {1}...	正在安装 {0} {1}...
+Memasang {0} {1} ({2}/{3})...	正在安装 {0} {1}（{2}/{3}）...
+{0} {1} terpasang	{0} {1} 已安装
+Mengunduh library {0} ({1}/{2})...	正在下载库 {0}（{1}/{2}）...
+Sesi ketik layar ditutup: jendela game kehilangan fokus	屏幕输入会话已关闭：游戏窗口失去焦点
+Sesi ketik layar ditutup: keyboard tidak terlihat lagi	屏幕输入会话已关闭：键盘不再可见
+Ketukan PLAY diabaikan: persiapan sebelumnya masih berjalan	已忽略 PLAY 点击：上一次准备仍在进行
+Sesi Microsoft diperbarui sebelum main	游玩前已刷新 Microsoft 会话
+Pembaruan sesi Microsoft gagal	刷新 Microsoft 会话失败
+Persiapan selesai dalam {0} ms	准备完成，用时 {0} 毫秒
+Persiapan {0} gagal sebelum game dimulai	游戏启动前 {0} 的准备失败
+Pemanasan LWJGL dilewati: {0}	已跳过 LWJGL 预热：{0}
+Berkas versi {0} tidak terbaca: {1}	无法读取版本文件 {0}：{1}
+Berkas versi tidak ada: {0} (instance belum diunduh?)	缺少版本文件：{0}（实例尚未下载？）
+Forge {0} hanya jalan di Java 8; {1} diganti jre-8	Forge {0} 只能在 Java 8 上运行；已将 {1} 替换为 jre-8
+Client Minecraft tidak ada: {0}	缺少 Minecraft 客户端：{0}
+Mengaktifkan Offline Yggdrasil server pada port {0} untuk {1}	正在为 {1} 在端口 {0} 上启用离线 Yggdrasil 服务器
+Memulai game: runtime={0} (terpasang={1}), LWJGL={2}, lwjglx={3}, wrapper={4}, classpath={5} berkas, mainClass={6}, mod={7}	正在启动游戏：runtime={0}（已安装={1}），LWJGL={2}，lwjglx={3}，wrapper={4}，classpath={5} 个文件，mainClass={6}，mods={7}
+Pemeriksaan pembaruan mod gagal: {0}	检查模组更新失败：{0}
+Gagal memperbarui {0}: {1}	更新 {0} 失败：{1}
+Gagal memperbarui catatan modpack: {0}	更新整合包说明失败：{0}
+Gagal inspect ZIP: {0}	检查 ZIP 失败：{0}
+File modpack dilewati (path/alamat tidak aman): {0}	已跳过整合包文件（路径/地址不安全）：{0}
+Gagal unduh file modpack: {0}	下载整合包文件失败：{0}
+Isi modpack dilewati (path tidak aman): {0}	已跳过整合包内容（路径不安全）：{0}
+Isi arsip dilewati (path tidak aman): {0}	已跳过压缩包内容（路径不安全）：{0}
+Gagal menyimpan metadata modpack: {0}	保存整合包元数据失败：{0}
+Gagal membaca metadata modpack: {0}	读取整合包元数据失败：{0}
+hanya -D yang diizinkan: {0}	只允许 -D：{0}
+properti dikelola launcher: {0}	由启动器管理的属性：{0}
+{0}: dimatikan di Pengaturan	{0}：已在设置中关闭
+{0}: di luar rentang versi Minecraft ({1})	{0}：超出 Minecraft 版本范围（{1}）
+{0}: folder pustaka tidak ada	{0}：缺少库文件夹
+{0}: argumen ditolak - {~1}	{0}：参数被拒绝 - {1}
+Folder config MobileGlues tidak bisa dibuat: {0}	无法创建 MobileGlues 配置文件夹：{0}
+Config MobileGlues gagal disiapkan: {0}	无法准备 MobileGlues 配置：{0}
+config.json MobileGlues tidak bisa disimpan: {0}	无法保存 MobileGlues 的 config.json：{0}
+Gagal mengambil daftar aplikasi terpasang	获取已安装应用列表失败
+Berhasil memuat Renderer Plugin V2 dari {0} ({1})	已从 {0} 加载 Renderer Plugin V2（{1}）
+Gagal mengurai fclPlugin_V2 dari {0}	解析 {0} 中的 fclPlugin_V2 失败
+Menerapkan profil konfigurasi V2 bawaan untuk MobileGL ({0})	正在为 MobileGL 应用默认的 V2 配置档案（{0}）
+Mengekstrak Java {0} (arsitektur {1}) ke {2}	正在将 Java {0}（架构 {1}）解压到 {2}
+Gagal unpack universal.tar.xz: {0}	解压 universal.tar.xz 失败：{0}
+Gagal unpack bin-{0}.tar.xz: {1}	解压 bin-{0}.tar.xz 失败：{1}
+Verifikasi Java {0} tidak lengkap setelah ekstraksi	解压后 Java {0} 的验证不完整
+Java {0} siap dipakai	Java {0} 已就绪
+Ekstraksi Java {0} gagal: {1}	Java {0} 解压失败：{1}
+Gagal unpack200 {0}: {1}	解压 unpack200 {0} 失败：{1}
+Penunjuk lokasi data gagal ditulis	无法写入数据位置指针
+Gagal menyiapkan tawaran: {0}	准备提议失败：{0}
+Galat tak terduga: {0}	意外错误：{0}
+Muat ulang instance gagal: {0}	重新加载实例失败：{0}
+Dibatalkan pengguna	已被用户取消
+Gagal: {0} {1}	失败：{0} {1}
+Ruang penyimpanan	存储空间
+Penyebab:	原因：
+Proses pemeriksa Vulkan tidak bisa dimulai: {0}	无法启动 Vulkan 检查进程：{0}
+proses pemeriksa tidak bisa dimulai	无法启动检查进程
+proses pemeriksa berhenti sebelum selesai	检查进程在完成前停止了
+pemeriksa tidak menjawab dalam {0} detik	检查程序在 {0} 秒内没有响应
+Pengecekan Vulkan tidak selesai: {0}	Vulkan 检查未完成：{0}
+HP tidak punya driver Vulkan yang bisa dibuka	手机没有可打开的 Vulkan 驱动
+pemeriksa tidak ada di build ini ({0})	此构建中没有检查程序（{0}）
+tidak ada jawaban	无响应
+Pengecekan Vulkan: {0}	Vulkan 检查：{0}
+Launcher: game masih berjalan, presence launcher dilewati	启动器：游戏仍在运行，已跳过启动器状态显示
+Presence launcher gagal: {0}	启动器状态显示失败：{0}
+Aplikasi Discord tidak ditemukan di HP ini, presence tidak dipakai	这台手机上没有找到 Discord 应用，不使用状态显示
+SDK Discord siap ({0})	Discord SDK 已就绪（{0}）
+SDK Discord tidak ikut di build ini	此构建不包含 Discord SDK
+SDK Discord tidak bisa disiapkan: {0}	无法准备 Discord SDK：{0}
+Server terdeteksi dari log game	已从游戏日志检测到服务器
+Server dilepas (singleplayer atau terputus)	已释放服务器（单人游戏或已断开）
+Presence dilewati: SDK atau aplikasi Discord tidak tersedia	已跳过状态显示：SDK 或 Discord 应用不可用
+Discord RPC gagal ditutup rapi: {0}	Discord RPC 未正常关闭：{0}
+Discord RPC berhenti: klien SDK gagal dibuat	Discord RPC 已停止：无法创建 SDK 客户端
+Discord RPC berhenti: {0}	Discord RPC 已停止：{0}
+Klien SDK dibuat ({0})	已创建 SDK 客户端（{0}）
+Koneksi ke Discord terputus, presence dikirim ulang	与 Discord 的连接已断开，已重新发送状态
+Discord RPC dihentikan: {0}	Discord RPC 已中止：{0}
+Presence tidak terkirim ke SDK	状态未能送达 SDK
+Discord belum tersambung dalam {0} detik; SDK dilepas, coba lagi {1} menit lagi	Discord 在 {0} 秒内未连接；已释放 SDK，{1} 分钟后重试
+Lokasi:	位置：
+Salin detail	复制详情
+Detail disalin	已复制详情
+Launcher terasa berat	启动器运行得很卡
+Cara memasang mod	如何安装模组
+MEMORI (RAM)	内存（RAM）
+Ikuti global ({0})	跟随全局（{0}）
+SKALA RESOLUSI	分辨率缩放
+Ikuti global ({0}%)	跟随全局（{0}%）
+ARGUMEN JVM TAMBAHAN	额外的 JVM 参数
+Login Microsoft berhasil	Microsoft 登录成功
+Autentikasi Minecraft gagal: {0}	Minecraft 验证失败：{0}
+Otorisasi Microsoft gagal: {0}	Microsoft 授权失败：{0}
+MEMUAT	加载中
+.zip (Datapack)	.zip（数据包）
+Datapack	数据包
+Tampilkan server yang dimainkan	显示正在游玩的服务器
+Saat bermain di server multiplayer (loader Java), profil Discord menampilkan alamat servernya, misalnya Playing on mc.contoh.com. Siapa pun yang bisa melihat profilmu bisa melihat alamat itu. Alamat jaringan lokal tidak pernah ditampilkan. Alamat dibaca dari log game: setelah keluar dari server dengan sengaja, alamatnya bisa bertahan sampai kamu masuk server lain atau membuka dunia singleplayer. Dipakai bersama Discord Rich Presence saat bermain. Berlaku mulai game berikutnya.	在多人服务器（Java 加载器）上游玩时，你的 Discord 个人资料会显示服务器地址，例如 Playing on mc.example.com。任何能看到你个人资料的人都能看到该地址。局域网地址永远不会显示。地址读取自游戏日志：你主动离开服务器后，地址可能会保留，直到你进入另一个服务器或打开单人世界。游玩时与 Discord Rich Presence 一起使用。从下一次游戏开始生效。
+Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Getting ready to play. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	启动器打开而你还没开始游玩时，你的 Discord 个人资料会显示 AmberLauncher，状态为 Getting ready to play。下次打开启动器时生效。与你已登录的 Discord 应用配合使用；不适用于 13 岁以下用户。
+Perlihatkan aktivitas di launcher	在启动器中显示活动
+Bantuan	帮助
+Gagal mengunduh. {~0}	下载失败。{0}
+tombol controller	手柄按钮
+keyboard fisik ({0}, device={1})	物理键盘（{0}，device={1}）
+gerakan controller	手柄移动
+mouse fisik (gerak/klik/gulir)	物理鼠标（移动/点击/滚动）
+mouse fisik (sentuhan dari sumber mouse)	物理鼠标（来自鼠标来源的触摸）
+kombinasi {0} aksi={1} tombol={2}	组合 {0} 动作={1} 按钮={2}
+jalur={0} sumber=0x{1} alat={2} aksi={3} tombol={4}	路径={0} 来源=0x{1} 工具={2} 动作={3} 按钮={4}
+tidak ada mouse/touchpad/trackball/stylus terdeteksi	未检测到鼠标/触控板/轨迹球/手写笔
+perangkat: {0}	设备：{0}
+pointer-capture jendela={0}	窗口 pointer-capture={0}
+pointer-capture diminta mode={0} fokusJendela={1} fokusView={2}	请求 pointer-capture 模式={0} 窗口焦点={1} 视图焦点={2}
+akhir ungkapan	表达式结尾
+Vulkan {0}, {1} ekstensi	Vulkan {0}，{1} 个扩展
+tidak diketahui	未知
+Presence diminta: {0} / {1}	已请求状态显示：{0} / {1}
+Instalasi {0} belum lengkap: {~1}	{0} 的安装不完整：{1}
+Dasar	基础
+Ketuk S sebentar di tengah duel untuk mereset sprint dan mengatur jarak.	对决中短暂点按 S，重置疾跑并调整距离。
+Lempar Pearl / Potion + Balik	投掷珍珠 / 药水 + 切回
+Lompat lalu memukul saat mulai jatuh (critical hit). Ubah Tunggu bila kurang pas.	跳起并在开始下落时攻击（暴击）。如果时机不对，请调整等待时间。
+Makan Gapple + Balik	吃 Gapple + 切回
+Menembak roket berkala sambil tetap memegang spear. Ketuk lagi untuk berhenti.	在持续手持 spear 的同时定期发射烟花火箭。再次点按即可停止。
+Pasang obsidian, taruh end crystal di atasnya, lalu pecahkan. Satu ketukan.	放置黑曜石，在上面放一个 end crystal，然后打碎它。一次点按。
+Pasang respawn anchor, isi dengan glowstone, lalu ledakkan. Satu ketukan.	放置重生锚，用荧石充能，然后引爆。一次点按。
+Pegang end crystal dan arahkan ke obsidian: memasang lalu memecahkan bergantian.	手持 end crystal 并瞄准黑曜石：轮流放置和打碎。
+Pindah ke ender pearl atau splash potion, lempar, lalu kembali ke senjata.	切换到末影珍珠或喷溅药水，投掷后切回武器。
+Pindah ke golden apple, makan sampai habis, lalu kembali ke senjata.	切换到金苹果，吃完后切回武器。
+Pindah ke roket, tembakkan, lalu kembali ke spear. Satu ketukan = satu dorongan.	切换到烟花火箭，发射后切回 spear。一次点按 = 一次加速。
+Pindah ke totem, taruh di tangan kiri (offhand), lalu kembali ke senjata.	切换到图腾，移到左手（副手），然后切回武器。
+Pukul sekali dengan kapak untuk menjatuhkan shield lawan, lalu kembali ke pedang.	用斧头打一下击落对手的盾牌，然后切回剑。
+PvP Umum	通用 PvP
+Roket + Charge Spear	烟花火箭 + 蓄力 Spear
+Roket + Spear	烟花火箭 + Spear
+Roket Otomatis + Spear	自动烟花火箭 + Spear
+Roket, lalu spear dengan klik kanan ditahan untuk charge attack, diulang terus.	烟花火箭，然后按住右键用 spear 进行蓄力攻击，不断重复。
+Slot end crystal	end crystal 栏位
+Slot glowstone	荧石栏位
+Slot golden apple	金苹果栏位
+Slot item lempar	投掷物栏位
+Slot kapak	斧头栏位
+Slot obsidian	黑曜石栏位
+Slot pedang	剑栏位
+Slot respawn anchor	重生锚栏位
+Slot roket	烟花火箭栏位
+Slot senjata	武器栏位
+Slot spear	spear 栏位
+Slot totem	图腾栏位
+Totem Cepat	快速图腾
+[TouchController] kelas klien tidak ditemukan; memakai kontrol bawaan	[TouchController] 找不到客户端类；使用内置控制
+[TouchController] pembuat transport tidak ditemukan; memakai kontrol bawaan	[TouchController] 找不到 transport 创建器；使用内置控制
+[TouchController] transport kosong; memakai kontrol bawaan	[TouchController] transport 为空；使用内置控制
+[TouchController] jenis transport tidak dikenal ({0}); memakai kontrol bawaan	[TouchController] 未知的 transport 类型（{0}）；使用内置控制
+[TouchController] konstruktor klien tidak cocok; memakai kontrol bawaan	[TouchController] 客户端构造函数不匹配；使用内置控制
+[TouchController] metode klien tidak cocok ({0}); memakai kontrol bawaan	[TouchController] 客户端方法不匹配（{0}）；使用内置控制
+[TouchController] klien berhenti: {0}	[TouchController] 客户端已停止：{0}
+[TouchController] gagal memulai: {0}; memakai kontrol bawaan	[TouchController] 启动失败：{0}；使用内置控制
+[TouchController] {0} gagal ({1})	[TouchController] {0} 失败（{1}）
+[TouchController] {0} gagal ({1}); pengiriman dihentikan	[TouchController] {0} 失败（{1}）；已停止发送
+path mengandung '..': {0}	路径包含 '..'：{0}
+File game rusak (isinya tidak sama dengan yang dikeluarkan Mojang) dan sudah dihapus. Tekan UNDUH pada instance ini untuk mengunduhnya lagi.	游戏文件已损坏（内容与 Mojang 发布的不一致），已被删除。请点击此实例上的“下载”重新下载。

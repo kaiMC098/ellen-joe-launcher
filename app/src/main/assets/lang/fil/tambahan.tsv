@@ -1,0 +1,498 @@
+# Teks tambahan (audit 12 Nov 2026): label huruf kapital, subjudul, pesan CurseForge, TextureView, impor layout, judul berbagi log, deskripsi aksesibilitas.
+SELESAI	TAPOS NA
+SIMPAN	I-SAVE
+KEMBALI	BUMALIK
+AKTIF	AKTIBO
+DIPILIH	NAPILI
+MENGERTI	NAIINTINDIHAN KO
+Hapus akun	Burahin ang account
+Populer	Sikat
+Hijau	Berde
+Ungu	Lila
+Gagal terhubung ke CurseForge	Hindi makakonekta sa CurseForge
+Memuat data dari CurseForge...	Nilo-load ang data mula sa CurseForge...
+Gagal memuat dari CurseForge	Nabigong mag-load mula sa CurseForge
+Permukaan game TextureView	TextureView na game surface
+Nyalakan bila tampilan game terputar 90 derajat atau terlihat miring padahal launcher landscape (kasus yang dilaporkan di Minecraft 26.x dengan renderer Zink). Sedikit lebih berat dari bawaan. Berlaku saat game dibuka lagi.	I-on kung naka-rotate nang 90 degrees ang display ng game o mukhang nakahilig kahit naka-landscape ang launcher (kasong naiulat sa Minecraft 26.x gamit ang Zink renderer). Medyo mas mabigat kaysa sa default. Ipapatupad sa susunod na buksan ang game.
+{0} entri dilewati atau digabung karena tidak ada padanannya di Amber (misalnya laci, mouse virtual, layer tersembunyi, dan tombol scroll kedua).	{0} na entry ang nilaktawan o pinagsama dahil walang katumbas ang mga ito sa Amber (halimbawa ang drawer, virtual mouse, mga nakatagong layer, at ang pangalawang scroll button).
+Semua tombol berhasil diubah. Periksa posisinya di editor kontrol.	Matagumpay na na-convert ang lahat ng button. Suriin ang mga posisyon nila sa control editor.
+Layout ini berasal dari {0} dan diubah ke format Amber. {~1}	Galing sa {0} ang layout na ito at na-convert sa format ng Amber. {1}
+Log game AmberLauncher	Game log ng AmberLauncher
+Bagikan log game	Ibahagi ang game log
+Log launcher AmberLauncher	Launcher log ng AmberLauncher
+Bagikan log launcher	Ibahagi ang launcher log
+Batal dan keluar	Kanselahin at lumabas
+Ubah skin & jubah	Palitan ang skin at cape
+Hapus teks	Burahin ang text
+Efek	Mga Effect
+Efek salju	Snow effect
+Jumlah salju	Dami ng snow
+Salju turun di Beranda dan layar lain. Bawaan mati.	Nag-snow sa Home at iba pang screen. Naka-off bilang default.
+# Preset kontrol dan preset bawaan (13 Nov 2026)
+Preset	Mga preset
+Preset kontrol	Mga preset ng kontrol
+Simpan beberapa layout kontrol, lalu ganti kapan saja dengan satu ketukan. Layout yang sedang dipakai disimpan otomatis sebelum diganti.	Mag-save ng ilang layout ng kontrol at magpalit anumang oras sa isang tap. Awtomatikong nase-save ang layout na ginagamit bago ito palitan.
+Nama preset	Pangalan ng preset
+Simpan layout saat ini	I-save ang kasalukuyang layout
+Simpan nama	I-save ang pangalan
+Impor berkas	Mag-import ng file
+Belum ada preset. Simpan layout saat ini, atau impor berkas dari Amber, Pojav, Zalith, atau Mojo.	Wala pang preset. I-save ang kasalukuyang layout, o mag-import ng file mula sa Amber, Pojav, Zalith, o Mojo.
+Berisi {0} tombol	May {0} button
+Pakai	Gamitin
+Ubah nama	Palitan ang pangalan
+Yakin?	Sigurado?
+Kembalikan layout sebelumnya	Ibalik ang nakaraang layout
+Pakai preset ini?	Gamitin ang preset na ito?
+Layout tombol saat ini akan diganti dengan preset "{0}" ({1} tombol). Layout saat ini disimpan dulu supaya bisa dikembalikan.	Papalitan ng preset na "{0}" ({1} button) ang kasalukuyang layout ng mga button. Sine-save muna ang kasalukuyang layout para maibalik mo ito.
+Preset ini berisi {0} tombol makro yang mengetik chat atau perintah otomatis. Periksa dulu sebelum dipakai di server.	May {0} macro button ang preset na ito na awtomatikong nagta-type ng chat o command. Suriin muna bago gamitin sa server.
+Preset ini memakai tombol panah. Atur tombol gerak di opsi Kontrol Minecraft ke tombol panah supaya karakter bergerak.	Gumagamit ang preset na ito ng mga arrow key. Itakda ang mga movement key sa mga opsyon ng Controls ng Minecraft sa mga arrow key para gumalaw ang karakter.
+Preset disimpan	Na-save ang preset
+Preset dipakai	Nagamit na ang preset
+Preset dihapus	Natanggal ang preset
+Nama preset diubah	Napalitan ang pangalan ng preset
+Gagal mengubah nama preset	Hindi napalitan ang pangalan ng preset
+Layout sebelumnya dikembalikan	Naibalik ang nakaraang layout
+Gagal menyimpan preset	Hindi na-save ang preset
+Nama preset tidak boleh kosong	Hindi puwedeng walang laman ang pangalan ng preset
+Terlalu banyak preset. Hapus salah satu dulu (maksimal {0}).	Napakarami nang preset. Magtanggal muna ng isa (maximum na {0}).
+Preset tidak bisa dibaca	Hindi mabasa ang preset
+Layout tidak bisa disimpan sebagai preset	Hindi mase-save bilang preset ang layout na ito
+Preset bawaan dipulihkan	Naibalik ang mga built-in na preset
+Pulihkan preset bawaan	Ibalik ang mga built-in na preset
+Standar (joystick)	Standard (joystick)
+WASD tanpa analog	WASD na walang joystick
+Panah tanpa analog	Mga arrow key na walang joystick
+# Dialog preset kontrol: edit, duplikat, ekspor (13 Nov 2026)
+Opsi	Mga opsyon
+Edit	I-edit
+Duplikat	I-duplicate
+Simpan layout ke sini	I-save dito ang kasalukuyang layout
+Dipakai	Ginagamit
+Sedang dipakai	Kasalukuyang ginagamit
+Simpan perubahan	I-save ang mga pagbabago
+Mengedit preset "{0}"	Ine-edit ang preset na "{0}"
+Setelah selesai mengedit, buka Preset lagi lalu pilih Simpan perubahan.	Kapag tapos ka nang mag-edit, buksan muli ang Mga preset at piliin ang I-save ang mga pagbabago.
+Preset diperbarui	Na-update ang preset
+Gagal memperbarui preset	Hindi na-update ang preset
+Preset diduplikat	Na-duplicate ang preset
+# Tampilan FPS dan RAM di game (14 Nov 2026)
+Tampilan di game	Display sa laro
+Tampilkan FPS dan RAM	Ipakita ang FPS at RAM
+Angka FPS dan pemakaian RAM di sudut layar game. Ketuk angkanya di dalam game untuk membuka menu dan mematikannya.	FPS at paggamit ng RAM sa sulok ng screen ng laro. I-tap ang mga numero sa laro para buksan ang menu at i-off ito.
+Angka FPS dan pemakaian RAM di sudut layar game	FPS at paggamit ng RAM sa sulok ng screen ng laro
+# Efek beranda: sakura, daun, hujan, dan lainnya (16 Nov 2026)
+Efek di beranda	Epekto sa home
+Partikel yang turun atau melayang di Beranda dan layar lain: salju, sakura, daun, hujan, dan lainnya. Bawaan mati.	Mga particle na bumabagsak o lumulutang sa Home at iba pang screen: niyebe, sakura, dahon, ulan, at iba pa. Naka-off bilang default.
+Jenis efek	Uri ng epekto
+Pilih yang cocok dengan wallpaper-mu. Sakura dan daun cocok untuk pemandangan, kunang-kunang dan kilau bintang untuk wallpaper gelap, hujan dan gelembung untuk suasana sejuk.	Pumili ng bagay sa wallpaper mo. Bagay ang sakura at dahon sa tanawin, ang alitaptap at kislap sa madilim na wallpaper, at ang ulan at bula sa malamig na mood.
+Jumlah efek	Dami ng epekto
+Salju	Niyebe
+Sakura	Sakura
+Daun musim gugur	Mga dahon ng taglagas
+Hujan	Ulan
+Kunang-kunang	Mga alitaptap
+Kilau bintang	Kislap ng bituin
+Bara api	Mga baga
+Gelembung	Mga bula
+Biru	Asul
+Biru langit	Asul langit
+Merah muda	Rosas
+Merah	Pula
+Jingga	Kahel
+Hutan	Gubat
+Abu-abu	Abo
+Senja	Dapithapon
+Fajar	Bukang-liwayway
+Samudra	Karagatan
+Tengah malam	Hatinggabi
+Bara	Baga
+Gradient halus	Banayad na gradient
+Memberi ruang lebih bagi HP. Bisa dinaikkan lagi di Ubah instance > Pengaturan instance.	Nagbibigay ng mas maluwag na espasyo sa phone mo. Maaari mo itong itaas ulit sa I-edit ang instance > Mga setting ng instance.
+RAM instance ini diturunkan ke {0} MB.	Ibinaba sa {0} MB ang RAM ng instance na ito.
+Renderer instance ini dikembalikan ke Otomatis.	Ibinalik sa Auto ang renderer ng instance na ito.
+Renderer instance ini diganti ke {0}.	Ginawang {0} ang renderer ng instance na ito.
+Tidak dapat menemukan {0} untuk versi {1}	Hindi makita ang {0} para sa bersyon {1}
+Installer {0} gagal (kode {1})	Nabigo ang installer ng {0} (code {1})
+Proses ini hanya berjalan sekali per versi {0}.	Isang beses lang tumatakbo ang hakbang na ito sa bawat bersyon ng {0}.
+Versi {0} belum dipilih	Wala pang napiling bersyon ng {0}
+{0} hanya mendukung Minecraft {1} ke atas	Sinusuportahan lang ng {0} ang Minecraft {1} pataas
+Ruang penyimpanan tidak cukup untuk memasang {0} (tersisa {1} MB, butuh minimal {2} MB)	Kulang ang storage para i-install ang {0} ({1} MB na lang ang natira, kailangan ng hindi bababa sa {2} MB)
+Installer {0} {1} rusak atau tidak lengkap	Sira o hindi kumpleto ang installer ng {0} {1}
+Format installer {0} ini tidak dikenali (Amber butuh {1} {2} ke atas)	Hindi nakikilala ang format ng installer ng {0} (kailangan ng Amber ang {1} {2} pataas)
+Installer {0} untuk Minecraft {1}, bukan {2}	Ang installer ng {0} na ito ay para sa Minecraft {1}, hindi {2}
+version.json di installer {0} tidak terbaca	Hindi mabasa ang version.json sa installer ng {0}
+Installer {0} gagal	Nabigo ang installer ng {0}
+Installer {0} selesai tetapi jar Minecraft hasil tambalan tidak ditemukan ({1})	Natapos ang installer ng {0}, pero hindi makita ang na-patch na Minecraft jar ({1})
+Gagal mengunduh library {0}: {1}{2}. Periksa koneksi lalu coba lagi.	Hindi na-download ang mga library ng {0}: {1}{2}. Suriin ang koneksyon at subukan ulit.
+Path library {0} tidak aman: {1}	Hindi ligtas ang path ng library ng {0}: {1}
+Gagal mengunduh library {0}: {1}. Periksa koneksi lalu coba lagi.	Hindi na-download ang mga library ng {0}: {1}. Suriin ang koneksyon at subukan ulit.
+install_profile.json tidak ada di installer {0}	Wala ang install_profile.json sa installer ng {0}
+versionInfo tidak ada di installer {0}	Wala ang versionInfo sa installer ng {0}
+{0} tidak ada di installer {1}	Wala ang {0} sa installer ng {1}
+Tidak ada versi {0} yang didukung	Walang sinusuportahang bersyon ng {0}
+Rust tidak lagi menjalankan mod WebAssembly (mod.wasm). Mod ini harus dibuat ulang sebagai mod native (.hnmod).	Hindi na pinapatakbo ng Rust ang mga WebAssembly mod (mod.wasm). Kailangang gawing muli ang mod na ito bilang native mod (.hnmod).
+Ini bukan mod native yang bisa dibaca Rust: horizon-native.json tidak ada atau tidak sah.	Hindi ito native mod na mababasa ng Rust: wala o hindi valid ang horizon-native.json.
+Mod native tidak dihidupkan dari sini: buka Options > Mods di dalam game lalu pilih Compile supaya mod masuk ke game.	Hindi dito ina-enable ang mga native mod: buksan ang Options > Mods sa loob ng game at piliin ang Compile para mapasok ang mod sa game.
+Mod native (.hnmod) hanya didukung mesin Rust. Buat instance Rust untuk memakainya.	Ang mga native mod (.hnmod) ay sinusuportahan lang ng Rust engine. Gumawa ng Rust instance para magamit ang mga ito.
+Mod native (.hnmod). Belum ikut di game: buka Options > Mods di dalam game lalu pilih Compile.	Native mod (.hnmod). Wala pa sa game: buksan ang Options > Mods sa loob ng game at piliin ang Compile.
+Modul native bawaan Rust. Pengaturannya ada di Options > Mods dalam game.	Built-in na native module ng Rust. Nasa Options > Mods sa loob ng game ang mga setting nito.
+Rust hanya tersedia untuk HP 64-bit (arm64).	Available lang ang Rust sa mga 64-bit na phone (arm64).
+Rust belum disertakan di build ini. Cara menambahkannya ada di docs/rust-engine.md.	Hindi kasama ang Rust sa build na ito. Nasa docs/rust-engine.md kung paano ito idagdag.
+Rust baru mendukung akun Offline dan Microsoft. Pilih salah satunya di tab Akun.	Sa ngayon, Offline at Microsoft account lang ang sinusuportahan ng Rust. Pumili ng isa sa tab na Mga Account.
+Nama akun offline untuk Rust harus 1 sampai 16 huruf, angka, atau garis bawah. Buat akun offline baru di tab Akun.	Ang pangalan ng offline account para sa Rust ay dapat 1 hanggang 16 na letra, numero, o underscore. Gumawa ng bagong offline account sa tab na Mga Account.
+Pertama kali dibuka: layar Rust menyiapkan game (unduhan sekitar 500 MiB). Ikuti layarnya sampai selesai.	Unang bukas: ihahanda ng screen ng Rust ang game (humigit-kumulang 500 MiB ang download). Sundan ang screen hanggang matapos.
+Rust gagal dibuka: {0}	Hindi nabuksan ang Rust: {0}
+Folder akun mesin tidak bisa dibuat	Hindi magawa ang folder ng account ng engine
+{0} tidak bisa disimpan	Hindi ma-save ang {0}
+Patokan berkas Rust tidak tersedia di aplikasi ini.	Hindi available sa app na ito ang file reference ng Rust.
+Folder data Rust tidak bisa dibuat.	Hindi magawa ang data folder ng Rust.
+Berkas versi {0} dari Mojang tidak valid.	Hindi valid ang version file {0} mula sa Mojang.
+Berkas versi {0} tidak mendaftar unduhan.	Walang nakalistang download ang version file {0}.
+Berkas versi {0} tidak mendaftar unduhan {1}.	Hindi nakalista sa version file {0} ang download na {1}.
+Berkas versi {0} memuat jar {1} yang lain dari yang dipatok Rust.	Ang version file {0} ay may {1} jar na iba sa inaasahan ng Rust.
+Berkas versi {0} tidak mendaftar indeks aset.	Walang nakalistang asset index ang version file {0}.
+Nama indeks aset tidak valid.	Hindi valid ang pangalan ng asset index.
+Indeks aset dari Mojang tidak valid.	Hindi valid ang asset index mula sa Mojang.
+Ruang penyimpanan tidak cukup: butuh sekitar {0} MB lagi.	Kulang ang storage: kailangan pa ng humigit-kumulang {0} MB.
+Berkas {0} belum ada setelah diunduh.	Wala pa rin ang file na {0} pagkatapos mag-download.
+Game belum bisa dimulai.	Hindi pa masimulan ang game.
+Game belum bisa dimulai: {0}. Rincian ada di log launcher.	Hindi pa masimulan ang game: {0}. Nasa launcher log ang mga detalye.
+Profil {0} ({1}) belum terpasang. Silakan tekan tombol UNDUH pada instance!	Hindi pa naka-install ang profile na {0} ({1}). Pindutin ang button na I-DOWNLOAD sa instance!
+{0} file library game hilang (unduhan belum lengkap atau terhapus). Tekan UNDUH pada instance ini untuk melengkapinya.	Nawawala ang {0} library file ng game (hindi kumpleto ang download o nabura ang mga ito). Pindutin ang I-DOWNLOAD sa instance na ito para makumpleto ang mga ito.
+Modpack ini membutuhkan Quilt, sedangkan AmberLauncher saat ini hanya mendukung Fabric, Forge, dan NeoForge.	Kailangan ng modpack na ito ang Quilt, pero sa ngayon Fabric, Forge, at NeoForge lang ang sinusuportahan ng AmberLauncher.
+Daftar modpack terlalu besar	Masyadong malaki ang listahan ng modpack
+Gagal menyiapkan folder modpack	Hindi maihanda ang folder ng modpack
+Gagal menyimpan berkas modpack	Hindi ma-save ang file ng modpack
+Berkas lama tidak ditemukan	Hindi makita ang lumang file
+Berkas {0} berubah sejak diperiksa	Nagbago ang file na {0} pagkatapos itong suriin
+Nama berkas baru tidak valid	Hindi valid ang bagong pangalan ng file
+Berkas baru tanpa sidik jari tidak dipasang	Hindi ini-install ang bagong file na walang fingerprint
+Berkas {0} sudah ada	Mayroon nang file na {0}
+Gagal menyiapkan penggantian berkas	Hindi maihanda ang pagpapalit ng file
+Gagal menyimpan berkas baru	Hindi ma-save ang bagong file
+Gagal menghapus berkas lama	Hindi mabura ang lumang file
+{0} mod tidak bisa diunduh karena penulisnya menutup unduhan lewat launcher. Pasang manual dari situs CurseForge bila perlu.	Hindi ma-download ang {0} mod dahil isinara ng mga may-akda ang pag-download sa pamamagitan ng launcher. I-install ang mga ito nang mano-mano mula sa website ng CurseForge kung kailangan.
+Modpack ini membutuhkan {0}. Buat instance {1} dulu, lalu pasang modpack di instance itu.	Kailangan ng modpack na ito ang {0}. Gumawa muna ng {1} instance, saka i-install ang modpack sa instance na iyon.
+Pilih APK	Pumili ng APK
+Izinkan dari sumber ini	Payagan mula sa source na ito
+Terjadi masalah yang tidak diketahui. Coba lagi.	May hindi kilalang problema. Subukan ulit.
+Tidak bisa terhubung ke server unduhan. Periksa koneksi internet, lalu coba lagi.	Hindi makakonekta sa download server. Suriin ang internet connection mo, saka subukan ulit.
+Server terlalu lama menjawab. Koneksi mungkin lambat atau tidak stabil; coba lagi.	Masyadong natagalan ang sagot ng server. Maaaring mabagal o hindi stable ang koneksyon; subukan ulit.
+Sambungan aman ke server gagal. Periksa tanggal dan jam HP serta koneksi internet, lalu coba lagi.	Nabigo ang secure na koneksyon sa server. Suriin ang petsa at oras ng phone at ang internet connection mo, saka subukan ulit.
+Koneksi terputus di tengah jalan. Coba lagi; file yang sudah selesai tidak diunduh ulang.	Naputol ang koneksyon sa kalagitnaan. Subukan ulit; hindi na ido-download ulit ang mga file na natapos na.
+Penyimpanan HP penuh. Kosongkan ruang (sekitar 500 MB untuk satu versi), lalu coba lagi.	Puno na ang storage ng phone. Maglaan ng espasyo (humigit-kumulang 500 MB para sa isang bersyon), saka subukan ulit.
+Terjadi masalah yang tidak terduga. Coba lagi.	May hindi inaasahang problema. Subukan ulit.
+Game langsung tertutup atau tidak mau mulai	Agad na nagsasara o hindi nagsisimula ang game
+Buka Pengaturan > Tentang > Log game. Di sana tercatat sebab terakhir; bagikan isinya bila meminta bantuan.	Buksan ang Mga Setting > Tungkol > Mga log ng game. Nakatala doon ang huling sanhi; ibahagi ito kapag humihingi ng tulong.
+Bila pesannya menyebut file atau library hilang: buka Ubah instance (ikon pensil di Beranda) lalu tekan "Verifikasi & perbaiki".	Kung binabanggit ng mensahe ang nawawalang file o library: buksan ang I-edit ang instance (ang icon na lapis sa Home) at pindutin ang "I-verify at ayusin".
+Turunkan "Memori game (RAM)" di Pengaturan > Game. RAM yang diminta terlalu besar untuk HP bisa membuat Android menutup game.	Ibaba ang "Memory ng game (RAM)" sa Mga Setting > Game. Ang paghingi ng sobrang RAM para sa phone mo ay maaaring magpasara ng game sa Android.
+Coba versi Java lain di Ubah instance (mis. Java 17 atau 21 untuk Minecraft baru, Java 8 untuk yang lama).	Subukan ang ibang bersyon ng Java sa I-edit ang instance (halimbawa Java 17 o 21 para sa bagong Minecraft, Java 8 para sa luma).
+FPS rendah atau game patah-patah	Mababang FPS o putol-putol na game
+Turunkan "Skala resolusi layar" di Pengaturan > Game: layar digambar lebih kasar tetapi jauh lebih ringan.	Ibaba ang "Scale ng resolution ng screen" sa Mga Setting > Game: mas magaspang ang pagkaguhit ng screen pero mas magaan ito nang malaki.
+Di dalam game, kecilkan Render Distance dan Simulation Distance, dan matikan efek grafis yang berat.	Sa loob ng game, paliitin ang Render Distance at Simulation Distance, at patayin ang mabibigat na graphics effect.
+Nyalakan "Tampilkan FPS dan RAM" di Pengaturan > Game > Performa untuk melihat apakah masalahnya RAM yang hampir habis atau prosesor yang terlalu sibuk.	I-on ang "Ipakita ang FPS at RAM" sa Mga Setting > Game > Performance para makita kung ubos na ang RAM o abala na ang processor.
+Tutup aplikasi lain, dan beri HP waktu dingin bila terasa panas: HP yang panas menurunkan kecepatannya sendiri.	Isara ang ibang app, at hayaang lumamig ang phone kapag mainit: bumabagal ang mainit na phone.
+Matikan "Gerakkan GIF dan video" dan "Efek di beranda" di Pengaturan > Tampilan > Latar & efek; latar yang bergerak memakai tenaga HP.	I-off ang "I-animate ang mga GIF at video" at "Epekto sa home" sa Mga Setting > Display > Background at mga effect; kumakain ng lakas ng phone ang gumagalaw na background.
+Pakai latar foto biasa, bukan video atau GIF besar.	Gumamit ng karaniwang larawan bilang background, hindi malaking video o GIF.
+Unduhan gagal atau terputus	Nabigo o naputol ang download
+Tekan UNDUH lagi. Hanya file yang kurang yang diunduh ulang, jadi tidak mulai dari nol.	Pindutin ulit ang I-DOWNLOAD. Ang mga kulang na file lang ang ida-download ulit, kaya hindi ito nagsisimula sa zero.
+Pastikan ruang kosong di HP cukup (sekitar 500 MB untuk satu versi); lihat di Pengaturan bawaan HP > Penyimpanan.	Siguraduhing may sapat na libreng espasyo ang phone (humigit-kumulang 500 MB para sa isang bersyon); tingnan sa sariling Mga Setting ng phone > Storage.
+Bila game terasa tidak lengkap sesudah selesai, tekan "Verifikasi & perbaiki" di Ubah instance.	Kung parang kulang ang game pagkatapos matapos, pindutin ang "I-verify at ayusin" sa I-edit ang instance.
+Login Microsoft gagal atau diminta masuk lagi	Nabigo ang Microsoft sign-in o hinihilingang mag-sign in ulit
+Sesi bisa kedaluwarsa. Buka layar Akun dan masuk lagi dengan akun Microsoft yang sama.	Maaaring nag-expire na ang session. Buksan ang screen ng Mga Account at mag-sign in ulit gamit ang parehong Microsoft account.
+Akunnya harus memiliki Minecraft Java Edition; akun tanpa itu tidak bisa dipakai bermain online.	Dapat may Minecraft Java Edition ang account; hindi magagamit sa online play ang account na wala nito.
+Ikuti kode dan alamat yang ditampilkan launcher; kodenya berlaku singkat, jadi selesaikan segera.	Sundan ang code at address na ipinapakita ng launcher; sandali lang valid ang code, kaya tapusin agad.
+Apa itu akun offline?	Ano ang offline account?
+Akun offline hanya berupa nama pemain di HP ini, tanpa login. Cocok untuk dunia sendiri (satu pemain) atau LAN.	Ang offline account ay pangalan lang ng player sa phone na ito, walang sign-in. Bagay ito sa sarili mong mundo (single player) o LAN.
+Namanya 3-16 karakter: huruf, angka, atau garis bawah.	Dapat 3-16 na character ang pangalan: letra, numero, o underscore.
+Sebagian besar server online hanya menerima akun resmi, jadi akun offline biasanya ditolak di sana.	Karamihan ng online server ay opisyal na account lang ang tinatanggap, kaya kadalasang tinatanggihan doon ang mga offline account.
+Di mana dunia dan mod disimpan? Cara mencadangkan	Saan naka-save ang mga mundo at mod? Paano mag-back up
+Lihat lokasinya di Pengaturan > Tentang > Penyimpanan data ("Lokasi data").	Tingnan ang lokasyon sa Mga Setting > Tungkol > Storage ng data ("Lokasyon ng data").
+Setiap instance punya folder sendiri. Tekan "Buka folder instance" di Ubah instance untuk menuju ke sana; dunia ada di folder saves.	May sariling folder ang bawat instance. Pindutin ang "Buksan ang folder ng instance" sa I-edit ang instance para pumunta roon; nasa folder na saves ang mga mundo.
+Data di folder AmberLauncher sendiri (Android/data) ikut terhapus bila aplikasi dihapus, jadi salin dunia yang penting ke tempat lain lebih dulu.	Nabubura kasama ng app ang data sa sariling folder ng AmberLauncher (Android/data) kapag ina-uninstall ito, kaya kopyahin muna sa ibang lugar ang mahahalagang mundo.
+Bila datamu masih di folder nuxlauncher yang lama, tombol "Pindahkan" di Penyimpanan data memindahkannya ke Android/data tanpa izin akses semua file.	Kung nasa lumang folder na nuxlauncher pa ang data mo, inililipat ito ng button na "Ilipat" sa Storage ng data papunta sa Android/data nang hindi kailangan ng access sa lahat ng file.
+Buka Ubah instance > Mod & konten untuk mencari dan memasang mod, atau tambahkan file yang sudah kamu unduh.	Buksan ang I-edit ang instance > Mga Mod at nilalaman para maghanap at mag-install ng mod, o magdagdag ng mga file na na-download mo na.
+Berkas .jar atau .mrpack juga bisa dibuka langsung dengan AmberLauncher dari pengelola file.	Maaari ring direktang buksan sa AmberLauncher ang mga .jar o .mrpack file mula sa file manager.
+Pastikan mod cocok dengan versi Minecraft dan loader (Fabric atau Forge) instance itu.	Siguraduhing tugma ang mod sa bersyon ng Minecraft at loader (Fabric o Forge) ng instance na iyon.
+Pertanyaan yang sering muncul	Mga madalas itanong
+Unduhan atau pemasangan instance masih berjalan. Tunggu sampai selesai, lalu coba lagi.	Tumatakbo pa ang download o pag-install ng instance. Hintayin hanggang matapos, saka subukan ulit.
+Geser antar tombol	Mag-swipe sa pagitan ng mga button
+Geser jari dari W ke D untuk menekan tombol yang dilewati tanpa mengangkat jari.	I-slide ang daliri mula W papuntang D para mapindot ang mga button sa pagitan nang hindi inaangat ang daliri.
+Pengaturan instance	Mga setting ng instance
+Pengaturan instance disimpan	Na-save ang mga setting ng instance
+Nilai yang dipilih di sini hanya berlaku untuk instance ini. "Ikuti global" memakai Pengaturan umum, dan ikut berubah bila Pengaturan umum diubah.	Sa instance na ito lang naaangkop ang mga value na pinili rito. Ginagamit ng "Sundan ang global" ang pangkalahatang Mga Setting at nagbabago kasabay nito.
+Mode Hemat sedang menyala: resolusi dibatasi {0}%.	Naka-on ang Power Saver Mode: nililimitahan sa {0}% ang resolution.
+Hanya renderer yang cocok dengan Minecraft {0} yang ditampilkan.	Mga renderer lang na tugma sa Minecraft {0} ang ipinapakita.
+Ikuti global (kosong)	Sundan ang global (walang laman)
+Khusus instance ini	Para sa instance na ito lang
+Untuk pengguna mahir; salah isi bisa membuat game gagal jalan. Dikosongkan = tanpa argumen tambahan untuk instance ini.	Para sa mga advanced na user; ang maling value ay maaaring pigilan ang pagtakbo ng game. Kapag walang laman = walang dagdag na argument para sa instance na ito.
+Untuk pengguna mahir. Pengaturan umum tidak memakai argumen tambahan.	Para sa mga advanced na user. Walang dagdag na argument ang pangkalahatang Mga Setting.
+Memakai argumen dari Pengaturan umum: {0}	Ginagamit ang mga argument mula sa pangkalahatang Mga Setting: {0}
+Kembalikan semua ke global	Ibalik lahat sa global
+Nama harus 3-16 karakter: huruf, angka, atau garis bawah (_)	Dapat 3-16 na character ang pangalan: letra, numero, o underscore (_)
+Nama harus 3-16 karakter: huruf, angka, atau garis bawah (_).	Dapat 3-16 na character ang pangalan: letra, numero, o underscore (_).
+Akun offline tidak butuh login. Tidak bisa masuk server premium (online-mode), dan skin kustom biasanya hanya terlihat olehmu. Mengganti nama dianggap pemain baru di server, jadi inventori dan progres tidak ikut.	Hindi kailangan ng sign-in ng offline account. Hindi ito makakapasok sa premium (online-mode) na server, at kadalasan ikaw lang ang nakakakita ng custom skin. Ang pagpapalit ng pangalan ay bagong player sa server, kaya hindi madadala ang inventory at progress.
+Kategori Semua \u2304	Kategorya Lahat ⌄
+Hanya mendukung Minecraft {0}. Pertama kali dibuka, layar Rust menyiapkan game (unduhan sekitar 500 MiB). Mesin ini terpisah dari Horizon, dengan shader, mod, dan menu miliknya sendiri.	Minecraft {0} lang ang sinusuportahan. Sa unang bukas, ihahanda ng screen ng Rust ang game (humigit-kumulang 500 MiB ang download). Hiwalay ang engine na ito sa Horizon, may sarili itong shader, mod, at menu.
+Gagal menyiapkan folder sementara	Hindi maihanda ang pansamantalang folder
+Gagal membaca berkas	Hindi mabasa ang file
+Gagal memasang {0}	Hindi na-install ang {0}
+Gagal menyiapkan Java	Hindi maihanda ang Java
+terlalu besar	masyadong malaki
+tambah aksi	magdagdag ng action
+Memuat data dari {0}...	Nilo-load ang data mula sa {0}...
+Gagal memuat dari {0}	Hindi na-load mula sa {0}
+Mod Rust: .hmod (konten, atau berkode native) dan .hnmod (mod native), bukan .jar Fabric atau Forge. Mod WebAssembly (mod.wasm) tidak jalan lagi di Rust. Mod .hnmod baru ikut di game setelah dikompilasi dari dalam game (Options > Mods > Compile). Modul bawaan hidup lewat saklar di daftar.	Mga mod ng Rust: .hmod (nilalaman, o may native code) at .hnmod (native mod), hindi .jar ng Fabric o Forge. Hindi na tumatakbo sa Rust ang mga WebAssembly mod (mod.wasm). Epektibo lang sa game ang mga .hnmod pagkatapos i-compile mula sa loob ng game (Options > Mods > Compile). Ina-on ang mga built-in na module gamit ang switch sa listahan.
+Menggeser jari dari satu tombol ke tombol lain (mis. dari W ke D) langsung menekan tombol yang dilewati, tanpa mengangkat jari. Tombol pukul dan pakai tidak ikut.	Ang pag-slide ng daliri mula sa isang button papunta sa iba (halimbawa mula W papuntang D) ay pipindot sa mga button sa pagitan nang hindi inaangat ang daliri. Hindi kasama ang mga button ng atake at gamit.
+Discord Rich Presence saat bermain	Discord Rich Presence habang naglalaro
+Menampilkan AmberLauncher beserta versi Minecraft dan loader (atau mesin Rust) di profil Discord saat bermain. Nama instance dan akunmu tidak ikut. Butuh aplikasi Discord terpasang dan sudah login di HP ini; tidak memakai login atau token. Tidak untuk pengguna di bawah 13 tahun. Berlaku mulai game berikutnya.	Ipinapakita ang AmberLauncher kasama ang bersyon ng Minecraft at loader (o ang Rust engine) sa Discord profile mo habang naglalaro. Hindi kasama ang pangalan ng instance at account mo. Kailangan ang Discord app na naka-install at naka-sign in sa phone na ito; walang ginagamit na login o token. Hindi para sa mga wala pang 13 taong gulang. Epektibo simula sa susunod na game.
+Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Menyiapkan game. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	Kapag bukas ang launcher at hindi ka pa naglalaro, ipinapakita ng Discord profile mo ang AmberLauncher na may status na Inihahanda ang game. Epektibo sa susunod na pagbukas ng launcher. Ginagamit kasama ng Discord app na naka-sign in ka na; hindi para sa mga wala pang 13 taong gulang.
+Jawaban untuk masalah yang sering muncul: game tertutup, FPS rendah, unduhan gagal, login, dan lokasi data.	Mga sagot sa karaniwang problema: pagsasara ng game, mababang FPS, bigong download, sign-in, at kung saan naka-save ang data.
+Sebagian file game belum terunduh ({~0}), biasanya karena koneksi terputus. Tekan UNDUH lagi: hanya file yang kurang yang diunduh ulang.	May ilang game file na hindi pa na-download ({0}), kadalasan dahil naputol ang koneksyon. Pindutin ulit ang I-DOWNLOAD: ang mga kulang na file lang ang ida-download ulit.
+{0} library	{0} library
+{0} aset suara/bahasa	{0} sound/language asset
+Sebagian berkas gagal diunduh. Periksa koneksi internet lalu tekan UNDUH lagi untuk melanjutkan. ({0})	Hindi na-download ang ilang file. Suriin ang internet connection mo at pindutin ulit ang I-DOWNLOAD para magpatuloy. ({0})
+Gagal memeriksa pembaruan: {0}	Hindi nasuri ang mga update: {0}
+Gagal terhubung ke {0}	Hindi makakonekta sa {0}
+{0} library dan {1} aset suara/bahasa	{0} library at {1} sound/language asset
+Ikuti global	Sundan ang global
+Khusus	Custom
+Verifikasi & perbaiki	I-verify at ayusin
+Gagal	Nabigo
+Akun Ely.by ini memakai verifikasi dua langkah (2FA). Masukkan kode dari aplikasi autentikator.	Gumagamit ng two-factor authentication (2FA) ang Ely.by account na ito. Ilagay ang code mula sa authenticator app mo.
+Email atau username Ely.by	Email o username sa Ely.by
+Email/username atau password Ely.by salah.	Mali ang email/username o password sa Ely.by.
+Email/username, password, atau kode 2FA Ely.by salah.	Mali ang email/username, password, o 2FA code sa Ely.by.
+Gagal masuk ke Ely.by.	Hindi nakapag-sign in sa Ely.by.
+Kode 2FA (6 digit)	2FA code (6 na digit)
+Kode 2FA salah atau sudah kedaluwarsa. Coba kode terbaru.	Mali o expired na ang 2FA code. Subukan ang pinakabagong code.
+Masuk dengan email atau username dan password akun Ely.by. Mendukung verifikasi dua langkah (2FA).	Mag-sign in gamit ang email o username at password ng Ely.by account mo. Sinusuportahan ang two-factor authentication (2FA).
+Masuk ke Ely.by	Mag-sign in sa Ely.by
+Password hanya dikirim ke server Ely.by dan tidak disimpan di launcher. Yang disimpan hanya token login.	Sa Ely.by server lang ipinapadala ang password mo at hindi ito sine-save sa launcher. Ang login token lang ang sine-save.
+Respon Ely.by tidak berisi token akses.	Walang access token ang tugon ng Ely.by.
+Sesi Ely.by sudah tidak berlaku. Hapus akun ini lalu masuk lagi.	Hindi na valid ang session ng Ely.by. Burahin ang account na ito at mag-sign in ulit.
+Tidak bisa terhubung ke Ely.by. Periksa koneksi internet.	Hindi makakonekta sa Ely.by. Suriin ang internet connection mo.
+\u25b7 [Kinerja] RAM HP hampir habis (tingkat {0} dari 15): Android meminta aplikasi melepas memori	▷ [Performance] Halos puno na ang RAM ng phone (level {0} sa 15): hiniling ng Android sa app na magbakante ng memory
+\u25b7 [In-Game Resolution] Dinamis diperbarui ke {0}% ({1}x{2})	▷ [In-Game Resolution] Dynamic na ina-update sa {0}% ({1}x{2})
+\u25b7 [TouchController] Game sudah tampil tetapi mod belum tersambung; kontrol bawaan tetap dipakai	▷ [TouchController] Nakikita na ang game pero hindi pa nakakonekta ang mod; ginagamit pa rin ang built-in na controls
+\u25b7 [Layar] Meminta {0} Hz (modeId={1})	▷ [Display] Hinihiling ang {0} Hz (modeId={1})
+\u25b7 [Layar] Gagal mengunci refresh rate: {0}	▷ [Display] Hindi na-lock ang refresh rate: {0}
+\u25b7 [Kontrol] Tombol layar disembunyikan otomatis: {~0}	▷ [Controls] Awtomatikong itinago ang mga button sa screen: {0}
+[AmberLauncher] Menyiapkan environment JVM...	[AmberLauncher] Inihahanda ang JVM environment...
+[Amber Runtime] Mempersiapkan OpenJDK ({0})...	[Amber Runtime] Inihahanda ang OpenJDK ({0})...
+[ERROR] Gagal mengekstrak OpenJDK {0}: {1}	[ERROR] Hindi na-extract ang OpenJDK {0}: {1}
+[ERROR] Gagal mengekstrak OpenJDK: {0}	[ERROR] Hindi na-extract ang OpenJDK: {0}
+[Amber Runtime] OpenJDK ({0}) siap digunakan!	[Amber Runtime] Handa nang gamitin ang OpenJDK ({0})!
+\u25b7 [Plugin Native] dilewati - {0}	▷ [Native Plugin] nilaktawan - {0}
+\u25b7 [Renderer V2 Env Warning] Gagal menginjeksi V2 env: {0}	▷ [Renderer V2 Env Warning] Hindi na-inject ang V2 env: {0}
+\u25b7 [MobileGlues] Config launcher dipakai: {0}	▷ [MobileGlues] Ginagamit ang config ng launcher: {0}
+\u25b7 [MobileGlues Warning] Config launcher tidak bisa disiapkan, MobileGlues memakai bawaannya	▷ [MobileGlues Warning] Hindi maihanda ang config ng launcher, ginagamit ng MobileGlues ang default nito
+\u25b7 [MobileGlues Warning] Config launcher dilewati: {0}	▷ [MobileGlues Warning] Nilaktawan ang config ng launcher: {0}
+\u25b7 [Renderer] Minecraft {0} memeriksa glGetError: LIBGL_NOERROR dimatikan	▷ [Renderer] Sinusuri ng Minecraft {0} ang glGetError: pinatay ang LIBGL_NOERROR
+\u25b7 [Plugin Dependency] {0} dimuat dari {1}	▷ [Plugin Dependency] Na-load ang {0} mula sa {1}
+\u25b7 [Plugin Dependency Warning] {0} gagal dimuat	▷ [Plugin Dependency Warning] Hindi na-load ang {0}
+\u25b7 [Plugin GL Warning] {0}: dlopen gagal (dependensi tidak ditemukan?)	▷ [Plugin GL Warning] {0}: nabigo ang dlopen (hindi makita ang dependency?)
+\u25b7 [TouchController] Mod tersambung ({0}s setelah dimulai): sentuhan juga diteruskan ke mod, kontrol bawaan tetap aktif	▷ [TouchController] Nakakonekta ang mod ({0}s pagkatapos magsimula): ipinapasa rin sa mod ang mga touch, aktibo pa rin ang built-in na controls
+\u25b7 [JNA] Memakai libjnidispatch untuk JNA {0}	▷ [JNA] Ginagamit ang libjnidispatch para sa JNA {0}
+\u25b7 [JVM] Proses 32-bit: heap maksimum dibatasi {0} MB (diminta {1} MB)	▷ [JVM] 32-bit na process: nililimitahan ang maximum heap sa {0} MB (hiniling {1} MB)
+\u25b7 [JVM] RAM game diminta {0} MB, RAM HP {1} MB: heap dibatasi {2} MB	▷ [JVM] Hiniling na RAM ng game {0} MB, RAM ng phone {1} MB: nililimitahan ang heap sa {2} MB
+\u25b7 [JVM] Heap awal {0} MB, maksimum {1} MB | RAM HP total {2} MB, tersedia {3} MB	▷ [JVM] Initial heap {0} MB, maximum {1} MB | kabuuang RAM ng phone {2} MB, available {3} MB
+[Amber Engine] Memulai eksekusi VMLauncher.launchJVM()...	[Amber Engine] Sinisimulan ang pagpapatakbo ng VMLauncher.launchJVM()...
+[Amber Engine] JVM selesai dengan kode keluar: {0}	[Amber Engine] Natapos ang JVM sa exit code: {0}
+\u25b7 [Kontrol] Tombol layar disembunyikan otomatis: mouse terdeteksi di lapisan sentuh	▷ [Controls] Awtomatikong itinago ang mga button sa screen: may nakitang mouse sa touch layer
+(dibuat ulang oleh sistem)	(ginawang muli ng system)
+Android meminta aplikasi melepas memori (tingkat {0})	Hiniling ng Android sa app na magbakante ng memory (level {0})
+PAKAI	GAMITIN
+(salinan {0})	(kopya {0})
+fungsi tak dikenal	hindi kilalang function
+karakter tak dikenal	hindi kilalang character
+kurang {0}	kulang ang {0}
+diteruskan ke mod (GLFW)	ipinasa sa mod (GLFW)
+diteruskan ke mod (SDL)	ipinasa sa mod (SDL)
+Bagikan Log Crash	Ibahagi ang crash log
+Pemasangan {0} berhenti karena galat tak terduga	Huminto ang pag-install ng {0} dahil sa hindi inaasahang error
+Pemasangan berhenti: {0}	Huminto ang pag-install: {0}
+Mulai mengunduh {0} (Minecraft {1}, loader={2})	Sinisimulan ang pag-download ng {0} (Minecraft {1}, loader={2})
+Unduhan {0} selesai	Natapos ang pag-download ng {0}
+Unduhan {0} dibatalkan	Kinansela ang pag-download ng {0}
+Unduhan {0} gagal: {1}	Nabigo ang pag-download ng {0}: {1}
+{0} library LWJGL Mojang dilewati ({1} KiB), Amber memakai LWJGL sendiri	{0} LWJGL library ng Mojang ang nilaktawan ({1} KiB), gumagamit ang Amber ng sarili nitong LWJGL
+Library gagal: {0}: {1}	Nabigo ang library: {0}: {1}
+{0} dari {1} library gagal diunduh (game bisa gagal dimulai)	{0} sa {1} library ang hindi na-download (maaaring hindi magsimula ang game)
+Aset gagal: {0}: {1}	Nabigo ang asset: {0}: {1}
+{0} dari {1} aset gagal diunduh (suara atau bahasa bisa hilang di game)	{0} sa {1} asset ang hindi na-download (maaaring mawala ang tunog o wika sa game)
+Daftar aset tidak bisa diproses: {0}	Hindi maproseso ang listahan ng asset: {0}
+Gagal mengunduh library Fabric: {0}	Hindi na-download ang Fabric library: {0}
+{0} aset belum terunduh (di bawah batas toleransi {1}); instalasi tetap dianggap selesai	{0} asset ang hindi pa na-download (mas mababa sa tolerance limit na {1}); ituturing pa ring kumpleto ang pag-install
+[{0}] Proses pemasangan tidak bisa dimulai	[{0}] Hindi masimulan ang proseso ng pag-install
+[{0}] Proses installer berhenti mendadak (kemungkinan RAM HP habis)	[{0}] Biglang huminto ang proseso ng installer (malamang naubusan ng RAM ang phone)
+[{0}] Waktu pemasangan habis	[{0}] Nag-timeout ang pag-install
+Memasang {0}	Ini-install ang {0}
+[{0}] JVM keluar dengan kode {1}	[{0}] Lumabas ang JVM na may code {1}
+Pemasangan {0} gagal	Nabigo ang pag-install ng {0}
+Mengunduh installer {0} {1}...	Dina-download ang installer ng {0} {1}...
+Memasang {0} {1}...	Ini-install ang {0} {1}...
+Memasang {0} {1} ({2}/{3})...	Ini-install ang {0} {1} ({2}/{3})...
+{0} {1} terpasang	Na-install ang {0} {1}
+Mengunduh library {0} ({1}/{2})...	Dina-download ang library na {0} ({1}/{2})...
+Sesi ketik layar ditutup: jendela game kehilangan fokus	Isinara ang sesyon ng pag-type sa screen: nawalan ng focus ang window ng game
+Sesi ketik layar ditutup: keyboard tidak terlihat lagi	Isinara ang sesyon ng pag-type sa screen: hindi na nakikita ang keyboard
+Ketukan PLAY diabaikan: persiapan sebelumnya masih berjalan	Binalewala ang tap sa PLAY: tumatakbo pa ang naunang paghahanda
+Sesi Microsoft diperbarui sebelum main	Na-refresh ang Microsoft session bago maglaro
+Pembaruan sesi Microsoft gagal	Nabigo ang pag-refresh ng Microsoft session
+Persiapan selesai dalam {0} ms	Natapos ang paghahanda sa loob ng {0} ms
+Persiapan {0} gagal sebelum game dimulai	Nabigo ang paghahanda ng {0} bago nagsimula ang game
+Pemanasan LWJGL dilewati: {0}	Nilaktawan ang LWJGL warm-up: {0}
+Berkas versi {0} tidak terbaca: {1}	Hindi mabasa ang version file na {0}: {1}
+Berkas versi tidak ada: {0} (instance belum diunduh?)	Wala ang version file: {0} (hindi pa na-download ang instance?)
+Forge {0} hanya jalan di Java 8; {1} diganti jre-8	Sa Java 8 lang tumatakbo ang Forge {0}; pinalitan ang {1} ng jre-8
+Client Minecraft tidak ada: {0}	Wala ang Minecraft client: {0}
+Mengaktifkan Offline Yggdrasil server pada port {0} untuk {1}	Ina-enable ang Offline Yggdrasil server sa port {0} para sa {1}
+Memulai game: runtime={0} (terpasang={1}), LWJGL={2}, lwjglx={3}, wrapper={4}, classpath={5} berkas, mainClass={6}, mod={7}	Sinisimulan ang game: runtime={0} (naka-install={1}), LWJGL={2}, lwjglx={3}, wrapper={4}, classpath={5} file, mainClass={6}, mods={7}
+Pemeriksaan pembaruan mod gagal: {0}	Nabigo ang pagsusuri ng update ng mod: {0}
+Gagal memperbarui {0}: {1}	Hindi na-update ang {0}: {1}
+Gagal memperbarui catatan modpack: {0}	Hindi na-update ang mga tala ng modpack: {0}
+Gagal inspect ZIP: {0}	Hindi nasuri ang ZIP: {0}
+File modpack dilewati (path/alamat tidak aman): {0}	Nilaktawan ang file ng modpack (hindi ligtas na path/address): {0}
+Gagal unduh file modpack: {0}	Hindi na-download ang file ng modpack: {0}
+Isi modpack dilewati (path tidak aman): {0}	Nilaktawan ang laman ng modpack (hindi ligtas na path): {0}
+Isi arsip dilewati (path tidak aman): {0}	Nilaktawan ang laman ng archive (hindi ligtas na path): {0}
+Gagal menyimpan metadata modpack: {0}	Hindi na-save ang metadata ng modpack: {0}
+Gagal membaca metadata modpack: {0}	Hindi nabasa ang metadata ng modpack: {0}
+hanya -D yang diizinkan: {0}	-D lang ang pinapayagan: {0}
+properti dikelola launcher: {0}	property na pinamamahalaan ng launcher: {0}
+{0}: dimatikan di Pengaturan	{0}: naka-off sa Mga Setting
+{0}: di luar rentang versi Minecraft ({1})	{0}: labas sa saklaw ng bersyon ng Minecraft ({1})
+{0}: folder pustaka tidak ada	{0}: wala ang folder ng library
+{0}: argumen ditolak - {~1}	{0}: tinanggihan ang argument - {1}
+Folder config MobileGlues tidak bisa dibuat: {0}	Hindi magawa ang config folder ng MobileGlues: {0}
+Config MobileGlues gagal disiapkan: {0}	Hindi maihanda ang config ng MobileGlues: {0}
+config.json MobileGlues tidak bisa disimpan: {0}	Hindi ma-save ang config.json ng MobileGlues: {0}
+Gagal mengambil daftar aplikasi terpasang	Hindi makuha ang listahan ng mga naka-install na app
+Berhasil memuat Renderer Plugin V2 dari {0} ({1})	Na-load ang Renderer Plugin V2 mula sa {0} ({1})
+Gagal mengurai fclPlugin_V2 dari {0}	Hindi ma-parse ang fclPlugin_V2 mula sa {0}
+Menerapkan profil konfigurasi V2 bawaan untuk MobileGL ({0})	Inilalapat ang default na V2 configuration profile para sa MobileGL ({0})
+Mengekstrak Java {0} (arsitektur {1}) ke {2}	Ine-extract ang Java {0} (architecture {1}) sa {2}
+Gagal unpack universal.tar.xz: {0}	Hindi na-unpack ang universal.tar.xz: {0}
+Gagal unpack bin-{0}.tar.xz: {1}	Hindi na-unpack ang bin-{0}.tar.xz: {1}
+Verifikasi Java {0} tidak lengkap setelah ekstraksi	Hindi kumpleto ang verification ng Java {0} pagkatapos mag-extract
+Java {0} siap dipakai	Handa nang gamitin ang Java {0}
+Ekstraksi Java {0} gagal: {1}	Nabigo ang pag-extract ng Java {0}: {1}
+Gagal unpack200 {0}: {1}	Hindi na-unpack ang unpack200 {0}: {1}
+Penunjuk lokasi data gagal ditulis	Hindi naisulat ang pointer ng lokasyon ng data
+Gagal menyiapkan tawaran: {0}	Hindi maihanda ang alok: {0}
+Galat tak terduga: {0}	Hindi inaasahang error: {0}
+Muat ulang instance gagal: {0}	Nabigo ang pag-reload ng instance: {0}
+Dibatalkan pengguna	Kinansela ng user
+Gagal: {0} {1}	Nabigo: {0} {1}
+Ruang penyimpanan	Espasyo ng storage
+Penyebab:	Sanhi:
+Proses pemeriksa Vulkan tidak bisa dimulai: {0}	Hindi masimulan ang proseso ng Vulkan checker: {0}
+proses pemeriksa tidak bisa dimulai	hindi masimulan ang proseso ng checker
+proses pemeriksa berhenti sebelum selesai	huminto ang proseso ng checker bago matapos
+pemeriksa tidak menjawab dalam {0} detik	hindi sumagot ang checker sa loob ng {0} segundo
+Pengecekan Vulkan tidak selesai: {0}	Hindi natapos ang pagsusuri ng Vulkan: {0}
+HP tidak punya driver Vulkan yang bisa dibuka	walang Vulkan driver ang phone na mabubuksan
+pemeriksa tidak ada di build ini ({0})	wala ang checker sa build na ito ({0})
+tidak ada jawaban	walang sagot
+Pengecekan Vulkan: {0}	Pagsusuri ng Vulkan: {0}
+Launcher: game masih berjalan, presence launcher dilewati	Launcher: tumatakbo pa ang game, nilaktawan ang presence ng launcher
+Presence launcher gagal: {0}	Nabigo ang presence ng launcher: {0}
+Aplikasi Discord tidak ditemukan di HP ini, presence tidak dipakai	Hindi makita ang Discord app sa phone na ito, hindi ginagamit ang presence
+SDK Discord siap ({0})	Handa na ang Discord SDK ({0})
+SDK Discord tidak ikut di build ini	Hindi kasama ang Discord SDK sa build na ito
+SDK Discord tidak bisa disiapkan: {0}	Hindi maihanda ang Discord SDK: {0}
+Server terdeteksi dari log game	Natukoy ang server mula sa game log
+Server dilepas (singleplayer atau terputus)	Binitawan ang server (singleplayer o nadiskonekta)
+Presence dilewati: SDK atau aplikasi Discord tidak tersedia	Nilaktawan ang presence: hindi available ang SDK o ang Discord app
+Discord RPC gagal ditutup rapi: {0}	Hindi maayos na nagsara ang Discord RPC: {0}
+Discord RPC berhenti: klien SDK gagal dibuat	Huminto ang Discord RPC: hindi magawa ang SDK client
+Discord RPC berhenti: {0}	Huminto ang Discord RPC: {0}
+Klien SDK dibuat ({0})	Nagawa ang SDK client ({0})
+Koneksi ke Discord terputus, presence dikirim ulang	Nawala ang koneksyon sa Discord, ipinadala ulit ang presence
+Discord RPC dihentikan: {0}	Itinigil ang Discord RPC: {0}
+Presence tidak terkirim ke SDK	Hindi naihatid sa SDK ang presence
+Discord belum tersambung dalam {0} detik; SDK dilepas, coba lagi {1} menit lagi	Hindi nakakonekta ang Discord sa loob ng {0} segundo; binitawan ang SDK, susubukan ulit sa {1} minuto
+Lokasi:	Lokasyon:
+Salin detail	Kopyahin ang mga detalye
+Detail disalin	Nakopya ang mga detalye
+Launcher terasa berat	Mabigat ang pakiramdam ng launcher
+Cara memasang mod	Paano mag-install ng mod
+MEMORI (RAM)	MEMORY (RAM)
+Ikuti global ({0})	Sundan ang global ({0})
+SKALA RESOLUSI	SCALE NG RESOLUTION
+Ikuti global ({0}%)	Sundan ang global ({0}%)
+ARGUMEN JVM TAMBAHAN	KARAGDAGANG JVM ARGUMENT
+Login Microsoft berhasil	Matagumpay ang Microsoft sign-in
+Autentikasi Minecraft gagal: {0}	Nabigo ang Minecraft authentication: {0}
+Otorisasi Microsoft gagal: {0}	Nabigo ang Microsoft authorization: {0}
+MEMUAT	NILO-LOAD
+.zip (Datapack)	.zip (Datapack)
+Datapack	Datapack
+Tampilkan server yang dimainkan	Ipakita ang server na nilalaro
+Saat bermain di server multiplayer (loader Java), profil Discord menampilkan alamat servernya, misalnya Playing on mc.contoh.com. Siapa pun yang bisa melihat profilmu bisa melihat alamat itu. Alamat jaringan lokal tidak pernah ditampilkan. Alamat dibaca dari log game: setelah keluar dari server dengan sengaja, alamatnya bisa bertahan sampai kamu masuk server lain atau membuka dunia singleplayer. Dipakai bersama Discord Rich Presence saat bermain. Berlaku mulai game berikutnya.	Kapag naglalaro sa multiplayer server (Java loader), ipinapakita ng Discord profile mo ang address ng server, halimbawa Playing on mc.halimbawa.com. Makikita ng sinumang nakakakita ng profile mo ang address na iyon. Hindi kailanman ipinapakita ang mga local network address. Binabasa ang address mula sa game log: pagkatapos mong sadyang umalis sa server, maaaring manatili ang address hanggang sa pumasok ka sa ibang server o magbukas ng singleplayer na mundo. Ginagamit kasama ng Discord Rich Presence habang naglalaro. Epektibo simula sa susunod na game.
+Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Getting ready to play. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	Kapag bukas ang launcher at hindi ka pa nagsisimulang maglaro, ipinapakita ng Discord profile mo ang AmberLauncher na may status na Getting ready to play. Epektibo sa susunod na pagbukas ng launcher. Ginagamit kasama ng Discord app na naka-sign in ka na; hindi para sa mga wala pang 13 taong gulang.
+Perlihatkan aktivitas di launcher	Ipakita ang aktibidad sa launcher
+Bantuan	Tulong
+Gagal mengunduh. {~0}	Nabigo ang pag-download. {0}
+tombol controller	mga button ng controller
+keyboard fisik ({0}, device={1})	pisikal na keyboard ({0}, device={1})
+gerakan controller	galaw ng controller
+mouse fisik (gerak/klik/gulir)	pisikal na mouse (galaw/click/scroll)
+mouse fisik (sentuhan dari sumber mouse)	pisikal na mouse (mga touch mula sa mouse source)
+kombinasi {0} aksi={1} tombol={2}	combo {0} action={1} mga button={2}
+jalur={0} sumber=0x{1} alat={2} aksi={3} tombol={4}	path={0} source=0x{1} tool={2} action={3} mga button={4}
+tidak ada mouse/touchpad/trackball/stylus terdeteksi	walang nakitang mouse/touchpad/trackball/stylus
+perangkat: {0}	device: {0}
+pointer-capture jendela={0}	pointer-capture ng window={0}
+pointer-capture diminta mode={0} fokusJendela={1} fokusView={2}	hiniling ang pointer-capture mode={0} windowFocus={1} viewFocus={2}
+akhir ungkapan	dulo ng expression
+Vulkan {0}, {1} ekstensi	Vulkan {0}, {1} extension
+tidak diketahui	hindi alam
+Presence diminta: {0} / {1}	Hiniling ang presence: {0} / {1}
+Instalasi {0} belum lengkap: {~1}	Hindi kumpleto ang pag-install ng {0}: {1}
+Dasar	Batayan
+Ketuk S sebentar di tengah duel untuk mereset sprint dan mengatur jarak.	Saglit na pindutin ang S sa gitna ng duel para i-reset ang sprint at kontrolin ang distansya.
+Lempar Pearl / Potion + Balik	Ihagis ang Pearl / Potion + Bumalik
+Lompat lalu memukul saat mulai jatuh (critical hit). Ubah Tunggu bila kurang pas.	Tumalon at tumama pagsimulang bumagsak (critical hit). Ayusin ang Hintay kung hindi tama ang timing.
+Makan Gapple + Balik	Kumain ng Gapple + Bumalik
+Menembak roket berkala sambil tetap memegang spear. Ketuk lagi untuk berhenti.	Regular na nagpapaputok ng rocket habang hawak pa rin ang spear. Pindutin ulit para huminto.
+Pasang obsidian, taruh end crystal di atasnya, lalu pecahkan. Satu ketukan.	Maglagay ng obsidian, ipatong ang end crystal, saka basagin. Isang tap.
+Pasang respawn anchor, isi dengan glowstone, lalu ledakkan. Satu ketukan.	Maglagay ng respawn anchor, lagyan ng glowstone, saka pasabugin. Isang tap.
+Pegang end crystal dan arahkan ke obsidian: memasang lalu memecahkan bergantian.	Hawakan ang end crystal at ituon sa obsidian: salitan ang paglalagay at pagbasag.
+Pindah ke ender pearl atau splash potion, lempar, lalu kembali ke senjata.	Lumipat sa ender pearl o splash potion, ihagis, saka bumalik sa sandata.
+Pindah ke golden apple, makan sampai habis, lalu kembali ke senjata.	Lumipat sa golden apple, kainin hanggang maubos, saka bumalik sa sandata.
+Pindah ke roket, tembakkan, lalu kembali ke spear. Satu ketukan = satu dorongan.	Lumipat sa rocket, paputukin, saka bumalik sa spear. Isang tap = isang boost.
+Pindah ke totem, taruh di tangan kiri (offhand), lalu kembali ke senjata.	Lumipat sa totem, ilagay sa kaliwang kamay (offhand), saka bumalik sa sandata.
+Pukul sekali dengan kapak untuk menjatuhkan shield lawan, lalu kembali ke pedang.	Isang hampas gamit ang palakol para ibagsak ang shield ng kalaban, saka bumalik sa espada.
+PvP Umum	Pangkalahatang PvP
+Roket + Charge Spear	Rocket + Charge Spear
+Roket + Spear	Rocket + Spear
+Roket Otomatis + Spear	Auto Rocket + Spear
+Roket, lalu spear dengan klik kanan ditahan untuk charge attack, diulang terus.	Rocket, saka ang spear na may hawak na right-click para sa charge attack, inuulit nang tuloy-tuloy.
+Slot end crystal	Slot ng end crystal
+Slot glowstone	Slot ng glowstone
+Slot golden apple	Slot ng golden apple
+Slot item lempar	Slot ng ihahagis na item
+Slot kapak	Slot ng palakol
+Slot obsidian	Slot ng obsidian
+Slot pedang	Slot ng espada
+Slot respawn anchor	Slot ng respawn anchor
+Slot roket	Slot ng rocket
+Slot senjata	Slot ng sandata
+Slot spear	Slot ng spear
+Slot totem	Slot ng totem
+Totem Cepat	Mabilis na Totem
+{0} / {1} file	{0} / {1} file
+[TouchController] kelas klien tidak ditemukan; memakai kontrol bawaan	[TouchController] hindi makita ang client class; ginagamit ang built-in na controls
+[TouchController] pembuat transport tidak ditemukan; memakai kontrol bawaan	[TouchController] hindi makita ang transport factory; ginagamit ang built-in na controls
+[TouchController] transport kosong; memakai kontrol bawaan	[TouchController] walang laman ang transport; ginagamit ang built-in na controls
+[TouchController] jenis transport tidak dikenal ({0}); memakai kontrol bawaan	[TouchController] hindi kilalang uri ng transport ({0}); ginagamit ang built-in na controls
+[TouchController] konstruktor klien tidak cocok; memakai kontrol bawaan	[TouchController] hindi tugma ang client constructor; ginagamit ang built-in na controls
+[TouchController] metode klien tidak cocok ({0}); memakai kontrol bawaan	[TouchController] hindi tugma ang client method ({0}); ginagamit ang built-in na controls
+[TouchController] klien berhenti: {0}	[TouchController] huminto ang client: {0}
+[TouchController] gagal memulai: {0}; memakai kontrol bawaan	[TouchController] hindi nagsimula: {0}; ginagamit ang built-in na controls
+[TouchController] {0} gagal ({1})	[TouchController] nabigo ang {0} ({1})
+[TouchController] {0} gagal ({1}); pengiriman dihentikan	[TouchController] nabigo ang {0} ({1}); huminto ang pagpapadala
+path mengandung '..': {0}	may '..' ang path: {0}
+File game rusak (isinya tidak sama dengan yang dikeluarkan Mojang) dan sudah dihapus. Tekan UNDUH pada instance ini untuk mengunduhnya lagi.	Ang game file ay sira (hindi tugma ang laman nito sa inilabas ng Mojang) at nabura na. Pindutin ang I-DOWNLOAD sa instance na ito para i-download ulit.

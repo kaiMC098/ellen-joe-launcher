@@ -1,0 +1,448 @@
+# Teks tambahan (audit 12 Nov 2026): label huruf kapital, subjudul, pesan CurseForge, TextureView, impor layout, judul berbagi log, deskripsi aksesibilitas.
+SELESAI	DONE
+SIMPAN	SAVE
+KEMBALI	BACK
+AKTIF	ACTIVE
+DIPILIH	SELECTED
+MENGERTI	GOT IT
+Hapus akun	Delete account
+Populer	Popular
+Hijau	Green
+Ungu	Purple
+Gagal terhubung ke CurseForge	Could not connect to CurseForge
+Memuat data dari CurseForge...	Loading data from CurseForge...
+Gagal memuat dari CurseForge	Failed to load from CurseForge
+Permukaan game TextureView	TextureView game surface
+Nyalakan bila tampilan game terputar 90 derajat atau terlihat miring padahal launcher landscape (kasus yang dilaporkan di Minecraft 26.x dengan renderer Zink). Sedikit lebih berat dari bawaan. Berlaku saat game dibuka lagi.	Turn on if the game display is rotated 90 degrees or looks tilted even though the launcher is in landscape (a case reported on Minecraft 26.x with the Zink renderer). Slightly heavier than the default. Applies the next time the game is opened.
+{0} entri dilewati atau digabung karena tidak ada padanannya di Amber (misalnya laci, mouse virtual, layer tersembunyi, dan tombol scroll kedua).	{0} entries were skipped or merged because Amber has no equivalent for them (for example the drawer, virtual mouse, hidden layers, and the second scroll button).
+Semua tombol berhasil diubah. Periksa posisinya di editor kontrol.	All buttons were converted successfully. Check their positions in the control editor.
+Layout ini berasal dari {0} dan diubah ke format Amber. {~1}	This layout comes from {0} and was converted to the Amber format. {1}
+Log game AmberLauncher	AmberLauncher game log
+Bagikan log game	Share game log
+Log launcher AmberLauncher	AmberLauncher launcher log
+Bagikan log launcher	Share launcher log
+Batal dan keluar	Cancel and exit
+Ubah skin & jubah	Change skin & cape
+Hapus teks	Clear text
+# Preset kontrol dan preset bawaan (13 Nov 2026)
+Preset	Presets
+Preset kontrol	Control presets
+Simpan beberapa layout kontrol, lalu ganti kapan saja dengan satu ketukan. Layout yang sedang dipakai disimpan otomatis sebelum diganti.	Save several control layouts and switch between them anytime with one tap. The layout in use is saved automatically before it is replaced.
+Nama preset	Preset name
+Simpan layout saat ini	Save current layout
+Simpan nama	Save name
+Impor berkas	Import file
+Belum ada preset. Simpan layout saat ini, atau impor berkas dari Amber, Pojav, Zalith, atau Mojo.	No presets yet. Save the current layout, or import a file from Amber, Pojav, Zalith, or Mojo.
+Berisi {0} tombol	Contains {0} buttons
+Pakai	Use
+Ubah nama	Rename
+Yakin?	Sure?
+Kembalikan layout sebelumnya	Restore previous layout
+Pakai preset ini?	Use this preset?
+Layout tombol saat ini akan diganti dengan preset "{0}" ({1} tombol). Layout saat ini disimpan dulu supaya bisa dikembalikan.	The current button layout will be replaced with the preset "{0}" ({1} buttons). The current layout is saved first so you can restore it.
+Preset ini berisi {0} tombol makro yang mengetik chat atau perintah otomatis. Periksa dulu sebelum dipakai di server.	This preset contains {0} macro buttons that type chat messages or commands automatically. Check it before using it on a server.
+Preset ini memakai tombol panah. Atur tombol gerak di opsi Kontrol Minecraft ke tombol panah supaya karakter bergerak.	This preset uses the arrow keys. Set the movement keys in Minecraft's Controls options to the arrow keys so your character moves.
+Preset disimpan	Preset saved
+Preset dipakai	Preset applied
+Preset dihapus	Preset deleted
+Nama preset diubah	Preset renamed
+Gagal mengubah nama preset	Failed to rename the preset
+Layout sebelumnya dikembalikan	Previous layout restored
+Gagal menyimpan preset	Failed to save the preset
+Nama preset tidak boleh kosong	The preset name can't be empty
+Terlalu banyak preset. Hapus salah satu dulu (maksimal {0}).	Too many presets. Delete one first (maximum {0}).
+Preset tidak bisa dibaca	Couldn't read the preset
+Layout tidak bisa disimpan sebagai preset	This layout can't be saved as a preset
+Preset bawaan dipulihkan	Built-in presets restored
+Pulihkan preset bawaan	Restore built-in presets
+Standar (joystick)	Standard (joystick)
+WASD tanpa analog	WASD without joystick
+Panah tanpa analog	Arrow keys without joystick
+# Dialog preset kontrol: edit, duplikat, ekspor (13 Nov 2026)
+Opsi	Options
+Edit	Edit
+Duplikat	Duplicate
+Simpan layout ke sini	Save current layout here
+Dipakai	In use
+Sedang dipakai	Currently in use
+Simpan perubahan	Save changes
+Mengedit preset "{0}"	Editing preset "{0}"
+Setelah selesai mengedit, buka Preset lagi lalu pilih Simpan perubahan.	When you finish editing, open Presets again and choose Save changes.
+Preset diperbarui	Preset updated
+Gagal memperbarui preset	Failed to update the preset
+Preset diduplikat	Preset duplicated
+# Tampilan FPS dan RAM di game (14 Nov 2026)
+Tampilan di game	In-game display
+Tampilkan FPS dan RAM	Show FPS and RAM
+Angka FPS dan pemakaian RAM di sudut layar game. Ketuk angkanya di dalam game untuk membuka menu dan mematikannya.	FPS and RAM usage in the corner of the game screen. Tap the numbers in the game to open the menu and turn it off.
+Angka FPS dan pemakaian RAM di sudut layar game	FPS and RAM usage in the corner of the game screen
+# Efek beranda: sakura, daun, hujan, dan lainnya (16 Nov 2026)
+Efek di beranda	Home screen effect
+Partikel yang turun atau melayang di Beranda dan layar lain: salju, sakura, daun, hujan, dan lainnya. Bawaan mati.	Particles that fall or float on the Home screen and other screens: snow, sakura, leaves, rain, and more. Off by default.
+Jenis efek	Effect type
+Pilih yang cocok dengan wallpaper-mu. Sakura dan daun cocok untuk pemandangan, kunang-kunang dan kilau bintang untuk wallpaper gelap, hujan dan gelembung untuk suasana sejuk.	Pick one that suits your wallpaper. Sakura and leaves suit scenery, fireflies and sparkles suit dark wallpapers, rain and bubbles suit a cool mood.
+Jumlah efek	Effect amount
+Salju	Snow
+Sakura	Sakura
+Daun musim gugur	Autumn leaves
+Hujan	Rain
+Kunang-kunang	Fireflies
+Kilau bintang	Starlight sparkle
+Bara api	Embers
+Gelembung	Bubbles
+Biru	Blue
+Biru langit	Sky blue
+Merah muda	Pink
+Merah	Red
+Jingga	Orange
+Hutan	Forest
+Abu-abu	Gray
+Senja	Dusk
+Fajar	Dawn
+Samudra	Ocean
+Tengah malam	Midnight
+Bara	Ember
+Gradient halus	Subtle gradients
+Memberi ruang lebih bagi HP. Bisa dinaikkan lagi di Ubah instance > Pengaturan instance.	Gives your phone more room. You can raise it again in Edit instance > Instance settings.
+RAM instance ini diturunkan ke {0} MB.	This instance's RAM was lowered to {0} MB.
+Renderer instance ini dikembalikan ke Otomatis.	This instance's renderer was set back to Auto.
+Renderer instance ini diganti ke {0}.	This instance's renderer was changed to {0}.
+Tidak dapat menemukan {0} untuk versi {1}	Could not find {0} for version {1}
+Installer {0} gagal (kode {1})	The {0} installer failed (code {1})
+Proses ini hanya berjalan sekali per versi {0}.	This step only runs once per {0} version.
+Versi {0} belum dipilih	No {0} version selected
+{0} hanya mendukung Minecraft {1} ke atas	{0} only supports Minecraft {1} and newer
+Ruang penyimpanan tidak cukup untuk memasang {0} (tersisa {1} MB, butuh minimal {2} MB)	Not enough storage to install {0} ({1} MB left, at least {2} MB needed)
+Installer {0} {1} rusak atau tidak lengkap	The {0} {1} installer is damaged or incomplete
+Format installer {0} ini tidak dikenali (Amber butuh {1} {2} ke atas)	This {0} installer format is not recognized (Amber needs {1} {2} or newer)
+Installer {0} untuk Minecraft {1}, bukan {2}	This {0} installer is for Minecraft {1}, not {2}
+version.json di installer {0} tidak terbaca	version.json in the {0} installer could not be read
+Installer {0} gagal	The {0} installer failed
+Installer {0} selesai tetapi jar Minecraft hasil tambalan tidak ditemukan ({1})	The {0} installer finished, but the patched Minecraft jar was not found ({1})
+Gagal mengunduh library {0}: {1}{2}. Periksa koneksi lalu coba lagi.	Failed to download {0} libraries: {1}{2}. Check your connection and try again.
+Path library {0} tidak aman: {1}	Unsafe {0} library path: {1}
+Gagal mengunduh library {0}: {1}. Periksa koneksi lalu coba lagi.	Failed to download {0} libraries: {1}. Check your connection and try again.
+install_profile.json tidak ada di installer {0}	install_profile.json is missing from the {0} installer
+versionInfo tidak ada di installer {0}	versionInfo is missing from the {0} installer
+{0} tidak ada di installer {1}	{0} is missing from the {1} installer
+Tidak ada versi {0} yang didukung	No supported {0} version
+Rust tidak lagi menjalankan mod WebAssembly (mod.wasm). Mod ini harus dibuat ulang sebagai mod native (.hnmod).	Rust no longer runs WebAssembly mods (mod.wasm). This mod has to be rebuilt as a native mod (.hnmod).
+Ini bukan mod native yang bisa dibaca Rust: horizon-native.json tidak ada atau tidak sah.	This is not a native mod Rust can read: horizon-native.json is missing or invalid.
+Mod native tidak dihidupkan dari sini: buka Options > Mods di dalam game lalu pilih Compile supaya mod masuk ke game.	Native mods are not enabled from here: open Options > Mods in the game and choose Compile so the mod is added to the game.
+Mod native (.hnmod) hanya didukung mesin Rust. Buat instance Rust untuk memakainya.	Native mods (.hnmod) are only supported by the Rust engine. Create a Rust instance to use them.
+Mod native (.hnmod). Belum ikut di game: buka Options > Mods di dalam game lalu pilih Compile.	Native mod (.hnmod). Not in the game yet: open Options > Mods in the game and choose Compile.
+Modul native bawaan Rust. Pengaturannya ada di Options > Mods dalam game.	Built-in Rust native module. Its settings are in Options > Mods in the game.
+Rust hanya tersedia untuk HP 64-bit (arm64).	Rust is only available on 64-bit phones (arm64).
+Rust belum disertakan di build ini. Cara menambahkannya ada di docs/rust-engine.md.	Rust is not included in this build. How to add it is described in docs/rust-engine.md.
+Rust baru mendukung akun Offline dan Microsoft. Pilih salah satunya di tab Akun.	Rust only supports Offline and Microsoft accounts for now. Pick one of them in the Accounts tab.
+Nama akun offline untuk Rust harus 1 sampai 16 huruf, angka, atau garis bawah. Buat akun offline baru di tab Akun.	An offline account name for Rust must be 1 to 16 letters, digits, or underscores. Create a new offline account in the Accounts tab.
+Pertama kali dibuka: layar Rust menyiapkan game (unduhan sekitar 500 MiB). Ikuti layarnya sampai selesai.	First launch: the Rust screen prepares the game (about 500 MiB download). Follow the screen until it finishes.
+Rust gagal dibuka: {0}	Rust failed to start: {0}
+Folder akun mesin tidak bisa dibuat	Could not create the engine account folder
+{0} tidak bisa disimpan	{0} could not be saved
+Patokan berkas Rust tidak tersedia di aplikasi ini.	The Rust file reference is not available in this app.
+Folder data Rust tidak bisa dibuat.	Could not create the Rust data folder.
+Berkas versi {0} dari Mojang tidak valid.	The version file {0} from Mojang is not valid.
+Berkas versi {0} tidak mendaftar unduhan.	The version file {0} does not list any downloads.
+Berkas versi {0} tidak mendaftar unduhan {1}.	The version file {0} does not list the {1} download.
+Berkas versi {0} memuat jar {1} yang lain dari yang dipatok Rust.	The version file {0} contains a {1} jar different from the one Rust expects.
+Berkas versi {0} tidak mendaftar indeks aset.	The version file {0} does not list an asset index.
+Nama indeks aset tidak valid.	The asset index name is not valid.
+Indeks aset dari Mojang tidak valid.	The asset index from Mojang is not valid.
+Ruang penyimpanan tidak cukup: butuh sekitar {0} MB lagi.	Not enough storage: about {0} MB more is needed.
+Berkas {0} belum ada setelah diunduh.	The file {0} is still missing after downloading.
+Game belum bisa dimulai.	The game can't start yet.
+Game belum bisa dimulai: {0}. Rincian ada di log launcher.	The game can't start yet: {0}. Details are in the launcher log.
+Profil {0} ({1}) belum terpasang. Silakan tekan tombol UNDUH pada instance!	Profile {0} ({1}) is not installed yet. Please tap the DOWNLOAD button on the instance!
+{0} file library game hilang (unduhan belum lengkap atau terhapus). Tekan UNDUH pada instance ini untuk melengkapinya.	{0} game library files are missing (the download was incomplete or they were deleted). Tap DOWNLOAD on this instance to complete them.
+Modpack ini membutuhkan Quilt, sedangkan AmberLauncher saat ini hanya mendukung Fabric, Forge, dan NeoForge.	This modpack needs Quilt, but AmberLauncher currently only supports Fabric, Forge, and NeoForge.
+Daftar modpack terlalu besar	The modpack list is too large
+Gagal menyiapkan folder modpack	Could not prepare the modpack folder
+Gagal menyimpan berkas modpack	Could not save the modpack file
+Berkas lama tidak ditemukan	The old file was not found
+Berkas {0} berubah sejak diperiksa	The file {0} changed after it was checked
+Nama berkas baru tidak valid	The new file name is not valid
+Berkas baru tanpa sidik jari tidak dipasang	A new file without a fingerprint was not installed
+Berkas {0} sudah ada	The file {0} already exists
+Gagal menyiapkan penggantian berkas	Could not prepare the file replacement
+Gagal menyimpan berkas baru	Could not save the new file
+Gagal menghapus berkas lama	Could not delete the old file
+{0} mod tidak bisa diunduh karena penulisnya menutup unduhan lewat launcher. Pasang manual dari situs CurseForge bila perlu.	{0} mods could not be downloaded because their authors disabled downloads through launchers. Install them manually from the CurseForge website if needed.
+Modpack ini membutuhkan {0}. Buat instance {1} dulu, lalu pasang modpack di instance itu.	This modpack needs {0}. Create a {1} instance first, then install the modpack into that instance.
+Pilih APK	Choose APK
+Izinkan dari sumber ini	Allow from this source
+Terjadi masalah yang tidak diketahui. Coba lagi.	Something unknown went wrong. Try again.
+Tidak bisa terhubung ke server unduhan. Periksa koneksi internet, lalu coba lagi.	Can't reach the download server. Check your internet connection, then try again.
+Server terlalu lama menjawab. Koneksi mungkin lambat atau tidak stabil; coba lagi.	The server took too long to respond. The connection may be slow or unstable; try again.
+Sambungan aman ke server gagal. Periksa tanggal dan jam HP serta koneksi internet, lalu coba lagi.	The secure connection to the server failed. Check your phone's date and time and your internet connection, then try again.
+Koneksi terputus di tengah jalan. Coba lagi; file yang sudah selesai tidak diunduh ulang.	The connection dropped midway. Try again; files that already finished won't be downloaded again.
+Penyimpanan HP penuh. Kosongkan ruang (sekitar 500 MB untuk satu versi), lalu coba lagi.	Your phone's storage is full. Free up some space (about 500 MB for one version), then try again.
+Terjadi masalah yang tidak terduga. Coba lagi.	Something unexpected went wrong. Try again.
+Game langsung tertutup atau tidak mau mulai	The game closes right away or won't start
+Buka Pengaturan > Tentang > Log game. Di sana tercatat sebab terakhir; bagikan isinya bila meminta bantuan.	Open Settings > About > Game logs. The last cause is recorded there; share it if you ask for help.
+Bila pesannya menyebut file atau library hilang: buka Ubah instance (ikon pensil di Beranda) lalu tekan "Verifikasi & perbaiki".	If the message mentions a missing file or library: open Edit instance (the pencil icon on Home) and tap "Verify & repair".
+Turunkan "Memori game (RAM)" di Pengaturan > Game. RAM yang diminta terlalu besar untuk HP bisa membuat Android menutup game.	Lower "Game memory (RAM)" in Settings > Game. Asking for too much RAM for your phone can make Android close the game.
+Coba versi Java lain di Ubah instance (mis. Java 17 atau 21 untuk Minecraft baru, Java 8 untuk yang lama).	Try another Java version in Edit instance (for example Java 17 or 21 for newer Minecraft, Java 8 for older versions).
+FPS rendah atau game patah-patah	Low FPS or choppy game
+Turunkan "Skala resolusi layar" di Pengaturan > Game: layar digambar lebih kasar tetapi jauh lebih ringan.	Lower "Screen resolution scale" in Settings > Game: the screen is drawn coarser but is much lighter on your phone.
+Di dalam game, kecilkan Render Distance dan Simulation Distance, dan matikan efek grafis yang berat.	In the game, reduce Render Distance and Simulation Distance, and turn off heavy graphics effects.
+Nyalakan "Tampilkan FPS dan RAM" di Pengaturan > Game > Performa untuk melihat apakah masalahnya RAM yang hampir habis atau prosesor yang terlalu sibuk.	Turn on "Show FPS and RAM" in Settings > Game > Performance to see whether the problem is nearly full RAM or a busy processor.
+Tutup aplikasi lain, dan beri HP waktu dingin bila terasa panas: HP yang panas menurunkan kecepatannya sendiri.	Close other apps, and let your phone cool down if it feels hot: a hot phone slows itself down.
+Matikan "Gerakkan GIF dan video" dan "Efek di beranda" di Pengaturan > Tampilan > Latar & efek; latar yang bergerak memakai tenaga HP.	Turn off "Animate GIFs and videos" and "Home screen effect" in Settings > Display > Background & effects; moving backgrounds use up your phone's power.
+Pakai latar foto biasa, bukan video atau GIF besar.	Use a regular photo as the background, not a large video or GIF.
+Unduhan gagal atau terputus	The download failed or was interrupted
+Tekan UNDUH lagi. Hanya file yang kurang yang diunduh ulang, jadi tidak mulai dari nol.	Tap DOWNLOAD again. Only the missing files are downloaded again, so it does not start from zero.
+Pastikan ruang kosong di HP cukup (sekitar 500 MB untuk satu versi); lihat di Pengaturan bawaan HP > Penyimpanan.	Make sure your phone has enough free space (about 500 MB for one version); check in your phone's own Settings > Storage.
+Bila game terasa tidak lengkap sesudah selesai, tekan "Verifikasi & perbaiki" di Ubah instance.	If the game feels incomplete after it finishes, tap "Verify & repair" in Edit instance.
+Login Microsoft gagal atau diminta masuk lagi	Microsoft sign-in failed or asks you to sign in again
+Sesi bisa kedaluwarsa. Buka layar Akun dan masuk lagi dengan akun Microsoft yang sama.	The session may have expired. Open the Accounts screen and sign in again with the same Microsoft account.
+Akunnya harus memiliki Minecraft Java Edition; akun tanpa itu tidak bisa dipakai bermain online.	The account must own Minecraft Java Edition; an account without it can't be used to play online.
+Ikuti kode dan alamat yang ditampilkan launcher; kodenya berlaku singkat, jadi selesaikan segera.	Follow the code and address shown by the launcher; the code is only valid briefly, so finish it quickly.
+Apa itu akun offline?	What is an offline account?
+Akun offline hanya berupa nama pemain di HP ini, tanpa login. Cocok untuk dunia sendiri (satu pemain) atau LAN.	An offline account is just a player name on this phone, with no sign-in. It suits your own world (single player) or LAN.
+Namanya 3-16 karakter: huruf, angka, atau garis bawah.	The name must be 3-16 characters: letters, digits, or underscores.
+Sebagian besar server online hanya menerima akun resmi, jadi akun offline biasanya ditolak di sana.	Most online servers only accept official accounts, so offline accounts are usually rejected there.
+Di mana dunia dan mod disimpan? Cara mencadangkan	Where are worlds and mods stored? How to back them up
+Lihat lokasinya di Pengaturan > Tentang > Penyimpanan data ("Lokasi data").	See the location in Settings > About > Data storage ("Data location").
+Setiap instance punya folder sendiri. Tekan "Buka folder instance" di Ubah instance untuk menuju ke sana; dunia ada di folder saves.	Every instance has its own folder. Tap "Open instance folder" in Edit instance to go there; worlds are in the saves folder.
+Data di folder AmberLauncher sendiri (Android/data) ikut terhapus bila aplikasi dihapus, jadi salin dunia yang penting ke tempat lain lebih dulu.	Data in AmberLauncher's own folder (Android/data) is deleted along with the app if you uninstall it, so copy important worlds somewhere else first.
+Bila datamu masih di folder nuxlauncher yang lama, tombol "Pindahkan" di Penyimpanan data memindahkannya ke Android/data tanpa izin akses semua file.	If your data is still in the old nuxlauncher folder, the "Move" button in Data storage moves it to Android/data without needing all-files access.
+Buka Ubah instance > Mod & konten untuk mencari dan memasang mod, atau tambahkan file yang sudah kamu unduh.	Open Edit instance > Mods & content to find and install mods, or add files you've already downloaded.
+Berkas .jar atau .mrpack juga bisa dibuka langsung dengan AmberLauncher dari pengelola file.	.jar or .mrpack files can also be opened directly with AmberLauncher from a file manager.
+Pastikan mod cocok dengan versi Minecraft dan loader (Fabric atau Forge) instance itu.	Make sure the mod matches the Minecraft version and loader (Fabric or Forge) of that instance.
+Pertanyaan yang sering muncul	Frequently asked questions
+Unduhan atau pemasangan instance masih berjalan. Tunggu sampai selesai, lalu coba lagi.	An instance download or installation is still running. Wait until it finishes, then try again.
+Geser antar tombol	Swipe between buttons
+Geser jari dari W ke D untuk menekan tombol yang dilewati tanpa mengangkat jari.	Slide your finger from W to D to press the buttons in between without lifting your finger.
+Pengaturan instance	Instance settings
+Pengaturan instance disimpan	Instance settings saved
+Nilai yang dipilih di sini hanya berlaku untuk instance ini. "Ikuti global" memakai Pengaturan umum, dan ikut berubah bila Pengaturan umum diubah.	Values chosen here only apply to this instance. "Follow global" uses the general Settings and changes along with them.
+Mode Hemat sedang menyala: resolusi dibatasi {0}%.	Power Saver Mode is on: resolution is limited to {0}%.
+Hanya renderer yang cocok dengan Minecraft {0} yang ditampilkan.	Only renderers that match Minecraft {0} are shown.
+Ikuti global (kosong)	Follow global (empty)
+Khusus instance ini	This instance only
+Untuk pengguna mahir; salah isi bisa membuat game gagal jalan. Dikosongkan = tanpa argumen tambahan untuk instance ini.	For advanced users; a wrong value can stop the game from running. Left empty = no extra arguments for this instance.
+Untuk pengguna mahir. Pengaturan umum tidak memakai argumen tambahan.	For advanced users. The general Settings use no extra arguments.
+Memakai argumen dari Pengaturan umum: {0}	Using arguments from the general Settings: {0}
+Kembalikan semua ke global	Reset everything to global
+Nama harus 3-16 karakter: huruf, angka, atau garis bawah (_)	The name must be 3-16 characters: letters, digits, or underscores (_)
+Nama harus 3-16 karakter: huruf, angka, atau garis bawah (_).	The name must be 3-16 characters: letters, digits, or underscores (_).
+Akun offline tidak butuh login. Tidak bisa masuk server premium (online-mode), dan skin kustom biasanya hanya terlihat olehmu. Mengganti nama dianggap pemain baru di server, jadi inventori dan progres tidak ikut.	Offline accounts need no sign-in. They can't join premium (online-mode) servers, and custom skins are usually only visible to you. Changing the name counts as a new player on a server, so inventory and progress don't carry over.
+Kategori Semua \u2304	Category All ⌄
+Hanya mendukung Minecraft {0}. Pertama kali dibuka, layar Rust menyiapkan game (unduhan sekitar 500 MiB). Mesin ini terpisah dari Horizon, dengan shader, mod, dan menu miliknya sendiri.	Only supports Minecraft {0}. On first launch, the Rust screen prepares the game (about 500 MiB download). This engine is separate from Horizon, with its own shaders, mods, and menus.
+Gagal menyiapkan folder sementara	Could not prepare the temporary folder
+Gagal membaca berkas	Could not read the file
+Gagal memasang {0}	Failed to install {0}
+Gagal menyiapkan Java	Could not prepare Java
+terlalu besar	too large
+tambah aksi	add action
+Memuat data dari {0}...	Loading data from {0}...
+Gagal memuat dari {0}	Failed to load from {0}
+Mod Rust: .hmod (konten, atau berkode native) dan .hnmod (mod native), bukan .jar Fabric atau Forge. Mod WebAssembly (mod.wasm) tidak jalan lagi di Rust. Mod .hnmod baru ikut di game setelah dikompilasi dari dalam game (Options > Mods > Compile). Modul bawaan hidup lewat saklar di daftar.	Rust mods: .hmod (content, or with native code) and .hnmod (native mods), not Fabric or Forge .jar files. WebAssembly mods (mod.wasm) no longer run on Rust. .hnmod mods only take effect in the game after being compiled from inside the game (Options > Mods > Compile). Built-in modules are turned on with the switch in the list.
+Menggeser jari dari satu tombol ke tombol lain (mis. dari W ke D) langsung menekan tombol yang dilewati, tanpa mengangkat jari. Tombol pukul dan pakai tidak ikut.	Sliding your finger from one button to another (for example from W to D) presses the buttons in between, without lifting your finger. The attack and use buttons are not included.
+Discord Rich Presence saat bermain	Discord Rich Presence while playing
+Menampilkan AmberLauncher beserta versi Minecraft dan loader (atau mesin Rust) di profil Discord saat bermain. Nama instance dan akunmu tidak ikut. Butuh aplikasi Discord terpasang dan sudah login di HP ini; tidak memakai login atau token. Tidak untuk pengguna di bawah 13 tahun. Berlaku mulai game berikutnya.	Shows AmberLauncher along with the Minecraft version and loader (or the Rust engine) on your Discord profile while you play. Your instance and account names are not shared. Needs the Discord app installed and signed in on this phone; no login or token is used. Not for users under 13. Takes effect from the next game.
+Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Menyiapkan game. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	While the launcher is open and you aren't playing, your Discord profile shows AmberLauncher with the status Preparing game. Takes effect the next time the launcher is opened. Used with the Discord app you're already signed in to; not for users under 13.
+Jawaban untuk masalah yang sering muncul: game tertutup, FPS rendah, unduhan gagal, login, dan lokasi data.	Answers to common problems: the game closing, low FPS, failed downloads, sign-in, and where data is stored.
+Sebagian file game belum terunduh ({~0}), biasanya karena koneksi terputus. Tekan UNDUH lagi: hanya file yang kurang yang diunduh ulang.	Some game files have not been downloaded yet ({0}), usually because the connection dropped. Tap DOWNLOAD again: only the missing files are downloaded again.
+{0} library	{0} libraries
+{0} aset suara/bahasa	{0} sound/language assets
+Sebagian berkas gagal diunduh. Periksa koneksi internet lalu tekan UNDUH lagi untuk melanjutkan. ({0})	Some files failed to download. Check your internet connection and tap DOWNLOAD again to continue. ({0})
+Gagal memeriksa pembaruan: {0}	Failed to check for updates: {0}
+Gagal terhubung ke {0}	Failed to connect to {0}
+{0} library dan {1} aset suara/bahasa	{0} libraries and {1} sound/language assets
+Ikuti global	Follow global
+Khusus	Custom
+Verifikasi & perbaiki	Verify & repair
+Gagal	Failed
+\u25b7 [Kinerja] RAM HP hampir habis (tingkat {0} dari 15): Android meminta aplikasi melepas memori	▷ [Performance] Phone RAM is almost full (level {0} of 15): Android asked the app to release memory
+\u25b7 [In-Game Resolution] Dinamis diperbarui ke {0}% ({1}x{2})	▷ [In-Game Resolution] Dynamically updated to {0}% ({1}x{2})
+\u25b7 [TouchController] Game sudah tampil tetapi mod belum tersambung; kontrol bawaan tetap dipakai	▷ [TouchController] The game is showing but the mod is not connected yet; the built-in controls stay in use
+\u25b7 [Layar] Meminta {0} Hz (modeId={1})	▷ [Display] Requesting {0} Hz (modeId={1})
+\u25b7 [Layar] Gagal mengunci refresh rate: {0}	▷ [Display] Failed to lock the refresh rate: {0}
+\u25b7 [Kontrol] Tombol layar disembunyikan otomatis: {~0}	▷ [Controls] On-screen buttons hidden automatically: {0}
+[AmberLauncher] Menyiapkan environment JVM...	[AmberLauncher] Preparing the JVM environment...
+[Amber Runtime] Mempersiapkan OpenJDK ({0})...	[Amber Runtime] Preparing OpenJDK ({0})...
+[ERROR] Gagal mengekstrak OpenJDK {0}: {1}	[ERROR] Failed to extract OpenJDK {0}: {1}
+[ERROR] Gagal mengekstrak OpenJDK: {0}	[ERROR] Failed to extract OpenJDK: {0}
+[Amber Runtime] OpenJDK ({0}) siap digunakan!	[Amber Runtime] OpenJDK ({0}) is ready to use!
+\u25b7 [Plugin Native] dilewati - {0}	▷ [Native Plugin] skipped - {0}
+\u25b7 [Renderer V2 Env Warning] Gagal menginjeksi V2 env: {0}	▷ [Renderer V2 Env Warning] Failed to inject the V2 env: {0}
+\u25b7 [MobileGlues] Config launcher dipakai: {0}	▷ [MobileGlues] Launcher config in use: {0}
+\u25b7 [MobileGlues Warning] Config launcher tidak bisa disiapkan, MobileGlues memakai bawaannya	▷ [MobileGlues Warning] The launcher config could not be prepared, MobileGlues uses its defaults
+\u25b7 [MobileGlues Warning] Config launcher dilewati: {0}	▷ [MobileGlues Warning] Launcher config skipped: {0}
+\u25b7 [Renderer] Minecraft {0} memeriksa glGetError: LIBGL_NOERROR dimatikan	▷ [Renderer] Minecraft {0} checks glGetError: LIBGL_NOERROR turned off
+\u25b7 [Plugin Dependency] {0} dimuat dari {1}	▷ [Plugin Dependency] {0} loaded from {1}
+\u25b7 [Plugin Dependency Warning] {0} gagal dimuat	▷ [Plugin Dependency Warning] {0} failed to load
+\u25b7 [Plugin GL Warning] {0}: dlopen gagal (dependensi tidak ditemukan?)	▷ [Plugin GL Warning] {0}: dlopen failed (dependency not found?)
+\u25b7 [TouchController] Mod tersambung ({0}s setelah dimulai): sentuhan juga diteruskan ke mod, kontrol bawaan tetap aktif	▷ [TouchController] Mod connected ({0}s after start): touches are also forwarded to the mod, the built-in controls stay active
+\u25b7 [JNA] Memakai libjnidispatch untuk JNA {0}	▷ [JNA] Using libjnidispatch for JNA {0}
+\u25b7 [JVM] Proses 32-bit: heap maksimum dibatasi {0} MB (diminta {1} MB)	▷ [JVM] 32-bit process: maximum heap limited to {0} MB (requested {1} MB)
+\u25b7 [JVM] RAM game diminta {0} MB, RAM HP {1} MB: heap dibatasi {2} MB	▷ [JVM] Game RAM requested {0} MB, phone RAM {1} MB: heap limited to {2} MB
+\u25b7 [JVM] Heap awal {0} MB, maksimum {1} MB | RAM HP total {2} MB, tersedia {3} MB	▷ [JVM] Initial heap {0} MB, maximum {1} MB | total phone RAM {2} MB, available {3} MB
+[Amber Engine] Memulai eksekusi VMLauncher.launchJVM()...	[Amber Engine] Starting VMLauncher.launchJVM() execution...
+[Amber Engine] JVM selesai dengan kode keluar: {0}	[Amber Engine] JVM finished with exit code: {0}
+\u25b7 [Kontrol] Tombol layar disembunyikan otomatis: mouse terdeteksi di lapisan sentuh	▷ [Controls] On-screen buttons hidden automatically: mouse detected on the touch layer
+(dibuat ulang oleh sistem)	(recreated by the system)
+Android meminta aplikasi melepas memori (tingkat {0})	Android asked the app to release memory (level {0})
+PAKAI	USE
+(salinan {0})	(copy {0})
+fungsi tak dikenal	unknown function
+karakter tak dikenal	unknown character
+kurang {0}	{0} missing
+diteruskan ke mod (GLFW)	forwarded to the mod (GLFW)
+diteruskan ke mod (SDL)	forwarded to the mod (SDL)
+Bagikan Log Crash	Share crash log
+Pemasangan {0} berhenti karena galat tak terduga	{0} installation stopped because of an unexpected error
+Pemasangan berhenti: {0}	Installation stopped: {0}
+Mulai mengunduh {0} (Minecraft {1}, loader={2})	Starting download of {0} (Minecraft {1}, loader={2})
+Unduhan {0} selesai	Download of {0} finished
+Unduhan {0} dibatalkan	Download of {0} was cancelled
+Unduhan {0} gagal: {1}	Download of {0} failed: {1}
+{0} library LWJGL Mojang dilewati ({1} KiB), Amber memakai LWJGL sendiri	{0} Mojang LWJGL libraries skipped ({1} KiB), Amber uses its own LWJGL
+Library gagal: {0}: {1}	Library failed: {0}: {1}
+{0} dari {1} library gagal diunduh (game bisa gagal dimulai)	{0} of {1} libraries failed to download (the game may fail to start)
+Aset gagal: {0}: {1}	Asset failed: {0}: {1}
+{0} dari {1} aset gagal diunduh (suara atau bahasa bisa hilang di game)	{0} of {1} assets failed to download (sound or language may be missing in the game)
+Daftar aset tidak bisa diproses: {0}	The asset list could not be processed: {0}
+Gagal mengunduh library Fabric: {0}	Failed to download the Fabric library: {0}
+{0} aset belum terunduh (di bawah batas toleransi {1}); instalasi tetap dianggap selesai	{0} assets not downloaded yet (below the tolerance limit of {1}); the installation is still considered complete
+[{0}] Proses pemasangan tidak bisa dimulai	[{0}] The installation process could not start
+[{0}] Proses installer berhenti mendadak (kemungkinan RAM HP habis)	[{0}] The installer process stopped suddenly (the phone probably ran out of RAM)
+[{0}] Waktu pemasangan habis	[{0}] Installation timed out
+Memasang {0}	Installing {0}
+[{0}] JVM keluar dengan kode {1}	[{0}] JVM exited with code {1}
+Pemasangan {0} gagal	{0} installation failed
+Mengunduh installer {0} {1}...	Downloading installer {0} {1}...
+Memasang {0} {1}...	Installing {0} {1}...
+Memasang {0} {1} ({2}/{3})...	Installing {0} {1} ({2}/{3})...
+{0} {1} terpasang	{0} {1} installed
+Mengunduh library {0} ({1}/{2})...	Downloading library {0} ({1}/{2})...
+Sesi ketik layar ditutup: jendela game kehilangan fokus	On-screen typing session closed: the game window lost focus
+Sesi ketik layar ditutup: keyboard tidak terlihat lagi	On-screen typing session closed: the keyboard is no longer visible
+Ketukan PLAY diabaikan: persiapan sebelumnya masih berjalan	PLAY tap ignored: the previous preparation is still running
+Sesi Microsoft diperbarui sebelum main	Microsoft session refreshed before playing
+Pembaruan sesi Microsoft gagal	Microsoft session refresh failed
+Persiapan selesai dalam {0} ms	Preparation finished in {0} ms
+Persiapan {0} gagal sebelum game dimulai	Preparation of {0} failed before the game started
+Pemanasan LWJGL dilewati: {0}	LWJGL warm-up skipped: {0}
+Berkas versi {0} tidak terbaca: {1}	Version file {0} could not be read: {1}
+Berkas versi tidak ada: {0} (instance belum diunduh?)	Version file missing: {0} (instance not downloaded yet?)
+Forge {0} hanya jalan di Java 8; {1} diganti jre-8	Forge {0} only runs on Java 8; {1} replaced with jre-8
+Client Minecraft tidak ada: {0}	Minecraft client missing: {0}
+Mengaktifkan Offline Yggdrasil server pada port {0} untuk {1}	Enabling the Offline Yggdrasil server on port {0} for {1}
+Memulai game: runtime={0} (terpasang={1}), LWJGL={2}, lwjglx={3}, wrapper={4}, classpath={5} berkas, mainClass={6}, mod={7}	Starting game: runtime={0} (installed={1}), LWJGL={2}, lwjglx={3}, wrapper={4}, classpath={5} files, mainClass={6}, mods={7}
+Pemeriksaan pembaruan mod gagal: {0}	Mod update check failed: {0}
+Gagal memperbarui {0}: {1}	Failed to update {0}: {1}
+Gagal memperbarui catatan modpack: {0}	Failed to update the modpack notes: {0}
+Gagal inspect ZIP: {0}	Failed to inspect ZIP: {0}
+File modpack dilewati (path/alamat tidak aman): {0}	Modpack file skipped (unsafe path/address): {0}
+Gagal unduh file modpack: {0}	Failed to download the modpack file: {0}
+Isi modpack dilewati (path tidak aman): {0}	Modpack contents skipped (unsafe path): {0}
+Isi arsip dilewati (path tidak aman): {0}	Archive contents skipped (unsafe path): {0}
+Gagal menyimpan metadata modpack: {0}	Failed to save the modpack metadata: {0}
+Gagal membaca metadata modpack: {0}	Failed to read the modpack metadata: {0}
+hanya -D yang diizinkan: {0}	only -D is allowed: {0}
+properti dikelola launcher: {0}	property managed by the launcher: {0}
+{0}: dimatikan di Pengaturan	{0}: turned off in Settings
+{0}: di luar rentang versi Minecraft ({1})	{0}: outside the Minecraft version range ({1})
+{0}: folder pustaka tidak ada	{0}: library folder missing
+{0}: argumen ditolak - {~1}	{0}: argument rejected - {1}
+Folder config MobileGlues tidak bisa dibuat: {0}	Could not create the MobileGlues config folder: {0}
+Config MobileGlues gagal disiapkan: {0}	The MobileGlues config could not be prepared: {0}
+config.json MobileGlues tidak bisa disimpan: {0}	MobileGlues config.json could not be saved: {0}
+Gagal mengambil daftar aplikasi terpasang	Failed to get the list of installed apps
+Berhasil memuat Renderer Plugin V2 dari {0} ({1})	Renderer Plugin V2 loaded from {0} ({1})
+Gagal mengurai fclPlugin_V2 dari {0}	Failed to parse fclPlugin_V2 from {0}
+Menerapkan profil konfigurasi V2 bawaan untuk MobileGL ({0})	Applying the default V2 configuration profile for MobileGL ({0})
+Mengekstrak Java {0} (arsitektur {1}) ke {2}	Extracting Java {0} (architecture {1}) to {2}
+Gagal unpack universal.tar.xz: {0}	Failed to unpack universal.tar.xz: {0}
+Gagal unpack bin-{0}.tar.xz: {1}	Failed to unpack bin-{0}.tar.xz: {1}
+Verifikasi Java {0} tidak lengkap setelah ekstraksi	Java {0} verification incomplete after extraction
+Java {0} siap dipakai	Java {0} is ready to use
+Ekstraksi Java {0} gagal: {1}	Java {0} extraction failed: {1}
+Gagal unpack200 {0}: {1}	Failed to unpack200 {0}: {1}
+Penunjuk lokasi data gagal ditulis	The data location pointer could not be written
+Gagal menyiapkan tawaran: {0}	Failed to prepare the offer: {0}
+Galat tak terduga: {0}	Unexpected error: {0}
+Muat ulang instance gagal: {0}	Reloading the instance failed: {0}
+Dibatalkan pengguna	Cancelled by the user
+Gagal: {0} {1}	Failed: {0} {1}
+Ruang penyimpanan	Storage space
+Penyebab:	Cause:
+Proses pemeriksa Vulkan tidak bisa dimulai: {0}	The Vulkan checker process could not start: {0}
+proses pemeriksa tidak bisa dimulai	the checker process could not start
+proses pemeriksa berhenti sebelum selesai	the checker process stopped before it finished
+pemeriksa tidak menjawab dalam {0} detik	the checker did not answer within {0} seconds
+Pengecekan Vulkan tidak selesai: {0}	The Vulkan check did not finish: {0}
+HP tidak punya driver Vulkan yang bisa dibuka	the phone has no Vulkan driver that can be opened
+pemeriksa tidak ada di build ini ({0})	the checker is not in this build ({0})
+tidak ada jawaban	no answer
+Pengecekan Vulkan: {0}	Vulkan check: {0}
+Launcher: game masih berjalan, presence launcher dilewati	Launcher: the game is still running, launcher presence skipped
+Presence launcher gagal: {0}	Launcher presence failed: {0}
+Aplikasi Discord tidak ditemukan di HP ini, presence tidak dipakai	The Discord app was not found on this phone, presence is not used
+SDK Discord siap ({0})	Discord SDK ready ({0})
+SDK Discord tidak ikut di build ini	The Discord SDK is not included in this build
+SDK Discord tidak bisa disiapkan: {0}	The Discord SDK could not be prepared: {0}
+Server terdeteksi dari log game	Server detected from the game log
+Server dilepas (singleplayer atau terputus)	Server released (singleplayer or disconnected)
+Presence dilewati: SDK atau aplikasi Discord tidak tersedia	Presence skipped: the SDK or the Discord app is not available
+Discord RPC gagal ditutup rapi: {0}	Discord RPC did not close cleanly: {0}
+Discord RPC berhenti: klien SDK gagal dibuat	Discord RPC stopped: the SDK client could not be created
+Discord RPC berhenti: {0}	Discord RPC stopped: {0}
+Klien SDK dibuat ({0})	SDK client created ({0})
+Koneksi ke Discord terputus, presence dikirim ulang	Connection to Discord lost, presence resent
+Discord RPC dihentikan: {0}	Discord RPC halted: {0}
+Presence tidak terkirim ke SDK	Presence was not delivered to the SDK
+Discord belum tersambung dalam {0} detik; SDK dilepas, coba lagi {1} menit lagi	Discord did not connect within {0} seconds; SDK released, trying again in {1} minutes
+Lokasi:	Location:
+Salin detail	Copy details
+Detail disalin	Details copied
+Launcher terasa berat	The launcher feels heavy
+Cara memasang mod	How to install mods
+MEMORI (RAM)	MEMORY (RAM)
+Ikuti global ({0})	Follow global ({0})
+SKALA RESOLUSI	RESOLUTION SCALE
+Ikuti global ({0}%)	Follow global ({0}%)
+ARGUMEN JVM TAMBAHAN	EXTRA JVM ARGUMENTS
+Login Microsoft berhasil	Microsoft sign-in succeeded
+Autentikasi Minecraft gagal: {0}	Minecraft authentication failed: {0}
+Otorisasi Microsoft gagal: {0}	Microsoft authorization failed: {0}
+MEMUAT	LOADING
+.zip (Datapack)	.zip (Datapack)
+Datapack	Datapack
+Tampilkan server yang dimainkan	Show the server being played
+Saat bermain di server multiplayer (loader Java), profil Discord menampilkan alamat servernya, misalnya Playing on mc.contoh.com. Siapa pun yang bisa melihat profilmu bisa melihat alamat itu. Alamat jaringan lokal tidak pernah ditampilkan. Alamat dibaca dari log game: setelah keluar dari server dengan sengaja, alamatnya bisa bertahan sampai kamu masuk server lain atau membuka dunia singleplayer. Dipakai bersama Discord Rich Presence saat bermain. Berlaku mulai game berikutnya.	When playing on a multiplayer server (Java loader), your Discord profile shows the server address, for example Playing on mc.example.com. Anyone who can see your profile can see that address. Local network addresses are never shown. The address is read from the game log: after you deliberately leave a server, the address may stay until you join another server or open a singleplayer world. Used together with Discord Rich Presence while playing. Takes effect from the next game.
+Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Getting ready to play. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	While the launcher is open and you have not started playing, your Discord profile shows AmberLauncher with the status Getting ready to play. Takes effect the next time the launcher is opened. Used together with the Discord app you are already signed in to; not for users under 13.
+Perlihatkan aktivitas di launcher	Show activity in the launcher
+Bantuan	Help
+Gagal mengunduh. {~0}	Download failed. {0}
+tombol controller	controller buttons
+keyboard fisik ({0}, device={1})	physical keyboard ({0}, device={1})
+gerakan controller	controller movement
+mouse fisik (gerak/klik/gulir)	physical mouse (move/click/scroll)
+mouse fisik (sentuhan dari sumber mouse)	physical mouse (touches from a mouse source)
+kombinasi {0} aksi={1} tombol={2}	combo {0} action={1} buttons={2}
+jalur={0} sumber=0x{1} alat={2} aksi={3} tombol={4}	path={0} source=0x{1} tool={2} action={3} buttons={4}
+tidak ada mouse/touchpad/trackball/stylus terdeteksi	no mouse/touchpad/trackball/stylus detected
+perangkat: {0}	device: {0}
+pointer-capture jendela={0}	window pointer-capture={0}
+pointer-capture diminta mode={0} fokusJendela={1} fokusView={2}	pointer-capture requested mode={0} windowFocus={1} viewFocus={2}
+akhir ungkapan	end of expression
+Vulkan {0}, {1} ekstensi	Vulkan {0}, {1} extensions
+tidak diketahui	unknown
+Presence diminta: {0} / {1}	Presence requested: {0} / {1}
+Instalasi {0} belum lengkap: {~1}	Installation of {0} is incomplete: {1}
+[TouchController] kelas klien tidak ditemukan; memakai kontrol bawaan	[TouchController] client class not found; using the built-in controls
+[TouchController] pembuat transport tidak ditemukan; memakai kontrol bawaan	[TouchController] transport factory not found; using the built-in controls
+[TouchController] transport kosong; memakai kontrol bawaan	[TouchController] transport is empty; using the built-in controls
+[TouchController] jenis transport tidak dikenal ({0}); memakai kontrol bawaan	[TouchController] unknown transport type ({0}); using the built-in controls
+[TouchController] konstruktor klien tidak cocok; memakai kontrol bawaan	[TouchController] client constructor does not match; using the built-in controls
+[TouchController] metode klien tidak cocok ({0}); memakai kontrol bawaan	[TouchController] client method does not match ({0}); using the built-in controls
+[TouchController] klien berhenti: {0}	[TouchController] client stopped: {0}
+[TouchController] gagal memulai: {0}; memakai kontrol bawaan	[TouchController] failed to start: {0}; using the built-in controls
+[TouchController] {0} gagal ({1})	[TouchController] {0} failed ({1})
+[TouchController] {0} gagal ({1}); pengiriman dihentikan	[TouchController] {0} failed ({1}); sending stopped
+path mengandung '..': {0}	path contains '..': {0}
+File game rusak (isinya tidak sama dengan yang dikeluarkan Mojang) dan sudah dihapus. Tekan UNDUH pada instance ini untuk mengunduhnya lagi.	The game file is damaged (its contents do not match what Mojang published) and was deleted. Tap DOWNLOAD on this instance to download it again.

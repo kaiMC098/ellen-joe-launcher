@@ -37,7 +37,7 @@ public class SDLDummyEdit extends View implements View.OnKeyListener
 
     @Override
     public boolean onKey(View v, int keyCode, KeyEvent event) {
-        if (!SdlImeController.isInputAccepted()) {
+        if (!SdlImeController.isTextInputActive()) {
             //文本输入通道关闭后，编辑文本的view不应再参与输入
             SdlImeController.requestHide(SdlImeController.Source.BACK);
             return true;
@@ -63,7 +63,7 @@ public class SDLDummyEdit extends View implements View.OnKeyListener
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus && !SdlImeController.isInputAccepted()) {
+        if (hasFocus && !SdlImeController.isTextInputActive()) {
             SdlImeController.requestHide(SdlImeController.Source.BACK);
         }
     }
