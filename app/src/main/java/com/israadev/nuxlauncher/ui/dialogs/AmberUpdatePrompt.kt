@@ -38,6 +38,7 @@ import com.israadev.nuxlauncher.ui.components.AmberInfoBox
 import com.israadev.nuxlauncher.ui.components.WhatsNewList
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.Amber
+import com.israadev.nuxlauncher.ui.theme.AmberUi
 import java.util.Locale
 import com.israadev.nuxlauncher.ui.components.AmberWaitBar
 
@@ -79,7 +80,7 @@ private fun AvailableDialog(info: AppUpdate) {
         onDismissRequest = { UpdateManager.dismissPrompt() },
         title = "Pembaruan tersedia",
         icon = "download",
-        accent = Amber.Yellow,
+        accent = AmberUi.Accent,
         actions = {
             AmberButton(
                 text = "Nanti",
@@ -128,7 +129,7 @@ private fun AvailableDialog(info: AppUpdate) {
             AmberInfoBox(modifier = Modifier.padding(top = 12.dp)) {
                 Text(
                     text = "Yang baru",
-                    color = Amber.Yellow,
+                    color = AmberUi.Accent,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -163,7 +164,7 @@ private fun DownloadingDialog(s: UpdateState.Downloading) {
         onDismissRequest = { UpdateManager.dismissPrompt() },
         title = "Mengunduh pembaruan",
         icon = "download",
-        accent = Amber.Yellow,
+        accent = AmberUi.Accent,
         actions = {
             AmberButton(
                 text = "Sembunyikan",
@@ -192,7 +193,7 @@ private fun DownloadingDialog(s: UpdateState.Downloading) {
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp)),
-                color = Amber.Yellow,
+                color = AmberUi.Accent,
                 trackColor = Color.White.copy(alpha = 0.12f)
             )
             Text(
@@ -208,7 +209,7 @@ private fun DownloadingDialog(s: UpdateState.Downloading) {
                     .fillMaxWidth()
                     .height(6.dp)
                     .clip(RoundedCornerShape(3.dp)),
-                color = Amber.Yellow,
+                color = AmberUi.Accent,
                 trackColor = Color.White.copy(alpha = 0.12f)
             )
             Text(
@@ -235,7 +236,7 @@ private fun ReadyDialog(s: UpdateState.ReadyToInstall) {
         onDismissRequest = { UpdateManager.dismissPrompt() },
         title = "Siap dipasang",
         icon = "download",
-        accent = Amber.Yellow,
+        accent = AmberUi.Accent,
         actions = {
             AmberButton(
                 text = "Nanti",
@@ -282,7 +283,7 @@ private fun PermissionDialog() {
         onDismissRequest = { UpdateManager.dismissPrompt() },
         title = "Izin pemasangan diperlukan",
         icon = "gear",
-        accent = Amber.Yellow,
+        accent = AmberUi.Accent,
         actions = {
             AmberButton(
                 text = "Nanti",
@@ -320,7 +321,7 @@ private fun InstallingDialog(update: AppUpdate) {
         onDismissRequest = { UpdateManager.dismissPrompt() },
         title = "Memasang pembaruan",
         icon = "download",
-        accent = Amber.Yellow,
+        accent = AmberUi.Accent,
         actions = {
             AmberButton(
                 text = "Tutup",
@@ -341,7 +342,7 @@ private fun InstallingDialog(update: AppUpdate) {
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(RoundedCornerShape(3.dp)),
-            color = Amber.Yellow,
+            color = AmberUi.Accent,
             trackColor = Color.White.copy(alpha = 0.12f)
         )
         Text(

@@ -772,7 +772,7 @@ fun ModsScreen(
                 onSettings = onOpenSettings
             )
             if (mainMode == "browse") {
-                if (!rustInstance && !worldsTab) ModsSourcePill(
+                if (!rustInstance && !worldsTab && CurseForgeApi.isConfigured()) ModsSourcePill(
                     selectedSource = browseSource,
                     onSelect = { src ->
                         if (src != browseSource) {
@@ -854,7 +854,11 @@ fun ModsScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                MODS_TYPE_ITEMS.filter { !rustEngine || HorizonContent.supports(it.first) || it.first == WorldInstaller.ITEM_TYPE }.forEach { (typeId, typeLabel, typeIcon) ->
+                MODS_TYPE_ITEMS.filter {
+                    val allowedForRust = !rustEngine || HorizonContent.supports(it.first) || it.first == WorldInstaller.ITEM_TYPE
+                    val allowedForCf = it.first != WorldInstaller.ITEM_TYPE || CurseForgeApi.isConfigured()
+                    allowedForRust && allowedForCf
+                }.forEach { (typeId, typeLabel, typeIcon) ->
                     AmberSideItem(
                         icon = typeIcon,
                         label = typeLabel,

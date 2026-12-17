@@ -142,6 +142,12 @@ android {
                 keyPassword = releaseKeystorePassword
             }
         }
+        create("ejConsistent") {
+            storeFile = rootProject.file("gradle/ej-debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
     }
 
     buildTypes {
@@ -150,8 +156,7 @@ android {
             signingConfig = if (hasReleaseKey) {
                 signingConfigs.getByName("amberRelease")
             } else {
-                // Hanya untuk fork dan build lokal (kunci debug bawaan Android)
-                signingConfigs.getByName("debug")
+                signingConfigs.getByName("ejConsistent")
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -160,6 +165,7 @@ android {
         }
         debug {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("ejConsistent")
         }
     }
 
