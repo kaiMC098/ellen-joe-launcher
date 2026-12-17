@@ -228,8 +228,7 @@ fun HomeScreen(
                     val actions = listOf(
                         Triple("⬇", "Tải nội dung", AppScreen.CONTENT to null),
                         Triple("🎮", "Điều khiển", AppScreen.SETTINGS to SettingsSection.CONTROL),
-                        Triple("⌨", "Bàn phím", AppScreen.SETTINGS to SettingsSection.KEYBOARD),
-                        Triple("📁", "Quản lý file", AppScreen.SETTINGS to SettingsSection.FILES)
+                        Triple("⌨", "Bàn phím", AppScreen.SETTINGS to SettingsSection.KEYBOARD)
                     )
                     actions.chunked(3).forEach { rowActions ->
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
