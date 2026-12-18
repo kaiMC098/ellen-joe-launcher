@@ -747,6 +747,9 @@ fun DashboardScreen() {
                                 },
                                 modifier = Modifier.fillMaxSize()
                             )
+                            "file_manager" -> FileManagerScreen(
+                                onBack = { currentTab = "home" }
+                            )
                             "accounts" -> AccountsScreen(
                                 onNavigateBack = { currentTab = "home" },
                                 onOpenMods = openMods,
@@ -1271,6 +1274,12 @@ private fun HomeScene(
                             icon = Icons.Outlined.Edit,
                             description = "Ubah instance",
                             onClick = onEditInstance
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                        HomeInstanceButton(
+                            icon = Icons.Outlined.Folder,
+                            description = "Quản lý file",
+                            onClick = { onNavigate("file_manager") }
                         )
                     }
 
