@@ -39,10 +39,12 @@ import com.israadev.nuxlauncher.core.storage.StorageMigrationRunner
 import com.israadev.nuxlauncher.discord.DiscordLauncherPresence
 import com.israadev.nuxlauncher.core.update.UpdateManager
 import com.israadev.nuxlauncher.ui.components.launcherPointer
+import com.israadev.nuxlauncher.ui.dialogs.AmberOnboardingDialog
 import com.israadev.nuxlauncher.ui.dialogs.AmberStorageIntro
 import com.israadev.nuxlauncher.ui.dialogs.AmberStorageMigration
 import com.israadev.nuxlauncher.ui.dialogs.AmberUpdatePrompt
 import com.israadev.nuxlauncher.ui.dialogs.AmberWhatsNewPrompt
+import com.israadev.nuxlauncher.ui.dialogs.shouldShowOnboarding
 import com.israadev.nuxlauncher.ui.i18n.AmberLanguageHost
 import com.israadev.nuxlauncher.ui.screens.DashboardScreen
 import com.israadev.nuxlauncher.ui.theme.NuxColors
@@ -186,6 +188,37 @@ class MainActivity : ComponentActivity() {
                             // Catatan "Yang baru" setelah pembaruan, menunggu dialog lain selesai dan tidak menumpuk di atas pop-up pembaruan
                             val updateOpen by com.israadev.nuxlauncher.core.update.UpdateManager.promptOpen.collectAsState()
                             AmberWhatsNewPrompt(enabled = introDone && migrationIdle && !updateOpen && welcomeDone)
+                            val launcherSettings by SettingsManager.settings.collectAsState()
+                            var whatsNewBlocking by remember { mutableStateOf(false) }
+                            LaunchedEffect(introDone, migrationIdle, updateOpen, launcherSettings.onboardingCompleted) {
+                                if (introDone && migrationIdle && !updateOpen && !launcherSettings.onboardingCompleted) {
+                                    while (true) {
+                                        val pending = withContext(Dispatchers.IO) {
+                                            com.israadev.nuxlauncher.core.update.WhatsNewStore.pendingAutoShow(applicationContext) != null
+                                        }
+                                        whatsNewBlocking = pending
+                                        if (!pending) break
+                                        kotlinx.coroutines.delay(500)
+                                    }
+                                } else {
+                                    whatsNewBlocking = false
+                                }
+                            }
+                            AmberOnboardingDialog(
+                                enabled = shouldShowOnboarding(
+                                    introDone = introDone,
+                                    migrationIdle = migrationIdle,
+                                    updateOpen = updateOpen,
+                                    whatsNewOpen = whatsNewBlocking,
+                                    completed = launcherSettings.onboardingCompleted
+                                ),
+                                onFinished = {
+                                    SettingsManager.updateSettings(
+                                        applicationContext,
+                                        SettingsManager.settings.value.copy(onboardingCompleted = true)
+                                    )
+                                }
+                            )
                             com.israadev.nuxlauncher.ui.components.ChristmasWelcome(
                                 enabled = introDone && migrationIdle,
                                 onFinished = { welcomeDone = true }
