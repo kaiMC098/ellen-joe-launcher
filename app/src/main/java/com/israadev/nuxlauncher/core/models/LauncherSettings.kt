@@ -225,6 +225,24 @@ data class LauncherSettings(
     // Preset ảnh nền chọn sẵn: "default", "ellen", "ender", "diamond"
     val bgPreset: String = "default",
 
+    // Hệ thống chủ đề giao diện: "dark" (Tối), "amoled" (AMOLED đen thuần), "light" (Sáng), "custom" (Tùy chỉnh)
+    val themeMode: String = "dark",
+
+    // Hoạt ảnh model skin 3D và tư thế: "idle", "wave", "run", "dance", "sit", "eat", "work"
+    val skinAnimationEnabled: Boolean = true,
+    val skinAnimationPose: String = "idle",
+
+    // Chế độ máy yếu: tắt hiệu ứng thừa, giảm hoạt ảnh, tối ưu RAM & độ phân giải
+    val lowEndMode: Boolean = false,
+
+    // Live TikTok overlay & tài khoản kênh live
+    val tiktokLiveUsername: String = "",
+    val tiktokSessionId: String = "",
+    val tiktokLiveOverlayEnabled: Boolean = false,
+
+    // Hướng dẫn người mới lần đầu mở app
+    val onboardingCompleted: Boolean = false,
+
     // Ubahan tombol controller (mode terjemahan ke keyboard/mouse) untuk saat bermain dan di menu:
     // nama tombol -> isi, lihat GamepadMapping. Hanya yang diubah yang disimpan; kosong = bawaan semua.
     val gamepadGameMap: Map<String, String> = emptyMap(),

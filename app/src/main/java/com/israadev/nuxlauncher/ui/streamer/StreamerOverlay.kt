@@ -248,6 +248,11 @@ fun StreamerLayer(
                 .windowInsetsPadding(WindowInsets.displayCutout)
                 .padding(8.dp)
         ) {
+            // TikTok Live overlay (comment/gift). Stop/disconnect dikendalikan oleh komponen itu sendiri.
+            TikTokLiveOverlayFromSettings(
+                modifier = Modifier.align(Alignment.TopEnd),
+                inGame = false
+            )
             // Item berposisi bebas (hasil editor di layar): masing-masing ditaruh sendiri.
             for (item in list) {
                 if (StreamerLogic.isWeb(item) || !StreamerLogic.isFree(item) || !StreamerRuntime.isShown(item)) continue

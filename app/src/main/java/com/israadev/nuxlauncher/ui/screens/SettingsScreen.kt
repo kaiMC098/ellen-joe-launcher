@@ -249,6 +249,7 @@ fun SettingsScreen(
     var ambientOn by remember(currentSettings.homeAmbientEnabled) { mutableStateOf(currentSettings.homeAmbientEnabled) }
     var ambientIntensity by remember(currentSettings.homeAmbientIntensity) { mutableIntStateOf(currentSettings.homeAmbientIntensity) }
     var tiktokUsername by remember(currentSettings.tiktokLiveUsername) { mutableStateOf(currentSettings.tiktokLiveUsername) }
+    var tiktokSessionId by remember(currentSettings.tiktokSessionId) { mutableStateOf(currentSettings.tiktokSessionId) }
     var tiktokLiveEnabled by remember(currentSettings.tiktokLiveOverlayEnabled) { mutableStateOf(currentSettings.tiktokLiveOverlayEnabled) }
 
     val totalRamMb = remember { SettingsManager.getTotalDeviceMemoryMb(context) }
@@ -327,6 +328,7 @@ fun SettingsScreen(
             skinAnimationEnabled = skinAnimOn,
             skinAnimationPose = skinAnimPose,
             tiktokLiveUsername = tiktokUsername,
+            tiktokSessionId = tiktokSessionId,
             tiktokLiveOverlayEnabled = tiktokLiveEnabled
         )
         SettingsManager.updateSettings(context, updated)
@@ -854,6 +856,42 @@ fun SettingsScreen(
                                     value = "${currentSettings.streamerItems.size}/${StreamerLogic.MAX_ITEMS}",
                                     onClick = { showStreamerDialog = true }
                                 )
+                                SettingDivider()
+                                SettingSwitchRow(
+                                    title = "Live TikTok overlay",
+                                    desc = "Hiển thị comment/gift TikTok Live trong overlay. Tự tắt khi overlay tắt, chế độ máy yếu, hoặc khi vào game.",
+                                    checked = tiktokLiveEnabled,
+                                    onCheckedChange = {
+                                        tiktokLiveEnabled = it
+                                        SettingsManager.updateSettings(context, currentSettings.copy(
+                                            tiktokLiveUsername = tiktokUsername,
+                                            tiktokSessionId = tiktokSessionId,
+                                            tiktokLiveOverlayEnabled = it
+                                        ))
+                                    }
+                                )
+                                SettingDivider()
+                                SettingFrame("Tên kênh TikTok", "Tên người dùng TikTok (không có @) để nhận comment/gift live.") {
+                                    NuxTextField(
+                                        value = tiktokUsername,
+                                        onValueChange = {
+                                            tiktokUsername = it
+                                            commitSettings()
+                                        },
+                                        placeholder = "Ví dụ: ellenjoe"
+                                    )
+                                }
+                                SettingDivider()
+                                SettingFrame("TikTok Session ID (tuỳ chọn)", "Chỉ cần khi live cần đăng nhập. Không bao giờ ghi vào log/chia sẻ.") {
+                                    NuxTextField(
+                                        value = tiktokSessionId,
+                                        onValueChange = {
+                                            tiktokSessionId = it
+                                            commitSettings()
+                                        },
+                                        placeholder = "sessionid (để trống nếu không cần)"
+                                    )
+                                }
                             }
                         }
 
@@ -1939,6 +1977,7 @@ fun SettingsScreen(
                         skinAnimOn = reset.skinAnimationEnabled
                         skinAnimPose = reset.skinAnimationPose
                         tiktokUsername = reset.tiktokLiveUsername
+                        tiktokSessionId = reset.tiktokSessionId
                         tiktokLiveEnabled = reset.tiktokLiveOverlayEnabled
                         desktopOn = reset.desktopMode
                         uiScalePct = reset.uiScalePercent

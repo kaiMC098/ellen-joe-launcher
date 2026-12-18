@@ -86,6 +86,12 @@ android {
         val curseForgeApiKey = (System.getenv("CURSEFORGE_API_KEY") ?: localProperties.getProperty("curseforge.api.key") ?: "")
             .filter { !it.isWhitespace() && it != '"' && it != '\\' }
         buildConfigField("String", "CURSEFORGE_API_KEY", "\"" + curseForgeApiKey + "\"")
+
+        // Kunci API Anthropic Claude (tương tự CURSEFORGE_API_KEY)
+        // Đặt tại local.properties (claude.api.key) hoặc GitHub Actions Secrets (ANTHROPIC_API_KEY)
+        val claudeApiKey = (System.getenv("ANTHROPIC_API_KEY") ?: localProperties.getProperty("claude.api.key") ?: "")
+            .filter { !it.isWhitespace() && it != '"' && it != '\\' }
+        buildConfigField("String", "CLAUDE_API_KEY", "\"" + claudeApiKey + "\"")
         // true bila SDK Discord ikut terbangun; layar Pengaturan dan GameActivity memeriksanya.
         buildConfigField("boolean", "HAS_DISCORD_SDK", hasDiscordSdk.toString())
 
@@ -335,6 +341,8 @@ dependencies {
     implementation(libs.commons.compress)
     implementation(libs.xz)
     implementation(libs.bytehook)
+    // TikTok LIVE client (JitPack, MIT) - overlay/comment/gift events. Needs network to resolve on first build.
+    implementation("com.github.jwdeveloper.TikTok-Live-Java:Client:1.13.0-Release")
     // SDK Discord (opsional, hanya ada di build dengan SDK_TOKEN). Membawa kelas Java, library native, dan paket prefab.
     if (hasDiscordSdk) implementation(files("libs/discord_partner_sdk.aar"))
     // Klien proxy resmi mod TouchController (LGPL-3.0). Dipanggil lewat refleksi, lihat TouchControllerBridge.
@@ -344,5 +352,6 @@ dependencies {
     // termasuk APK yang dipasang di luar Play Store, supaya launcher lebih cepat terbuka di HP lemah.
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 
+    testImplementation(libs.junit)
     debugImplementation(libs.androidx.ui.tooling)
 }
