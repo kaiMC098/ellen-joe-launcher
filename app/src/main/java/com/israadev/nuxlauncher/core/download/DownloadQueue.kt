@@ -126,7 +126,9 @@ object DownloadQueue {
         synchronized(stateLock) {
             val current = _tasks.value.firstOrNull { it.id == id } ?: return
             if (current.status != DownloadStatus.PAUSED) return
-            updateTaskLocked(id) { it.copy(status = DownloadStatus.QUEUED, error = null) }
+            // Reset progress: URL tải có thể resume bằng Range, nhưng custom-work (vd mod install)
+            // có thể phải chạy lại từ đầu; hiển thị tiến độ cũ sẽ gây hiểu nhầm.
+            updateTaskLocked(id) { it.copy(status = DownloadStatus.QUEUED, progress = 0f, bytes = 0L, error = null) }
         }
         pump()
     }
@@ -199,8 +201,13 @@ object DownloadQueue {
                 }
                 jobs.remove(task.id)
                 synchronized(stateLock) {
-                    updateTaskLocked(task.id) { it.copy(status = DownloadStatus.COMPLETED, progress = 1f, error = null) }
-                    customWorks.remove(task.id)
+                    val current = _tasks.value.firstOrNull { it.id == task.id }
+                    // Chỉ hoàn tất nếu task vẫn đang DOWNLOADING. Nếu đã PAUSED/cancelled (custom work
+                    // không hợp tác hủy và trả về bình thường), không ghi đè trạng thái.
+                    if (current?.status == DownloadStatus.DOWNLOADING) {
+                        updateTaskLocked(task.id) { it.copy(status = DownloadStatus.COMPLETED, progress = 1f, error = null) }
+                        customWorks.remove(task.id)
+                    }
                 }
             } catch (_: kotlinx.coroutines.CancellationException) {
                 jobs.remove(task.id)
@@ -215,7 +222,9 @@ object DownloadQueue {
                 val attempts = attemptCounts.getOrPut(task.id) { AtomicInteger(0) }.incrementAndGet()
                 synchronized(stateLock) {
                     val stillActive = _tasks.value.any { it.id == task.id && it.status == DownloadStatus.DOWNLOADING }
-                    if (attempts <= maxAutoRetries && stillActive) {
+                    if (!stillActive) {
+                        // Đã pause/cancel trong lúc work đang chạy; không ghi đè trạng thái.
+                    } else if (attempts <= maxAutoRetries) {
                         updateTaskLocked(task.id) { it.copy(status = DownloadStatus.QUEUED, error = t.message) }
                     } else {
                         updateTaskLocked(task.id) { it.copy(status = DownloadStatus.ERROR, error = t.message ?: t.javaClass.simpleName) }
