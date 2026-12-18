@@ -186,6 +186,20 @@ object AmberUi {
     var style by mutableStateOf(AmberStyle.DEFAULT)
         private set
 
+    /** Chế độ chủ đề: "dark", "amoled", "light", "custom". */
+    private val _themeMode = mutableStateOf("dark")
+    val themeMode: String get() = _themeMode.value
+
+    fun setThemeMode(mode: String?) {
+        _themeMode.value = when (mode?.lowercase()) {
+            "amoled", "light", "custom" -> mode.lowercase()
+            else -> "dark"
+        }
+    }
+
+    val isLight: Boolean get() = themeMode == "light"
+    val isAmoled: Boolean get() = themeMode == "amoled"
+
     /** Seberapa gelap latar (0f..1f), dari slider "Redupkan latar". Dipakai juga oleh kaca Liquid Glass. */
     var dim by mutableStateOf(0.5f)
         private set
@@ -226,7 +240,8 @@ object AmberUi {
     fun applySettings(s: LauncherSettings) {
         setAccent(s.accentColor)
         setStyle(s.uiStyle)
-        setTint(s.uiTintOn, s.simpleHue, s.simpleTone)
+        setThemeMode(s.themeMode)
+        setTint(s.uiTintOn || s.themeMode == "custom", s.simpleHue, s.simpleTone)
         setOutline(s.outlineOn, s.outlineStrength, s.outlineFollowAccent)
         setPanelOpacity(s.panelOpacityPct)
         applyDim(s.bgDim / 100f)
@@ -240,9 +255,25 @@ object AmberUi {
     val AccentSoft: Color get() = accentPreset.soft
     val AccentDeep: Color get() = accentPreset.deep
 
-    // Permukaan: tetap sama di Default dan Liquid Glass, ikut Warna UI bila dinyalakan.
-    val Surface: Color get() = panelAlpha(if (tintOn) tint.surface else Color(0x85000000))
-    val SurfaceRaised: Color get() = raised(if (tintOn) tint.surfaceRaised else Color(0x14FFFFFF))
+    // Permukaan: hỗ trợ Dark, AMOLED (#000000), Light và Custom tint.
+    val Surface: Color
+        get() = panelAlpha(
+            when {
+                tintOn -> tint.surface
+                isAmoled -> Color(0xEC000000)
+                isLight -> Color(0xE0F5F6FA)
+                else -> Color(0x85000000)
+            }
+        )
+    val SurfaceRaised: Color
+        get() = raised(
+            when {
+                tintOn -> tint.surfaceRaised
+                isAmoled -> Color(0x18FFFFFF)
+                isLight -> Color(0x16000000)
+                else -> Color(0x14FFFFFF)
+            }
+        )
 
     /**
      * Isian untuk tombol dan chip yang tidak terpilih. Dengan tepi nyala cukup transparan; tanpa tepi mereka
@@ -251,23 +282,58 @@ object AmberUi {
     val GhostFill: Color get() = if (outlineOn) Color.Transparent else SurfaceRaised
 
     /** Garis pembatas, jalur slider, dan lingkaran penanda: selalu terlihat, tidak ikut saklar tepi. */
-    val Border: Color get() = if (tintOn) tint.border else Color(0x24FFFFFF)
-    val BorderStrong: Color get() = if (tintOn) tint.borderStrong else Color(0x40FFFFFF)
+    val Border: Color
+        get() = when {
+            tintOn -> tint.border
+            isAmoled -> Color(0x30FFFFFF)
+            isLight -> Color(0x2814151A)
+            else -> Color(0x24FFFFFF)
+        }
+    val BorderStrong: Color
+        get() = when {
+            tintOn -> tint.borderStrong
+            isAmoled -> Color(0x4DFFFFFF)
+            isLight -> Color(0x4814151A)
+            else -> Color(0x40FFFFFF)
+        }
 
     /** Tepi panel, kartu, dan tombol: ikut saklar, kekuatan, dan warna tepi di Pengaturan > Tampilan. */
     val Outline: Color get() = outlineOf(Border)
     val OutlineStrong: Color get() = outlineOf(BorderStrong)
 
-    val Text = Color(0xFFF4F3EE)
-    val TextDim = Color(0xFFB9B5BC)
+    val Text: Color get() = if (isLight) Color(0xFF14151A) else Color(0xFFF4F3EE)
+    val TextDim: Color get() = if (isLight) Color(0xFF535663) else Color(0xFFB9B5BC)
     val ModrinthGreen = Color(0xFF2FDC7A)
 
-    /** Kaca gelap untuk tombol/pil di atas foto latar yang terang (Home). */
-    val HomeGlass: Color get() = panelAlpha(if (tintOn) tint.homeGlass else Color(0xD11B1720))
-    val HomeGlassEdge: Color get() = outlineOf(if (tintOn) tint.homeGlassEdge else Color(0x3DFFFFFF))
+    /** Kaca cho nút/pill trên nền Home. */
+    val HomeGlass: Color
+        get() = panelAlpha(
+            when {
+                tintOn -> tint.homeGlass
+                isAmoled -> Color(0xDF000000)
+                isLight -> Color(0xD8F2F3F7)
+                else -> Color(0xD11B1720)
+            }
+        )
+    val HomeGlassEdge: Color
+        get() = outlineOf(
+            when {
+                tintOn -> tint.homeGlassEdge
+                isLight -> Color(0x3314151A)
+                else -> Color(0x3DFFFFFF)
+            }
+        )
 
     /** Kartu menu akun cepat di Home. */
-    val MenuCard: Color get() = panelAlpha(if (tintOn) tint.menuCard else Color(0xF2121217))
+    val MenuCard: Color
+        get() = panelAlpha(
+            when {
+                tintOn -> tint.menuCard
+                isAmoled -> Color(0xFA000000)
+                isLight -> Color(0xF5F6F7FB)
+                else -> Color(0xF2121217)
+            }
+        )
 
     /** Merah untuk aksi hapus. */
     val Danger = Color(0xFFE5575A)
@@ -307,11 +373,16 @@ fun amberScrimBrush(dim: Float): Brush {
     val d = dim.coerceIn(0f, 1f)
     val top = d * 0.9f
     val bottom = (0.3f + d * 0.85f).coerceAtMost(0.92f)
+    val base = when {
+        AmberUi.isAmoled -> Color(0xFF000000)
+        AmberUi.isLight -> Color(0xFFF2F3F8)
+        else -> Color(0xFF121115)
+    }
     return Brush.verticalGradient(
         listOf(
-            Color(0xFF121115).copy(alpha = top),
-            Color(0xFF121115).copy(alpha = (top + bottom) / 2f),
-            Color(0xFF121115).copy(alpha = bottom)
+            base.copy(alpha = top),
+            base.copy(alpha = (top + bottom) / 2f),
+            base.copy(alpha = bottom)
         )
     )
 }
