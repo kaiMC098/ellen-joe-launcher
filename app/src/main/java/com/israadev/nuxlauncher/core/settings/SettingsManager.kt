@@ -54,6 +54,33 @@ internal fun mergedFixMessages(
     return out
 }
 
+const val SETTINGS_BACKUP_SCHEMA = "ellenjoe-settings-backup"
+const val SETTINGS_BACKUP_VERSION = 1
+
+/** Pure validation for settings backup JSON schema. */
+fun isValidSettingsBackupJson(json: String): Boolean {
+    return try {
+        val obj = com.google.gson.JsonParser.parseString(json).asJsonObject
+        val schema = obj.get("schema")?.asString
+        val version = obj.get("version")?.asInt
+        val settings = obj.get("settings")
+        schema == SETTINGS_BACKUP_SCHEMA && version == SETTINGS_BACKUP_VERSION && settings != null && settings.isJsonObject
+    } catch (_: Throwable) {
+        false
+    }
+}
+
+internal fun parseSettingsBackupJson(json: String, gson: com.google.gson.Gson): com.israadev.nuxlauncher.core.models.LauncherSettings? {
+    if (!isValidSettingsBackupJson(json)) return null
+    return try {
+        val obj = com.google.gson.JsonParser.parseString(json).asJsonObject
+        val settingsEl = obj.getAsJsonObject("settings")
+        gson.fromJson(settingsEl, com.israadev.nuxlauncher.core.models.LauncherSettings::class.java)
+    } catch (_: Throwable) {
+        null
+    }
+}
+
 object SettingsManager {
     /** Nomor gelombang penyederhanaan bawaan terbaru (lihat [applyPerfDefaults]). */
     private const val PERF_REV = 1
@@ -446,5 +473,67 @@ object SettingsManager {
         }
 
         return Pair(fixed, issues.toList())
+    }
+
+    /**
+     * Export current settings to a JSON backup file and return a shareable Uri.
+     * The backup contains only launcher settings (no tokens/cookies/sessions).
+     */
+    fun exportSettingsBackup(context: Context): android.net.Uri {
+        val payload = mapOf(
+            "schema" to SETTINGS_BACKUP_SCHEMA,
+            "version" to SETTINGS_BACKUP_VERSION,
+            "exportedAt" to System.currentTimeMillis(),
+            "settings" to persistable(_settings.value)
+        )
+        val json = gson.toJson(payload)
+        val outDir = File(context.cacheDir, "backups").apply { mkdirs() }
+        val outFile = File(outDir, "ellenjoe-settings-backup.json")
+        outFile.writeText(json)
+        return androidx.core.content.FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.provider",
+            outFile
+        )
+    }
+
+    /** Write settings backup JSON to a caller-chosen SAF Uri. */
+    fun exportSettingsBackupToUri(context: Context, outUri: android.net.Uri): Result<Unit> {
+        return try {
+            val payload = mapOf(
+                "schema" to SETTINGS_BACKUP_SCHEMA,
+                "version" to SETTINGS_BACKUP_VERSION,
+                "exportedAt" to System.currentTimeMillis(),
+                "settings" to persistable(_settings.value)
+            )
+            val json = gson.toJson(payload)
+            val os = context.contentResolver.openOutputStream(outUri)
+                ?: return Result.failure(IllegalStateException("Không mở được tệp đích để ghi"))
+            os.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Import settings from a backup JSON Uri. Validates schema; rejects invalid/unknown backups.
+     * Applies and persists the imported settings.
+     */
+    fun importSettingsBackup(context: Context, uri: android.net.Uri): Result<LauncherSettings> {
+        return try {
+            val input = context.contentResolver.openInputStream(uri)
+                ?: return Result.failure(IllegalStateException("Không mở được file backup"))
+            val json = input.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            val parsed = parseSettingsBackupJson(json, gson)
+                ?: return Result.failure(IllegalArgumentException("File backup cài đặt không hợp lệ hoặc không đúng schema"))
+            val migrated = migrateTheme(applyPerfDefaults(parsed))
+            _settings.value = migrated
+            initialized = true
+            save(context)
+            Result.success(migrated)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 }

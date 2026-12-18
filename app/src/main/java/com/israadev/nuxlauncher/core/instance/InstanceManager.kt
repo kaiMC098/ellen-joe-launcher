@@ -12,12 +12,38 @@ import com.israadev.nuxlauncher.core.models.Instance
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.util.UUID
 import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
+
+enum class ImportConflictPolicy { ASK, OVERWRITE, RENAME }
+
+sealed class ImportResult {
+    data class Success(val instance: Instance) : ImportResult()
+    data class NeedsConfirm(val suggestedName: String, val existingId: String) : ImportResult()
+    data class Error(val message: String) : ImportResult()
+}
+
+/**
+ * Pure name resolver for instance import.
+ * If [baseName] conflicts with [existingNames], returns "baseName (2)", "baseName (3)", etc.
+ */
+fun resolveInstanceImportName(baseName: String, existingNames: Set<String>): String {
+    val base = baseName.trim().ifBlank { "Imported Instance" }
+    if (base !in existingNames) return base
+    var n = 2
+    while (true) {
+        val candidate = "$base ($n)"
+        if (candidate !in existingNames) return candidate
+        n++
+        if (n > 9999) return "$base (${System.currentTimeMillis()})"
+    }
+}
 
 object InstanceManager {
     private val gson = Gson()
@@ -813,6 +839,146 @@ object InstanceManager {
     }
 
     /** Đóng gói toàn bộ dữ liệu instance (mods, config, saves, shaderpacks, ...) ra tệp .zip. */
+    fun importInstanceZip(
+        context: Context,
+        uri: Uri,
+        conflictPolicy: ImportConflictPolicy = ImportConflictPolicy.ASK
+    ): ImportResult {
+        val instancesDir = getInstancesDir(context)
+        val tempDir = File(instancesDir, ".import-${UUID.randomUUID()}")
+        try {
+            val input = context.contentResolver.openInputStream(uri)
+                ?: return ImportResult.Error("Không mở được file backup")
+
+            var sawEntry = false
+            var sawMarker = false
+            var manifestName: String? = null
+            val buffer = ByteArray(8192)
+
+            ZipInputStream(BufferedInputStream(input)).use { zis ->
+                while (true) {
+                    val entry = zis.nextEntry ?: break
+                    val rawName = entry.name ?: continue
+                    val name = rawName.replace('\\', '/').trimStart('/')
+                    if (name.isEmpty()) { zis.closeEntry(); continue }
+                    // Zip-slip / absolute path guard
+                    if (name.contains("..") || name.startsWith("/") || name.contains(":")) {
+                        return ImportResult.Error("File backup không hợp lệ (đường dẫn không an toàn)")
+                    }
+                    sawEntry = true
+                    val top = name.substringBefore('/')
+                    if (top == "instance.json" || top == "minecraft") sawMarker = true
+
+                    val outFile = com.israadev.nuxlauncher.core.utils.SafePaths.resolveInside(tempDir, name)
+                        ?: return ImportResult.Error("File backup không hợp lệ (đường dẫn không an toàn)")
+
+                    if (entry.isDirectory || name.endsWith("/")) {
+                        outFile.mkdirs()
+                    } else {
+                        outFile.parentFile?.mkdirs()
+                        java.io.FileOutputStream(outFile).use { fos ->
+                            while (true) {
+                                val read = zis.read(buffer)
+                                if (read <= 0) break
+                                fos.write(buffer, 0, read)
+                            }
+                        }
+                        // Read instance name from manifest if present
+                        if (name == "instance.json") {
+                            runCatching {
+                                val text = outFile.readText()
+                                val obj = gson.fromJson(text, Instance::class.java)
+                                manifestName = obj?.name?.trim()?.takeIf { it.isNotBlank() }
+                            }
+                        }
+                    }
+                    zis.closeEntry()
+                }
+            }
+
+            if (!sawEntry) {
+                tempDir.deleteRecursively()
+                return ImportResult.Error("File backup rỗng hoặc không đúng định dạng")
+            }
+            if (!sawMarker) {
+                tempDir.deleteRecursively()
+                return ImportResult.Error("File backup không phải bản sao lưu instance hợp lệ")
+            }
+
+            val existing = _instances.value
+            val existingNames = existing.map { it.name }.toSet()
+            val baseName = (manifestName ?: "Imported Instance").trim().ifBlank { "Imported Instance" }
+            val conflict = existing.firstOrNull { it.name == baseName }
+
+            if (conflict != null && conflictPolicy == ImportConflictPolicy.ASK) {
+                // keep temp for nothing; clean up and ask caller to confirm
+                tempDir.deleteRecursively()
+                return ImportResult.NeedsConfirm(suggestedName = resolveInstanceImportName(baseName, existingNames), existingId = conflict.id)
+            }
+
+            val finalName: String
+            val targetDir: File
+            val finalId: String
+            if (conflict != null && conflictPolicy == ImportConflictPolicy.OVERWRITE) {
+                // Explicit overwrite: replace existing instance folder content
+                finalId = conflict.id
+                finalName = conflict.name
+                targetDir = File(instancesDir, folderNameById(conflict.id))
+                if (targetDir.exists()) targetDir.deleteRecursively()
+                if (!tempDir.renameTo(targetDir)) {
+                    tempDir.copyRecursively(targetDir, overwrite = true)
+                    tempDir.deleteRecursively()
+                }
+            } else {
+                finalName = if (conflict != null) resolveInstanceImportName(baseName, existingNames) else baseName
+                finalId = UUID.randomUUID().toString()
+                val dirName = finalName.replace(Regex("[^A-Za-z0-9._ -]"), "_").trim().ifBlank { finalId }
+                val safeDirName = if (File(instancesDir, dirName).exists()) finalId else dirName
+                targetDir = File(instancesDir, safeDirName)
+                if (!tempDir.renameTo(targetDir)) {
+                    tempDir.copyRecursively(targetDir, overwrite = true)
+                    tempDir.deleteRecursively()
+                }
+            }
+
+            // Build instance record from manifest or defaults
+            val manifestFile = File(targetDir, "instance.json")
+            val imported = runCatching {
+                if (manifestFile.exists()) gson.fromJson(manifestFile.readText(), Instance::class.java) else null
+            }.getOrNull()
+
+            val base = imported ?: Instance(
+                id = finalId,
+                name = finalName,
+                mcVersion = "unknown",
+                loader = "vanilla"
+            )
+            val record = base.copy(
+                id = finalId,
+                name = finalName,
+                dirName = targetDir.name
+            )
+            // Persist manifest for the new/overwritten record
+            runCatching { manifestFile.writeText(gson.toJson(record)) }
+
+            val updatedList = if (conflict != null && conflictPolicy == ImportConflictPolicy.OVERWRITE) {
+                _instances.value.map { if (it.id == conflict.id) record else it }
+            } else {
+                _instances.value + record
+            }
+            _instances.value = updatedList
+            if (_selectedInstance.value == null || _selectedInstance.value?.id == finalId) {
+                _selectedInstance.value = record
+                appContext?.let { saveSelectedInstanceId(it, record.id) }
+            }
+            appContext?.let { save(it) }
+            return ImportResult.Success(record)
+        } catch (e: Exception) {
+            tempDir.deleteRecursively()
+            return ImportResult.Error(e.message ?: "Không thể nhập bản sao lưu")
+        }
+    }
+
     fun exportInstanceZip(context: Context, instance: Instance, outUri: Uri): Result<Long> {
         return try {
             val dir = getInstanceDir(context, instance)

@@ -97,7 +97,11 @@ fun NuxEditInstanceDialog(
     // Penggandaan instance sedang berjalan (dunia besar bisa menyalin lama): tombolnya dikunci selama itu
     var duplicating by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
-    var fpsInstallStatus by remember { mutableStateOf<String?>(null) }
+    var showSmartModPacks by remember { mutableStateOf(false) }
+    var importing by remember { mutableStateOf(false) }
+    var pendingImportUri by remember { mutableStateOf<android.net.Uri?>(null) }
+    var pendingImportName by remember { mutableStateOf<String?>(null) }
+    var pendingImportExistingId by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
     val exportZipLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/zip")
@@ -115,6 +119,73 @@ fun NuxEditInstanceDialog(
                     Toast.makeText(context, "Đã xuất $count tệp vào file .zip!", Toast.LENGTH_LONG).show()
                 } else {
                     Toast.makeText(context, "Xuất sao lưu thất bại: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    fun runImport(uri: android.net.Uri, policy: com.israadev.nuxlauncher.core.instance.ImportConflictPolicy) {
+        if (importing) return
+        importing = true
+        Toast.makeText(context, "Đang nhập bản sao lưu...", Toast.LENGTH_SHORT).show()
+        scope.launch {
+            val res = withContext(Dispatchers.IO) {
+                InstanceManager.importInstanceZip(context, uri, policy)
+            }
+            importing = false
+            when (res) {
+                is com.israadev.nuxlauncher.core.instance.ImportResult.Success -> {
+                    pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null
+                    Toast.makeText(context, "Đã nhập instance: ${res.instance.name}", Toast.LENGTH_LONG).show()
+                }
+                is com.israadev.nuxlauncher.core.instance.ImportResult.NeedsConfirm -> {
+                    pendingImportUri = uri
+                    pendingImportName = res.suggestedName
+                    pendingImportExistingId = res.existingId
+                }
+                is com.israadev.nuxlauncher.core.instance.ImportResult.Error -> {
+                    Toast.makeText(context, "Nhập thất bại: ${res.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    val importZipLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            runImport(uri, com.israadev.nuxlauncher.core.instance.ImportConflictPolicy.ASK)
+        }
+    }
+
+    val exportSettingsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    com.israadev.nuxlauncher.core.settings.SettingsManager.exportSettingsBackupToUri(context, uri)
+                }
+                if (res.isSuccess) {
+                    Toast.makeText(context, "Đã xuất bản sao lưu cài đặt", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(context, "Xuất cài đặt thất bại: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+    val importSettingsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    com.israadev.nuxlauncher.core.settings.SettingsManager.importSettingsBackup(context, uri)
+                }
+                if (res.isSuccess) {
+                    Toast.makeText(context, "Đã khôi phục cài đặt từ bản sao lưu", Toast.LENGTH_LONG).show()
+                } else {
+                    Toast.makeText(context, "Khôi phục cài đặt thất bại: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -245,31 +316,10 @@ fun NuxEditInstanceDialog(
         if (supportsFpsPack) {
             AmberActionPill(
                 icon = Icons.Outlined.Bolt,
-                label = "Cài gói tối ưu FPS",
-                trailing = fpsInstallStatus ?: if (instance.loader.lowercase() in setOf("fabric", "quilt")) "Sodium/Iris" else "Embeddium",
-                showChevron = fpsInstallStatus == null,
-                onClick = {
-                    if (fpsInstallStatus == null) {
-                        fpsInstallStatus = "Đang tải..."
-                        scope.launch {
-                            val res = NuxModManager.installFpsOptimizationPack(context, instance) { st ->
-                                fpsInstallStatus = st
-                            }
-                            fpsInstallStatus = null
-                            if (res.isSuccess) {
-                                val count = res.getOrNull() ?: 0
-                                modCount = withContext(Dispatchers.IO) {
-                                    NuxModManager.getTargetDir(context, instance, "mods").listFiles()?.count { f ->
-                                        f.isFile && (f.name.endsWith(".jar", true) || f.name.endsWith(".jar.disabled", true))
-                                    } ?: 0
-                                }
-                                Toast.makeText(context, "Đã cài $count mod tối ưu FPS!", Toast.LENGTH_LONG).show()
-                            } else {
-                                Toast.makeText(context, res.exceptionOrNull()?.localizedMessage ?: "Không thể cài gói FPS", Toast.LENGTH_LONG).show()
-                            }
-                        }
-                    }
-                }
+                label = "Tổng hợp mod (Fix lag / Sinh tồn)",
+                trailing = "Chọn từng mod",
+                showChevron = true,
+                onClick = { showSmartModPacks = true }
             )
         }
         AmberActionPill(
@@ -283,6 +333,36 @@ fun NuxEditInstanceDialog(
                     exportZipLauncher.launch("$safeName.zip")
                 }
             }
+        )
+        AmberActionPill(
+            icon = Icons.Outlined.Refresh,
+            label = "Nhập bản sao lưu (.zip)",
+            trailing = if (importing) "Đang nhập..." else null,
+            showChevron = !importing,
+            onClick = {
+                if (!importing) {
+                    importZipLauncher.launch(arrayOf("application/zip", "application/octet-stream"))
+                }
+            }
+        )
+        AmberActionPill(
+            icon = Icons.Outlined.Folder,
+            label = "Khôi phục world / control",
+            trailing = "Mở mục nội dung",
+            showChevron = true,
+            onClick = onOpenContent
+        )
+        AmberActionPill(
+            icon = Icons.Outlined.Archive,
+            label = "Sao lưu cài đặt (.json)",
+            showChevron = true,
+            onClick = { exportSettingsLauncher.launch("ellenjoe-settings-backup.json") }
+        )
+        AmberActionPill(
+            icon = Icons.Outlined.Refresh,
+            label = "Khôi phục cài đặt (.json)",
+            showChevron = true,
+            onClick = { importSettingsLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
         )
         AmberActionPill(
             icon = Icons.Outlined.Folder,
@@ -415,6 +495,45 @@ fun NuxEditInstanceDialog(
         NuxInstanceStorageDialog(
             instance = instance,
             onDismiss = { showStorage = false }
+        )
+    }
+
+    if (showSmartModPacks) {
+        SmartModPacksDialog(
+            instance = instance,
+            onInstalled = {
+                scope.launch {
+                    modCount = withContext(Dispatchers.IO) {
+                        NuxModManager.getTargetDir(context, instance, "mods").listFiles()?.count { f ->
+                            f.isFile && (f.name.endsWith(".jar", true) || f.name.endsWith(".jar.disabled", true))
+                        } ?: 0
+                    }
+                }
+            },
+            onDismiss = { showSmartModPacks = false }
+        )
+    }
+
+    val importUri = pendingImportUri
+    if (importUri != null) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null },
+            title = { Text("Trùng tên instance") },
+            text = { Text("Đã có instance trùng tên. Bạn muốn ghi đè instance cũ hay nhập thành bản sao mới${pendingImportName?.let { " (\"$it\")" } ?: ""}?") },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    val uri = pendingImportUri ?: return@TextButton
+                    pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null
+                    runImport(uri, com.israadev.nuxlauncher.core.instance.ImportConflictPolicy.RENAME)
+                }) { Text("Nhập bản sao") }
+            },
+            dismissButton = {
+                androidx.compose.material3.TextButton(onClick = {
+                    val uri = pendingImportUri ?: return@TextButton
+                    pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null
+                    runImport(uri, com.israadev.nuxlauncher.core.instance.ImportConflictPolicy.OVERWRITE)
+                }) { Text("Ghi đè") }
+            }
         )
     }
 }
