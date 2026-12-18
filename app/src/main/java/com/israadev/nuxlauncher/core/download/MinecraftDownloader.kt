@@ -490,26 +490,6 @@ class MinecraftDownloader(
         }
     }
 
-    /**
-     * Đưa một tải URL->file vào [DownloadQueue] (pause/resume/retry/cancel).
-     * Luồng tải game đầy đủ vẫn dùng [downloadInstance]; đây là điểm tích hợp cho tải đơn lẻ.
-     */
-    fun enqueueFileDownload(
-        name: String,
-        url: String,
-        dest: File,
-        id: String = java.util.UUID.randomUUID().toString()
-    ): String {
-        return DownloadQueue.enqueue(
-            DownloadTask(
-                id = id,
-                name = name,
-                url = url,
-                dest = dest.absolutePath,
-                status = DownloadStatus.QUEUED
-            )
-        )
-    }
 
     /**
      * Mengunduh file secara cepat menggunakan buffer 64KB dan retry otomatis jika terjadi gangguan jaringan.

@@ -15,6 +15,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.israadev.nuxlauncher.ui.components.clickable
 import com.israadev.nuxlauncher.ui.dialogs.NuxDownloadQueueDialog
+import com.israadev.nuxlauncher.core.download.DownloadQueue
+import com.israadev.nuxlauncher.core.download.DownloadStatus
+import com.israadev.nuxlauncher.core.download.DownloadTask
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -643,45 +648,52 @@ fun ModsScreen(
             Toast.makeText(context, "Hãy tạo instance ở Trang chủ trước khi cài đặt!", Toast.LENGTH_SHORT).show()
             return
         }
-        scope.launch {
-            downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mencari versi...")
-            val vRes = NuxModManager.getCompatibleVersions(hit.projectId, inst, activeType, source = activeSource)
-            val compList = vRes.getOrNull()
-            if (compList.isNullOrEmpty()) {
-                val failure = vRes.exceptionOrNull()
-                if (failure is CurseForgeApi.KeyException) showKeyDialog = true
-                Toast.makeText(
-                    context,
-                    failure?.message ?: if (rustInstance) {
-                        HorizonContent.MSG_NO_ZIP
-                    } else {
-                        "Tidak ada versi cocok untuk ${inst.mcVersion}!"
-                    },
-                    Toast.LENGTH_LONG
-                ).show()
-                downloadingProjectIds = downloadingProjectIds - hit.projectId
-                return@launch
-            }
-
-            val targetVer = compList.first()
-            downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mengunduh...")
-
-            val targetWorld = if (activeType == "datapacks") selectedWorld else null
-            val downRes = NuxModManager.downloadVersionAndDependencies(
-                context = context,
-                instance = inst,
-                version = targetVer,
-                itemType = activeType,
-                worldName = targetWorld,
-                onProgress = { status ->
-                    downloadingProjectIds = downloadingProjectIds + (hit.projectId to status)
-                }
+        val appContext = context.applicationContext
+        val taskId = "mod:${hit.projectId}:${System.currentTimeMillis()}"
+        downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Đang xếp hàng...")
+        DownloadQueue.enqueue(
+            DownloadTask(
+                id = taskId,
+                name = hit.title,
+                url = "modrinth://${hit.projectId}",
+                dest = inst.id,
+                status = DownloadStatus.QUEUED
             )
+        ) { _, report ->
+            try {
+                report(0f, 0L)
+                downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mencari versi...")
+                val vRes = NuxModManager.getCompatibleVersions(hit.projectId, inst, activeType, source = activeSource)
+                val compList = vRes.getOrNull()
+                if (compList.isNullOrEmpty()) {
+                    val failure = vRes.exceptionOrNull()
+                    if (failure is CurseForgeApi.KeyException) {
+                        withContext(Dispatchers.Main) { showKeyDialog = true }
+                    }
+                    throw failure ?: IllegalStateException(
+                        if (rustInstance) HorizonContent.MSG_NO_ZIP
+                        else "Tidak ada versi cocok untuk ${inst.mcVersion}!"
+                    )
+                }
 
-            downloadingProjectIds = downloadingProjectIds - hit.projectId
+                val targetVer = compList.first()
+                downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mengunduh...")
+                val targetWorld = if (activeType == "datapacks") selectedWorld else null
+                val downRes = NuxModManager.downloadVersionAndDependencies(
+                    context = appContext,
+                    instance = inst,
+                    version = targetVer,
+                    itemType = activeType,
+                    worldName = targetWorld,
+                    onProgress = { status ->
+                        downloadingProjectIds = downloadingProjectIds + (hit.projectId to status)
+                        report(0.5f, 0L)
+                    }
+                )
 
-            if (downRes.isSuccess) {
-                val downloaded = downRes.getOrNull() ?: emptyList()
+                val downloaded = downRes.getOrNull()
+                    ?: throw (downRes.exceptionOrNull() ?: IllegalStateException("Gagal mengunduh"))
+
                 val depCount = (downloaded.size - 1).coerceAtLeast(0)
                 val msg = if (activeType == WorldInstaller.ITEM_TYPE) {
                     // Untuk world, daftar hasil berisi nama folder world yang dibuat (bukan dependensi)
@@ -694,10 +706,19 @@ fun ModsScreen(
                 } else {
                     "Berhasil memasang ${hit.title}!"
                 }
-                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                reloadInstalled()
-            } else {
-                Toast.makeText(context, "Gagal mengunduh. " + FriendlyError.describe(downRes.exceptionOrNull()).message, Toast.LENGTH_LONG).show()
+                report(1f, (downloaded.size).toLong())
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(appContext, msg, Toast.LENGTH_SHORT).show()
+                    reloadInstalled()
+                }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(appContext, "Gagal mengunduh. " + FriendlyError.describe(e).message, Toast.LENGTH_LONG).show()
+                }
+                throw e
+            } finally {
+                downloadingProjectIds = downloadingProjectIds - hit.projectId
             }
         }
     }
@@ -710,26 +731,34 @@ fun ModsScreen(
             return
         }
         if (ver == null) return
-        scope.launch {
-            isDetailInstalling = true
-            detailProgressText = "Memulai pengunduhan..."
-
-            val targetWorld = if (activeType == "datapacks") selectedWorld else null
-            val res = NuxModManager.downloadVersionAndDependencies(
-                context = context,
-                instance = inst,
-                version = ver,
-                itemType = activeType,
-                worldName = targetWorld,
-                onProgress = { status ->
-                    detailProgressText = status
-                }
+        val appContext = context.applicationContext
+        val taskId = "mod-detail:${hit.projectId}:${System.currentTimeMillis()}"
+        isDetailInstalling = true
+        detailProgressText = "Đang xếp hàng..."
+        DownloadQueue.enqueue(
+            DownloadTask(
+                id = taskId,
+                name = hit.title,
+                url = "modrinth://${hit.projectId}",
+                dest = inst.id,
+                status = DownloadStatus.QUEUED
             )
-
-            isDetailInstalling = false
-
-            if (res.isSuccess) {
-                val files = res.getOrNull() ?: emptyList()
+        ) { _, report ->
+            try {
+                report(0f, 0L)
+                val targetWorld = if (activeType == "datapacks") selectedWorld else null
+                val res = NuxModManager.downloadVersionAndDependencies(
+                    context = appContext,
+                    instance = inst,
+                    version = ver,
+                    itemType = activeType,
+                    worldName = targetWorld,
+                    onProgress = { status ->
+                        detailProgressText = status
+                        report(0.5f, 0L)
+                    }
+                )
+                val files = res.getOrNull() ?: throw (res.exceptionOrNull() ?: IllegalStateException("Gagal mengunduh"))
                 val depCount = (files.size - 1).coerceAtLeast(0)
                 val msg = if (activeType == WorldInstaller.ITEM_TYPE) {
                     if (files.size > 1) "Berhasil memasang ${files.size} world dari ${hit.title}!"
@@ -741,10 +770,19 @@ fun ModsScreen(
                 } else {
                     "Berhasil memasang ${hit.title}!"
                 }
-                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                reloadInstalled()
-            } else {
-                Toast.makeText(context, "Gagal mengunduh. " + FriendlyError.describe(res.exceptionOrNull()).message, Toast.LENGTH_LONG).show()
+                report(1f, files.size.toLong())
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(appContext, msg, Toast.LENGTH_SHORT).show()
+                    reloadInstalled()
+                }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(appContext, "Gagal mengunduh. " + FriendlyError.describe(e).message, Toast.LENGTH_LONG).show()
+                }
+                throw e
+            } finally {
+                isDetailInstalling = false
             }
         }
     }

@@ -10,17 +10,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlin.coroutines.coroutineContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.coroutines.coroutineContext
 
 enum class DownloadStatus {
     QUEUED,
@@ -48,19 +47,21 @@ data class DownloadTask(
  * - pause/resume/retry/cancel.
  * - Tối đa [maxConcurrent] task chạy đồng thời (mặc định 1).
  * - Tải thật qua HTTP, ghi vào `.part` rồi rename; retry với backoff.
+ * - Hỗ trợ resume bằng HTTP Range (nếu server hỗ trợ) khi tạm dừng/tiếp tục.
  *
- * Ghi chú tương thích: queue này dành cho tải URL -> file (mod/resource). Luồng tải
- * Minecraft đầy đủ vẫn dùng [MinecraftDownloader]/[InstallSession]; queue không thay thế
- * chúng mà cung cấp cơ chế hàng đợi dùng chung và điểm vào UI.
+ * Ghi chú tương thích: queue này dành cho tải URL -> file (mod/resource) và có thể
+ * chạy custom work cho luồng tải phức tạp hơn. Luồng tải Minecraft đầy đủ vẫn dùng
+ * [MinecraftDownloader]/[InstallSession] nhưng helper tải file đơn có thể đi qua queue.
  */
 object DownloadQueue {
 
-    private val mutex = Mutex()
+    private val stateLock = Any()
     private val _tasks = MutableStateFlow<List<DownloadTask>>(emptyList())
     val tasks: StateFlow<List<DownloadTask>> = _tasks.asStateFlow()
 
     private val jobs = ConcurrentHashMap<String, Job>()
     private val attemptCounts = ConcurrentHashMap<String, AtomicInteger>()
+    private val customWorks = ConcurrentHashMap<String, suspend (DownloadTask, (Float, Long) -> Unit) -> Unit>()
 
     /** Số task chạy đồng thời tối đa. 1-2 theo thiết kế. */
     @Volatile
@@ -71,7 +72,7 @@ object DownloadQueue {
     var scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     /**
-     * Hàm tải thực sự. Override trong test để kiểm soát hành vi.
+     * Hàm tải thực sự mặc định (URL -> file). Override trong test để kiểm soát hành vi.
      * Tham số: (task, onProgress(progress0to1, bytesRead)).
      */
     @Volatile
@@ -92,58 +93,94 @@ object DownloadQueue {
     @Volatile
     var maxAutoRetries: Int = 2
 
-    fun enqueue(task: DownloadTask): String {
+    fun enqueue(task: DownloadTask): String = enqueue(task, null)
+
+    /**
+     * Enqueue task. [work] nếu có sẽ được dùng thay cho [runner] mặc định
+     * (dùng để nối các luồng tải phức tạp nhưng vẫn có pause/retry/cancel của queue).
+     */
+    fun enqueue(
+        task: DownloadTask,
+        work: (suspend (DownloadTask, (Float, Long) -> Unit) -> Unit)? = null
+    ): String {
         val id = task.id.ifBlank { UUID.randomUUID().toString() }
         val normalized = task.copy(id = id, status = DownloadStatus.QUEUED, error = null)
-        _tasks.value = _tasks.value.filterNot { it.id == id } + normalized
-        attemptCounts.putIfAbsent(id, AtomicInteger(0))
+        synchronized(stateLock) {
+            _tasks.value = _tasks.value.filterNot { it.id == id } + normalized
+            attemptCounts.putIfAbsent(id, AtomicInteger(0))
+            if (work != null) customWorks[id] = work else customWorks.remove(id)
+        }
         pump()
         return id
     }
 
     fun pause(id: String) {
-        jobs.remove(id)?.cancel()
-        updateTask(id) { it.copy(status = DownloadStatus.PAUSED) }
+        synchronized(stateLock) {
+            jobs.remove(id)?.cancel()
+            updateTaskLocked(id) { it.copy(status = DownloadStatus.PAUSED) }
+        }
         pump()
     }
 
     fun resume(id: String) {
-        val current = _tasks.value.firstOrNull { it.id == id } ?: return
-        if (current.status != DownloadStatus.PAUSED) return
-        updateTask(id) { it.copy(status = DownloadStatus.QUEUED, error = null) }
+        synchronized(stateLock) {
+            val current = _tasks.value.firstOrNull { it.id == id } ?: return
+            if (current.status != DownloadStatus.PAUSED) return
+            updateTaskLocked(id) { it.copy(status = DownloadStatus.QUEUED, error = null) }
+        }
         pump()
     }
 
     fun retry(id: String) {
-        val current = _tasks.value.firstOrNull { it.id == id } ?: return
-        if (current.status != DownloadStatus.ERROR && current.status != DownloadStatus.PAUSED && current.status != DownloadStatus.COMPLETED) return
-        attemptCounts[id]?.set(0)
-        updateTask(id) { it.copy(status = DownloadStatus.QUEUED, progress = 0f, bytes = 0L, error = null) }
+        synchronized(stateLock) {
+            val current = _tasks.value.firstOrNull { it.id == id } ?: return
+            if (current.status != DownloadStatus.ERROR && current.status != DownloadStatus.PAUSED && current.status != DownloadStatus.COMPLETED) return
+            attemptCounts[id]?.set(0)
+            updateTaskLocked(id) { it.copy(status = DownloadStatus.QUEUED, progress = 0f, bytes = 0L, error = null) }
+            // Retry từ đầu: xóa file .part cũ để tránh nối sai offset.
+            runCatching {
+                val dest = File(current.dest)
+                File(dest.parentFile, dest.name + ".part").delete()
+            }
+        }
         pump()
     }
 
     fun cancel(id: String) {
-        jobs.remove(id)?.cancel()
-        _tasks.value = _tasks.value.filterNot { it.id == id }
-        attemptCounts.remove(id)
+        val destPath = synchronized(stateLock) {
+            val d = _tasks.value.firstOrNull { it.id == id }?.dest
+            jobs.remove(id)?.cancel()
+            _tasks.value = _tasks.value.filterNot { it.id == id }
+            attemptCounts.remove(id)
+            customWorks.remove(id)
+            d
+        }
+        // Hủy thì dọn .part để không rác.
+        if (destPath != null) {
+            runCatching {
+                val dest = File(destPath)
+                File(dest.parentFile, dest.name + ".part").delete()
+            }
+        }
         pump()
     }
 
     private fun pump() {
-        val max = maxConcurrent
-        if (max <= 0) return
-        val running = _tasks.value.count { it.status == DownloadStatus.DOWNLOADING }
-        val available = max - running
-        if (available <= 0) return
-        val toStart = _tasks.value.filter { it.status == DownloadStatus.QUEUED }.take(available)
+        val toStart = synchronized(stateLock) {
+            val max = maxConcurrent
+            if (max <= 0) return
+            val running = _tasks.value.count { it.status == DownloadStatus.DOWNLOADING }
+            val available = (max - running).coerceAtLeast(0)
+            if (available <= 0) return
+            val candidates = _tasks.value.filter { it.status == DownloadStatus.QUEUED && !jobs.containsKey(it.id) }.take(available)
+            candidates.onEach { t -> updateTaskLocked(t.id) { it.copy(status = DownloadStatus.DOWNLOADING, error = null) } }
+        }
         for (task in toStart) {
             startTask(task)
         }
     }
 
     private fun startTask(task: DownloadTask) {
-        if (jobs.containsKey(task.id)) return
-        updateTask(task.id) { it.copy(status = DownloadStatus.DOWNLOADING, error = null) }
         val job = scope.launch {
             try {
                 val attempt = attemptCounts.getOrPut(task.id) { AtomicInteger(0) }.get()
@@ -151,27 +188,39 @@ object DownloadQueue {
                     val backoffMs = (500L * (1L shl (attempt - 1).coerceAtMost(4))).coerceAtMost(8000L)
                     delay(backoffMs)
                 }
-                runner(task.snapshot()) { progress, bytes ->
-                    updateTask(task.id) {
-                        if (it.status == DownloadStatus.DOWNLOADING) it.copy(progress = progress.coerceIn(0f, 1f), bytes = bytes)
-                        else it
+                val work = customWorks[task.id] ?: runner
+                work(snapshot(task.id) ?: task) { progress, bytes ->
+                    synchronized(stateLock) {
+                        updateTaskLocked(task.id) {
+                            if (it.status == DownloadStatus.DOWNLOADING) it.copy(progress = progress.coerceIn(0f, 1f), bytes = bytes)
+                            else it
+                        }
                     }
                 }
                 jobs.remove(task.id)
-                updateTask(task.id) { it.copy(status = DownloadStatus.COMPLETED, progress = 1f, error = null) }
-            } catch (ce: kotlinx.coroutines.CancellationException) {
+                synchronized(stateLock) {
+                    updateTaskLocked(task.id) { it.copy(status = DownloadStatus.COMPLETED, progress = 1f, error = null) }
+                    customWorks.remove(task.id)
+                }
+            } catch (_: kotlinx.coroutines.CancellationException) {
                 jobs.remove(task.id)
-                // pause/cancel đã set trạng thái; nếu vẫn là DOWNLOADING thì coi như pause.
-                updateTask(task.id) {
-                    if (it.status == DownloadStatus.DOWNLOADING) it.copy(status = DownloadStatus.PAUSED) else it
+                synchronized(stateLock) {
+                    // pause/cancel đã set trạng thái; nếu vẫn DOWNLOADING thì coi như pause.
+                    updateTaskLocked(task.id) {
+                        if (it.status == DownloadStatus.DOWNLOADING) it.copy(status = DownloadStatus.PAUSED) else it
+                    }
                 }
             } catch (t: Throwable) {
                 jobs.remove(task.id)
                 val attempts = attemptCounts.getOrPut(task.id) { AtomicInteger(0) }.incrementAndGet()
-                if (attempts <= maxAutoRetries && _tasks.value.any { it.id == task.id && it.status == DownloadStatus.DOWNLOADING }) {
-                    updateTask(task.id) { it.copy(status = DownloadStatus.QUEUED, error = t.message) }
-                } else {
-                    updateTask(task.id) { it.copy(status = DownloadStatus.ERROR, error = t.message ?: t.javaClass.simpleName) }
+                synchronized(stateLock) {
+                    val stillActive = _tasks.value.any { it.id == task.id && it.status == DownloadStatus.DOWNLOADING }
+                    if (attempts <= maxAutoRetries && stillActive) {
+                        updateTaskLocked(task.id) { it.copy(status = DownloadStatus.QUEUED, error = t.message) }
+                    } else {
+                        updateTaskLocked(task.id) { it.copy(status = DownloadStatus.ERROR, error = t.message ?: t.javaClass.simpleName) }
+                        customWorks.remove(task.id)
+                    }
                 }
             } finally {
                 pump()
@@ -180,9 +229,11 @@ object DownloadQueue {
         jobs[task.id] = job
     }
 
-    private fun DownloadTask.snapshot(): DownloadTask = _tasks.value.firstOrNull { it.id == id } ?: this
+    private fun snapshot(id: String): DownloadTask? = synchronized(stateLock) {
+        _tasks.value.firstOrNull { it.id == id }
+    }
 
-    private fun updateTask(id: String, transform: (DownloadTask) -> DownloadTask) {
+    private fun updateTaskLocked(id: String, transform: (DownloadTask) -> DownloadTask) {
         val list = _tasks.value
         val idx = list.indexOfFirst { it.id == id }
         if (idx < 0) return
@@ -197,33 +248,76 @@ object DownloadQueue {
         val dest = File(task.dest)
         dest.parentFile?.mkdirs()
         val part = File(dest.parentFile, dest.name + ".part")
-        val request = Request.Builder().url(task.url).build()
+
+        var existing = if (part.exists()) part.length() else 0L
+        if (existing < 0L) existing = 0L
+
+        val reqBuilder = Request.Builder().url(task.url)
+        if (existing > 0L) {
+            reqBuilder.header("Range", "bytes=$existing-")
+        }
+        val request = reqBuilder.build()
+
         client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw IOException("HTTP ${response.code} for ${task.url}")
-            val body = response.body
-            val total = body.contentLength()
-            body.byteStream().use { input ->
-                part.outputStream().use { output ->
-                    val buf = ByteArray(64 * 1024)
-                    var read: Int
-                    var copied = 0L
-                    var last = 0L
-                    while (input.read(buf).also { read = it } != -1) {
-                        coroutineContext.ensureActive()
-                        output.write(buf, 0, read)
-                        copied += read
-                        val now = System.currentTimeMillis()
-                        if (now - last >= 120L) {
-                            last = now
-                            val p = if (total > 0) copied.toFloat() / total.toFloat() else 0f
-                            onProgress(p, copied)
-                        }
+            if (response.code == 416) {
+                // Range không hợp lệ; thử lại từ đầu.
+                runCatching { part.delete() }
+                existing = 0L
+            }
+            val effectiveResponse = if (response.code == 416) {
+                client.newCall(Request.Builder().url(task.url).build()).execute()
+            } else response
+
+            effectiveResponse.use { resp ->
+                if (!resp.isSuccessful) throw IOException("HTTP ${resp.code} for ${task.url}")
+                val body = resp.body
+                val code = resp.code
+                val append = code == 206 && existing > 0L
+                val startAt = if (append) existing else 0L
+                if (!append && existing > 0L) {
+                    // Server không hỗ trợ Range -> tải lại từ đầu.
+                    runCatching { part.delete() }
+                }
+
+                val contentLen = body.contentLength()
+                val total = when {
+                    contentLen > 0 && append -> startAt + contentLen
+                    contentLen > 0 -> contentLen
+                    else -> -1L
+                }
+
+                RandomAccessFile(part, "rw").use { raf ->
+                    if (append) {
+                        raf.seek(startAt)
+                    } else {
+                        raf.setLength(0)
                     }
-                    output.flush()
-                    onProgress(if (total > 0) 1f else 1f, copied)
+                    body.byteStream().use { input ->
+                        val buf = ByteArray(64 * 1024)
+                        var read: Int
+                        var copied = startAt
+                        var last = 0L
+                        if (startAt > 0L) {
+                            val initialProgress = if (total > 0) startAt.toFloat() / total.toFloat() else 0f
+                            onProgress(initialProgress, startAt)
+                        }
+                        while (input.read(buf).also { read = it } != -1) {
+                            coroutineContext.ensureActive()
+                            raf.write(buf, 0, read)
+                            copied += read
+                            val now = System.currentTimeMillis()
+                            if (now - last >= 120L) {
+                                last = now
+                                val p = if (total > 0) copied.toFloat() / total.toFloat() else 0f
+                                onProgress(p, copied)
+                            }
+                        }
+                        onProgress(if (total > 0) 1f else 1f, copied)
+                    }
                 }
             }
         }
+
         if (dest.exists()) dest.delete()
         if (!part.renameTo(dest)) {
             part.copyTo(dest, overwrite = true)
@@ -236,7 +330,10 @@ object DownloadQueue {
         jobs.values.forEach { it.cancel() }
         jobs.clear()
         attemptCounts.clear()
-        _tasks.value = emptyList()
+        customWorks.clear()
+        synchronized(stateLock) {
+            _tasks.value = emptyList()
+        }
         maxConcurrent = 1
         maxAutoRetries = 2
         runner = { task, onProgress -> defaultRunner(task, onProgress) }
@@ -245,6 +342,8 @@ object DownloadQueue {
 
     /** Chỉ dành cho test JVM. */
     fun forceStatusForTest(id: String, status: DownloadStatus) {
-        updateTask(id) { it.copy(status = status, error = if (status == DownloadStatus.ERROR) "error" else it.error) }
+        synchronized(stateLock) {
+            updateTaskLocked(id) { it.copy(status = status, error = if (status == DownloadStatus.ERROR) "error" else it.error) }
+        }
     }
 }
