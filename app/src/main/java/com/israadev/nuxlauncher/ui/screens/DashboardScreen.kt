@@ -507,14 +507,8 @@ fun DashboardScreen() {
         // Jarak kiri/kanan hanya selebar kamera (plus sedikit celah); navigasi sistem tidak dihitung.
         val (leftInset, rightInset) = rememberCameraSideInsets()
 
-        // Hiasan Natal (pohon dan rangkaian lampu) ikut saklar Efek di beranda > Salju, tanpa tombol baru: tampil hanya
-        // bila efek Salju yang menyala dan sedang musim Natal. Berlaku di semua tampilan (Default, Liquid Glass, Desktop).
-        val inChristmasSeason = remember {
-            val today = java.time.LocalDate.now()
-            ChristmasSeason.isActive(today.monthValue, today.dayOfMonth)
-        }
-        val christmasDecor = inChristmasSeason && launcherSettings.snowEnabled &&
-            normalizeHomeEffect(launcherSettings.homeEffect) == HOME_EFFECT_SNOW
+        // Đã tắt hiệu ứng Noel mặc định để giao diện gọn gàng hơn.
+        val christmasDecor = false
 
         // Latar pilihan pengguna (foto/GIF/video, atau gambar bawaan) dan lapisan gelap tipisnya dipakai
         // di semua layar. Untuk gaya Liquid Glass, latar direkam lalu diburamkan sekali di sini dan
@@ -645,6 +639,10 @@ fun DashboardScreen() {
                             account = currentAccount,
                             showSkin = launcherSettings.homeSkinPreview,
                             skinScale = launcherSettings.homeSkinScalePercent.coerceIn(50, 130) / 100f,
+                            skinAnimationEnabled = launcherSettings.skinAnimationEnabled,
+                            skinAnimationPose = launcherSettings.skinAnimationPose,
+                            uiAnimations = launcherSettings.uiAnimations,
+                            lowEndMode = launcherSettings.lowEndMode,
                             rendererLabel = rendererLabel,
                             performanceProfile = launcherSettings.performanceProfile,
                             onCyclePerformance = {
@@ -999,6 +997,10 @@ private fun HomeScene(
     account: UserAccount?,
     showSkin: Boolean,
     skinScale: Float,
+    skinAnimationEnabled: Boolean,
+    skinAnimationPose: String,
+    uiAnimations: Boolean,
+    lowEndMode: Boolean,
     rendererLabel: String,
     performanceProfile: String,
     onCyclePerformance: () -> Unit,
@@ -1067,6 +1069,10 @@ private fun HomeScene(
                 account = account,
                 forHome = true,
                 scale = skinScale,
+                animationEnabled = skinAnimationEnabled,
+                animationPose = skinAnimationPose,
+                uiAnimations = uiAnimations,
+                lowEndMode = lowEndMode,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(
@@ -1474,7 +1480,7 @@ private fun HomeInstanceButton(
 ) {
     Box(
         modifier = Modifier
-            .size(32.dp)
+            .size(38.dp)
             .amberPress()
             .clip(CircleShape)
             .amberGlass(CircleShape)
@@ -1485,7 +1491,7 @@ private fun HomeInstanceButton(
             imageVector = icon,
             contentDescription = description,
             tint = Color.White,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(20.dp)
         )
     }
 }
@@ -1592,7 +1598,6 @@ private fun HomeMainButton(
                 .height(60.dp)
                 .align(Alignment.TopCenter)
                 .offset(y = 4.dp - lift)
-                .snowCap(cornerRadius = 30.dp, depth = 8.dp, seed = 2)
                 .clip(CircleShape)
                 .background(AmberUi.AccentBrush, CircleShape)
                 .border(1.5.dp, AmberUi.AccentEdge, CircleShape),
@@ -1615,13 +1620,6 @@ private fun HomeMainButton(
                 maxLines = 1
             )
         }
-        // Pohon Natal mini berdiri di atas tombol (di sisi kanan, jauh dari figur skin di tengah kolom).
-        ChristmasMiniTree(
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .offset(x = (-44).dp, y = (-31).dp),
-            height = 34.dp
-        )
     }
 }
 

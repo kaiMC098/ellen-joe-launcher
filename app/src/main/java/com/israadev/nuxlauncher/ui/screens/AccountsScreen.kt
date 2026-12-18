@@ -64,7 +64,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import com.israadev.nuxlauncher.core.account.AccountManager
+import com.israadev.nuxlauncher.core.settings.SettingsManager
 import com.israadev.nuxlauncher.core.account.elyby.ElyByAuthService
 import com.israadev.nuxlauncher.core.account.elyby.ElyByTwoFactorRequiredException
 import com.israadev.nuxlauncher.core.account.microsoft.MicrosoftAuthService
@@ -373,6 +380,7 @@ private fun AccountDetailCard(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val launcherSettings by SettingsManager.settings.collectAsState()
     val shape = RoundedCornerShape(30.dp)
     val type = account.safeAccountType
     val needsRefresh = type == "microsoft" && MicrosoftAuthService.needsRefresh(account)
@@ -398,6 +406,10 @@ private fun AccountDetailCard(
         ) {
             AccountSkinPreview(
                 account = account,
+                animationEnabled = launcherSettings.skinAnimationEnabled,
+                animationPose = launcherSettings.skinAnimationPose,
+                uiAnimations = launcherSettings.uiAnimations,
+                lowEndMode = launcherSettings.lowEndMode,
                 modifier = Modifier.fillMaxSize()
             )
         }
@@ -581,7 +593,11 @@ internal fun AccountSkinPreview(
     modifier: Modifier = Modifier,
     forHome: Boolean = false,
     // Pengali ukuran figur (1 = muat pas di ruangnya). Kaki tetap di tempat; figur tumbuh ke atas dan samping.
-    scale: Float = 1f
+    scale: Float = 1f,
+    animationEnabled: Boolean = true,
+    animationPose: String = "idle",
+    uiAnimations: Boolean = true,
+    lowEndMode: Boolean = false
 ) {
     val context = LocalContext.current
     // Naik revisi = jubah diganti di wardrobe atau login disegarkan: muat ulang dari server
@@ -664,6 +680,8 @@ internal fun AccountSkinPreview(
     // Sudut putar: dibaca hanya saat menggambar, jadi menggeser tidak memicu komposisi ulang.
     // Figur mulai agak miring (0.5 rad), supaya terlihat bervolume, dan diam di sana sampai digeser.
     var angle by remember(account.id) { mutableFloatStateOf(0.5f) }
+    val animActive = animationEnabled && uiAnimations && !lowEndMode
+    val poseKey = skinPoseToAnimKey(animationPose)
 
     if (skin == null) {
         if (forHome) {
@@ -681,14 +699,29 @@ internal fun AccountSkinPreview(
             )
         }
     } else {
-        Canvas(
-            modifier = modifier
-                .padding(vertical = 6.dp)
-                .pointerInput(account.id) {
-                    detectHorizontalDragGestures { _, dragX -> angle += dragX * 0.012f }
-                }
-        ) {
-            drawSkin3D(skin, cape, slim, angle, scale)
+        val skinModifier = modifier
+            .padding(vertical = 6.dp)
+            .pointerInput(account.id) {
+                detectHorizontalDragGestures { _, dragX -> angle += dragX * 0.012f }
+            }
+        if (animActive) {
+            val transition = rememberInfiniteTransition(label = "skinPose")
+            val phase by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = skinPoseDurationMs(poseKey), easing = LinearEasing),
+                    repeatMode = RepeatMode.Restart
+                ),
+                label = "skinPhase"
+            )
+            Canvas(modifier = skinModifier) {
+                drawSkin3D(skin, cape, slim, angle, scale, poseKey, phase)
+            }
+        } else {
+            Canvas(modifier = skinModifier) {
+                drawSkin3D(skin, cape, slim, angle, scale, poseKey, -1f)
+            }
         }
     }
 }
@@ -727,7 +760,15 @@ private fun skinShade(facing: Float): ColorFilter {
  * badannya, seperti di game, jadi punya ketebalan dan tidak terlihat seperti tempelan rata. Tiap sisi juga
  * diberi bayangan halus menurut seberapa miring ia terhadap kamera, supaya badan terasa bervolume.
  */
-private fun DrawScope.drawSkin3D(img: ImageBitmap, cape: ImageBitmap?, slim: Boolean, angle: Float, scale: Float = 1f) {
+private fun DrawScope.drawSkin3D(
+    img: ImageBitmap,
+    cape: ImageBitmap?,
+    slim: Boolean,
+    angle: Float,
+    scale: Float = 1f,
+    poseKey: String = "idle",
+    phase: Float = 0f
+) {
     val legacy = img.height < 64
     val armW = if (slim) 3 else 4
     // Ruang tambahan untuk lapisan luar yang menggembung (topi 0,5 di atas kepala) dan lengan yang berputar
@@ -742,6 +783,57 @@ private fun DrawScope.drawSkin3D(img: ImageBitmap, cape: ImageBitmap?, slim: Boo
     val frontShade = skinShade(abs(cosA))
     val sideShade = skinShade(abs(sinA))
 
+    val enabled = phase >= 0f
+    val animPhase = if (enabled) phase else 0f
+    val swing = if (enabled) skinAnimPhase(poseKey, animPhase) else 0f
+    val key = if (enabled) skinPoseToAnimKey(poseKey) else "idle" 
+    // Offset per bagian (satuan piksel skin). Positif Y = turun.
+    val headBob = when (key) {
+        "idle" -> swing * 0.3f
+        "run" -> abs(swing) * 0.25f
+        "dance" -> swing * 0.35f
+        "sit" -> 0f
+        else -> swing * 0.15f
+    }
+    val bodyBob = when (key) {
+        "run" -> abs(swing) * 0.2f
+        "dance" -> swing * 0.2f
+        "sit" -> 0f
+        else -> headBob * 0.5f
+    }
+    val armSwing = when (key) {
+        "run" -> swing * 2.2f
+        "dance" -> swing * 1.8f
+        "work" -> swing * 1.6f
+        "idle" -> swing * 0.4f
+        "wave" -> swing * 0.4f
+        "eat" -> swing * 0.3f
+        "sit" -> swing * 0.2f
+        else -> swing * 0.4f
+    }
+    val legSwing = when (key) {
+        "run" -> swing * 2.0f
+        "dance" -> swing * 1.2f
+        "idle" -> 0f
+        "sit" -> 0f
+        "eat" -> 0f
+        "wave" -> 0f
+        "work" -> swing * 0.25f
+        else -> 0f
+    }
+    // Pose khusus
+    val rightArmRaise = when (key) {
+        "wave" -> -5.5f + swing * 0.6f
+        "eat" -> -4.8f + swing * 0.8f
+        "work" -> -2.0f
+        else -> 0f
+    }
+    val leftArmRaise = when (key) {
+        "dance" -> swing * 0.6f
+        else -> 0f
+    }
+    val sitShift = if (key == "sit") 2.0f else 0f
+
     // Bayangan lembut di bawah kaki
     drawOval(
         color = Color.Black.copy(alpha = 0.32f),
@@ -749,16 +841,34 @@ private fun DrawScope.drawSkin3D(img: ImageBitmap, cape: ImageBitmap?, slim: Boo
         size = Size(12f * unit, unit * 1.3f)
     )
 
-    val boxes = listOf(
-        SkinBox(0f, 0f, 8, 8, 8, 0, 0, 32, 0, true, 0.5f),                            // kepala + topi
-        SkinBox(0f, 8f, 8, 12, 4, 16, 16, 16, 32, !legacy),                           // badan
-        SkinBox(-(4f + armW / 2f), 8f, armW, 12, 4, 40, 16, 40, 32, !legacy),         // tangan kanan
-        SkinBox(
-            4f + armW / 2f, 8f, armW, 12, 4,
-            if (legacy) 40 else 32, if (legacy) 16 else 48, 48, 48, !legacy
-        ),                                                                            // tangan kiri
-        SkinBox(-2f, 20f, 4, 12, 4, 0, 16, 0, 32, !legacy),                           // kaki kanan
-        SkinBox(2f, 20f, 4, 12, 4, if (legacy) 0 else 16, if (legacy) 16 else 48, 0, 48, !legacy) // kaki kiri
+    fun box(
+        cx: Float, top: Float, w: Int, h: Int, d: Int,
+        u: Int, v: Int, ou: Int, ov: Int, hasOverlay: Boolean, grow: Float = 0.25f
+    ) = SkinBox(cx, top, w, h, d, u, v, ou, ov, hasOverlay, grow)
+
+    val head = box(0f, 0f + headBob + sitShift, 8, 8, 8, 0, 0, 32, 0, true, 0.5f)
+    val body = box(0f, 8f + bodyBob + sitShift, 8, 12, 4, 16, 16, 16, 32, !legacy)
+    val armR = box(
+        -(4f + armW / 2f), 8f + bodyBob + sitShift + rightArmRaise, armW, 12, 4, 40, 16, 40, 32, !legacy
+    )
+    val armL = box(
+        4f + armW / 2f, 8f + bodyBob + sitShift + leftArmRaise, armW, 12, 4,
+        if (legacy) 40 else 32, if (legacy) 16 else 48, 48, 48, !legacy
+    )
+    val legR = box(-2f, 20f + sitShift, 4, 12, 4, 0, 16, 0, 32, !legacy)
+    val legL = box(
+        2f, 20f + sitShift, 4, 12, 4,
+        if (legacy) 0 else 16, if (legacy) 16 else 48, 0, 48, !legacy
+    )
+
+    class Posed(val b: SkinBox, val armLegSwing: Float)
+    val posed = listOf(
+        Posed(head, 0f),
+        Posed(body, 0f),
+        Posed(armR, armSwing),
+        Posed(armL, -armSwing),
+        Posed(legR, -legSwing),
+        Posed(legL, legSwing)
     )
 
     // Jubah menggantung di belakang badan: dilihat dari depan ia terjauh (digambar dulu),
@@ -766,9 +876,11 @@ private fun DrawScope.drawSkin3D(img: ImageBitmap, cape: ImageBitmap?, slim: Boo
     val capeBehind = cosA >= 0f
     if (cape != null && capeBehind) drawCape(cape, unit, ox, oy, cosA, sinA)
 
-    for (b in boxes.sortedByDescending { -it.cx * sinA }) {
+    for (p in posed.sortedByDescending { -it.b.cx * sinA }) {
+        val b = p.b
         val hw = b.w / 2f
         val hd = b.d / 2f
+        val swingY = p.armLegSwing
 
         // [e] = penggembungan lapisan ini (0 untuk lapisan dalam); kotak jadi lebih lebar, dalam, dan tinggi
         fun face(u0: Int, v0: Int, srcW: Int, x1: Float, z1: Float, x2: Float, z2: Float, e: Float, shade: ColorFilter) {
@@ -776,11 +888,13 @@ private fun DrawScope.drawSkin3D(img: ImageBitmap, cape: ImageBitmap?, slim: Boo
             val sx2 = (b.cx + x2) * cosA + z2 * sinA
             if (sx2 - sx1 < 0.01f) return   // sisi membelakangi kamera
             val dstW = ((sx2 - sx1) * unit).roundToInt().coerceAtLeast(1)
+            // swingY áp nhẹ cho tay/chân: dịch đỉnh theo pha (tạo cảm giác vung)
+            val yShift = if (p.armLegSwing != 0f) swingY * 0.35f else 0f
             drawImage(
                 image = img,
                 srcOffset = IntOffset(u0, v0),
                 srcSize = IntSize(srcW, b.h),
-                dstOffset = IntOffset((ox + sx1 * unit).roundToInt(), (oy + (b.top - e) * unit).roundToInt()),
+                dstOffset = IntOffset((ox + sx1 * unit).roundToInt(), (oy + (b.top - e + yShift) * unit).roundToInt()),
                 dstSize = IntSize(dstW, ((b.h + 2f * e) * unit).roundToInt()),
                 filterQuality = FilterQuality.None,
                 colorFilter = shade
