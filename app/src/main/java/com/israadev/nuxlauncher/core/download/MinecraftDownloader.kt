@@ -85,6 +85,18 @@ class MinecraftDownloader(
         onProgress: (Float, String) -> Unit
     ): Result<Unit> {
         LauncherLog.event("Unduhan", "Mulai mengunduh ${instance.name} (Minecraft ${instance.mcVersion}, loader=${instance.loader})")
+        val freeBytes = try {
+            android.os.StatFs(InstanceManager.getNuxDir(context).absolutePath).availableBytes
+        } catch (_: Throwable) {
+            Long.MAX_VALUE
+        }
+        val minRequiredBytes = 500L * 1024L * 1024L
+        if (!instance.isDownloaded && freeBytes < minRequiredBytes) {
+            val freeMb = freeBytes / (1024L * 1024L)
+            val err = IOException("Bộ nhớ trống không đủ (${freeMb} MB). Cần ít nhất 500 MB trống để tải game.")
+            LauncherLog.e("Unduhan", "${instance.name} bị hủy: bộ nhớ thấp (${freeMb} MB)")
+            return Result.failure(err)
+        }
         val result = downloadInstanceInternal(instance, onProgress)
         val err = result.exceptionOrNull()
         if (err == null) {
@@ -476,6 +488,27 @@ class MinecraftDownloader(
             ramMb < 2500 -> minOf(base, 12)
             else -> base
         }
+    }
+
+    /**
+     * Đưa một tải URL->file vào [DownloadQueue] (pause/resume/retry/cancel).
+     * Luồng tải game đầy đủ vẫn dùng [downloadInstance]; đây là điểm tích hợp cho tải đơn lẻ.
+     */
+    fun enqueueFileDownload(
+        name: String,
+        url: String,
+        dest: File,
+        id: String = java.util.UUID.randomUUID().toString()
+    ): String {
+        return DownloadQueue.enqueue(
+            DownloadTask(
+                id = id,
+                name = name,
+                url = url,
+                dest = dest.absolutePath,
+                status = DownloadStatus.QUEUED
+            )
+        )
     }
 
     /**

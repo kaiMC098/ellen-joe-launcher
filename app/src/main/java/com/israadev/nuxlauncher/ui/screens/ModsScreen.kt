@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.israadev.nuxlauncher.ui.components.clickable
+import com.israadev.nuxlauncher.ui.dialogs.NuxDownloadQueueDialog
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -248,6 +249,7 @@ fun ModsScreen(
     // Sumber unduhan: Modrinth atau CurseForge (butuh kunci API; lihat CurseForgeApi)
     var browseSource by remember { mutableStateOf(NuxModManager.SOURCE_MODRINTH) }
     var showKeyDialog by remember { mutableStateOf(false) }
+    var showQueueDialog by remember { mutableStateOf(false) }
     var keyProblem by remember { mutableStateOf(false) }
     // World hanya ada di CurseForge (Modrinth tidak punya jenis ini), jadi sumbernya dikunci di tab World
     val worldsTab = activeType == WorldInstaller.ITEM_TYPE
@@ -987,6 +989,12 @@ fun ModsScreen(
                                     onClick = { showSortMenu = true }
                                 )
                             }
+                            ModsIconButton(
+                                icon = Icons.Outlined.Download,
+                                description = "Antrian unduhan",
+                                onClick = { showQueueDialog = true },
+                                tint = AmberUi.TextDim
+                            )
                         }
                     }
                 }
@@ -1296,6 +1304,9 @@ fun ModsScreen(
             },
             onDismiss = { showInstalledSortMenu = false }
         )
+    }
+    if (showQueueDialog) {
+        NuxDownloadQueueDialog(onDismissRequest = { showQueueDialog = false })
     }
     // --- KUNCI API CURSEFORGE ---
     if (showKeyDialog) {

@@ -82,18 +82,24 @@ fun NuxDownloadProgressDialog(
     progress: Float,
     message: String,
     onDismissRequest: () -> Unit = {},
-    onCancel: (() -> Unit)? = null
+    onCancel: (() -> Unit)? = null,
+    onOpenQueue: (() -> Unit)? = null
 ) {
     val fraction = progress.coerceIn(0f, 1f)
     val percent = (fraction * 100f).toInt()
 
     var shown by remember { mutableStateOf(false) }
+    var showQueue by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { shown = true }
     val enter = animateFloatAsState(
         targetValue = if (shown) 1f else 0f,
         animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
         label = "downloadEnter"
     )
+
+    if (showQueue) {
+        NuxDownloadQueueDialog(onDismissRequest = { showQueue = false })
+    }
 
     AmberOverlay(
         onDismiss = onDismissRequest,
@@ -135,6 +141,7 @@ fun NuxDownloadProgressDialog(
                             instanceName = instanceName,
                             message = message,
                             onCancel = onCancel,
+                            onOpenQueue = onOpenQueue ?: { showQueue = true },
                             centered = true,
                             modifier = Modifier
                                 .padding(top = 18.dp)
@@ -152,6 +159,7 @@ fun NuxDownloadProgressDialog(
                             instanceName = instanceName,
                             message = message,
                             onCancel = onCancel,
+                            onOpenQueue = onOpenQueue ?: { showQueue = true },
                             centered = false,
                             modifier = Modifier.weight(1f)
                         )
@@ -168,6 +176,7 @@ private fun DownloadInfo(
     instanceName: String,
     message: String,
     onCancel: (() -> Unit)?,
+    onOpenQueue: (() -> Unit)?,
     centered: Boolean,
     modifier: Modifier = Modifier
 ) {
@@ -233,13 +242,22 @@ private fun DownloadInfo(
             )
         }
 
-        if (onCancel != null) {
-            Row(
-                modifier = Modifier
-                    .padding(top = 14.dp)
-                    .fillMaxWidth(),
-                horizontalArrangement = if (centered) Arrangement.Center else Arrangement.End
-            ) {
+        Row(
+            modifier = Modifier
+                .padding(top = 14.dp)
+                .fillMaxWidth(),
+            horizontalArrangement = if (centered) Arrangement.Center else Arrangement.End
+        ) {
+            if (onOpenQueue != null) {
+                AmberActionButton(
+                    text = "Hàng đợi",
+                    onClick = onOpenQueue,
+                    filled = false,
+                    height = 38.dp
+                )
+            }
+            if (onCancel != null) {
+                if (onOpenQueue != null) Spacer(modifier = Modifier.width(8.dp))
                 AmberActionButton(
                     text = "Batal",
                     onClick = onCancel,
