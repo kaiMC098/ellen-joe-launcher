@@ -200,7 +200,7 @@ fun NuxTextField(
     textStyle: TextStyle? = null,
     visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
     singleLine: Boolean = true,
-    maxLines: Int = 1,
+    maxLines: Int = Int.MAX_VALUE,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
     val shape = RoundedCornerShape((14.dp).resp())
