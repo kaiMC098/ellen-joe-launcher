@@ -199,6 +199,8 @@ fun NuxTextField(
     modifier: Modifier = Modifier,
     textStyle: TextStyle? = null,
     visualTransformation: androidx.compose.ui.text.input.VisualTransformation = androidx.compose.ui.text.input.VisualTransformation.None,
+    singleLine: Boolean = true,
+    maxLines: Int = 1,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
     val shape = RoundedCornerShape((14.dp).resp())
@@ -231,7 +233,8 @@ fun NuxTextField(
                 onValueChange = onValueChange,
                 textStyle = resolvedTextStyle,
                 cursorBrush = SolidColor(NuxColors.Yellow),
-                singleLine = true,
+                singleLine = singleLine,
+                maxLines = if (singleLine) 1 else maxLines,
                 visualTransformation = visualTransformation,
                 modifier = Modifier.fillMaxWidth().textPointer()
             )
