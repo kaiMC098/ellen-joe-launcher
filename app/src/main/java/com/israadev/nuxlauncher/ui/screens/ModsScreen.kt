@@ -772,19 +772,17 @@ fun ModsScreen(
                 onSettings = onOpenSettings
             )
             if (mainMode == "browse") {
-                if (!rustInstance && !worldsTab && CurseForgeApi.isConfigured()) ModsSourcePill(
+                if (!rustInstance && !worldsTab) ModsSourcePill(
                     selectedSource = browseSource,
                     onSelect = { src ->
-                        if (src != browseSource) {
-                            if (src == NuxModManager.SOURCE_CURSEFORGE && !CurseForgeApi.isConfigured()) {
-                                // Belum ada kunci API: minta pengguna mengisinya dulu
-                                showKeyDialog = true
-                            } else {
-                                browseSource = src
-                                selectedCategory = "Semua"
-                                selectedSort = "relevance"
-                                currentPage = 1
-                            }
+                        // Thiếu key: luôn mở dialog nhập key thay vì chuyển nguồn (kể cả khi đã chọn CurseForge).
+                        if (src == NuxModManager.SOURCE_CURSEFORGE && !CurseForgeApi.isConfigured()) {
+                            showKeyDialog = true
+                        } else if (src != browseSource) {
+                            browseSource = src
+                            selectedCategory = "Semua"
+                            selectedSort = "relevance"
+                            currentPage = 1
                         }
                     }
                 ) else if (rustInstance && !rustMods) {
@@ -855,9 +853,7 @@ fun ModsScreen(
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
                 MODS_TYPE_ITEMS.filter {
-                    val allowedForRust = !rustEngine || HorizonContent.supports(it.first) || it.first == WorldInstaller.ITEM_TYPE
-                    val allowedForCf = it.first != WorldInstaller.ITEM_TYPE || CurseForgeApi.isConfigured()
-                    allowedForRust && allowedForCf
+                    !rustEngine || HorizonContent.supports(it.first) || it.first == WorldInstaller.ITEM_TYPE
                 }.forEach { (typeId, typeLabel, typeIcon) ->
                     AmberSideItem(
                         icon = typeIcon,
