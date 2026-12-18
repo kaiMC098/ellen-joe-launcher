@@ -21,7 +21,8 @@ data class NuxRendererInfo(
     val pluginNativePath: String? = null,
     val dlopenLibs: List<String> = emptyList(),
     val minMCVersion: String? = null,
-    val maxMCVersion: String? = null
+    val maxMCVersion: String? = null,
+    val deviceHint: String = ""
 ) {
     val isConfigurable: Boolean
         get() {

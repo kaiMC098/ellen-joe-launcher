@@ -2,6 +2,7 @@ package com.israadev.nuxlauncher.core.perf
 
 import android.content.Context
 import android.os.StatFs
+import com.israadev.nuxlauncher.core.crash.LauncherLog
 import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.core.mods.SmartModPacks
@@ -9,6 +10,7 @@ import com.israadev.nuxlauncher.core.renderer.NuxRendererRegistry
 import com.israadev.nuxlauncher.core.runtime.JavaRuntimeManager
 import com.israadev.nuxlauncher.core.settings.SettingsManager
 import java.io.File
+import java.util.zip.ZipFile
 
 /**
  * Công cụ kiểm tra cấu hình launcher & instance, phát hiện lỗi tiềm ẩn và cung cấp sửa lỗi tự động.
@@ -117,21 +119,98 @@ object ConfigDoctor {
                     severity = Severity.WARN
                 )
             }
+
+            // 5b. Dependency mod thiếu (heuristic theo tên jar) - chỉ cảnh báo, không tự xóa mod
+            val modsDirForDep = com.israadev.nuxlauncher.core.mods.NuxModManager.getTargetDir(context, instance, "mods")
+            val jarNames = modsDirForDep.listFiles()
+                ?.filter { it.isFile && it.name.endsWith(".jar", ignoreCase = true) }
+                ?.map { it.name.lowercase() } ?: emptyList()
+            val hasCloth = jarNames.any { it.contains("cloth-config") || it.contains("cloth_config") }
+            val needsCloth = jarNames.any { it.contains("modmenu") || it.contains("zoomify") }
+            if (needsCloth && !hasCloth) {
+                issues += DiagnosticIssue(
+                    id = "missing_dep_cloth_config",
+                    title = "Có thể thiếu Cloth Config API",
+                    detail = "Một số mod (Mod Menu/Zoomify...) thường cần Cloth Config API. Hãy cài thêm nếu gặp crash.",
+                    severity = Severity.WARN,
+                    fixLabel = "Mở gợi ý mod",
+                    autoFix = { _ ->
+                        LauncherLog.event("ConfigDoctor", "Gợi ý sửa: thiếu Cloth Config API (không tự xóa mod)")
+                        "Thiếu dependency mod: hãy cài Cloth Config API trong Gói mod thông minh (không tự xóa mod)."
+                    }
+                )
+            }
         }
 
-        // 6. Kiểm tra tệp game bị thiếu ở instance đã tải
+        // 6. Kiểm tra tệp game bị thiếu/hỏng ở instance đã tải
         if (instance != null && instance.isDownloaded) {
             val jarFile = File(InstanceManager.getVersionsDir(context), "${instance.mcVersion}/${instance.mcVersion}.jar")
-            if (!jarFile.exists() || jarFile.length() == 0L) {
+            val jarMissing = !jarFile.exists() || jarFile.length() == 0L
+            val jarCorrupt = !jarMissing && !isValidZip(jarFile)
+            if (jarMissing || jarCorrupt) {
                 issues += DiagnosticIssue(
                     id = "missing_jar",
-                    title = "Thiếu tệp client ${instance.mcVersion}.jar",
-                    detail = "Tệp game chính bị thiếu hoặc hỏng.",
+                    title = if (jarCorrupt) "Tệp client ${instance.mcVersion}.jar bị hỏng" else "Thiếu tệp client ${instance.mcVersion}.jar",
+                    detail = if (jarCorrupt) "Tệp game chính bị hỏng (không đọc được). Cần tải lại." else "Tệp game chính bị thiếu hoặc hỏng.",
                     severity = Severity.ERROR,
                     fixLabel = "Đánh dấu tải lại",
                     autoFix = { ctx ->
+                        LauncherLog.event("ConfigDoctor", "Auto-fix: đánh dấu tải lại jar hỏng/thiếu cho ${instance.name}")
                         InstanceManager.updateInstance(ctx, instance.copy(isDownloaded = false))
-                        "Đã đánh dấu cần tải lại — bấm Tải về ở Trang chủ"
+                        "Đã đánh dấu cần tải lại — bấm Tải về ở Trang chủ (không xóa mod)."
+                    }
+                )
+            }
+
+            // 6b. Loader sai / thiếu phiên bản loader
+            if (instance.loader != "vanilla" && instance.loaderVersion.isBlank()) {
+                issues += DiagnosticIssue(
+                    id = "loader_version_missing",
+                    title = "Loader ${instance.loader} chưa có phiên bản",
+                    detail = "Instance dùng loader ${instance.loader} nhưng thiếu loaderVersion. Có thể gây lỗi khi khởi chạy.",
+                    severity = Severity.ERROR,
+                    fixLabel = "Đặt lại loader",
+                    autoFix = { ctx ->
+                        LauncherLog.event("ConfigDoctor", "Auto-fix: reset loader metadata cho ${instance.name}")
+                        InstanceManager.updateInstance(ctx, instance.copy(loader = "vanilla", loaderVersion = ""))
+                        "Đã đặt lại loader về Vanilla. Hãy chọn lại loader ở trình chỉnh sửa instance (không xóa mod)."
+                    }
+                )
+            }
+
+            // 6c. Thư viện thiếu (thư mục libraries rỗng khi instance đã tải)
+            val librariesDir = File(InstanceManager.getNuxDir(context), "libraries")
+            val hasLibraries = librariesDir.exists() && (librariesDir.listFiles()?.isNotEmpty() == true)
+            if (!hasLibraries) {
+                issues += DiagnosticIssue(
+                    id = "libraries_missing",
+                    title = "Thiếu thư viện Minecraft",
+                    detail = "Thư mục libraries trống hoặc không tồn tại; game có thể không khởi chạy được.",
+                    severity = Severity.WARN,
+                    fixLabel = "Đánh dấu tải lại",
+                    autoFix = { ctx ->
+                        LauncherLog.event("ConfigDoctor", "Auto-fix: libraries thiếu, đánh dấu tải lại ${instance.name}")
+                        InstanceManager.updateInstance(ctx, instance.copy(isDownloaded = false))
+                        "Đã đánh dấu cần tải lại thư viện — bấm Tải về ở Trang chủ."
+                    }
+                )
+            }
+
+            // 6d. File mod jar hỏng (zip không đọc được) - không tự xóa mod, chỉ cảnh báo + gợi ý
+            val modsDir = com.israadev.nuxlauncher.core.mods.NuxModManager.getTargetDir(context, instance, "mods")
+            val badMods = modsDir.listFiles()
+                ?.filter { it.isFile && it.name.endsWith(".jar", ignoreCase = true) && !isValidZip(it) }
+                ?.map { it.name } ?: emptyList()
+            if (badMods.isNotEmpty()) {
+                issues += DiagnosticIssue(
+                    id = "corrupt_mod_jars",
+                    title = "Phát hiện ${badMods.size} mod jar bị hỏng",
+                    detail = "File hỏng: ${badMods.take(3).joinToString(", ")}${if (badMods.size > 3) "..." else ""}. Hãy tải lại mod bị hỏng (không tự xóa).",
+                    severity = Severity.WARN,
+                    fixLabel = "Xem hướng dẫn",
+                    autoFix = { _ ->
+                        LauncherLog.event("ConfigDoctor", "Mod jar hỏng: ${badMods.joinToString(", ")} (không tự xóa)")
+                        "Đã ghi nhận mod jar hỏng. Vui lòng xóa/tải lại thủ công: ${badMods.take(2).joinToString(", ")}"
                     }
                 )
             }
@@ -146,5 +225,13 @@ object ConfigDoctor {
             )
         }
         return issues
+    }
+
+    private fun isValidZip(file: File): Boolean {
+        return try {
+            ZipFile(file).use { z -> z.entries().hasMoreElements(); true }
+        } catch (_: Throwable) {
+            false
+        }
     }
 }

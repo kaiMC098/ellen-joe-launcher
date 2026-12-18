@@ -27,7 +27,7 @@ object Tr {
     const val FIL = "fil"
 
     /** Bahasa bawaan: dipakai sampai pengguna memilih sendiri di Pengaturan > Tampilan. */
-    const val DEFAULT_CHOICE = SYSTEM
+    const val DEFAULT_CHOICE = VI
 
     /** Bahasa yang punya kamus di assets/lang/<kode>/ (selain Indonesia, bahasa asli teksnya). */
     private val DICTIONARY_LANGS = setOf(EN, ES, VI, PT, TH, ZH, FIL)

@@ -148,6 +148,7 @@ import com.israadev.nuxlauncher.core.launch.GameLauncher
 import com.israadev.nuxlauncher.core.modpack.ModpackStaging
 import com.israadev.nuxlauncher.core.mods.NuxAddonImportManager
 import com.israadev.nuxlauncher.core.mods.NuxModManager
+import com.israadev.nuxlauncher.core.mods.SmartModPacks
 import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.core.models.UserAccount
 import com.israadev.nuxlauncher.core.renderer.NuxRendererInfo
@@ -241,6 +242,8 @@ fun DashboardScreen() {
     var instanceToDelete by remember { mutableStateOf<Instance?>(null) }
     var pendingLaunchInstance by remember { mutableStateOf<Instance?>(null) }
     var unsupportedRendererInfo by remember { mutableStateOf<NuxRendererInfo?>(null) }
+    var pendingConflictInstance by remember { mutableStateOf<Instance?>(null) }
+    var pendingConflictMessages by remember { mutableStateOf<List<String>>(emptyList()) }
     var showAboutDialog by remember { mutableStateOf(false) }
     val pendingImport by NuxAddonImportManager.pendingImport.collectAsState()
 
@@ -436,7 +439,7 @@ fun DashboardScreen() {
     }
 
     // Tombol PLAY / UNDUH: unduh dulu bila belum lengkap, siapkan Java bila belum ada, lalu luncurkan.
-    fun startInstance(inst: Instance) {
+    fun startInstance(inst: Instance, skipConflictCheck: Boolean = false, skipRendererWarning: Boolean = false) {
         val account = currentAccount
         if (account == null) {
             Toast.makeText(context, "Silakan buat atau pilih akun terlebih dahulu!", Toast.LENGTH_SHORT).show()
@@ -459,6 +462,20 @@ fun DashboardScreen() {
         if (!isFullyDownloaded) {
             installInstance(inst)
         } else {
+            // K4: kiểm tra xung đột mod trước khi launch (không tự xóa mod)
+            if (!skipConflictCheck) {
+                val jarNames = com.israadev.nuxlauncher.core.mods.NuxModManager.getTargetDir(context, inst, "mods")
+                    .listFiles()
+                    ?.filter { it.isFile && it.name.endsWith(".jar", ignoreCase = true) }
+                    ?.map { it.name } ?: emptyList()
+                if (com.israadev.nuxlauncher.core.mods.shouldConfirmBeforeLaunch(jarNames)) {
+                    val conflicts = SmartModPacks.detectModConflicts(context, inst)
+                    pendingConflictMessages = conflicts.map { c -> "${c.title}: ${c.description}" }
+                    pendingConflictInstance = inst
+                    return
+                }
+            }
+
             val targetRuntime = JavaRuntimeManager.getRecommendedRuntime(inst.mcVersion)
             if (!JavaRuntimeManager.isRuntimeInstalled(context, targetRuntime)) {
                 val appContext = context.applicationContext
@@ -487,7 +504,7 @@ fun DashboardScreen() {
             // Instance bisa punya renderer sendiri; bila tidak, ikut Pengaturan.
             val currentRendererInfo = NuxRendererRegistry.findRendererById(inst.overrideRenderer?.takeIf { it.isNotBlank() } ?: launcherSettings.selectedRenderer)
             val isSupported = NuxRendererRegistry.isSupportedForVersion(currentRendererInfo, inst.mcVersion)
-            if (!isSupported) {
+            if (!isSupported && !skipRendererWarning) {
                 unsupportedRendererInfo = currentRendererInfo
                 pendingLaunchInstance = inst
             } else {
@@ -931,6 +948,49 @@ fun DashboardScreen() {
             )
         }
 
+        // K4: Cảnh báo xung đột mod trước khi launch
+        val conflictInst = pendingConflictInstance
+        if (conflictInst != null) {
+            com.israadev.nuxlauncher.ui.components.AmberAlert(
+                onDismissRequest = {
+                    pendingConflictInstance = null
+                    pendingConflictMessages = emptyList()
+                },
+                title = "Phát hiện xung đột mod",
+                icon = "⚠️",
+                accent = com.israadev.nuxlauncher.ui.theme.AmberUi.Danger,
+                actions = {
+                    com.israadev.nuxlauncher.ui.components.AmberButton(
+                        text = "Hủy",
+                        onClick = {
+                            pendingConflictInstance = null
+                            pendingConflictMessages = emptyList()
+                        },
+                        style = com.israadev.nuxlauncher.ui.components.AmberButtonStyle.Ghost
+                    )
+                    com.israadev.nuxlauncher.ui.components.AmberButton(
+                        text = "Vẫn chơi",
+                        onClick = {
+                            val toLaunch = pendingConflictInstance
+                            pendingConflictInstance = null
+                            pendingConflictMessages = emptyList()
+                            if (toLaunch != null) startInstance(toLaunch, skipConflictCheck = true, skipRendererWarning = true)
+                        },
+                        style = com.israadev.nuxlauncher.ui.components.AmberButtonStyle.Primary
+                    )
+                }
+            ) {
+                pendingConflictMessages.forEach { msg ->
+                    androidx.compose.material3.Text(
+                        text = msg,
+                        color = com.israadev.nuxlauncher.ui.theme.AmberUi.Text,
+                        fontSize = 13.sp
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+            }
+        }
+
         // Unsupported Renderer Warning Dialog (Persis seperti Zalith)
         val warnRenderer = unsupportedRendererInfo
         val launchInst = pendingLaunchInstance
@@ -944,8 +1004,18 @@ fun DashboardScreen() {
                     unsupportedRendererInfo = null
                     pendingLaunchInstance = null
                     if (toLaunch != null && account != null) {
-                        Toast.makeText(context, "Meluncurkan ${toLaunch.name}...", Toast.LENGTH_SHORT).show()
-                        GameLauncher.launch(context, toLaunch, account)
+                        val jarNames = com.israadev.nuxlauncher.core.mods.NuxModManager.getTargetDir(context, toLaunch, "mods")
+                            .listFiles()
+                            ?.filter { it.isFile && it.name.endsWith(".jar", ignoreCase = true) }
+                            ?.map { it.name } ?: emptyList()
+                        if (com.israadev.nuxlauncher.core.mods.shouldConfirmBeforeLaunch(jarNames)) {
+                            val conflicts = SmartModPacks.detectModConflicts(context, toLaunch)
+                            pendingConflictMessages = conflicts.map { c -> "${c.title}: ${c.description}" }
+                            pendingConflictInstance = toLaunch
+                        } else {
+                            Toast.makeText(context, "Meluncurkan ${toLaunch.name}...", Toast.LENGTH_SHORT).show()
+                            GameLauncher.launch(context, toLaunch, account)
+                        }
                     }
                 },
                 onDismiss = {

@@ -311,6 +311,20 @@ object CrashRecovery {
         return options
     }
 
+    /**
+     * Tự sửa an toàn (có log, không xóa/tắt mod). Chỉ áp dụng các hành động không phá hủy.
+     * Cần xác nhận ở UI trước khi gọi.
+     */
+    fun autoFixSafe(context: Context, info: GameCrashInfo, logText: String): List<RecoveryResult> {
+        val options = suggest(context, info, logText).filter {
+            it.action == RecoveryAction.LOWER_RAM || it.action == RecoveryAction.RESET_RENDERER || it.action == RecoveryAction.RESET_JAVA
+        }
+        return options.map { opt ->
+            LauncherLog.event("CrashRecovery", "Auto-fix (safe): ${opt.action} - ${opt.label}")
+            apply(context, info, opt)
+        }
+    }
+
     fun apply(context: Context, info: GameCrashInfo, option: RecoveryOption): RecoveryResult {
         return try {
             when (option.action) {

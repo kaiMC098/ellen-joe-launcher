@@ -2192,6 +2192,16 @@ fun SettingsScreen(
                                         color = NuxColors.SageGreen,
                                         modifier = Modifier.padding(start = 24.dp)
                                     )
+                                    if (rendererItem.deviceHint.isNotBlank()) {
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = "Thiết bị: ${rendererItem.deviceHint}",
+                                            fontSize = 9.sp,
+                                            color = NuxColors.GrayNeutral,
+                                            lineHeight = 12.sp,
+                                            modifier = Modifier.padding(start = 24.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

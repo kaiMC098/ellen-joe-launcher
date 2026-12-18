@@ -115,6 +115,7 @@ private const val CI_MODPACK = "modpack"
 
 private val CI_LOADERS = listOf(
     CiLoader("fabric", "Fabric", Icons.Outlined.Layers),
+    CiLoader("quilt", "Quilt", Icons.Outlined.Layers),
     CiLoader("forge", "Forge", Icons.Outlined.Extension),
     CiLoader("neoforge", "NeoForge", Icons.Outlined.Memory),
     CiLoader(StarlingEngine.LOADER_ID, StarlingEngine.DISPLAY_NAME, Icons.Outlined.ViewInAr),
@@ -162,6 +163,7 @@ fun CreateInstanceScreen(
     var selectedLoader by remember { mutableStateOf("fabric") }
     var instanceName by remember { mutableStateOf("") }
     var selectedVersion by remember { mutableStateOf<String?>(null) }
+    val versionSizes = remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var expanded by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var category by remember { mutableStateOf(VersionCategory.RELEASE) }
@@ -298,6 +300,24 @@ fun CreateInstanceScreen(
         supportedKey = selectedLoader
     }
 
+    // K1: lấy dung lượng phiên bản từ VersionDetail (không bịa số). Hiện "đang tính…" rồi cập nhật.
+    LaunchedEffect(selectedVersion, versionsList) {
+        val id = selectedVersion ?: return@LaunchedEffect
+        if (versionSizes.value.containsKey(id)) return@LaunchedEffect
+        val item = versionsList.firstOrNull { it.id == id } ?: return@LaunchedEffect
+        // Ưu tiên kích thước jar local nếu đã có (số thực, không bịa)
+        val localJar = File(com.israadev.nuxlauncher.core.instance.InstanceManager.getVersionsDir(context), "$id/$id.jar")
+        if (localJar.exists() && localJar.length() > 0L) {
+            versionSizes.value = versionSizes.value + (id to formatBytes(localJar.length()))
+            return@LaunchedEffect
+        }
+        versionSizes.value = versionSizes.value + (id to "đang tính…")
+        val detail = runCatching { MojangManifestService.getVersionDetail(item.url, item.sha1).getOrNull() }.getOrNull()
+        val size = detail?.downloads?.client?.size
+        val text = if (size != null && size > 0) formatBytes(size) else "không rõ"
+        versionSizes.value = versionSizes.value + (id to text)
+    }
+
     LaunchedEffect(selectedVersion, selectedLoader) {
         loaderChoices = emptyList()
         loaderVersion = ""
@@ -308,6 +328,12 @@ fun CreateInstanceScreen(
         }
         if (selectedLoader == "fabric") {
             val loaders = FabricService.getFabricLoaders(mc).getOrNull() ?: emptyList()
+            loaderChoices = loaders.take(40).mapIndexed { index, v ->
+                CiChoice(v, if (index == 0) "Terbaru" else "")
+            }
+            loaderVersion = loaders.firstOrNull() ?: ""
+        } else if (selectedLoader == "quilt") {
+            val loaders = com.israadev.nuxlauncher.core.fabric.QuiltService.getLoaderVersions(mc).getOrNull() ?: emptyList()
             loaderChoices = loaders.take(40).mapIndexed { index, v ->
                 CiChoice(v, if (index == 0) "Terbaru" else "")
             }
@@ -685,6 +711,13 @@ fun CreateInstanceScreen(
                         }
                         items(shownVersions, key = { it.id }) { item ->
                             val isSelected = item.id == selectedVersion
+                            val localJar = File(com.israadev.nuxlauncher.core.instance.InstanceManager.getVersionsDir(context), "${item.id}/${item.id}.jar")
+                            val installed = localJar.exists() && localJar.length() > 0L
+                            val sizeText = when {
+                                installed -> formatBytes(localJar.length())
+                                isSelected -> versionSizes.value[item.id] ?: "đang tính…"
+                                else -> versionSizes.value[item.id] ?: "—"
+                            }
                             CiVersionCard(
                                 item = item,
                                 loaderLabel = loaderInfo.label,
@@ -696,6 +729,8 @@ fun CreateInstanceScreen(
                                 loading = isSelected && loaderPending,
                                 choices = if (isSelected) loaderChoices else emptyList(),
                                 chosenId = if (isSelected) loaderVersion else "",
+                                isInstalled = installed,
+                                sizeText = sizeText,
                                 onClick = {
                                     if (isSelected) {
                                         expanded = !expanded
@@ -989,6 +1024,12 @@ private fun CiTag(text: String, color: Color) {
     }
 }
 
+private fun formatBytes(bytes: Long): String {
+    if (bytes <= 0L) return "không rõ"
+    val mb = bytes / (1024.0 * 1024.0)
+    return if (mb >= 1024.0) "%.2f GB".format(mb / 1024.0) else "%.1f MB".format(mb)
+}
+
 /** Teks dan warna lencana jenis versi. */
 private fun ciTypeBadge(item: VersionItem): Pair<String, Color> = when {
     item.type == "release" -> "RELEASE" to CI_RELEASE_COLOR
@@ -1014,6 +1055,8 @@ private fun CiVersionCard(
     loading: Boolean,
     choices: List<CiChoice>,
     chosenId: String,
+    isInstalled: Boolean,
+    sizeText: String,
     onClick: () -> Unit,
     onPick: (String) -> Unit
 ) {
@@ -1070,6 +1113,11 @@ private fun CiVersionCard(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     CiTag(badgeText, badgeColor)
+                    Spacer(modifier = Modifier.width(6.dp))
+                    CiTag(
+                        if (isInstalled) "Đã cài" else "Chưa cài",
+                        if (isInstalled) CI_RELEASE_COLOR else AmberUi.TextDim
+                    )
                 }
                 if (selected && !isVanilla && chosenId.isNotBlank()) {
                     Text(
@@ -1081,12 +1129,18 @@ private fun CiVersionCard(
                     )
                 } else {
                     Text(
-                        text = if (item.releaseTime.isBlank()) loaderLabel else "Dirilis ${item.releaseTime.take(10)}",
+                        text = if (item.releaseTime.isBlank()) loaderLabel else "Phát hành ${item.releaseTime.take(10)}",
                         fontSize = 13.sp,
                         color = AmberUi.TextDim,
                         maxLines = 1
                     )
                 }
+                Text(
+                    text = "Dung lượng: $sizeText",
+                    fontSize = 12.sp,
+                    color = AmberUi.TextDim,
+                    maxLines = 1
+                )
             }
 
             Spacer(modifier = Modifier.width(12.dp))

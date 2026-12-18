@@ -12,7 +12,8 @@ object NuxRendererRegistry {
         summary = "Otomatis memilih renderer paling optimal & stabil berdasarkan versi Minecraft yang dijalankan.",
         compatibility = "Semua Versi Minecraft",
         rendererId = "auto",
-        libraryName = "auto"
+        libraryName = "auto",
+        deviceHint = "Mọi máy: tự chọn renderer phù hợp nhất theo phiên bản MC và GPU."
     )
 
     val RENDERER_KRYPTON = NuxRendererInfo(
@@ -33,7 +34,8 @@ object NuxRendererRegistry {
             "LIBGL_ES" to "3",
             "LIBGL_NORMALIZE" to "1",
             "LIBGL_NOERROR" to "1"
-        )
+        ),
+        deviceHint = "Khuyên dùng cho Adreno/Mali, MC 1.17+. Cân bằng FPS và độ ổn định."
     )
 
     val RENDERER_MOBILEGLUES = NuxRendererInfo(
@@ -57,7 +59,8 @@ object NuxRendererRegistry {
             "allow_higher_compat_version" to "true",
             "allow_glsl_extension_directive_midshader" to "true",
             "force_glsl_extensions_warn" to "true"
-        )
+        ),
+        deviceHint = "Máy Mali/Adreno cần tương thích OpenGL 4.0 cho MC 1.17-1.21.1."
     )
 
     val RENDERER_GL4ES = NuxRendererInfo(
@@ -76,7 +79,8 @@ object NuxRendererRegistry {
             "LIBGL_NOERROR" to "1",
             "LIBGL_NOINTOVLHACK" to "1",
             "LIBGL_NORMALIZE" to "1"
-        )
+        ),
+        deviceHint = "Máy yếu / MC cũ (1.7.10-1.16.5). Ổn định nhất cho bản cũ."
     )
 
     val RENDERER_ZINK = NuxRendererInfo(
@@ -100,7 +104,8 @@ object NuxRendererRegistry {
             "allow_higher_compat_version" to "true",
             "allow_glsl_extension_directive_midshader" to "true",
             "LIB_MESA_NAME" to "libglxshim.so"
-        )
+        ),
+        deviceHint = "GPU hỗ trợ Vulkan tốt; phù hợp mod shader Iris/Oculus và MC mới."
     )
 
     val RENDERER_FREEDRENO = NuxRendererInfo(
@@ -122,7 +127,8 @@ object NuxRendererRegistry {
             "allow_higher_compat_version" to "true",
             "allow_glsl_extension_directive_midshader" to "true",
             "LIB_MESA_NAME" to "libOSMesa_8.so"
-        )
+        ),
+        deviceHint = "Tối ưu cho Snapdragon/Adreno có Turnip; không dành cho Mali."
     )
 
     private val baseRenderers: List<NuxRendererInfo> = listOf(
