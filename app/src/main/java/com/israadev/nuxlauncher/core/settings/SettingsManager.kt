@@ -4,7 +4,9 @@ import android.app.ActivityManager
 import android.content.Context
 import com.google.gson.Gson
 import com.israadev.nuxlauncher.core.models.LauncherSettings
+import com.israadev.nuxlauncher.core.renderer.NuxRendererRegistry
 import com.israadev.nuxlauncher.ui.theme.legacySimpleAccentId
+import com.israadev.nuxlauncher.core.utils.NuxVersionUtils
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,6 +14,45 @@ import java.io.File
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+
+/** Pure helper: tính LauncherSettings cho chế độ máy yếu/bình thường (không I/O). */
+internal fun lowEndSettings(base: LauncherSettings, enabled: Boolean, totalRamMb: Int): LauncherSettings {
+    return if (enabled) {
+        base.copy(
+            lowEndMode = true,
+            uiAnimations = false,
+            skinAnimationEnabled = false,
+            homeBgAnimate = false,
+            snowEnabled = false,
+            resolutionRatio = base.resolutionRatio.coerceAtMost(75),
+            ramMb = (totalRamMb * 0.35).toInt().coerceIn(1024, 2048),
+            generalGcMode = "serial",
+            lockRefresh60 = true
+        )
+    } else {
+        base.copy(
+            lowEndMode = false,
+            uiAnimations = true,
+            skinAnimationEnabled = true,
+            resolutionRatio = 100,
+            generalGcMode = "auto"
+        )
+    }
+}
+
+/** Gộp thông báo sửa cấu hình (chuỗi) với danh sách DiagnosticIssue, khử trùng theo id issue. */
+internal fun mergedFixMessages(
+    settingsMessages: List<String>,
+    issues: List<com.israadev.nuxlauncher.core.perf.ConfigDoctor.DiagnosticIssue>
+): List<String> {
+    val out = mutableListOf<String>()
+    out.addAll(settingsMessages)
+    val seenIds = mutableSetOf<String>()
+    for (issue in issues) {
+        if (seenIds.add(issue.id)) out.add(issue.title)
+    }
+    return out
+}
 
 object SettingsManager {
     /** Nomor gelombang penyederhanaan bawaan terbaru (lihat [applyPerfDefaults]). */
@@ -166,9 +207,12 @@ object SettingsManager {
         save(context)
     }
 
-    fun resetToDefaults(context: Context) {
-        _settings.value = defaultSettingsFor(context)
+    fun resetToDefaults(context: Context, keepOnboarding: Boolean = true): LauncherSettings {
+        val prevOnboarding = if (keepOnboarding) _settings.value.onboardingCompleted else false
+        val defaults = defaultSettingsFor(context).copy(onboardingCompleted = prevOnboarding)
+        _settings.value = defaults
         save(context)
+        return defaults
     }
 
     /**
@@ -345,5 +389,62 @@ object SettingsManager {
         }
         updateSettings(context, updated)
         return updated
+    }
+
+    /** Bật/tắt chế độ máy yếu: giảm hoạt ảnh, giảm phân giải và tối ưu RAM. */
+    fun applyLowEndMode(context: Context, enabled: Boolean): LauncherSettings {
+        val updated = lowEndSettings(_settings.value, enabled, getTotalDeviceMemoryMb(context))
+        updateSettings(context, updated)
+        return updated
+    }
+
+    /** Kiểm tra và tự sửa lỗi cấu hình phổ biến. */
+    fun checkAndFixSettings(context: Context): Pair<LauncherSettings, List<String>> {
+        val current = _settings.value
+        val issues = mutableListOf<String>()
+        var fixed = current
+
+        val totalRam = getTotalDeviceMemoryMb(context)
+        val safeRamMax = (totalRam * 0.75f).toInt().coerceAtLeast(1024)
+        if (fixed.ramMb > safeRamMax || fixed.ramMb < 512) {
+            val targetRam = recommendedRamMb(totalRam)
+            fixed = fixed.copy(ramMb = targetRam)
+            issues.add("RAM game được đặt lại về $targetRam MB để phù hợp tổng RAM máy ($totalRam MB)")
+        }
+
+        if (fixed.initialHeapMb > fixed.ramMb || fixed.initialHeapMb < 128) {
+            val targetInit = (fixed.ramMb / 4).coerceIn(128, 512)
+            fixed = fixed.copy(initialHeapMb = targetInit)
+            issues.add("RAM khởi tạo (-Xms) điều chỉnh về $targetInit MB để nhỏ hơn RAM tối đa")
+        }
+
+        if (fixed.resolutionRatio !in 40..125) {
+            fixed = fixed.copy(resolutionRatio = 100)
+            issues.add("Tỷ lệ độ phân giải đã đặt lại về 100% vì giá trị không hợp lệ")
+        }
+
+        val rendererFound = NuxRendererRegistry.availableRenderers.any {
+            it.id.equals(fixed.selectedRenderer, ignoreCase = true)
+        }
+        if (!rendererFound) {
+            fixed = fixed.copy(selectedRenderer = "auto")
+            issues.add("Trình kết xuất không hợp lệ, đã chuyển về Auto")
+        }
+
+        if (fixed.vulkanDriver != "auto" && NuxVersionUtils.isAdrenoGPU() && fixed.zinkPreferSystemDriver) {
+            fixed = fixed.copy(zinkPreferSystemDriver = false)
+            issues.add("Đã tắt ép driver Vulkan hệ thống cho Zink trên GPU Adreno")
+        }
+
+        if (fixed.mobileGluesConfig && fixed.ramMb < 1024) {
+            fixed = fixed.copy(mobileGluesConfig = false)
+            issues.add("Đã tắt cache MobileGlues vì RAM game nhỏ hơn 1 GB")
+        }
+
+        if (issues.isNotEmpty()) {
+            updateSettings(context, fixed)
+        }
+
+        return Pair(fixed, issues.toList())
     }
 }

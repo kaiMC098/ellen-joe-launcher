@@ -67,6 +67,9 @@ import com.israadev.nuxlauncher.core.renderer.NuxRendererInfo
 import com.israadev.nuxlauncher.core.renderer.MobileGluesConfig
 import com.israadev.nuxlauncher.core.plugin.NativePluginManager
 import com.israadev.nuxlauncher.core.settings.SettingsManager
+import com.israadev.nuxlauncher.core.settings.mergedFixMessages
+import com.israadev.nuxlauncher.core.perf.ConfigDoctor
+import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.utils.NuxVersionUtils
 import com.israadev.nuxlauncher.ui.components.*
 import com.israadev.nuxlauncher.ui.dialogs.NuxRendererV2ConfigDialog
@@ -109,6 +112,10 @@ fun SettingsScreen(
     var showHelpDialog by remember { mutableStateOf(false) }
     var showControlPresets by remember { mutableStateOf(false) }
     var showStreamerDialog by remember { mutableStateOf(false) }
+    var showConfigDoctor by remember { mutableStateOf(false) }
+    var doctorIssues by remember { mutableStateOf<List<ConfigDoctor.DiagnosticIssue>>(emptyList()) }
+    var doctorSettingsMessages by remember { mutableStateOf<List<String>>(emptyList()) }
+    var doctorBusy by remember { mutableStateOf(false) }
 
     // Ekspor/impor layout kontrol lewat pemilih berkas sistem. Baca/tulis berkas dan penyimpanan
     // dikerjakan di thread IO; layar hanya menyimpan hasil pemeriksaan sampai pengguna menyetujui.
@@ -214,6 +221,8 @@ fun SettingsScreen(
     var bgAnimate by remember(currentSettings.homeBgAnimate) { mutableStateOf(currentSettings.homeBgAnimate) }
     var accentId by remember(currentSettings.accentColor) { mutableStateOf(currentSettings.accentColor) }
     var uiStyleId by remember(currentSettings.uiStyle) { mutableStateOf(currentSettings.uiStyle) }
+    var themeMode by remember(currentSettings.themeMode) { mutableStateOf(currentSettings.themeMode) }
+    var lowEndMode by remember(currentSettings.lowEndMode) { mutableStateOf(currentSettings.lowEndMode) }
     var simpleHue by remember(currentSettings.simpleHue) { mutableIntStateOf(currentSettings.simpleHue) }
     var simpleTone by remember(currentSettings.simpleTone) { mutableIntStateOf(currentSettings.simpleTone) }
     var uiTintOn by remember(currentSettings.uiTintOn) { mutableStateOf(currentSettings.uiTintOn) }
@@ -232,11 +241,15 @@ fun SettingsScreen(
     // seluruh layar tidak berubah ukuran di bawah jari yang sedang menggeser penggeser UI.
     var uiScalePct by remember(currentSettings.uiScalePercent) { mutableIntStateOf(currentSettings.uiScalePercent.coerceIn(70, 130)) }
     var homeSkinScale by remember(currentSettings.homeSkinScalePercent) { mutableIntStateOf(currentSettings.homeSkinScalePercent.coerceIn(50, 130)) }
+    var skinAnimOn by remember(currentSettings.skinAnimationEnabled) { mutableStateOf(currentSettings.skinAnimationEnabled) }
+    var skinAnimPose by remember(currentSettings.skinAnimationPose) { mutableStateOf(currentSettings.skinAnimationPose) }
     var bgPauseOnPowerSave by remember(currentSettings.homeBgPauseOnPowerSave) { mutableStateOf(currentSettings.homeBgPauseOnPowerSave) }
     var bgSound by remember(currentSettings.homeBgSound) { mutableStateOf(currentSettings.homeBgSound) }
     var bgVolume by remember(currentSettings.homeBgVolume) { mutableIntStateOf(currentSettings.homeBgVolume) }
     var ambientOn by remember(currentSettings.homeAmbientEnabled) { mutableStateOf(currentSettings.homeAmbientEnabled) }
     var ambientIntensity by remember(currentSettings.homeAmbientIntensity) { mutableIntStateOf(currentSettings.homeAmbientIntensity) }
+    var tiktokUsername by remember(currentSettings.tiktokLiveUsername) { mutableStateOf(currentSettings.tiktokLiveUsername) }
+    var tiktokLiveEnabled by remember(currentSettings.tiktokLiveOverlayEnabled) { mutableStateOf(currentSettings.tiktokLiveOverlayEnabled) }
 
     val totalRamMb = remember { SettingsManager.getTotalDeviceMemoryMb(context) }
     val maxAllocatableRam = remember(totalRamMb) { (totalRamMb * 0.6f).toInt().coerceAtLeast(1024) }
@@ -293,6 +306,8 @@ fun SettingsScreen(
             homeAmbientIntensity = ambientIntensity,
             accentColor = accentId,
             uiStyle = uiStyleId,
+            themeMode = themeMode,
+            lowEndMode = lowEndMode,
             simpleHue = simpleHue,
             simpleTone = simpleTone,
             uiTintOn = uiTintOn,
@@ -308,7 +323,11 @@ fun SettingsScreen(
             homeSkinPreview = homeSkinOn,
             desktopMode = desktopOn,
             uiScalePercent = uiScalePct,
-            homeSkinScalePercent = homeSkinScale
+            homeSkinScalePercent = homeSkinScale,
+            skinAnimationEnabled = skinAnimOn,
+            skinAnimationPose = skinAnimPose,
+            tiktokLiveUsername = tiktokUsername,
+            tiktokLiveOverlayEnabled = tiktokLiveEnabled
         )
         SettingsManager.updateSettings(context, updated)
     }
@@ -599,6 +618,25 @@ fun SettingsScreen(
 
                             if (!searching) PowerSaverCard()
 
+                            SettingsGroup("Chế độ máy yếu") {
+                                SettingSwitchRow(
+                                    title = "Chế độ máy yếu",
+                                    desc = "Giảm hiệu ứng, phân giải và RAM để máy yếu chạy mượt hơn. Có thể bật/tắt bất cứ lúc nào.",
+                                    checked = lowEndMode,
+                                    onCheckedChange = { enabled ->
+                                        // applyLowEndMode là nguồn ghi duy nhất; không gọi commitSettings() để tránh ghi đè.
+                                        val applied = SettingsManager.applyLowEndMode(context, enabled)
+                                        lowEndMode = applied.lowEndMode
+                                        uiAnim = applied.uiAnimations
+                                        skinAnimOn = applied.skinAnimationEnabled
+                                        resolutionRatio = applied.resolutionRatio
+                                        ramMb = applied.ramMb
+                                        snowOn = applied.snowEnabled
+                                        bgAnimate = applied.homeBgAnimate
+                                    }
+                                )
+                            }
+
                             SettingsGroup("Resolusi dan FPS") {
                                 // Rentang 40-125% kelipatan 5, sama dengan slider "Resolusi render" di menu dalam game.
                                 SettingSliderRow(
@@ -884,6 +922,36 @@ fun SettingsScreen(
                                     onClick = { rescanNativePlugins() }
                                 )
                             }
+                            }
+
+                            SettingsGroup("Kiểm tra cấu hình") {
+                                SettingActionRow(
+                                    title = "Kiểm tra & sửa cấu hình",
+                                    desc = "Quét cài đặt và instance hiện tại, phát hiện lỗi và đề xuất sửa nhanh.",
+                                    actionLabel = if (doctorBusy) "Đang kiểm tra..." else "Kiểm tra",
+                                    onClick = {
+                                        if (doctorBusy) return@SettingActionRow
+                                        doctorBusy = true
+                                        scope.launch {
+                                            val (fixed, settingsMsgs) = withContext(Dispatchers.IO) {
+                                                SettingsManager.checkAndFixSettings(context)
+                                            }
+                                            // Đồng bộ local từ kết quả sửa để tránh commitSettings() ghi đè giá trị đã sửa.
+                                            ramMb = fixed.ramMb
+                                            initialHeapMb = fixed.initialHeapMb
+                                            resolutionRatio = fixed.resolutionRatio
+                                            selectedRenderer = fixed.selectedRenderer
+                                            zinkPreferSystemDriver = fixed.zinkPreferSystemDriver
+                                            val issues = withContext(Dispatchers.IO) {
+                                                ConfigDoctor.inspect(context, InstanceManager.selectedInstance.value)
+                                            }
+                                            doctorSettingsMessages = settingsMsgs
+                                            doctorIssues = issues
+                                            doctorBusy = false
+                                            showConfigDoctor = true
+                                        }
+                                    }
+                                )
                             }
                         }
 
@@ -1401,6 +1469,26 @@ fun SettingsScreen(
 
                         SettingsPage("Tampilan › Warna & gaya", searching || (section == 2 && displayTab == 1)) {
                             SettingsGroup("Tema") {
+                                SettingChoiceRow(
+                                    title = "Chủ đề giao diện",
+                                    desc = "Sáng, tối, AMOLED (đen thuần, tiết kiệm pin màn hình OLED) hoặc tùy chỉnh (một màu). Đổi trực tiếp không cần khởi động lại.",
+                                    options = listOf(
+                                        "dark" to "Tối",
+                                        "light" to "Sáng",
+                                        "amoled" to "AMOLED",
+                                        "custom" to "Tùy chỉnh"
+                                    ),
+                                    selected = themeMode.lowercase(),
+                                    onSelect = { mode ->
+                                        val normalized = mode.lowercase()
+                                        themeMode = normalized
+                                        if (normalized == "custom") uiTintOn = true
+                                        AmberUi.setThemeMode(normalized)
+                                        AmberUi.setTint(uiTintOn || normalized == "custom", simpleHue, simpleTone)
+                                        commitSettings()
+                                    }
+                                )
+                                SettingDivider()
                                 SettingFrame("Aksen warna", "Warna tombol dan penanda terpilih di seluruh launcher. Ketuk + untuk memilih warna sendiri.") {
                                     Column(
                                         modifier = Modifier
@@ -1673,6 +1761,37 @@ fun SettingsScreen(
                                 }
                                 SettingDivider()
                                 SettingSwitchRow(
+                                    title = "Hoạt ảnh model skin",
+                                    desc = "Model skin 3D trong Home chạy hoạt động: idle, chào, đứng dậy, chạy, ăn, ngồi, làm việc. Tắt để tiết kiệm sức làm việc, hữu ích trên máy yếu.",
+                                    checked = skinAnimOn,
+                                    onCheckedChange = {
+                                        skinAnimOn = it
+                                        commitSettings()
+                                    }
+                                )
+                                if (skinAnimOn) {
+                                    SettingDivider()
+                                    SettingChoiceRow(
+                                        title = "Tư thế hoạt ảnh skin",
+                                        desc = "Chọn hoạt ảnh chuyển động cho nhân vật 3D ở Trang chủ và Tài khoản.",
+                                        options = listOf(
+                                            "idle" to "Đứng thở",
+                                            "wave" to "Chào",
+                                            "dance" to "Múa",
+                                            "eat" to "Ăn",
+                                            "sit" to "Ngồi",
+                                            "run" to "Chạy",
+                                            "work" to "Làm việc"
+                                        ),
+                                        selected = skinAnimPose,
+                                        onSelect = {
+                                            skinAnimPose = it
+                                            commitSettings()
+                                        }
+                                    )
+                                }
+                                SettingDivider()
+                                SettingSwitchRow(
                                     title = "Efek di beranda",
                                     desc = "Partikel yang turun atau melayang di Beranda dan layar lain: salju, sakura, daun, hujan, dan lainnya. Bawaan mati.",
                                     checked = snowOn,
@@ -1704,15 +1823,7 @@ fun SettingsScreen(
                                         }
                                     )
                                     if (homeEffect == HOME_EFFECT_SNOW) {
-                                        // Tanpa tombol saklar baru: hiasan Natal ikut efek Salju. Tombol "Putar ulang" hanya untuk
-                                        // melihat lagi sambutan Natal (suara + animasi tema baru).
-                                        SettingDivider()
-                                        SettingActionRow(
-                                            title = "Hiasan Natal",
-                                            desc = "Di bulan Desember, efek Salju dilengkapi salju yang menumpuk di tepi UI, pohon Natal mini, dan rangkaian lampu berkelip.",
-                                            actionLabel = "Putar ulang",
-                                            onClick = { ChristmasWelcomeState.replay() }
-                                        )
+                                        // Đã bỏ hiệu ứng Noel mặc định theo yêu cầu
                                     }
                                     SettingDivider()
                                     SettingSliderRow(
@@ -1810,6 +1921,8 @@ fun SettingsScreen(
                         ambientIntensity = reset.homeAmbientIntensity
                         accentId = reset.accentColor
                         uiStyleId = reset.uiStyle
+                        themeMode = reset.themeMode
+                        lowEndMode = reset.lowEndMode
                         simpleHue = reset.simpleHue
                         simpleTone = reset.simpleTone
                         uiTintOn = reset.uiTintOn
@@ -1823,6 +1936,10 @@ fun SettingsScreen(
                         homeEffect = normalizeHomeEffect(reset.homeEffect)
                         snowAmount = reset.snowAmount
                         homeSkinOn = reset.homeSkinPreview
+                        skinAnimOn = reset.skinAnimationEnabled
+                        skinAnimPose = reset.skinAnimationPose
+                        tiktokUsername = reset.tiktokLiveUsername
+                        tiktokLiveEnabled = reset.tiktokLiveOverlayEnabled
                         desktopOn = reset.desktopMode
                         uiScalePct = reset.uiScalePercent
                         homeSkinScale = reset.homeSkinScalePercent
@@ -2188,6 +2305,76 @@ fun SettingsScreen(
 
     if (showStreamerDialog) {
         StreamerManagerDialog(onDismiss = { showStreamerDialog = false })
+    }
+
+    if (showConfigDoctor) {
+        val messages = mergedFixMessages(doctorSettingsMessages, doctorIssues)
+        AmberAlert(
+            onDismissRequest = { showConfigDoctor = false },
+            title = "Kiểm tra & sửa cấu hình",
+            icon = "🩺",
+            accent = AmberUi.Accent,
+            actions = {
+                AmberButton(
+                    text = "Đóng",
+                    onClick = { showConfigDoctor = false },
+                    style = AmberButtonStyle.Ghost
+                )
+            }
+        ) {
+            if (messages.isEmpty()) {
+                Text("Không phát hiện vấn đề.", color = AmberUi.TextDim, fontSize = 13.sp)
+            } else {
+                messages.forEach { msg ->
+                    Text("• $msg", color = AmberUi.Text, fontSize = 13.sp)
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
+            }
+            val fixable = doctorIssues.filter { it.autoFix != null && it.severity != ConfigDoctor.Severity.OK }
+            if (fixable.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(10.dp))
+                fixable.forEach { issue ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = issue.title,
+                            color = AmberUi.TextDim,
+                            fontSize = 12.sp,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        AmberButton(
+                            text = issue.fixLabel ?: "Sửa",
+                            onClick = {
+                                val fix = issue.autoFix ?: return@AmberButton
+                                scope.launch {
+                                    doctorBusy = true
+                                    val resultMsg = withContext(Dispatchers.IO) { fix(context) }
+                                    val (fixed, settingsMsgs) = withContext(Dispatchers.IO) {
+                                        SettingsManager.checkAndFixSettings(context)
+                                    }
+                                    ramMb = fixed.ramMb
+                                    initialHeapMb = fixed.initialHeapMb
+                                    resolutionRatio = fixed.resolutionRatio
+                                    selectedRenderer = fixed.selectedRenderer
+                                    zinkPreferSystemDriver = fixed.zinkPreferSystemDriver
+                                    val refreshed = withContext(Dispatchers.IO) {
+                                        ConfigDoctor.inspect(context, InstanceManager.selectedInstance.value)
+                                    }
+                                    doctorSettingsMessages = (settingsMsgs + resultMsg).distinct()
+                                    doctorIssues = refreshed
+                                    doctorBusy = false
+                                }
+                            },
+                            style = AmberButtonStyle.Ghost,
+                            enabled = !doctorBusy
+                        )
+                    }
+                }
+            }
+        }
     }
 
     if (showHelpDialog) {
