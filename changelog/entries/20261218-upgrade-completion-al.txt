@@ -1,0 +1,11 @@
+# judul: Hoàn thiện nâng cấp A–L (FPS, modpack, kiểm tra cài đặt/UI)
+[id]
++ Thêm giới hạn FPS trong Pengaturan > Hiệu năng (0 = không giới hạn, 30–240 FPS) và ghi vào options.txt khi khởi chạy; phân biệt rõ với khoá màn hình 60 Hz.
+~ Rà soát cài đặt/UI: mục FPS/reset giữ đúng giá trị sau khi đặt lại; tăng vùng chạm tối thiểu cho hàng chọn/tab cài đặt (>= 48dp).
+~ Kiểm tra dung lượng trước khi cài modpack (ngưỡng 500 MB) trong màn tạo instance và nhập modpack, có thông báo tiếng Việt khi thiếu dung lượng.
+! Ghi chú: chưa kiểm tra được trên máy thật (chạy game thực tế, live TikTok thật, cài modpack thực tế trên thiết bị).
+[en]
++ Added FPS cap in Settings > Performance (0 = unlimited, 30–240 FPS) and writes it to options.txt on launch; clearly separated from the 60 Hz screen refresh lock.
+~ Settings/UI audit: FPS/reset now keeps the right values after reset; increased minimum touch target for setting rows/tabs (>= 48dp).
+~ Added 500 MB free-space check before modpack install in create-instance and modpack import flows, with a Vietnamese warning when storage is low.
+! Note: not verified on a real device (actual game launch, real TikTok live, real modpack install on device).

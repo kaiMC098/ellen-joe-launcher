@@ -187,6 +187,7 @@ fun SettingsScreen(
     var physicalCameraSpeed by remember(currentSettings.physicalMouseCameraSpeed) { mutableIntStateOf(currentSettings.physicalMouseCameraSpeed) }
 
     var resolutionRatio by remember(currentSettings.resolutionRatio) { mutableIntStateOf(currentSettings.resolutionRatio) }
+    var fpsCap by remember(currentSettings.fpsCap) { mutableIntStateOf(currentSettings.fpsCap) }
     var autoOptimizeMC by remember(currentSettings.autoOptimizeMinecraft) { mutableStateOf(currentSettings.autoOptimizeMinecraft) }
     var sustainedPerf by remember(currentSettings.sustainedPerformanceMode) { mutableStateOf(currentSettings.sustainedPerformanceMode) }
     var selectedRenderer by remember(currentSettings.selectedRenderer) { mutableStateOf(currentSettings.selectedRenderer) }
@@ -286,6 +287,7 @@ fun SettingsScreen(
             physicalMouseCursorSpeed = physicalCursorSpeed,
             physicalMouseCameraSpeed = physicalCameraSpeed,
             resolutionRatio = resolutionRatio,
+            fpsCap = fpsCap,
             autoOptimizeMinecraft = autoOptimizeMC,
             sustainedPerformanceMode = sustainedPerf,
             selectedRenderer = selectedRenderer,
@@ -650,6 +652,18 @@ fun SettingsScreen(
                                     steps = 16,
                                     onValueChange = {
                                         resolutionRatio = (it / 5f).roundToInt() * 5
+                                        commitSettings()
+                                    }
+                                )
+                                SettingDivider()
+                                SettingValueRow(
+                                    title = "Giới hạn FPS",
+                                    desc = "Giới hạn FPS trong game (0 = không giới hạn). Khác với \"Khoá màn hình 60 Hz\": mục này giới hạn FPS render của game, còn khoá 60 Hz khoá tần số quét màn hình.",
+                                    value = if (fpsCap <= 0) "Không giới hạn" else "$fpsCap FPS",
+                                    onClick = {
+                                        val presets = listOf(0, 30, 45, 60, 90, 120, 144, 240)
+                                        val idx = presets.indexOf(fpsCap).let { if (it < 0) 0 else (it + 1) % presets.size }
+                                        fpsCap = presets[idx]
                                         commitSettings()
                                     }
                                 )
@@ -1944,8 +1958,14 @@ fun SettingsScreen(
                         physicalCursorSpeed = reset.physicalMouseCursorSpeed
                         physicalCameraSpeed = reset.physicalMouseCameraSpeed
                         resolutionRatio = reset.resolutionRatio
+                        fpsCap = reset.fpsCap
                         autoOptimizeMC = reset.autoOptimizeMinecraft
                         sustainedPerf = reset.sustainedPerformanceMode
+                        selectedRenderer = reset.selectedRenderer
+                        vulkanDriver = reset.vulkanDriver
+                        graphicsApi = reset.graphicsApi
+                        zinkPreferSystemDriver = reset.zinkPreferSystemDriver
+                        vsyncInZink = reset.vsyncInZink
                         recordQuality = reset.recordQuality
                         recordFps = reset.recordFps
                         recordMic = reset.recordMic

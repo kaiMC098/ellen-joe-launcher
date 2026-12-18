@@ -110,6 +110,8 @@ data class LauncherSettings(
 
     // Kunci layar 90/120 Hz ke 60 Hz selama game berjalan (bawaan mati).
     val lockRefresh60: Boolean = false,
+    // Giới hạn FPS game (0 = không giới hạn / theo game). Khác với lockRefresh60 (khoá tần số quét màn hình).
+    val fpsCap: Int = 0,
     // Permukaan game selalu TextureView (bukan SurfaceView). Perbaikan bila tampilan game terputar 90 derajat
     // di HP yang layar alaminya portrait; TextureView sedikit lebih berat (bawaan mati).
     val forceTextureView: Boolean = false,
@@ -248,3 +250,13 @@ data class LauncherSettings(
     val gamepadGameMap: Map<String, String> = emptyMap(),
     val gamepadMenuMap: Map<String, String> = emptyMap()
 )
+
+/**
+ * Chuẩn hoá giới hạn FPS: 0 = không giới hạn, giá trị hợp lệ 30..240.
+ * Giá trị quá nhỏ (<30) bị coi là 0 để tránh cấu hình vô nghĩa.
+ */
+internal fun normalizeFpsCap(value: Int): Int {
+    if (value <= 0) return 0
+    if (value < 30) return 0
+    return if (value > 240) 240 else value
+}

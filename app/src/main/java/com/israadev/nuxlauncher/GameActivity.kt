@@ -1255,6 +1255,10 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback {
                         if (!containsKey("entityDistanceScaling")) set("entityDistanceScaling", "0.5")
                     }
 
+                    // Giới hạn FPS (0 = không giới hạn). Phân biệt với lockRefresh60 (khoá tần số quét màn hình).
+                    val fpsCap = com.israadev.nuxlauncher.core.models.normalizeFpsCap(activeSettings.fpsCap)
+                    set("maxFps", if (fpsCap > 0) fpsCap.toString() else "260")
+
                     set("overrideWidth", "$targetWidth")
                     set("overrideHeight", "$targetHeight")
                     save()

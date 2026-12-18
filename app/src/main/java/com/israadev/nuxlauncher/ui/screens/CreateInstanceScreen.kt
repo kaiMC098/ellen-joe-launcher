@@ -551,6 +551,15 @@ fun CreateInstanceScreen(
                         val packFile = packHolder.file
                         if (isModpack) {
                             if (readPack != null && packFile != null && !packHolder.handedOff) {
+                                val freeBytes = context.filesDir.usableSpace
+                                val minBytes = 500L * 1024L * 1024L
+                                if (freeBytes in 1 until minBytes) {
+                                    android.widget.Toast.makeText(
+                                        context,
+                                        "Dung lượng trống quá thấp (cần ít nhất 500 MB) để cài modpack. Còn trống: ${freeBytes / (1024L * 1024L)} MB.",
+                                        android.widget.Toast.LENGTH_LONG
+                                    ).show()
+                                } else {
                                 // Dari sini berkasnya dipegang Home; layar ini tidak boleh menghapusnya lagi
                                 packHolder.handedOff = true
                                 onModpackImport(
@@ -566,6 +575,7 @@ fun CreateInstanceScreen(
                                     packFile,
                                     ModpackStaging.archiveName(packName, readPack.source)
                                 )
+                                }
                             }
                         } else if (mc != null) {
                             val label = loaderInfo.label

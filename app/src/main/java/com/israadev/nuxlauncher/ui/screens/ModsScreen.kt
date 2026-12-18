@@ -527,6 +527,15 @@ fun ModsScreen(
                         Toast.makeText(context, "Gagal mengimpor world: $lastError", Toast.LENGTH_LONG).show()
                     }
                 } else if (activeType == "modpacks") {
+                    val freeBytes = context.filesDir.usableSpace
+                    val minBytes = 500L * 1024L * 1024L
+                    if (freeBytes in 1 until minBytes) {
+                        Toast.makeText(
+                            context,
+                            "Dung lượng trống quá thấp (cần ít nhất 500 MB) để cài modpack. Còn trống: ${freeBytes / (1024L * 1024L)} MB.",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } else {
                     isImportingModpack = true
                     var successCount = 0
                     var lastError: String? = null
@@ -572,6 +581,7 @@ fun ModsScreen(
                             "Gagal mengimpor modpack: $lastError",
                             Toast.LENGTH_LONG
                         ).show()
+                    }
                     }
                 } else {
                     var successCount = 0
