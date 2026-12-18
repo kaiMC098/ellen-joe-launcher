@@ -24,15 +24,25 @@ object NuxColors {
 
     // Hitam / kaca
     val Ink = Color(0xFF111111)          // Tinta: teks di atas kuning, bingkai luar, bayangan keras
-    val Background = Color(0xFF0E0E0D)   // Latar panel (hitam hangat)
-    val Panel = Color(0xF2131211)        // Latar dialog (hampir buram supaya isi tetap terbaca)
-    val SurfaceWhite = Color(0x0FFFFFFF) // Kaca tingkat 1 (putih 6%)
-    val SurfaceElevated = Color(0x17FFFFFF) // Kaca tingkat 2 (putih 9%)
-    val SurfaceInput = Color(0x1FFFFFFF) // Kolom isian (putih 12%)
-    val DarkGray = Color(0xFFF4F3EE)     // Teks utama (putih hangat)
-    val GrayNeutral = Color(0xFFB2B0A6)  // Teks pendukung (kontras tinggi di atas gelap)
-    val LightGray = Color(0x1FFFFFFF)    // Garis pemisah (putih 12%)
-    val CardBorder = Color(0x33FFFFFF)   // Garis tepi kaca (putih 20%)
+    val Background: Color
+        get() = when {
+            AmberUi.isAmoled -> Color(0xFF000000)
+            AmberUi.isLight -> Color(0xFFF2F3F7)
+            else -> Color(0xFF0E0E0D)
+        }
+    val Panel: Color
+        get() = when {
+            AmberUi.isAmoled -> Color(0xF6000000)
+            AmberUi.isLight -> Color(0xF5FFFFFF)
+            else -> Color(0xF2131211)
+        }
+    val SurfaceWhite: Color get() = if (AmberUi.isLight) Color(0x12000000) else Color(0x0FFFFFFF)
+    val SurfaceElevated: Color get() = if (AmberUi.isLight) Color(0x1C000000) else Color(0x17FFFFFF)
+    val SurfaceInput: Color get() = if (AmberUi.isLight) Color(0x22000000) else Color(0x1FFFFFFF)
+    val DarkGray: Color get() = if (AmberUi.isLight) Color(0xFF14151A) else Color(0xFFF4F3EE)
+    val GrayNeutral: Color get() = if (AmberUi.isLight) Color(0xFF535663) else Color(0xFFB2B0A6)
+    val LightGray: Color get() = if (AmberUi.isLight) Color(0x22000000) else Color(0x1FFFFFFF)
+    val CardBorder: Color get() = if (AmberUi.isLight) Color(0x3314151A) else Color(0x33FFFFFF)
     val ErrorRed = Color(0xFFE11D48)     // Merah galat
     val Amber = Color(0xFFFF8A00)        // Oranye peringatan (dibedakan dari kuning merek)
     val AmberDark = Color(0xFFFBBF24)    // Oranye terang untuk teks di atas gelap

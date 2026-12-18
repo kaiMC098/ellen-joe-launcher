@@ -178,109 +178,109 @@ object ControlLayoutManager {
         return listOf(
             CustomControlButton(
                 id = "sys_fps", name = "FPS",
-                xPercent = 11f, yPercent = 9f, widthDp = 84, heightDp = 26,
-                opacity = 0.9f, cornerRadiusDp = 13,
+                xPercent = 10f, yPercent = 7f, widthDp = 82, heightDp = 26,
+                opacity = 0.78f, cornerRadiusDp = 13,
                 isSystem = true, systemAction = "FPS"
             ),
 
-            // Tombol pintas di tengah atas
+            // Phím tắt gọn ở cạnh trên (kích thước dễ bấm trên điện thoại, không che giữa màn hình)
             CustomControlButton(
                 id = "key_esc", name = "ESC", icon = "pause",
                 keyCode = LwjglGlfwKeycode.GLFW_KEY_ESCAPE,
-                xPercent = 41f, yPercent = 9f, widthDp = 38, heightDp = 34,
-                opacity = 0.9f, cornerRadiusDp = 12
+                xPercent = 39f, yPercent = 7.5f, widthDp = 42, heightDp = 38,
+                opacity = 0.78f, cornerRadiusDp = 12
             ),
             CustomControlButton(
                 id = "key_t", name = "CHAT", icon = "chat",
                 keyCode = LwjglGlfwKeycode.GLFW_KEY_T,
-                xPercent = 47f, yPercent = 9f, widthDp = 38, heightDp = 34,
-                opacity = 0.9f, cornerRadiusDp = 12,
+                xPercent = 45.5f, yPercent = 7.5f, widthDp = 42, heightDp = 38,
+                opacity = 0.78f, cornerRadiusDp = 12,
                 showMode = ControlShowMode.GAME
             ),
             CustomControlButton(
                 id = "key_inv", name = "INV", icon = "inventory",
                 keyCode = LwjglGlfwKeycode.GLFW_KEY_E,
-                xPercent = 53f, yPercent = 9f, widthDp = 38, heightDp = 34,
-                opacity = 0.9f, cornerRadiusDp = 12
+                xPercent = 52f, yPercent = 7.5f, widthDp = 42, heightDp = 38,
+                opacity = 0.78f, cornerRadiusDp = 12
             ),
             CustomControlButton(
                 id = "key_f5", name = "F5",
                 keyCode = LwjglGlfwKeycode.GLFW_KEY_F5,
-                xPercent = 59f, yPercent = 9f, widthDp = 38, heightDp = 34,
-                opacity = 0.9f, cornerRadiusDp = 12,
+                xPercent = 58.5f, yPercent = 7.5f, widthDp = 42, heightDp = 38,
+                opacity = 0.78f, cornerRadiusDp = 12,
                 showMode = ControlShowMode.GAME
             ),
 
-            // Tombol sistem kecil di kanan atas
+            // Nút hệ thống nhỏ gọn ở góc phải trên
             CustomControlButton(
                 id = "sys_keyboard", name = "KEYBOARD",
-                xPercent = 87f, yPercent = 9f, widthDp = 32, heightDp = 32,
-                opacity = 0.9f, cornerRadiusDp = 16,
+                xPercent = 85.5f, yPercent = 7.5f, widthDp = 36, heightDp = 36,
+                opacity = 0.82f, cornerRadiusDp = 18,
                 isSystem = true, systemAction = "KEYBOARD"
             ),
             CustomControlButton(
                 id = "sys_hide_gui", name = "HIDE GUI",
-                xPercent = 91.5f, yPercent = 9f, widthDp = 32, heightDp = 32,
-                opacity = 0.9f, cornerRadiusDp = 16,
+                xPercent = 90.8f, yPercent = 7.5f, widthDp = 36, heightDp = 36,
+                opacity = 0.82f, cornerRadiusDp = 18,
                 isSystem = true, systemAction = "HIDE_GUI"
             ),
             CustomControlButton(
                 id = "sys_close", name = "MENU",
-                xPercent = 96f, yPercent = 9f, widthDp = 32, heightDp = 32,
-                opacity = 0.9f, cornerRadiusDp = 16,
+                xPercent = 96f, yPercent = 7.5f, widthDp = 36, heightDp = 36,
+                opacity = 0.82f, cornerRadiusDp = 18,
                 isSystem = true, systemAction = "MENU"
             ),
 
-            // Kiri: gerak
+            // Trái: joystick + ngồi gọn cho ngón cái
             CustomControlButton(
                 id = "joy_move", name = "JOYSTICK", isJoystick = true,
-                xPercent = 15f, yPercent = 70f, widthDp = 120, heightDp = 120,
-                opacity = 0.9f, cornerRadiusDp = 60,
+                xPercent = 14.5f, yPercent = 71f, widthDp = 116, heightDp = 116,
+                opacity = 0.82f, cornerRadiusDp = 58,
                 showMode = ControlShowMode.GAME
             ),
             CustomControlButton(
                 id = "key_sneak", name = "SNEAK", icon = "sneak",
                 keyCode = LwjglGlfwKeycode.GLFW_KEY_LEFT_SHIFT, isToggle = true,
-                xPercent = 29.5f, yPercent = 82f, widthDp = 52, heightDp = 52,
-                opacity = 0.9f, cornerRadiusDp = 26,
+                xPercent = 29f, yPercent = 83f, widthDp = 54, heightDp = 54,
+                opacity = 0.82f, cornerRadiusDp = 27,
                 showMode = ControlShowMode.GAME
             ),
 
-            // Saat menu terbuka (inventori, peti): tahan Shift lalu ketuk barang = pindah cepat.
+            // Khi mở rương/túi đồ: Shift để chuyển đồ nhanh
             CustomControlButton(
                 id = "key_shift_menu", name = "SHIFT",
                 keyCode = LwjglGlfwKeycode.GLFW_KEY_LEFT_SHIFT, isToggle = true,
-                xPercent = 12f, yPercent = 80f, widthDp = 56, heightDp = 44,
-                opacity = 0.9f, cornerRadiusDp = 14,
+                xPercent = 12f, yPercent = 80f, widthDp = 58, heightDp = 46,
+                opacity = 0.85f, cornerRadiusDp = 14,
                 showMode = ControlShowMode.MENU
             ),
 
-            // Kanan: aksi utama di sekitar jempol
+            // Phải: cụm hành động vừa tầm ngón cái, tách thoáng không đè nhau
             CustomControlButton(
                 id = "mouse_attack", name = "SERANG", icon = "attack",
                 isMouseButton = true, mouseButton = LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT,
-                xPercent = 84f, yPercent = 62f, widthDp = 72, heightDp = 72,
-                opacity = 0.9f, cornerRadiusDp = 36,
+                xPercent = 83.5f, yPercent = 60f, widthDp = 74, heightDp = 74,
+                opacity = 0.84f, cornerRadiusDp = 37,
                 showMode = ControlShowMode.GAME
             ),
             CustomControlButton(
                 id = "mouse_use", name = "PAKAI", icon = "use",
                 isMouseButton = true, mouseButton = LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT,
-                xPercent = 75.5f, yPercent = 84f, widthDp = 60, heightDp = 60,
-                opacity = 0.9f, cornerRadiusDp = 30,
+                xPercent = 74.5f, yPercent = 82f, widthDp = 64, heightDp = 64,
+                opacity = 0.84f, cornerRadiusDp = 32,
                 showMode = ControlShowMode.GAME
             ),
             CustomControlButton(
                 id = "key_jump", name = "JUMP", icon = "jump",
                 keyCode = LwjglGlfwKeycode.GLFW_KEY_SPACE,
-                xPercent = 92f, yPercent = 80f, widthDp = 70, heightDp = 70,
-                opacity = 0.9f, cornerRadiusDp = 35,
+                xPercent = 91.5f, yPercent = 79f, widthDp = 72, heightDp = 72,
+                opacity = 0.84f, cornerRadiusDp = 36,
                 showMode = ControlShowMode.GAME
             ),
             CustomControlButton(
                 id = "widget_scroll", name = "HOTBAR", isScroll = true,
-                xPercent = 96.5f, yPercent = 36f, widthDp = 40, heightDp = 92,
-                opacity = 0.9f, cornerRadiusDp = 14,
+                xPercent = 96.2f, yPercent = 36f, widthDp = 44, heightDp = 92,
+                opacity = 0.82f, cornerRadiusDp = 14,
                 showMode = ControlShowMode.GAME
             )
         )
@@ -288,7 +288,108 @@ object ControlLayoutManager {
 
     /** Layout yang tersimpan masih persis salah satu bawaan versi lama (belum pernah diubah pengguna). */
     private fun isUntouchedDefault(list: List<CustomControlButton>): Boolean =
-        list == legacyDefaultButtons() || list == previousDefaultButtons()
+        list == legacyDefaultButtons() || list == previousDefaultButtons() || list == v2DefaultButtons()
+
+    /** Layout default thế hệ trước (38x34 trên thanh trên) để nhận diện người dùng chưa tùy biến. */
+    private fun v2DefaultButtons(): List<CustomControlButton> = listOf(
+        CustomControlButton(
+            id = "sys_fps", name = "FPS",
+            xPercent = 11f, yPercent = 9f, widthDp = 84, heightDp = 26,
+            opacity = 0.9f, cornerRadiusDp = 13,
+            isSystem = true, systemAction = "FPS"
+        ),
+        CustomControlButton(
+            id = "key_esc", name = "ESC", icon = "pause",
+            keyCode = LwjglGlfwKeycode.GLFW_KEY_ESCAPE,
+            xPercent = 41f, yPercent = 9f, widthDp = 38, heightDp = 34,
+            opacity = 0.9f, cornerRadiusDp = 12
+        ),
+        CustomControlButton(
+            id = "key_t", name = "CHAT", icon = "chat",
+            keyCode = LwjglGlfwKeycode.GLFW_KEY_T,
+            xPercent = 47f, yPercent = 9f, widthDp = 38, heightDp = 34,
+            opacity = 0.9f, cornerRadiusDp = 12,
+            showMode = ControlShowMode.GAME
+        ),
+        CustomControlButton(
+            id = "key_inv", name = "INV", icon = "inventory",
+            keyCode = LwjglGlfwKeycode.GLFW_KEY_E,
+            xPercent = 53f, yPercent = 9f, widthDp = 38, heightDp = 34,
+            opacity = 0.9f, cornerRadiusDp = 12
+        ),
+        CustomControlButton(
+            id = "key_f5", name = "F5",
+            keyCode = LwjglGlfwKeycode.GLFW_KEY_F5,
+            xPercent = 59f, yPercent = 9f, widthDp = 38, heightDp = 34,
+            opacity = 0.9f, cornerRadiusDp = 12,
+            showMode = ControlShowMode.GAME
+        ),
+        CustomControlButton(
+            id = "sys_keyboard", name = "KEYBOARD",
+            xPercent = 87f, yPercent = 9f, widthDp = 32, heightDp = 32,
+            opacity = 0.9f, cornerRadiusDp = 16,
+            isSystem = true, systemAction = "KEYBOARD"
+        ),
+        CustomControlButton(
+            id = "sys_hide_gui", name = "HIDE GUI",
+            xPercent = 91.5f, yPercent = 9f, widthDp = 32, heightDp = 32,
+            opacity = 0.9f, cornerRadiusDp = 16,
+            isSystem = true, systemAction = "HIDE_GUI"
+        ),
+        CustomControlButton(
+            id = "sys_close", name = "MENU",
+            xPercent = 96f, yPercent = 9f, widthDp = 32, heightDp = 32,
+            opacity = 0.9f, cornerRadiusDp = 16,
+            isSystem = true, systemAction = "MENU"
+        ),
+        CustomControlButton(
+            id = "joy_move", name = "JOYSTICK", isJoystick = true,
+            xPercent = 15f, yPercent = 70f, widthDp = 120, heightDp = 120,
+            opacity = 0.9f, cornerRadiusDp = 60,
+            showMode = ControlShowMode.GAME
+        ),
+        CustomControlButton(
+            id = "key_sneak", name = "SNEAK", icon = "sneak",
+            keyCode = LwjglGlfwKeycode.GLFW_KEY_LEFT_SHIFT, isToggle = true,
+            xPercent = 29.5f, yPercent = 82f, widthDp = 52, heightDp = 52,
+            opacity = 0.9f, cornerRadiusDp = 26,
+            showMode = ControlShowMode.GAME
+        ),
+        CustomControlButton(
+            id = "key_shift_menu", name = "SHIFT",
+            keyCode = LwjglGlfwKeycode.GLFW_KEY_LEFT_SHIFT, isToggle = true,
+            xPercent = 12f, yPercent = 80f, widthDp = 56, heightDp = 44,
+            opacity = 0.9f, cornerRadiusDp = 14,
+            showMode = ControlShowMode.MENU
+        ),
+        CustomControlButton(
+            id = "mouse_attack", name = "SERANG", icon = "attack",
+            isMouseButton = true, mouseButton = LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT,
+            xPercent = 84f, yPercent = 62f, widthDp = 72, heightDp = 72,
+            opacity = 0.9f, cornerRadiusDp = 36,
+            showMode = ControlShowMode.GAME
+        ),
+        CustomControlButton(
+            id = "mouse_use", name = "PAKAI", icon = "use",
+            isMouseButton = true, mouseButton = LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_RIGHT,
+            xPercent = 75.5f, yPercent = 84f, widthDp = 60, heightDp = 60,
+            opacity = 0.9f, cornerRadiusDp = 30,
+            showMode = ControlShowMode.GAME
+        ),
+        CustomControlButton(
+            id = "key_jump", name = "JUMP", icon = "jump",
+            keyCode = LwjglGlfwKeycode.GLFW_KEY_SPACE,
+            xPercent = 92f, yPercent = 80f, widthDp = 70, heightDp = 70,
+            opacity = 0.9f, cornerRadiusDp = 35,
+            showMode = ControlShowMode.GAME
+        ),
+        CustomControlButton(
+            id = "widget_scroll", name = "HOTBAR", isScroll = true,
+            xPercent = 96.5f, yPercent = 36f, widthDp = 40, heightDp = 92,
+            opacity = 0.9f, cornerRadiusDp = 14,
+            showMode = ControlShowMode.GAME
+        )
+    )
 
     /**
      * Bawaan sebelum ada mode tampil (semua tombol selalu tampil, tanpa tombol Shift menu). Pemakai yang

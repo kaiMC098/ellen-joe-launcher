@@ -39,6 +39,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.israadev.nuxlauncher.BuildConfig
 import com.israadev.nuxlauncher.core.crash.CrashAdvisor
 import com.israadev.nuxlauncher.core.crash.CrashRecovery
 import com.israadev.nuxlauncher.core.crash.CrashSource
@@ -133,7 +134,23 @@ fun AmberCrashPanel(
     }
     val openAi: (String) -> Unit = { url ->
         copyForAi()
-        openUrl(context, url)
+        val apiKey = BuildConfig.CLAUDE_API_KEY
+        if (url == CrashAdvisor.URL_CLAUDE && apiKey.isNotEmpty() && apiKey.startsWith("sk-ant-")) {
+            scope.launch {
+                val result = com.israadev.nuxlauncher.core.crash.AnthropicApi.analyzeCrash(
+                    apiKey = apiKey,
+                    crashLog = CrashAdvisor.logForSharing(log)
+                )
+                if (!result.isNullOrBlank()) {
+                    val preview = if (result.length > 300) result.substring(0, 300) + "..." else result
+                    Toast.makeText(context, "Claude: $preview", Toast.LENGTH_LONG).show()
+                } else {
+                    openUrl(context, url)
+                }
+            }
+        } else {
+            openUrl(context, url)
+        }
     }
     val openReport: () -> Unit = {
         copyToClipboard(context, "Crash Log", CrashAdvisor.logForSharing(log))

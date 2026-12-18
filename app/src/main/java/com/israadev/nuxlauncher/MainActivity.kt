@@ -141,12 +141,8 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize().launcherPointer(),
                             color = NuxColors.Background
                         ) {
-                            // Pop-up pembaruan menunggu sampai dialog izin penyimpanan selesai (pembukaan pertama)
                             var introDone by remember { mutableStateOf(!showStorageIntro) }
-                            // Sambutan Natal (Merry Christmas + animasi tema baru) tampil dulu; pop-up lain menunggu sampai selesai.
-                            var welcomeDone by remember {
-                                mutableStateOf(!com.israadev.nuxlauncher.ui.components.ChristmasWelcomeState.pending(SettingsManager.settings.value))
-                            }
+                            val welcomeDone = true
                             // Setelah data dipindahkan, layar dibangun ulang supaya tidak memegang jalur folder lama
                             val dataEpoch by StorageMigrationRunner.epoch.collectAsState()
                             key(dataEpoch) {
@@ -190,7 +186,7 @@ class MainActivity : ComponentActivity() {
                             AmberWhatsNewPrompt(enabled = introDone && migrationIdle && !updateOpen && welcomeDone)
                             val launcherSettings by SettingsManager.settings.collectAsState()
                             // Mặc định true (konservatif) sampai pengecekan pertama selesai, supaya onboarding tidak
-                            // tampil lebih dulu lalu "balapan" với What's New / welcome.
+                            // tampil lebih dulu lalu "balapan" dengan What's New / welcome.
                             var whatsNewBlocking by remember { mutableStateOf(true) }
                             LaunchedEffect(introDone, migrationIdle, updateOpen, welcomeDone, launcherSettings.onboardingCompleted) {
                                 if (introDone && migrationIdle && welcomeDone && !updateOpen && !launcherSettings.onboardingCompleted) {
@@ -220,10 +216,6 @@ class MainActivity : ComponentActivity() {
                                         SettingsManager.settings.value.copy(onboardingCompleted = true)
                                     )
                                 }
-                            )
-                            com.israadev.nuxlauncher.ui.components.ChristmasWelcome(
-                                enabled = introDone && migrationIdle,
-                                onFinished = { welcomeDone = true }
                             )
                         }
                         }

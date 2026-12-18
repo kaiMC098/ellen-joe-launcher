@@ -9,7 +9,12 @@ import com.israadev.nuxlauncher.core.controls.models.ControlShowMode
 import com.israadev.nuxlauncher.core.controls.models.CustomControlButton
 import com.israadev.nuxlauncher.core.controls.models.MacroRunMode
 import com.israadev.nuxlauncher.core.controls.models.ScrollDirection
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.util.Base64
 import java.util.UUID
+import java.util.zip.GZIPInputStream
+import java.util.zip.GZIPOutputStream
 import kotlin.math.roundToInt
 
 /**
@@ -67,6 +72,47 @@ object ControlLayoutIO {
     private val pretty = GsonBuilder().setPrettyPrinting().disableHtmlEscaping().create()
 
     // ---- Ekspor ---------------------------------------------------------------------------
+
+    private const val SHARE_CODE_PREFIX = "EJC1:"
+
+    /** Mã chia sẻ gọn nhẹ (GZIP + Base64) để gửi qua tin nhắn hoặc dán vào kho control. */
+    fun toShareCode(buttons: List<CustomControlButton>): String {
+        val raw = toJson(buttons).toByteArray(Charsets.UTF_8)
+        val baos = ByteArrayOutputStream()
+        GZIPOutputStream(baos).use { it.write(raw) }
+        val b64 = Base64.getUrlEncoder().withoutPadding().encodeToString(baos.toByteArray())
+        return SHARE_CODE_PREFIX + b64
+    }
+
+    fun fromShareCode(input: String): ImportResult {
+        val trimmed = input.trim()
+        if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+            return parse(trimmed)
+        }
+        if (!trimmed.startsWith(SHARE_CODE_PREFIX)) {
+            return ImportResult.Failed(Reason.NOT_LAYOUT)
+        }
+        return try {
+            val payload = trimmed.removePrefix(SHARE_CODE_PREFIX)
+            val compressed = Base64.getUrlDecoder().decode(payload)
+            val json = GZIPInputStream(ByteArrayInputStream(compressed)).use { gis ->
+                val out = ByteArrayOutputStream()
+                val buf = ByteArray(4096)
+                var total = 0
+                while (true) {
+                    val n = gis.read(buf)
+                    if (n <= 0) break
+                    total += n
+                    if (total > MAX_FILE_BYTES) return ImportResult.Failed(Reason.TOO_LARGE)
+                    out.write(buf, 0, n)
+                }
+                out.toString(Charsets.UTF_8.name())
+            }
+            parse(json)
+        } catch (_: Throwable) {
+            ImportResult.Failed(Reason.NOT_LAYOUT)
+        }
+    }
 
     fun toJson(buttons: List<CustomControlButton>): String {
         val root = JsonObject()

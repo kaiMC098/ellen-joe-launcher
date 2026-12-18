@@ -106,6 +106,8 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
     var confirmOverwriteId by remember { mutableStateOf<String?>(null) }
     var pending by remember { mutableStateOf<PendingApply?>(null) }
     var exportId by remember { mutableStateOf<String?>(null) }
+    var showStore by remember { mutableStateOf(false) }
+    var showShareCode by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
     fun toast(message: String) {
@@ -335,6 +337,26 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                         AmberIcon("close", 20.dp, Amber.Text)
                     }
                 }
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AmberButton(
+                        text = "Kho Control",
+                        onClick = { showStore = true },
+                        style = AmberButtonStyle.Primary,
+                        modifier = Modifier.weight(1f),
+                        height = 38.dp
+                    )
+                    AmberButton(
+                        text = "Nhập/Xuất mã",
+                        onClick = { showShareCode = true },
+                        style = AmberButtonStyle.Ghost,
+                        modifier = Modifier.weight(1f),
+                        height = 38.dp
+                    )
+                }
                 Spacer(modifier = Modifier.height(if (shortScreen) 8.dp else 12.dp))
 
                 if (!shortScreen) {
@@ -522,6 +544,19 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                                 exportId = preset.id
                                 exportLauncher.launch("amber-preset-" + safeFileName(preset.name) + ".json")
                             },
+                            onCopyCode = {
+                                scope.launch {
+                                    val btns = withContext(Dispatchers.IO) { ControlPresetManager.read(dir, preset.id) }
+                                    if (!btns.isNullOrEmpty()) {
+                                        val code = ControlLayoutIO.toShareCode(btns)
+                                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                                        cm?.setPrimaryClip(android.content.ClipData.newPlainText("Control Code", code))
+                                        toast("Đã chép mã chia sẻ '${preset.name}'!")
+                                    } else {
+                                        toast("Không thể đọc preset")
+                                    }
+                                }
+                            },
                             onDelete = {
                                 if (confirmDeleteId == preset.id) {
                                     deletePreset(preset.id)
@@ -579,6 +614,24 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                 }
             }
         }
+    }
+
+    if (showStore) {
+        ControlStoreDialog(
+            onDismiss = { showStore = false },
+            onPresetsChanged = { reload() }
+        )
+    }
+
+    if (showShareCode) {
+        ImportControlCodeDialog(
+            onDismiss = { showShareCode = false },
+            onImported = { importedName ->
+                showShareCode = false
+                toast("Đã nhập layout '$importedName'!")
+                reload()
+            }
+        )
     }
 
     val target = pending
@@ -671,6 +724,7 @@ private fun PresetRow(
     onDuplicate: () -> Unit,
     onOverwrite: () -> Unit,
     onExport: () -> Unit,
+    onCopyCode: () -> Unit,
     onDelete: () -> Unit
 ) {
     val shape = RoundedCornerShape(12.dp)
@@ -774,6 +828,14 @@ private fun PresetRow(
                     onClick = onExport,
                     style = AmberButtonStyle.Ghost,
                     icon = "share",
+                    enabled = enabled,
+                    height = 36.dp
+                )
+                AmberButton(
+                    text = "Chép mã",
+                    onClick = onCopyCode,
+                    style = AmberButtonStyle.Ghost,
+                    icon = "copy",
                     enabled = enabled,
                     height = 36.dp
                 )
