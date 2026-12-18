@@ -4,19 +4,28 @@ import android.content.Context
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.Uri
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -24,7 +33,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.update.AppUpdate
+import com.israadev.nuxlauncher.core.update.ContentUpdateChecker
+import com.israadev.nuxlauncher.core.update.ContentUpdateInfo
 import com.israadev.nuxlauncher.core.update.ReleaseParser
 import com.israadev.nuxlauncher.core.update.UpdateChecker
 import com.israadev.nuxlauncher.core.update.UpdateFailure
@@ -54,16 +66,48 @@ import com.israadev.nuxlauncher.ui.components.AmberWaitBar
 fun AmberUpdatePrompt(enabled: Boolean) {
     val open by UpdateManager.promptOpen.collectAsState()
     val state by UpdateManager.state.collectAsState()
-    if (!enabled || !open) return
+    val contentOpen by ContentUpdateChecker.promptOpen.collectAsState()
+    val contentInfo by ContentUpdateChecker.info.collectAsState()
+    val selectedInstance by InstanceManager.selectedInstance.collectAsState()
 
-    when (val s = state) {
-        is UpdateState.Available -> AvailableDialog(s.update)
-        is UpdateState.Downloading -> DownloadingDialog(s)
-        is UpdateState.ReadyToInstall -> ReadyDialog(s)
-        is UpdateState.NeedsInstallPermission -> PermissionDialog()
-        is UpdateState.Installing -> InstallingDialog(s.update)
-        is UpdateState.ActionFailed -> FailedDialog(s)
-        else -> Unit // tidak ada yang perlu ditampilkan (belum ada versi baru)
+    // Kiểm tra cập nhật phiên bản MC/modpack (nhẹ, có throttle) khi có instance đang chọn.
+    LaunchedEffect(enabled, selectedInstance?.mcVersion) {
+        val mc = selectedInstance?.mcVersion?.trim().orEmpty()
+        if (enabled && mc.isNotEmpty()) {
+            UpdateManager.checkContentUpdate(mc)
+        }
+    }
+
+    val launcherShowing = enabled && open && when (state) {
+        is UpdateState.Available,
+        is UpdateState.Downloading,
+        is UpdateState.ReadyToInstall,
+        is UpdateState.NeedsInstallPermission,
+        is UpdateState.Installing,
+        is UpdateState.ActionFailed -> true
+        else -> false
+    }
+
+    if (launcherShowing) {
+        when (val s = state) {
+            is UpdateState.Available -> AvailableDialog(s.update)
+            is UpdateState.Downloading -> DownloadingDialog(s)
+            is UpdateState.ReadyToInstall -> ReadyDialog(s)
+            is UpdateState.NeedsInstallPermission -> PermissionDialog()
+            is UpdateState.Installing -> InstallingDialog(s.update)
+            is UpdateState.ActionFailed -> FailedDialog(s)
+            else -> Unit
+        }
+    }
+
+    // Badge + dialog riêng cho cập nhật nội dung (MC/modpack), không chồng lên dialog launcher.
+    if (enabled && !launcherShowing) {
+        val info = contentInfo
+        if (contentOpen && info != null) {
+            ContentUpdateDialog(info)
+        } else if (info != null) {
+            ContentUpdateBadge(info)
+        }
     }
 }
 
@@ -397,6 +441,82 @@ private fun FailedDialog(s: UpdateState.ActionFailed) {
             lineHeight = 21.sp,
             modifier = Modifier.padding(top = 6.dp)
         )
+    }
+}
+
+@Composable
+private fun ContentUpdateDialog(info: ContentUpdateInfo) {
+    AmberAlert(
+        onDismissRequest = { ContentUpdateChecker.dismiss() },
+        title = "Cập nhật nội dung",
+        icon = "download",
+        accent = AmberUi.Accent,
+        actions = {
+            AmberButton(
+                text = "Để sau",
+                onClick = { ContentUpdateChecker.dismiss() },
+                modifier = Modifier.weight(1f),
+                style = AmberButtonStyle.Ghost
+            )
+            AmberButton(
+                text = "Đã hiểu",
+                onClick = { ContentUpdateChecker.dismiss() },
+                modifier = Modifier.weight(1f),
+                style = AmberButtonStyle.Primary
+            )
+        }
+    ) {
+        Text(
+            text = "Có phiên bản Minecraft mới.",
+            color = Amber.Text,
+            fontSize = 14.sp,
+            lineHeight = 21.sp
+        )
+        Text(
+            text = "Đang dùng: ${info.currentMcVersion}  •  Mới nhất: ${info.latestMcVersion}",
+            color = Amber.TextDim,
+            fontSize = 13.sp,
+            modifier = Modifier.padding(top = 8.dp)
+        )
+        Text(
+            text = "Bạn có thể chọn phiên bản mới khi tạo/cài instance. Bản modpack/mod cần kiểm tra tương thích trước khi cập nhật.",
+            color = Amber.TextFaint,
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            modifier = Modifier.padding(top = 10.dp)
+        )
+    }
+}
+
+@Composable
+private fun ContentUpdateBadge(info: ContentUpdateInfo) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        contentAlignment = Alignment.TopEnd
+    ) {
+        Row(
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(AmberUi.Accent.copy(alpha = 0.18f))
+                .clickable { ContentUpdateChecker.openPrompt() }
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = "MC ${info.latestMcVersion} mới",
+                color = AmberUi.Accent,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Nhấn để xem",
+                color = Amber.TextDim,
+                fontSize = 11.sp
+            )
+        }
     }
 }
 

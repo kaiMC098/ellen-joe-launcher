@@ -428,6 +428,20 @@ object UpdateManager {
         }
     }
 
+    // ---- Cập nhật nội dung (MC/modpack) ---------------------------------------------------
+
+    /** Kiểm tra phiên bản Minecraft mới (không chồng lên luồng update launcher). */
+    fun checkContentUpdate(currentMcVersion: String) {
+        scope.launch {
+            try {
+                ContentUpdateChecker.checkMcVersion(currentMcVersion)
+                // Chỉ gợi ý khi dialog update launcher không đang mở.
+                ContentUpdateChecker.showIfAvailable(launcherPromptOpen = _promptOpen.value)
+            } catch (_: Exception) {
+            }
+        }
+    }
+
     private fun installedVersion(app: Context): AppVersion =
         AppVersion.parse(UpdateChecker.currentVersionName(app)) ?: AppVersion.parse("0.0.0")!!
 }
