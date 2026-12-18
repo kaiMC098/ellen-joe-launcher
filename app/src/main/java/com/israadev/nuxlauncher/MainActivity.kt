@@ -189,9 +189,11 @@ class MainActivity : ComponentActivity() {
                             val updateOpen by com.israadev.nuxlauncher.core.update.UpdateManager.promptOpen.collectAsState()
                             AmberWhatsNewPrompt(enabled = introDone && migrationIdle && !updateOpen && welcomeDone)
                             val launcherSettings by SettingsManager.settings.collectAsState()
-                            var whatsNewBlocking by remember { mutableStateOf(false) }
-                            LaunchedEffect(introDone, migrationIdle, updateOpen, launcherSettings.onboardingCompleted) {
-                                if (introDone && migrationIdle && !updateOpen && !launcherSettings.onboardingCompleted) {
+                            // Mặc định true (konservatif) sampai pengecekan pertama selesai, supaya onboarding tidak
+                            // tampil lebih dulu lalu "balapan" với What's New / welcome.
+                            var whatsNewBlocking by remember { mutableStateOf(true) }
+                            LaunchedEffect(introDone, migrationIdle, updateOpen, welcomeDone, launcherSettings.onboardingCompleted) {
+                                if (introDone && migrationIdle && welcomeDone && !updateOpen && !launcherSettings.onboardingCompleted) {
                                     while (true) {
                                         val pending = withContext(Dispatchers.IO) {
                                             com.israadev.nuxlauncher.core.update.WhatsNewStore.pendingAutoShow(applicationContext) != null
@@ -201,11 +203,11 @@ class MainActivity : ComponentActivity() {
                                         kotlinx.coroutines.delay(500)
                                     }
                                 } else {
-                                    whatsNewBlocking = false
+                                    whatsNewBlocking = true
                                 }
                             }
                             AmberOnboardingDialog(
-                                enabled = shouldShowOnboarding(
+                                enabled = welcomeDone && shouldShowOnboarding(
                                     introDone = introDone,
                                     migrationIdle = migrationIdle,
                                     updateOpen = updateOpen,
