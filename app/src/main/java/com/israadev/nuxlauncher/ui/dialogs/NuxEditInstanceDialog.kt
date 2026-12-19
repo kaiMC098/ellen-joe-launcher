@@ -267,6 +267,16 @@ fun NuxEditInstanceDialog(
                 )
             }
         }
+        Spacer(modifier = Modifier.height(10.dp))
+        val settingsNow = com.israadev.nuxlauncher.core.settings.SettingsManager.settings.value
+        val effectiveRuntime = if (selectedJavaRuntime == "auto") autoRecommendedRuntime else selectedJavaRuntime
+        val rendererLabel = settingsNow.selectedRenderer.ifBlank { "auto" }
+        androidx.compose.material3.Text(
+            text = "Runtime sẽ dùng: ${JavaRuntimeManager.getRuntimeDisplayName(effectiveRuntime)} • Renderer (global): $rendererLabel",
+            color = com.israadev.nuxlauncher.ui.theme.Amber.TextFaint,
+            fontSize = 12.sp,
+            lineHeight = 17.sp
+        )
     }
 
     // Tiga kotak pintasan di bawah kartu kiri: pengaturan khusus instance ini.

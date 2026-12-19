@@ -108,6 +108,7 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
     var exportId by remember { mutableStateOf<String?>(null) }
     var showStore by remember { mutableStateOf(false) }
     var showShareCode by remember { mutableStateOf(false) }
+    var confirmRestoreAuto by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
 
     fun toast(message: String) {
@@ -285,6 +286,25 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                 true
             }
             toast(if (ok) "Layout sebelumnya dikembalikan" else "Preset tidak bisa dibaca")
+            reload()
+        }
+    }
+
+    fun restoreAutoBackup() {
+        scope.launch {
+            busy = true
+            val restored = withContext(Dispatchers.IO) {
+                val buttons = ControlLayoutManager.restoreAutoBackup(context) ?: return@withContext null
+                ControlPresetManager.clearEditing(dir)
+                buttons
+            }
+            busy = false
+            if (restored == null) {
+                toast("Không tìm thấy bản backup control tự động")
+            } else {
+                toast("Đã khôi phục layout từ backup tự động")
+            }
+            confirmRestoreAuto = false
             reload()
         }
     }
@@ -567,27 +587,31 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                             }
                         )
                     }
-                    if (wide && missingBuiltins > 0 && hasPrevious) {
+                    if (wide && (missingBuiltins > 0 || hasPrevious)) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            AmberButton(
-                                text = "Pulihkan preset bawaan",
-                                onClick = { restoreBuiltins() },
-                                modifier = Modifier.weight(1f),
-                                style = AmberButtonStyle.Ghost,
-                                enabled = !busy,
-                                height = 40.dp
-                            )
-                            AmberButton(
-                                text = "Kembalikan layout sebelumnya",
-                                onClick = { restorePrevious() },
-                                modifier = Modifier.weight(1f),
-                                style = AmberButtonStyle.Ghost,
-                                enabled = !busy,
-                                height = 40.dp
-                            )
+                            if (missingBuiltins > 0) {
+                                AmberButton(
+                                    text = "Pulihkan preset bawaan",
+                                    onClick = { restoreBuiltins() },
+                                    modifier = Modifier.weight(1f),
+                                    style = AmberButtonStyle.Ghost,
+                                    enabled = !busy,
+                                    height = 40.dp
+                                )
+                            }
+                            if (hasPrevious) {
+                                AmberButton(
+                                    text = "Kembalikan layout sebelumnya",
+                                    onClick = { restorePrevious() },
+                                    modifier = Modifier.weight(1f),
+                                    style = AmberButtonStyle.Ghost,
+                                    enabled = !busy,
+                                    height = 40.dp
+                                )
+                            }
                         }
                     } else {
                         if (missingBuiltins > 0) {
@@ -611,6 +635,14 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                             )
                         }
                     }
+                    AmberButton(
+                        text = "Khôi phục backup tự động",
+                        onClick = { confirmRestoreAuto = true },
+                        modifier = Modifier.fillMaxWidth(),
+                        style = AmberButtonStyle.Ghost,
+                        enabled = !busy,
+                        height = 40.dp
+                    )
                 }
             }
         }
@@ -632,6 +664,33 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                 reload()
             }
         )
+    }
+
+    if (confirmRestoreAuto) {
+        AmberAlert(
+            onDismissRequest = { if (!busy) confirmRestoreAuto = false },
+            title = "Khôi phục backup tự động?",
+            icon = "warning",
+            accent = Amber.Yellow,
+            actions = {
+                AmberButton(
+                    text = "Hủy",
+                    onClick = { confirmRestoreAuto = false },
+                    modifier = Modifier.weight(1f),
+                    style = AmberButtonStyle.Ghost,
+                    enabled = !busy
+                )
+                AmberButton(
+                    text = "Khôi phục",
+                    onClick = { restoreAutoBackup() },
+                    modifier = Modifier.weight(1f),
+                    style = AmberButtonStyle.Primary,
+                    enabled = !busy
+                )
+            }
+        ) {
+            Text("Layout control hiện tại sẽ được thay bằng bản backup tự động gần nhất (Documents/media LauncherBackup).")
+        }
     }
 
     val target = pending

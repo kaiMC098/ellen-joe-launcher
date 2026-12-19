@@ -734,6 +734,14 @@ object ControlLayoutManager {
         return result
     }
 
+    /** Khôi phục layout từ backup tự động (Documents/media LauncherBackup). Trả về layout mới hoặc null nếu không có backup hợp lệ. */
+    fun restoreAutoBackup(context: Context): List<CustomControlButton>? {
+        val restored = readBackup() ?: return null
+        val result = withSystemButtons(restored)
+        saveButtons(context, result)
+        return result
+    }
+
     /** [imported] ditambah tombol sistem bawaan yang belum ada di dalamnya (menu game tetap terjangkau). */
     private fun withSystemButtons(imported: List<CustomControlButton>): List<CustomControlButton> {
         fun actionOf(b: CustomControlButton) = if (b.systemAction == "CLOSE") "MENU" else b.systemAction

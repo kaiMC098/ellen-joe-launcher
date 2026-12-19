@@ -33,6 +33,15 @@ fun WhatsNewList(
 ) {
     // Dibaca saat digambar: bahasa yang diganti membuat seluruh layar digambar ulang (lihat AmberLanguageHost).
     val items = notes.forLanguage(Tr.effective)
+    if (items.isEmpty()) {
+        Text(
+            text = "Chưa có ghi chú cho phiên bản này.",
+            color = textColor,
+            fontSize = fontSize,
+            modifier = modifier
+        )
+        return
+    }
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         for (kind in WhatsNew.Kind.entries) {
             val group = items.filter { it.kind == kind }
