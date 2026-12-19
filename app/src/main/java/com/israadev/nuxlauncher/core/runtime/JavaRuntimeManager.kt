@@ -141,7 +141,8 @@ object JavaRuntimeManager {
         }
 
         return when {
-            mcVersion.startsWith("26.") -> "jre-25"
+            // Minecraft 26.x (new yearly scheme) requires Java 25.
+            mcVersion == "26" || mcVersion.startsWith("26.") || mcVersion.startsWith("26-") -> "jre-25"
             mcVersion.startsWith("1.21") || mcVersion.startsWith("1.20.5") || mcVersion.startsWith("1.20.6") -> "jre-21"
             mcVersion.startsWith("1.20") || mcVersion.startsWith("1.19") || mcVersion.startsWith("1.18") || mcVersion.startsWith("1.17") -> "jre-17"
             else -> "jre-8"

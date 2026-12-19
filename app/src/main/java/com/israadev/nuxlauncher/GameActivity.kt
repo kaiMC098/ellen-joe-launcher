@@ -1211,9 +1211,17 @@ class GameActivity : ComponentActivity(), SurfaceHolder.Callback {
         thread(name = "Amber-JVM-Thread") {
             try {
                 val nativeLibDir = applicationInfo.nativeLibraryDir
-                val runtimeHome = File(runtimeHomePath)
+                val runtimeHome = if (runtimeHomePath.isNotBlank()) {
+                    File(runtimeHomePath)
+                } else {
+                    com.israadev.nuxlauncher.core.runtime.JavaRuntimeManager.getRuntimeHome(this@GameActivity, runtimeName)
+                }
                 val gameDir = File(gameDirPath)
                 val assetsDir = File(assetsDirPath)
+
+                if (gameDirPath.isBlank()) {
+                    throw IllegalStateException("Thiếu đường dẫn thư mục game (gameDir).")
+                }
 
                 liveLogs.add("[AmberLauncher] Menyiapkan environment JVM...")
 
