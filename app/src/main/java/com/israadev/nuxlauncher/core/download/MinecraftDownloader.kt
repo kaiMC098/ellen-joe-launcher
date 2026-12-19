@@ -116,14 +116,18 @@ class MinecraftDownloader(
         try {
             onProgress(0.05f, "Mengambil metadata versi ${instance.mcVersion}...")
             val manifestRes = MojangManifestService.getVersionManifest()
-            val manifest = manifestRes.getOrNull() ?: return@withContext Result.failure(manifestRes.exceptionOrNull()!!)
+            val manifest = manifestRes.getOrNull() ?: return@withContext Result.failure(
+                manifestRes.exceptionOrNull() ?: IllegalStateException("Không đọc được manifest phiên bản Mojang")
+            )
 
             val versionItem = manifest.versions.find { it.id == instance.mcVersion }
                 ?: return@withContext Result.failure(IllegalStateException("Versi ${instance.mcVersion} tidak ditemukan di manifest Mojang"))
 
             onProgress(0.10f, "Membaca konfigurasi versi...")
             val detailRes = MojangManifestService.getVersionDetail(versionItem.url, versionItem.sha1)
-            val detail = detailRes.getOrNull() ?: return@withContext Result.failure(detailRes.exceptionOrNull()!!)
+            val detail = detailRes.getOrNull() ?: return@withContext Result.failure(
+                detailRes.exceptionOrNull() ?: IllegalStateException("Không đọc được chi tiết phiên bản ${instance.mcVersion}")
+            )
 
             val versionDir = File(InstanceManager.getVersionsDir(context), instance.mcVersion)
             if (!versionDir.exists()) versionDir.mkdirs()

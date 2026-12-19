@@ -920,15 +920,29 @@ object InstanceManager {
             val targetDir: File
             val finalId: String
             if (conflict != null && conflictPolicy == ImportConflictPolicy.OVERWRITE) {
-                // Explicit overwrite: replace existing instance folder content
+                // Explicit overwrite: replace existing instance folder content safely.
+                // Move old dir aside first so a failed copy does not destroy the only copy.
                 finalId = conflict.id
                 finalName = conflict.name
                 targetDir = File(instancesDir, folderNameById(conflict.id))
-                if (targetDir.exists()) targetDir.deleteRecursively()
-                if (!tempDir.renameTo(targetDir)) {
-                    tempDir.copyRecursively(targetDir, overwrite = true)
+                val backupDir = File(instancesDir, ".backup-${finalId}-${System.currentTimeMillis()}")
+                val hadExisting = targetDir.exists()
+                if (hadExisting && !targetDir.renameTo(backupDir)) {
                     tempDir.deleteRecursively()
+                    return ImportResult.Error("Không thể ghi đè instance hiện tại (không tạo được bản sao lưu tạm)")
                 }
+                val moved = tempDir.renameTo(targetDir)
+                if (!moved) {
+                    runCatching { tempDir.copyRecursively(targetDir, overwrite = true) }
+                        .onSuccess { tempDir.deleteRecursively() }
+                        .onFailure {
+                            runCatching { if (targetDir.exists()) targetDir.deleteRecursively() }
+                            if (hadExisting && backupDir.exists()) runCatching { backupDir.renameTo(targetDir) }
+                            tempDir.deleteRecursively()
+                            return ImportResult.Error("Nhập instance thất bại khi ghi đè: ${it.message}")
+                        }
+                }
+                if (backupDir.exists()) backupDir.deleteRecursively()
             } else {
                 finalName = if (conflict != null) resolveInstanceImportName(baseName, existingNames) else baseName
                 finalId = UUID.randomUUID().toString()

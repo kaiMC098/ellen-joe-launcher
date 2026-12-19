@@ -94,8 +94,9 @@ class OfflineYggdrasilServer(
 
     @Synchronized
     fun start(): Int {
-        if (isRunning.get() && serverSocket != null && !serverSocket!!.isClosed) {
-            return serverSocket!!.localPort
+        val existing = serverSocket
+        if (isRunning.get() && existing != null && !existing.isClosed) {
+            return existing.localPort
         }
 
         try {

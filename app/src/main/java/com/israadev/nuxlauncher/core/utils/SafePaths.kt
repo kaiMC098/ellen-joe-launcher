@@ -37,10 +37,11 @@ object SafePaths {
      * path itu mencoba keluar dari [base] (path absolut, "..", symlink) atau menunjuk ke [base] sendiri.
      */
     fun resolveInside(base: File, rel: String?): File? {
-        if (!isSafeRelative(rel)) return null
+        val safeRel = rel ?: return null
+        if (!isSafeRelative(safeRel)) return null
         return try {
             val baseCanon = base.canonicalFile
-            val target = File(baseCanon, rel!!.replace('\\', '/')).canonicalFile
+            val target = File(baseCanon, safeRel.replace('\\', '/')).canonicalFile
             if (target.path.startsWith(baseCanon.path + File.separator)) target else null
         } catch (_: Exception) {
             null
