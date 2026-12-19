@@ -69,12 +69,13 @@ fun AmberUpdatePrompt(enabled: Boolean) {
     val contentOpen by ContentUpdateChecker.promptOpen.collectAsState()
     val contentInfo by ContentUpdateChecker.info.collectAsState()
     val selectedInstance by InstanceManager.selectedInstance.collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     // Kiểm tra cập nhật phiên bản MC/modpack (nhẹ, có throttle) khi có instance đang chọn.
     LaunchedEffect(enabled, selectedInstance?.mcVersion) {
         val mc = selectedInstance?.mcVersion?.trim().orEmpty()
         if (enabled && mc.isNotEmpty()) {
-            UpdateManager.checkContentUpdate(mc)
+            UpdateManager.checkContentUpdate(context, mc)
         }
     }
 
@@ -446,21 +447,22 @@ private fun FailedDialog(s: UpdateState.ActionFailed) {
 
 @Composable
 private fun ContentUpdateDialog(info: ContentUpdateInfo) {
+    val context = LocalContext.current
     AmberAlert(
-        onDismissRequest = { ContentUpdateChecker.dismiss() },
+        onDismissRequest = { ContentUpdateChecker.dismiss(context) },
         title = "Cập nhật nội dung",
         icon = "download",
         accent = AmberUi.Accent,
         actions = {
             AmberButton(
                 text = "Để sau",
-                onClick = { ContentUpdateChecker.dismiss() },
+                onClick = { ContentUpdateChecker.dismiss(context) },
                 modifier = Modifier.weight(1f),
                 style = AmberButtonStyle.Ghost
             )
             AmberButton(
                 text = "Đã hiểu",
-                onClick = { ContentUpdateChecker.dismiss() },
+                onClick = { ContentUpdateChecker.dismiss(context) },
                 modifier = Modifier.weight(1f),
                 style = AmberButtonStyle.Primary
             )

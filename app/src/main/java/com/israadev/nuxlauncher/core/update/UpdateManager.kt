@@ -431,10 +431,10 @@ object UpdateManager {
     // ---- Cập nhật nội dung (MC/modpack) ---------------------------------------------------
 
     /** Kiểm tra phiên bản Minecraft mới (không chồng lên luồng update launcher). */
-    fun checkContentUpdate(currentMcVersion: String) {
+    fun checkContentUpdate(context: android.content.Context, currentMcVersion: String) {
         scope.launch {
             try {
-                ContentUpdateChecker.checkMcVersion(currentMcVersion)
+                ContentUpdateChecker.checkMcVersion(context, currentMcVersion)
                 // Chỉ gợi ý khi dialog update launcher không đang mở.
                 ContentUpdateChecker.showIfAvailable(launcherPromptOpen = _promptOpen.value)
             } catch (_: Exception) {

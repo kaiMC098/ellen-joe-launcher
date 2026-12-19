@@ -1,5 +1,6 @@
 package com.israadev.nuxlauncher.core.update
 
+import android.content.Context
 import com.israadev.nuxlauncher.core.manifest.MojangManifestService
 import com.israadev.nuxlauncher.core.mods.ModUpdatePlanner
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -43,6 +44,9 @@ data class ContentUpdateInfo(
  * Không chồng lên luồng cập nhật launcher ([UpdateManager]).
  */
 object ContentUpdateChecker {
+    private const val PREFS = "content_update_prefs"
+    private const val KEY_DISMISSED_LATEST = "dismissed_mc_latest"
+
     private val _promptOpen = MutableStateFlow(false)
     val promptOpen: StateFlow<Boolean> = _promptOpen.asStateFlow()
 
@@ -50,21 +54,34 @@ object ContentUpdateChecker {
     val info: StateFlow<ContentUpdateInfo?> = _info.asStateFlow()
 
     private var lastCheckMs: Long = 0L
+    @Volatile
+    private var dismissedLatest: String? = null
 
-    fun dismiss() {
+    fun dismiss(context: Context? = null) {
+        val latest = _info.value?.latestMcVersion
+        if (!latest.isNullOrBlank()) {
+            dismissedLatest = latest
+            context?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                ?.edit()?.putString(KEY_DISMISSED_LATEST, latest)?.apply()
+        }
         _promptOpen.value = false
     }
 
     fun openPrompt() {
-        if (_info.value != null) _promptOpen.value = true
+        if (_info.value == null) return
+        _promptOpen.value = true
     }
 
     /**
      * Kiểm tra phiên bản Minecraft release mới nhất. Chỉ báo khi có release mới hơn
      * và không chồng lên dialog update launcher.
      */
-    suspend fun checkMcVersion(currentMcVersion: String, nowMs: Long = System.currentTimeMillis()) {
+    suspend fun checkMcVersion(context: Context, currentMcVersion: String, nowMs: Long = System.currentTimeMillis()) {
         if (currentMcVersion.isBlank()) return
+        if (dismissedLatest == null) {
+            dismissedLatest = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .getString(KEY_DISMISSED_LATEST, null)
+        }
         if (!ModUpdatePlanner.isCheckDue(lastCheckMs, nowMs)) return
         lastCheckMs = nowMs
         val manifest = MojangManifestService.getVersionManifest().getOrNull() ?: return
@@ -81,10 +98,11 @@ object ContentUpdateChecker {
         }
     }
 
-    /** Hiện dialog nếu có bản mới và dialog launcher không đang mở. */
+    /** Hiện dialog nếu có bản mới, chưa bị user bỏ qua, và dialog launcher không đang mở. */
     fun showIfAvailable(launcherPromptOpen: Boolean) {
-        if (_info.value != null && !launcherPromptOpen) {
-            _promptOpen.value = true
-        }
+        val info = _info.value ?: return
+        if (launcherPromptOpen) return
+        if (info.latestMcVersion == dismissedLatest) return
+        _promptOpen.value = true
     }
 }
