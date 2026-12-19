@@ -935,14 +935,36 @@ object InstanceManager {
                 if (!moved) {
                     runCatching { tempDir.copyRecursively(targetDir, overwrite = true) }
                         .onSuccess { tempDir.deleteRecursively() }
-                        .onFailure {
+                        .onFailure { copyErr ->
                             runCatching { if (targetDir.exists()) targetDir.deleteRecursively() }
-                            if (hadExisting && backupDir.exists()) runCatching { backupDir.renameTo(targetDir) }
+                            var restored = !hadExisting
+                            if (hadExisting && backupDir.exists()) {
+                                restored = backupDir.renameTo(targetDir)
+                                if (!restored) {
+                                    restored = runCatching {
+                                        backupDir.copyRecursively(targetDir, overwrite = true)
+                                    }.onSuccess {
+                                        runCatching { backupDir.deleteRecursively() }
+                                    }.isSuccess
+                                }
+                            }
                             tempDir.deleteRecursively()
-                            return ImportResult.Error("Nhập instance thất bại khi ghi đè: ${it.message}")
+                            val msg = if (restored) {
+                                "Nhập instance thất bại khi ghi đè: ${copyErr.message}"
+                            } else {
+                                "Nhập instance thất bại khi ghi đè: ${copyErr.message}. Dữ liệu cũ được giữ tại: ${backupDir.absolutePath}"
+                            }
+                            return ImportResult.Error(msg)
                         }
                 }
-                if (backupDir.exists()) backupDir.deleteRecursively()
+                if (backupDir.exists()) {
+                    if (hadExisting) {
+                        // Bản mới đã vào chỗ; giữ backup chỉ là rác. Nếu xóa fail thì bỏ qua.
+                        runCatching { backupDir.deleteRecursively() }
+                    } else {
+                        runCatching { backupDir.deleteRecursively() }
+                    }
+                }
             } else {
                 finalName = if (conflict != null) resolveInstanceImportName(baseName, existingNames) else baseName
                 finalId = UUID.randomUUID().toString()
