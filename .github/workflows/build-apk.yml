@@ -6,6 +6,8 @@ on:
     paths-ignore:
       - "**.md"
       - "docs/**"
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -42,6 +44,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Run unit tests
+        run: ./gradlew :app:testDebugUnitTest --stacktrace --console=plain
+
       - name: Build Release & Debug APKs
         env:
           HORIZON_ENGINE: off
@@ -70,6 +75,8 @@ jobs:
           if-no-files-found: error
 
       - name: Publish to GitHub Releases
+        # PR chỉ build để kiểm tra và tạo artifact; không tạo/cập nhật tag phát hành.
+        if: github.event_name != 'pull_request'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
