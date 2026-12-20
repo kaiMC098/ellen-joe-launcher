@@ -1538,7 +1538,8 @@ object NuxModManager {
                                     if (env != null && env.has("client") && env.get("client").asString.equals("unsupported", ignoreCase = true)) {
                                         continue
                                     }
-                                    val relPath = fileObj.get("path")?.asString
+                                    // Dinormalkan sebelum diperiksa: jalur yang divalidasi harus persis jalur yang dipasang.
+                                    val relPath = fileObj.get("path")?.asString?.replace('\\', '/')
                                     val downloads = fileObj.getAsJsonArray("downloads")
                                     if (relPath.isNullOrBlank() || downloads == null || downloads.size() == 0) {
                                         // Entri tanpa path/alamat tidak bisa dipasang: dihitung, bukan diabaikan diam-diam.
@@ -1565,7 +1566,7 @@ object NuxModManager {
                                             if (value.isJsonPrimitive) hashes[algo.lowercase()] = value.asString
                                         }
                                     }
-                                    filesToDownload.add(MrpackFileEntry(dlUrl, relPath.replace('\\', '/'), hashes))
+                                    filesToDownload.add(MrpackFileEntry(dlUrl, relPath, hashes))
                                 } catch (e: Exception) {
                                     skippedFiles++
                                 }

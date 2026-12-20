@@ -668,7 +668,9 @@ fun ModsScreen(
 
     // Pasang cepat dari daftar (versi paling cocok + dependensi)
     fun quickInstall(hit: ModrinthSearchHit) {
-        val inst = selectedInstance ?: run {
+        val inst = selectedInstance
+        // Modpack membuat instance sendiri dari metadata arsipnya: tidak perlu instance terpilih.
+        if (inst == null && activeType != "modpacks") {
             Toast.makeText(context, Tr.t("Buat instance di Beranda sebelum memasang!"), Toast.LENGTH_SHORT).show()
             return
         }
@@ -680,14 +682,17 @@ fun ModsScreen(
                 id = taskId,
                 name = hit.title,
                 url = "modrinth://${hit.projectId}",
-                dest = inst.id,
+                // Modpack tidak menulis ke instance mana pun; pakai jalur cache supaya pembersihan .part aman.
+                dest = inst?.id ?: File(context.cacheDir, "modpack-queue").absolutePath,
                 status = DownloadStatus.QUEUED
             )
         ) { _, report ->
             try {
                 report(0f, 0L)
                 downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mencari versi...")
-                val vRes = NuxModManager.getCompatibleVersions(hit.projectId, inst, activeType, source = activeSource)
+                // Untuk modpack, semua versi ditampilkan: tidak disaring oleh instance yang sedang dipilih.
+                val versionInstance = if (activeType == "modpacks") null else inst
+                val vRes = NuxModManager.getCompatibleVersions(hit.projectId, versionInstance, activeType, source = activeSource)
                 val compList = vRes.getOrNull()
                 if (compList.isNullOrEmpty()) {
                     val failure = vRes.exceptionOrNull()
@@ -696,7 +701,8 @@ fun ModsScreen(
                     }
                     throw failure ?: IllegalStateException(
                         if (rustInstance) HorizonContent.MSG_NO_ZIP
-                        else "Tidak ada versi cocok untuk ${inst.mcVersion}!"
+                        else if (inst != null) "Tidak ada versi cocok untuk ${inst.mcVersion}!"
+                        else "Tidak ada versi yang tersedia!"
                     )
                 }
 
@@ -734,7 +740,7 @@ fun ModsScreen(
                 val targetWorld = if (activeType == "datapacks") selectedWorld else null
                 val downRes = NuxModManager.downloadVersionAndDependencies(
                     context = appContext,
-                    instance = inst,
+                    instance = inst ?: throw IllegalStateException("Pilih instance dulu"),
                     version = targetVer,
                     itemType = activeType,
                     worldName = targetWorld,
@@ -779,7 +785,8 @@ fun ModsScreen(
     // Pasang dari jendela detail (versi yang dipilih)
     fun installFromDetail(hit: ModrinthSearchHit) {
         val ver = selectedVersion ?: compatibleVersions.firstOrNull()
-        val inst = selectedInstance ?: run {
+        val inst = selectedInstance
+        if (inst == null && activeType != "modpacks") {
             Toast.makeText(context, Tr.t("Buat instance di Beranda sebelum memasang!"), Toast.LENGTH_SHORT).show()
             return
         }
@@ -793,7 +800,7 @@ fun ModsScreen(
                 id = taskId,
                 name = hit.title,
                 url = "modrinth://${hit.projectId}",
-                dest = inst.id,
+                dest = inst?.id ?: File(context.cacheDir, "modpack-queue").absolutePath,
                 status = DownloadStatus.QUEUED
             )
         ) { _, report ->
@@ -830,7 +837,7 @@ fun ModsScreen(
                 val targetWorld = if (activeType == "datapacks") selectedWorld else null
                 val res = NuxModManager.downloadVersionAndDependencies(
                     context = appContext,
-                    instance = inst,
+                    instance = inst ?: throw IllegalStateException("Pilih instance dulu"),
                     version = ver,
                     itemType = activeType,
                     worldName = targetWorld,

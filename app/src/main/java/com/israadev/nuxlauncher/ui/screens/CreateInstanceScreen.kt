@@ -115,7 +115,8 @@ private const val CI_MODPACK = "modpack"
 
 private val CI_LOADERS = listOf(
     CiLoader("fabric", "Fabric", Icons.Outlined.Layers),
-    CiLoader("quilt", "Quilt", Icons.Outlined.Layers),
+    // Quilt tidak ditawarkan: pengunduh game tidak memasang loader Quilt sama sekali, sehingga
+    // instance-nya tidak bisa dipakai. Mod Quilt tetap bisa dipasang di instance Fabric.
     CiLoader("forge", "Forge", Icons.Outlined.Extension),
     CiLoader("neoforge", "NeoForge", Icons.Outlined.Memory),
     CiLoader(StarlingEngine.LOADER_ID, StarlingEngine.DISPLAY_NAME, Icons.Outlined.ViewInAr),
