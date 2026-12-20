@@ -441,6 +441,17 @@ fun DashboardScreen() {
             onNavigateBack = { currentTab = "settings" },
             modifier = Modifier.fillMaxSize()
         )
+        // Pemasangan tetap berjalan di latar saat editor terbuka: progres dan tombol batal harus tetap
+        // bisa dijangkau, dan crash dari proses lain tetap dilaporkan.
+        if (isDownloading) {
+            DownloadDialogHost(name = InstallSession.targetName, state = dl, onCancel = { cancelInstall() })
+        }
+        activeCrash?.let { crash ->
+            NuxCrashDialog(
+                crashInfo = crash,
+                onDismiss = { CrashManager.dismissCrash(context) }
+            )
+        }
     } else {
         // Semua layar utama memakai layar penuh dengan latar pilihan pengguna di belakangnya.
         // Jarak kiri/kanan hanya selebar kamera (plus sedikit celah); navigasi sistem tidak dihitung.
