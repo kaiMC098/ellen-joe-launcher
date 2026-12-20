@@ -108,7 +108,7 @@ fun NuxEditInstanceDialog(
     ) { uri ->
         if (uri != null && !exporting) {
             exporting = true
-            Toast.makeText(context, "Đang nén bản sao lưu...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Sedang mengompres cadangan...", Toast.LENGTH_SHORT).show()
             scope.launch {
                 val res = withContext(Dispatchers.IO) {
                     InstanceManager.exportInstanceZip(context, instance, uri)
@@ -116,9 +116,9 @@ fun NuxEditInstanceDialog(
                 exporting = false
                 if (res.isSuccess) {
                     val count = res.getOrNull() ?: 0L
-                    Toast.makeText(context, "Đã xuất $count tệp vào file .zip!", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Berhasil mengekspor $count file ke berkas .zip!", Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(context, "Xuất sao lưu thất bại: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Gagal mengekspor cadangan: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -127,7 +127,7 @@ fun NuxEditInstanceDialog(
     fun runImport(uri: android.net.Uri, policy: com.israadev.nuxlauncher.core.instance.ImportConflictPolicy) {
         if (importing) return
         importing = true
-        Toast.makeText(context, "Đang nhập bản sao lưu...", Toast.LENGTH_SHORT).show()
+        Toast.makeText(context, "Sedang mengimpor cadangan...", Toast.LENGTH_SHORT).show()
         scope.launch {
             val res = withContext(Dispatchers.IO) {
                 InstanceManager.importInstanceZip(context, uri, policy)
@@ -136,7 +136,7 @@ fun NuxEditInstanceDialog(
             when (res) {
                 is com.israadev.nuxlauncher.core.instance.ImportResult.Success -> {
                     pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null
-                    Toast.makeText(context, "Đã nhập instance: ${res.instance.name}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Instance diimpor: ${res.instance.name}", Toast.LENGTH_LONG).show()
                 }
                 is com.israadev.nuxlauncher.core.instance.ImportResult.NeedsConfirm -> {
                     pendingImportUri = uri
@@ -144,7 +144,7 @@ fun NuxEditInstanceDialog(
                     pendingImportExistingId = res.existingId
                 }
                 is com.israadev.nuxlauncher.core.instance.ImportResult.Error -> {
-                    Toast.makeText(context, "Nhập thất bại: ${res.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Impor gagal: ${res.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -167,9 +167,9 @@ fun NuxEditInstanceDialog(
                     com.israadev.nuxlauncher.core.settings.SettingsManager.exportSettingsBackupToUri(context, uri)
                 }
                 if (res.isSuccess) {
-                    Toast.makeText(context, "Đã xuất bản sao lưu cài đặt", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Cadangan pengaturan diekspor", Toast.LENGTH_SHORT).show()
                 } else {
-                    Toast.makeText(context, "Xuất cài đặt thất bại: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Gagal mengekspor pengaturan: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -183,9 +183,9 @@ fun NuxEditInstanceDialog(
                     com.israadev.nuxlauncher.core.settings.SettingsManager.importSettingsBackup(context, uri)
                 }
                 if (res.isSuccess) {
-                    Toast.makeText(context, "Đã khôi phục cài đặt từ bản sao lưu", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Pengaturan dipulihkan dari cadangan", Toast.LENGTH_LONG).show()
                 } else {
-                    Toast.makeText(context, "Khôi phục cài đặt thất bại: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "Gagal memulihkan pengaturan: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -271,8 +271,8 @@ fun NuxEditInstanceDialog(
         val settingsNow = com.israadev.nuxlauncher.core.settings.SettingsManager.settings.value
         val effectiveRuntime = if (selectedJavaRuntime == "auto") autoRecommendedRuntime else selectedJavaRuntime
         val rendererLabel = settingsNow.selectedRenderer.ifBlank { "auto" }
-        androidx.compose.material3.Text(
-            text = "Runtime sẽ dùng: ${JavaRuntimeManager.getRuntimeDisplayName(effectiveRuntime)} • Renderer (global): $rendererLabel",
+        Text(
+            text = "Runtime yang dipakai: ${JavaRuntimeManager.getRuntimeDisplayName(effectiveRuntime)} • Renderer (global): $rendererLabel",
             color = com.israadev.nuxlauncher.ui.theme.Amber.TextFaint,
             fontSize = 12.sp,
             lineHeight = 17.sp
@@ -326,16 +326,16 @@ fun NuxEditInstanceDialog(
         if (supportsFpsPack) {
             AmberActionPill(
                 icon = Icons.Outlined.Bolt,
-                label = "Tổng hợp mod (Fix lag / Sinh tồn)",
-                trailing = "Chọn từng mod",
+                label = "Paket mod (Atasi lag / Survival)",
+                trailing = "Pilih mod satu per satu",
                 showChevron = true,
                 onClick = { showSmartModPacks = true }
             )
         }
         AmberActionPill(
             icon = Icons.Outlined.Archive,
-            label = "Xuất sao lưu (.zip)",
-            trailing = if (exporting) "Đang nén..." else null,
+            label = "Ekspor cadangan (.zip)",
+            trailing = if (exporting) "Mengompres..." else null,
             showChevron = !exporting,
             onClick = {
                 if (!exporting) {
@@ -346,8 +346,8 @@ fun NuxEditInstanceDialog(
         )
         AmberActionPill(
             icon = Icons.Outlined.Refresh,
-            label = "Nhập bản sao lưu (.zip)",
-            trailing = if (importing) "Đang nhập..." else null,
+            label = "Impor cadangan (.zip)",
+            trailing = if (importing) "Mengimpor..." else null,
             showChevron = !importing,
             onClick = {
                 if (!importing) {
@@ -357,20 +357,20 @@ fun NuxEditInstanceDialog(
         )
         AmberActionPill(
             icon = Icons.Outlined.Folder,
-            label = "Khôi phục world / control",
-            trailing = "Mở mục nội dung",
+            label = "Pulihkan world / control",
+            trailing = "Buka bagian konten",
             showChevron = true,
             onClick = onOpenContent
         )
         AmberActionPill(
             icon = Icons.Outlined.Archive,
-            label = "Sao lưu cài đặt (.json)",
+            label = "Cadangkan pengaturan (.json)",
             showChevron = true,
             onClick = { exportSettingsLauncher.launch("ellenjoe-settings-backup.json") }
         )
         AmberActionPill(
             icon = Icons.Outlined.Refresh,
-            label = "Khôi phục cài đặt (.json)",
+            label = "Pulihkan pengaturan (.json)",
             showChevron = true,
             onClick = { importSettingsLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }
         )
@@ -528,21 +528,21 @@ fun NuxEditInstanceDialog(
     if (importUri != null) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null },
-            title = { Text("Trùng tên instance") },
-            text = { Text("Đã có instance trùng tên. Bạn muốn ghi đè instance cũ hay nhập thành bản sao mới${pendingImportName?.let { " (\"$it\")" } ?: ""}?") },
+            title = { Text("Nama instance sama") },
+            text = { Text("Sudah ada instance dengan nama yang sama. Timpa instance lama atau impor sebagai salinan baru${pendingImportName?.let { " (\"$it\")" } ?: ""}?") },
             confirmButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     val uri = pendingImportUri ?: return@TextButton
                     pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null
                     runImport(uri, com.israadev.nuxlauncher.core.instance.ImportConflictPolicy.RENAME)
-                }) { Text("Nhập bản sao") }
+                }) { Text("Impor salinan") }
             },
             dismissButton = {
                 androidx.compose.material3.TextButton(onClick = {
                     val uri = pendingImportUri ?: return@TextButton
                     pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null
                     runImport(uri, com.israadev.nuxlauncher.core.instance.ImportConflictPolicy.OVERWRITE)
-                }) { Text("Ghi đè") }
+                }) { Text("Timpa") }
             }
         )
     }

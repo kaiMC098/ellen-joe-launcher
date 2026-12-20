@@ -56,28 +56,28 @@ fun AmberOnboardingDialog(
     val pages = remember {
         listOf(
             OnboardingPage(
-                title = "Tải game",
+                title = "Unduh game",
                 icon = "download",
-                body = "Tải phiên bản Minecraft Bedrock bạn muốn chơi ngay trong launcher.",
-                hint = "Vào tab Tải xuống, chọn phiên bản rồi chờ tải xong."
+                body = "Unduh versi Minecraft Bedrock yang ingin kamu mainkan langsung di launcher.",
+                hint = "Buka tab Unduhan, pilih versi, lalu tunggu unduhan selesai."
             ),
             OnboardingPage(
-                title = "Tạo instance",
+                title = "Buat instance",
                 icon = "copy",
-                body = "Mỗi instance là một bản cài riêng với mod, gói tài nguyên và cài đặt của nó.",
-                hint = "Mở tab Instance để tạo bản mới hoặc nhân bản bản đang có."
+                body = "Setiap instance adalah pemasangan terpisah dengan mod, resource pack, dan pengaturannya sendiri.",
+                hint = "Buka tab Instance untuk membuat yang baru atau menggandakan yang sudah ada."
             ),
             OnboardingPage(
-                title = "Chỉnh control",
+                title = "Atur control",
                 icon = "gamepad",
-                body = "Tùy chỉnh nút điều khiển cảm ứng cho phù hợp với cách bạn chơi.",
-                hint = "Vào Cài đặt > Điều khiển để chỉnh bố cục, kích thước và độ mờ nút."
+                body = "Sesuaikan tombol kontrol sentuh agar cocok dengan cara kamu bermain.",
+                hint = "Buka Pengaturan > Kontrol untuk mengatur tata letak, ukuran, dan transparansi tombol."
             ),
             OnboardingPage(
-                title = "Hoàn tất",
+                title = "Selesai",
                 icon = "check",
-                body = "Bạn đã sẵn sàng. Chọn instance rồi bấm PLAY để bắt đầu chơi.",
-                hint = "Bạn có thể xem lại các mẹo này bất cứ lúc nào trong Cài đặt."
+                body = "Kamu sudah siap. Pilih instance lalu tekan PLAY untuk mulai bermain.",
+                hint = "Kamu bisa melihat tips ini lagi kapan saja di Pengaturan."
             )
         )
     }
@@ -93,21 +93,21 @@ fun AmberOnboardingDialog(
         accent = AmberUi.Accent,
         actions = {
             AmberButton(
-                text = "Bỏ qua",
+                text = "Lewati",
                 onClick = onFinished,
                 modifier = Modifier.weight(1f),
                 style = AmberButtonStyle.Ghost
             )
             if (pageIndex > 0) {
                 AmberButton(
-                    text = "Quay lại",
+                    text = "Kembali",
                     onClick = { pageIndex -= 1 },
                     modifier = Modifier.weight(1f),
                     style = AmberButtonStyle.Ghost
                 )
             }
             AmberButton(
-                text = if (isLast) "Bắt đầu" else "Tiếp",
+                text = if (isLast) "Mulai" else "Lanjut",
                 onClick = {
                     if (isLast) onFinished() else pageIndex += 1
                 },
@@ -117,7 +117,7 @@ fun AmberOnboardingDialog(
         }
     ) {
         Text(
-            text = "Bước ${pageIndex + 1}/${pages.size}",
+            text = "Langkah ${pageIndex + 1}/${pages.size}",
             color = AmberUi.Accent,
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold

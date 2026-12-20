@@ -71,7 +71,7 @@ internal fun quickFolders(context: Context): List<Pair<String, File>> {
     val selected = InstanceManager.selectedInstance.value
     val gameDir = selected?.let { File(InstanceManager.getInstanceDir(context, it), "minecraft") }
     val candidates = listOf(
-        "Gốc launcher" to root,
+        "Akar launcher" to root,
         "versions" to File(root, "versions"),
         "mods" to (gameDir?.resolve("mods") ?: File(root, "mods")),
         "resourcepacks" to (gameDir?.resolve("resourcepacks") ?: File(root, "resourcepacks")),
@@ -114,13 +114,13 @@ fun FileManagerScreen(onBack: () -> Unit) {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     val dir = currentDir
-                    if (!isInsideRoot(dir)) error("Ngoài phạm vi thư mục launcher")
+                    if (!isInsideRoot(dir)) error("Di luar cakupan folder launcher")
                     val list = dir.listFiles()?.toList().orEmpty()
                         .sortedWith(compareBy<File> { !it.isDirectory }.thenBy { it.name.lowercase(Locale.getDefault()) })
                     list
                 }
             }
-            result.onSuccess { entries = it }.onFailure { error = it.message ?: "Lỗi đọc thư mục" }
+            result.onSuccess { entries = it }.onFailure { error = it.message ?: "Gagal membaca folder" }
             loading = false
         }
     }
@@ -131,7 +131,7 @@ fun FileManagerScreen(onBack: () -> Unit) {
     fun navigateTo(target: File) {
         val safe = runCatching { target.canonicalFile }.getOrNull() ?: return
         if (!isInsideRoot(safe)) {
-            status = "Không thể mở ngoài thư mục launcher"
+            status = "Tidak bisa membuka di luar folder launcher"
             return
         }
         if (safe.isDirectory) {
@@ -168,12 +168,12 @@ fun FileManagerScreen(onBack: () -> Unit) {
                     .clickable { onBack() },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = Tr.t("Quay lại"), tint = Color.White)
+                Icon(Icons.AutoMirrored.Outlined.ArrowBack, contentDescription = Tr.t("Kembali"), tint = Color.White)
             }
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Quản lý file",
+                    text = "Kelola file",
                     color = Color.White,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
@@ -189,7 +189,7 @@ fun FileManagerScreen(onBack: () -> Unit) {
             }
             if (currentDir.canonicalFile != root.canonicalFile) {
                 TextButton(onClick = { goUp() }) {
-                    Text("Lên", color = NuxColors.Yellow)
+                    Text("Naik", color = NuxColors.Yellow)
                 }
             }
         }
@@ -197,7 +197,7 @@ fun FileManagerScreen(onBack: () -> Unit) {
         Spacer(modifier = Modifier.height(10.dp))
 
         // Quick folders
-        Text("Thư mục nhanh", color = NuxColors.TextMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text("Folder cepat", color = NuxColors.TextMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         Spacer(modifier = Modifier.height(6.dp))
         val quick = remember(root, currentDir) { quickFolders(context) }
         LazyColumn(
@@ -239,21 +239,21 @@ fun FileManagerScreen(onBack: () -> Unit) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
-                ActionIcon(Icons.AutoMirrored.Outlined.OpenInNew, "Mở ngoài") {
+                ActionIcon(Icons.AutoMirrored.Outlined.OpenInNew, Tr.t("Buka eksternal")) {
                     if (sel.isDirectory) InstanceManager.openFolder(context, sel) else openFileExternal(context, sel) { status = it }
                 }
-                ActionIcon(Icons.Outlined.DriveFileRenameOutline, "Đổi tên") {
+                ActionIcon(Icons.Outlined.DriveFileRenameOutline, Tr.t("Ubah nama")) {
                     renameText = sel.name
                     showRename = sel
                 }
-                ActionIcon(Icons.Outlined.ContentCopy, "Sao chép") {
+                ActionIcon(Icons.Outlined.ContentCopy, Tr.t("Salin")) {
                     scope.launch {
                         val msg = withContext(Dispatchers.IO) { copyEntry(sel) }
                         status = msg
                         refresh()
                     }
                 }
-                ActionIcon(Icons.Outlined.DeleteOutline, "Xóa", tint = Color(0xFFFF8A80)) {
+                ActionIcon(Icons.Outlined.DeleteOutline, Tr.t("Hapus"), tint = Color(0xFFFF8A80)) {
                     showDelete = sel
                 }
             }
@@ -271,7 +271,7 @@ fun FileManagerScreen(onBack: () -> Unit) {
 
         // File list
         if (loading) {
-            Text("Đang tải...", color = NuxColors.TextMuted, fontSize = 13.sp)
+            Text("Memuat...", color = NuxColors.TextMuted, fontSize = 13.sp)
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -279,7 +279,7 @@ fun FileManagerScreen(onBack: () -> Unit) {
                 contentPadding = PaddingValues(bottom = 24.dp)
             ) {
                 if (entries.isEmpty()) {
-                    item { Text("Thư mục trống", color = NuxColors.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(8.dp)) }
+                    item { Text("Folder kosong", color = NuxColors.TextMuted, fontSize = 13.sp, modifier = Modifier.padding(8.dp)) }
                 }
                 items(entries, key = { it.absolutePath }) { file ->
                     FileRow(
@@ -313,15 +313,15 @@ fun FileManagerScreen(onBack: () -> Unit) {
                             if (!isInsideRoot(target)) return@withContext false
                             runCatching { target.deleteRecursively() }.getOrDefault(false)
                         }
-                        status = if (ok) "Đã xóa ${target.name}" else "Không xóa được ${target.name}"
+                        status = if (ok) "Dihapus ${target.name}" else "Tidak bisa menghapus ${target.name}"
                         if (selected?.absolutePath == target.absolutePath) selected = null
                         refresh()
                     }
-                }) { Text("Xóa", color = Color(0xFFFF8A80)) }
+                }) { Text("Hapus", color = Color(0xFFFF8A80)) }
             },
-            dismissButton = { TextButton(onClick = { showDelete = null }) { Text("Hủy") } },
-            title = { Text("Xóa mục này?") },
-            text = { Text("“${del.name}” sẽ bị xóa vĩnh viễn. Hành động này không thể hoàn tác.") }
+            dismissButton = { TextButton(onClick = { showDelete = null }) { Text("Batal") } },
+            title = { Text("Hapus item ini?") },
+            text = { Text("“${del.name}” akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.") }
         )
     }
 
@@ -336,35 +336,35 @@ fun FileManagerScreen(onBack: () -> Unit) {
                     val newName = renameText.trim()
                     showRename = null
                     if (newName.isEmpty() || newName.contains('/') || newName.contains('\\')) {
-                        status = "Tên không hợp lệ"
+                        status = "Nama tidak valid"
                         return@TextButton
                     }
                     scope.launch {
                         val result = withContext(Dispatchers.IO) {
                             runCatching {
-                                if (!isInsideRoot(target)) error("Ngoài phạm vi thư mục launcher")
+                                if (!isInsideRoot(target)) error("Di luar cakupan folder launcher")
                                 val dest = File(target.parentFile, newName)
-                                if (dest.exists()) error("Tên đã tồn tại")
-                                if (!target.renameTo(dest)) error("Đổi tên thất bại")
+                                if (dest.exists()) error("Nama sudah ada")
+                                if (!target.renameTo(dest)) error("Gagal mengubah nama")
                                 dest
                             }
                         }
                         result.onSuccess {
-                            status = "Đã đổi tên thành ${it.name}"
+                            status = "Nama diubah menjadi ${it.name}"
                             if (selected?.absolutePath == target.absolutePath) selected = it
                             refresh()
-                        }.onFailure { status = it.message ?: "Đổi tên thất bại" }
+                        }.onFailure { status = it.message ?: "Gagal mengubah nama" }
                     }
-                }) { Text("Đổi tên") }
+                }) { Text("Ubah nama") }
             },
-            dismissButton = { TextButton(onClick = { showRename = null }) { Text("Hủy") } },
-            title = { Text("Đổi tên") },
+            dismissButton = { TextButton(onClick = { showRename = null }) { Text("Batal") } },
+            title = { Text("Ubah nama") },
             text = {
                 OutlinedTextField(
                     value = renameText,
                     onValueChange = { renameText = it },
                     singleLine = true,
-                    label = { Text("Tên mới") }
+                    label = { Text("Nama baru") }
                 )
             }
         )
@@ -435,7 +435,7 @@ private fun FileRow(
                 if (file.isFile) append(formatSize(file.length()))
                 if (file.isDirectory) {
                     val count = runCatching { file.listFiles()?.size ?: 0 }.getOrDefault(0)
-                    append("$count mục")
+                    append("$count item")
                 }
                 val m = file.lastModified()
                 if (m > 0) {
@@ -447,11 +447,11 @@ private fun FileRow(
         }
         if (!file.isDirectory) {
             TextButton(onClick = onLongAction) {
-                Text("Chọn", color = NuxColors.Yellow, fontSize = 12.sp)
+                Text("Pilih", color = NuxColors.Yellow, fontSize = 12.sp)
             }
         } else {
             TextButton(onClick = onLongAction) {
-                Text("Chọn", color = NuxColors.TextMuted, fontSize = 12.sp)
+                Text("Pilih", color = NuxColors.TextMuted, fontSize = 12.sp)
             }
         }
     }
@@ -469,15 +469,15 @@ private fun formatSize(bytes: Long): String {
 
 private fun copyEntry(src: File): String {
     return runCatching {
-        val parent = src.parentFile ?: error("Không có thư mục cha")
+        val parent = src.parentFile ?: error("Tidak ada folder induk")
         val target = uniqueCopyName(parent, src.name)
         if (src.isDirectory) {
             src.copyRecursively(target, overwrite = false)
         } else {
             src.copyTo(target, overwrite = false)
         }
-        "Đã sao chép thành ${target.name}"
-    }.getOrElse { "Sao chép thất bại: ${it.message}" }
+        "Disalin menjadi ${target.name}"
+    }.getOrElse { "Gagal menyalin: ${it.message}" }
 }
 
 private fun uniqueCopyName(parent: File, name: String): File {
@@ -503,6 +503,6 @@ private fun openFileExternal(context: Context, file: File, onError: (String) -> 
         }
         context.startActivity(Intent.createChooser(intent, file.name).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: Exception) {
-        onError("Không mở được file: ${e.message ?: "không có ứng dụng phù hợp"}")
+        onError("Tidak bisa membuka file: ${e.message ?: "tidak ada aplikasi yang cocok"}")
     }
 }

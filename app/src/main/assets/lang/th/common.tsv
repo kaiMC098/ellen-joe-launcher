@@ -40,3 +40,109 @@ Slide (trackpad)	สไลด์ (แทร็กแพด)
 Buat instance di Beranda sebelum memasang!	สร้างอินสแตนซ์ที่หน้าแรกก่อนติดตั้ง!
 Kelola file	จัดการไฟล์
 Video tidak bisa diputar di HP ini, latar memakai gambar diam	ไม่สามารถเล่นวิดีโอนี้บนเครื่องได้ พื้นหลังจะใช้ภาพนิ่งแทน
+Akar launcher	โฟลเดอร์หลักของตัวเรียกเกม
+Di luar cakupan folder launcher	อยู่นอกโฟลเดอร์ของตัวเรียกเกม
+Gagal membaca folder	อ่านโฟลเดอร์ไม่สำเร็จ
+Tidak bisa membuka di luar folder launcher	ไม่สามารถเปิดนอกโฟลเดอร์ของตัวเรียกเกมได้
+Folder cepat	โฟลเดอร์ด่วน
+Buka eksternal	เปิดภายนอก
+Memuat...	กำลังโหลด...
+Folder kosong	โฟลเดอร์ว่างเปล่า
+Dihapus {0}	ลบ {0} แล้ว
+Tidak bisa menghapus {0}	ไม่สามารถลบ {0} ได้
+Hapus item ini?	ลบรายการนี้หรือไม่?
+“{0}” akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.	“{0}” จะถูกลบอย่างถาวร ไม่สามารถย้อนกลับได้
+Nama tidak valid	ชื่อไม่ถูกต้อง
+Nama sudah ada	ชื่อนี้มีอยู่แล้ว
+Gagal mengubah nama	เปลี่ยนชื่อไม่สำเร็จ
+Nama diubah menjadi {0}	เปลี่ยนชื่อเป็น {0} แล้ว
+Nama baru	ชื่อใหม่
+{0} item	{0} รายการ
+Tidak ada folder induk	ไม่มีโฟลเดอร์หลัก
+Disalin menjadi {0}	คัดลอกเป็น {0} แล้ว
+Gagal menyalin: {0}	คัดลอกไม่สำเร็จ: {0}
+Tidak bisa membuka file: {~0}	ไม่สามารถเปิดไฟล์ได้: {0}
+tidak ada aplikasi yang cocok	ไม่มีแอปที่รองรับ
+Unduh game	ดาวน์โหลดเกม
+Unduh versi Minecraft Bedrock yang ingin kamu mainkan langsung di launcher.	ดาวน์โหลด Minecraft Bedrock เวอร์ชันที่อยากเล่นได้เลยในตัวเรียกเกม
+Buka tab Unduhan, pilih versi, lalu tunggu unduhan selesai.	เปิดแท็บดาวน์โหลด เลือกเวอร์ชัน แล้วรอจนดาวน์โหลดเสร็จ
+Buat instance	สร้างอินสแตนซ์
+Setiap instance adalah pemasangan terpisah dengan mod, resource pack, dan pengaturannya sendiri.	แต่ละอินสแตนซ์เป็นการติดตั้งแยก มีมอด แพ็กทรัพยากร และการตั้งค่าของตัวเอง
+Buka tab Instance untuk membuat yang baru atau menggandakan yang sudah ada.	เปิดแท็บอินสแตนซ์เพื่อสร้างใหม่หรือทำสำเนาของเดิม
+Atur control	ตั้งค่าปุ่มควบคุม
+Sesuaikan tombol kontrol sentuh agar cocok dengan cara kamu bermain.	ปรับปุ่มควบคุมแบบสัมผัสให้เข้ากับวิธีเล่นของคุณ
+Buka Pengaturan > Kontrol untuk mengatur tata letak, ukuran, dan transparansi tombol.	เปิดการตั้งค่า > ปุ่มควบคุม เพื่อปรับเลย์เอาต์ ขนาด และความโปร่งใสของปุ่ม
+Kamu sudah siap. Pilih instance lalu tekan PLAY untuk mulai bermain.	พร้อมแล้ว เลือกอินสแตนซ์แล้วกด PLAY เพื่อเริ่มเล่น
+Kamu bisa melihat tips ini lagi kapan saja di Pengaturan.	ดูเคล็ดลับเหล่านี้ซ้ำได้ทุกเมื่อในการตั้งค่า
+Lanjut	ถัดไป
+Langkah {0}/{1}	ขั้นตอน {0}/{1}
+TOKO CONTROL KOMUNITAS	ร้านควบคุมของชุมชน
+Unduh, nilai, simpan, dan bagikan layout control lewat kode atau ke toko	ดาวน์โหลด ให้คะแนน บันทึก และแชร์เลย์เอาต์ปุ่มควบคุมผ่านโค้ดหรือขึ้นร้าน
+Cari layout (PvP, survival...)	ค้นหาเลย์เอาต์ (PvP, เซอร์ไววัล...)
+Masukkan kode	ใส่โค้ด
+Banyak diunduh	ดาวน์โหลดมากที่สุด
+Rating tertinggi	คะแนนสูงสุด
+Memuat toko control...	กำลังโหลดร้านควบคุม...
+Layout control yang cocok tidak ditemukan.	ไม่พบเลย์เอาต์ปุ่มควบคุมที่ตรงกัน
+Memberi rating {0} bintang untuk {1}	ให้คะแนน {0} ดาวกับ {1} แล้ว
+'{0}' disimpan ke Preset!	บันทึก '{0}' ลง Preset แล้ว!
+Tidak bisa menyimpan preset (mungkin sudah mencapai batas)	บันทึกพรีเซ็ตไม่ได้ (อาจถึงขีดจำกัดแล้ว)
+Kode layout tidak valid	โค้ดเลย์เอาต์ไม่ถูกต้อง
+Sedang memakai layout '{0}'!	กำลังใช้เลย์เอาต์ '{0}'!
+Kode berbagi disalin ({0})	คัดลอกโค้ดแชร์แล้ว ({0})
+Dipublikasikan ke Toko Control & kode berbagi disalin!	เผยแพร่ขึ้นร้านควบคุมและคัดลอกโค้ดแชร์แล้ว!
+Layout '{0}' diimpor!	นำเข้าเลย์เอาต์ '{0}' แล้ว!
+Pembuat: {0} • {1} tombol • {2} unduhan	ผู้สร้าง: {0} • {1} ปุ่ม • ดาวน์โหลด {2} ครั้ง
+Beri rating {0} bintang	ให้คะแนน {0} ดาว
+Kode	โค้ด
+Bagikan layout saat ini	แชร์เลย์เอาต์ปัจจุบัน
+Nama layout (mis. PvP 4 jari)	ชื่อเลย์เอาต์ (เช่น PvP 4 นิ้ว)
+Namamu	ชื่อของคุณ
+Deskripsi singkat cara menekan...	คำอธิบายสั้น ๆ วิธีกด...
+Publikasikan & salin kode	เผยแพร่และคัดลอกโค้ด
+Tidak bisa membagikan	แชร์ไม่ได้
+Impor / Ekspor kode berbagi Control	นำเข้า / ส่งออกโค้ดแชร์ Control
+Tempel kode yang diawali EJC1:... atau JSON layout, atau salin kode layout yang sedang kamu pakai.	วางโค้ดที่เริ่มด้วย EJC1:... หรือ JSON ของเลย์เอาต์ หรือคัดลอกโค้ดของเลย์เอาต์ที่ใช้อยู่
+Nama preset yang disimpan (opsional)	ชื่อพรีเซ็ตที่บันทึก (ไม่บังคับ)
+Tempel kode EJC1:... atau JSON	วางโค้ด EJC1:... หรือ JSON
+Simpan & langsung pakai	บันทึกและใช้เลย
+Hanya simpan Preset	บันทึกเป็นพรีเซ็ตเท่านั้น
+Salin kode saat ini	คัดลอกโค้ดปัจจุบัน
+Kode layout saat ini disalin!	คัดลอกโค้ดเลย์เอาต์ปัจจุบันแล้ว!
+Impor layout	นำเข้าเลย์เอาต์
+Kode atau JSON layout tidak valid!	โค้ดหรือ JSON ของเลย์เอาต์ไม่ถูกต้อง!
+Control bersama	Control ที่แชร์
+Backup control otomatis tidak ditemukan	ไม่พบแบ็กอัปปุ่มควบคุมอัตโนมัติ
+Layout dipulihkan dari backup otomatis	กู้คืนเลย์เอาต์จากแบ็กอัปอัตโนมัติแล้ว
+Kode berbagi '{0}' disalin!	คัดลอกโค้ดแชร์ '{0}' แล้ว!
+Pulihkan backup otomatis	กู้คืนแบ็กอัปอัตโนมัติ
+Pulihkan backup otomatis?	กู้คืนแบ็กอัปอัตโนมัติหรือไม่?
+Pulihkan	กู้คืน
+Layout control saat ini akan diganti dengan backup otomatis terbaru (Documents/media LauncherBackup).	เลย์เอาต์ปุ่มควบคุมปัจจุบันจะถูกแทนที่ด้วยแบ็กอัปอัตโนมัติล่าสุด (Documents/media LauncherBackup)
+Salin kode	คัดลอกโค้ด
+Impor/Ekspor kode	นำเข้า/ส่งออกโค้ด
+Sedang mengompres cadangan...	กำลังบีบอัดแบ็กอัป...
+Berhasil mengekspor {0} file ke berkas .zip!	ส่งออก {0} ไฟล์เป็นไฟล์ .zip แล้ว!
+Gagal mengekspor cadangan: {0}	ส่งออกแบ็กอัปไม่สำเร็จ: {0}
+Sedang mengimpor cadangan...	กำลังนำเข้าแบ็กอัป...
+Instance diimpor: {0}	นำเข้าอินสแตนซ์แล้ว: {0}
+Impor gagal: {0}	นำเข้าไม่สำเร็จ: {0}
+Cadangan pengaturan diekspor	ส่งออกแบ็กอัปการตั้งค่าแล้ว
+Gagal mengekspor pengaturan: {0}	ส่งออกการตั้งค่าไม่สำเร็จ: {0}
+Pengaturan dipulihkan dari cadangan	กู้คืนการตั้งค่าจากแบ็กอัปแล้ว
+Gagal memulihkan pengaturan: {0}	กู้คืนการตั้งค่าไม่สำเร็จ: {0}
+Runtime yang dipakai: {0} • Renderer (global): {1}	รันไทม์ที่ใช้: {0} • ตัวเรนเดอร์ (ทั่วโลก): {1}
+Paket mod (Atasi lag / Survival)	ชุดมอด (แก้แล็ก / เซอร์ไววัล)
+Pilih mod satu per satu	เลือกมอดทีละตัว
+Ekspor cadangan (.zip)	ส่งออกแบ็กอัป (.zip)
+Mengompres...	กำลังบีบอัด...
+Impor cadangan (.zip)	นำเข้าแบ็กอัป (.zip)
+Pulihkan world / control	กู้คืน world / control
+Buka bagian konten	เปิดส่วนเนื้อหา
+Cadangkan pengaturan (.json)	แบ็กอัปการตั้งค่า (.json)
+Pulihkan pengaturan (.json)	กู้คืนการตั้งค่า (.json)
+Nama instance sama	ชื่ออินสแตนซ์ซ้ำ
+Sudah ada instance dengan nama yang sama. Timpa instance lama atau impor sebagai salinan baru{0}?	มีอินสแตนซ์ชื่อเดียวกันอยู่แล้ว จะเขียนทับอินสแตนซ์เดิมหรือนำเข้าเป็นสำเนาใหม่{0}?
+Impor salinan	นำเข้าสำเนา
+Timpa	เขียนทับ
+Toko Control	ร้านควบคุม
