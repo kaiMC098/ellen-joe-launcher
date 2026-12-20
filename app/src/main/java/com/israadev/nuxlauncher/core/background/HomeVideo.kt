@@ -81,14 +81,19 @@ object HomeVideo {
             } else {
                 frame
             }
-            posterTmp.outputStream().use { poster.compress(Bitmap.CompressFormat.JPEG, 88, it) }
+            val posterSaved = posterTmp.outputStream().use { poster.compress(Bitmap.CompressFormat.JPEG, 88, it) }
             if (poster !== frame) poster.recycle()
             frame.recycle()
+            if (!posterSaved) return BgImportResult.UNSUPPORTED
 
-            if (posterTarget.exists()) posterTarget.delete()
-            if (!posterTmp.renameTo(posterTarget)) return BgImportResult.UNSUPPORTED
-            if (videoTarget.exists()) videoTarget.delete()
-            return if (tmp.renameTo(videoTarget)) BgImportResult.VIDEO else BgImportResult.UNSUPPORTED
+            // Video lebih dulu, poster terakhir: bila langkah terakhir gagal, keduanya dibuang supaya
+            // tidak tersisa pasangan video/poster yang tidak cocok.
+            if (!tmp.renameTo(videoTarget)) return BgImportResult.UNSUPPORTED
+            if (!posterTmp.renameTo(posterTarget)) {
+                videoTarget.delete()
+                return BgImportResult.UNSUPPORTED
+            }
+            return BgImportResult.VIDEO
         } catch (e: Throwable) {
             return BgImportResult.UNSUPPORTED
         } finally {

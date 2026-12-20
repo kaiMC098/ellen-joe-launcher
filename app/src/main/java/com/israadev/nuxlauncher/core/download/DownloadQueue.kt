@@ -225,7 +225,10 @@ object DownloadQueue {
                     if (!stillActive) {
                         // Đã pause/cancel trong lúc work đang chạy; không ghi đè trạng thái.
                     } else if (attempts <= maxAutoRetries) {
-                        updateTaskLocked(task.id) { it.copy(status = DownloadStatus.QUEUED, error = t.message) }
+                        // Progres lama milik percobaan yang gagal: dikosongkan supaya UI tidak menampilkan persen palsu.
+                        updateTaskLocked(task.id) {
+                            it.copy(status = DownloadStatus.QUEUED, progress = 0f, bytes = 0L, error = t.message)
+                        }
                     } else {
                         updateTaskLocked(task.id) { it.copy(status = DownloadStatus.ERROR, error = t.message ?: t.javaClass.simpleName) }
                         customWorks.remove(task.id)
@@ -321,7 +324,11 @@ object DownloadQueue {
                                 onProgress(p, copied)
                             }
                         }
-                        onProgress(if (total > 0) 1f else 1f, copied)
+                        // Sambungan yang ditutup lebih awal tidak boleh dianggap selesai lalu di-rename.
+                        if (total > 0 && copied != total) {
+                            throw IOException("Unduhan terputus: $copied dari $total byte (${task.url})")
+                        }
+                        onProgress(1f, copied)
                     }
                 }
             }

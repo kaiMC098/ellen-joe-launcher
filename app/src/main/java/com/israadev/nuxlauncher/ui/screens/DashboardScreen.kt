@@ -883,7 +883,7 @@ fun DashboardScreen() {
                 accent = com.israadev.nuxlauncher.ui.theme.AmberUi.Danger,
                 actions = {
                     com.israadev.nuxlauncher.ui.components.AmberButton(
-                        text = "Hủy",
+                        text = "Batal",
                         onClick = {
                             pendingConflictInstance = null
                             pendingConflictMessages = emptyList()
@@ -1576,7 +1576,9 @@ private fun HomeNavBar(
                     color = if (isSelected) Color.White else Color.White.copy(alpha = 0.78f),
                     fontWeight = FontWeight.Medium,
                     fontSize = 12.sp,
-                    maxLines = 1
+                    maxLines = 1,
+                    // Bilah menyusut di layar sempit: potong dengan elipsis, jangan terpotong di tengah kata.
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -1803,7 +1805,9 @@ private fun HomeBackground(
 ) {
     val context = LocalContext.current
     var videoFailed by remember(videoFile, version) { mutableStateOf(false) }
-    var videoReady by remember(videoFile, version) { mutableStateOf(false) }
+    // animate ikut jadi kunci: saat animasi dimatikan lalu dinyalakan lagi, pemutar video dibuat
+    // ulang dan poster harus menutupinya lagi sampai bingkai pertama siap.
+    var videoReady by remember(videoFile, version, animate) { mutableStateOf(false) }
     LaunchedEffect(videoFailed) {
         if (videoFailed) {
             Toast.makeText(
@@ -1973,7 +1977,7 @@ private fun BackgroundDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "HÌNH NỀN & CHỦ ĐỀ",
+                    text = "LATAR BELAKANG",
                     color = NuxColors.DarkGray,
                     fontWeight = FontWeight.Black,
                     fontSize = 17.sp,
@@ -2087,7 +2091,7 @@ private fun BackgroundDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "CHỌN ẢNH / GIF / VIDEO TỪ MÁY",
+                    text = "PILIH FOTO / GIF / VIDEO",
                     fontWeight = FontWeight.Black,
                     fontSize = 14.sp,
                     letterSpacing = 0.5.sp
@@ -2104,7 +2108,7 @@ private fun BackgroundDialog(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     Text(
-                        text = "KHÔI PHỤC MẶC ĐỊNH",
+                        text = "KEMBALI KE BAWAAN",
                         fontWeight = FontWeight.Black,
                         fontSize = 13.sp,
                         letterSpacing = 0.5.sp

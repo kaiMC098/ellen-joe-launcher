@@ -59,6 +59,9 @@ class MainActivity : ComponentActivity() {
     // supaya layar tidak membeku saat dibuka atau saat kembali dari pemilih foto.
     private val bgExecutor: java.util.concurrent.ExecutorService =
         java.util.concurrent.Executors.newSingleThreadExecutor()
+    // Splash ringan tampil sampai inisialisasi inti (akun, instance, pengaturan) selesai di thread latar,
+    // supaya tidak ada layar hitam menunggu baca berkas.
+    private val uiReady = androidx.compose.runtime.mutableStateOf(false)
     private var storageWasGranted = false
     private var navUninstall: (() -> Unit)? = null
 
@@ -95,25 +98,58 @@ class MainActivity : ComponentActivity() {
 
         handleIncomingAddonIntent(intent)
 
-        // Initialize core engines (waktu tiap langkah dicatat ke log launcher untuk mencari yang lambat di HP kelas bawah)
-        val initStart = System.nanoTime()
-        AccountManager.init(this)
-        val tAccounts = System.nanoTime()
-        InstanceManager.init(this)
-        val tInstances = System.nanoTime()
-        SettingsManager.init(this)
-        val tSettings = System.nanoTime()
-        // Di proses launcher, pengaturan ditulis di thread latar (slider tidak lagi menunggu fsync di thread UI)
-        SettingsManager.enableDeferredWrites()
-        // Terapkan warna aksen dan gaya tampilan tersimpan sebelum layar pertama digambar
-        SettingsManager.settings.value.let {
-            com.israadev.nuxlauncher.ui.theme.AmberUi.applySettings(it)
-        }
-        com.israadev.nuxlauncher.core.device.PhysicalMouseChecker.initChecker(this)
-        com.israadev.nuxlauncher.core.controls.ControlLayoutManager.init(this)
-        val tAll = System.nanoTime()
+        // Inisialisasi inti di thread latar: splash digambar lebih dulu, jadi pembukaan aplikasi tidak
+        // menampilkan layar hitam selama berkas instance/pengaturan/akun dibaca.
+        // Waktu tiap langkah dicatat ke log launcher untuk mencari yang lambat di HP kelas bawah.
         val appCtx = applicationContext
         bgExecutor.execute {
+            val initStart = System.nanoTime()
+            var tAccounts = initStart
+            var tInstances = initStart
+            var tSettings = initStart
+            try {
+                AccountManager.init(appCtx)
+                tAccounts = System.nanoTime()
+                InstanceManager.init(appCtx)
+                tInstances = System.nanoTime()
+                SettingsManager.init(appCtx)
+                tSettings = System.nanoTime()
+                // Di proses launcher, pengaturan ditulis di thread latar (slider tidak lagi menunggu fsync di thread UI)
+                SettingsManager.enableDeferredWrites()
+            } catch (t: Throwable) {
+                com.israadev.nuxlauncher.core.crash.LauncherLog.w("Mulai", "Inisialisasi inti gagal: ${t.message}")
+            }
+            val tAll = System.nanoTime()
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                // Terapkan warna aksen dan gaya tampilan tersimpan sebelum layar pertama digambar
+                try {
+                    com.israadev.nuxlauncher.ui.theme.AmberUi.applySettings(SettingsManager.settings.value)
+                } catch (_: Throwable) {}
+                try {
+                    com.israadev.nuxlauncher.core.device.PhysicalMouseChecker.initChecker(this)
+                } catch (_: Throwable) {}
+                try {
+                    com.israadev.nuxlauncher.core.controls.ControlLayoutManager.init(this)
+                } catch (_: Throwable) {}
+                uiReady.value = true
+                // Catatan waktu start dingin: dari proses dimulai sampai kerangka layar pertama siap digambar.
+                // Hanya pada pembuatan pertama; Activity yang dibuat ulang (mis. setelah proses dimatikan) tidak mewakili start dingin.
+                if (savedInstanceState == null) window.decorView.post {
+                    val sinceProcessMs = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
+                    com.israadev.nuxlauncher.core.crash.LauncherLog.i(
+                        "Mulai",
+                        "Layar pertama siap ${sinceProcessMs} ms setelah proses dimulai (akun ${(tAccounts - initStart) / 1_000_000} ms, " +
+                            "instance ${(tInstances - tAccounts) / 1_000_000} ms, pengaturan ${(tSettings - tInstances) / 1_000_000} ms, " +
+                            "total init ${(tAll - initStart) / 1_000_000} ms)"
+                    )
+                    reportFullyDrawn()
+                }
+                // Pengecekan pembaruan baru bisa benar setelah pengaturan terbaca.
+                try {
+                    UpdateManager.onForeground(appCtx)
+                } catch (_: Throwable) {}
+            }
             try {
                 com.israadev.nuxlauncher.core.renderer.NuxRendererPluginManager.scanPlugins(appCtx)
             } catch (_: Throwable) {}
@@ -141,6 +177,16 @@ class MainActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxSize().launcherPointer(),
                             color = NuxColors.Background
                         ) {
+                            if (!uiReady.value) {
+                                // Splash seketika: isi inti masih dimuat di thread latar (lihat onCreate).
+                                androidx.compose.foundation.layout.Box(
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentAlignment = androidx.compose.ui.Alignment.Center
+                                ) {
+                                    androidx.compose.material3.CircularProgressIndicator(color = NuxColors.ForestGreen)
+                                }
+                                return@Surface
+                            }
                             var introDone by remember { mutableStateOf(!showStorageIntro) }
                             val welcomeDone = true
                             // Setelah data dipindahkan, layar dibangun ulang supaya tidak memegang jalur folder lama
@@ -225,18 +271,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        // Catatan waktu start dingin: dari proses dimulai sampai kerangka layar pertama siap digambar.
-        // Hanya pada pembuatan pertama; Activity yang dibuat ulang (mis. setelah proses dimatikan) tidak mewakili start dingin.
-        if (savedInstanceState == null) window.decorView.post {
-            val sinceProcessMs = android.os.SystemClock.elapsedRealtime() - android.os.Process.getStartElapsedRealtime()
-            com.israadev.nuxlauncher.core.crash.LauncherLog.i(
-                "Mulai",
-                "Layar pertama siap ${sinceProcessMs} ms setelah proses dimulai (akun ${(tAccounts - initStart) / 1_000_000} ms, " +
-                    "instance ${(tInstances - tAccounts) / 1_000_000} ms, pengaturan ${(tSettings - tInstances) / 1_000_000} ms, " +
-                    "total init ${(tAll - initStart) / 1_000_000} ms)"
-            )
-            reportFullyDrawn()
-        }
     }
 
     override fun onResume() {
@@ -273,8 +307,9 @@ class MainActivity : ComponentActivity() {
                 com.israadev.nuxlauncher.core.crash.CrashManager.checkAndNotify(appCtx)
             } catch (_: Throwable) {}
         }
-        // Auto-update: tiap aplikasi tampil di depan, cek versi baru (murah: ETag + daftar tersimpan)
-        UpdateManager.onForeground(appCtx)
+        // Auto-update: tiap aplikasi tampil di depan, cek versi baru (murah: ETag + daftar tersimpan).
+        // Sebelum inisialisasi selesai pengaturan belum terbaca, jadi cek pertama dilakukan dari onCreate.
+        if (uiReady.value) UpdateManager.onForeground(appCtx)
         // Discord Rich Presence di launcher (opsional; langsung kembali bila mati atau build tanpa SDK)
         DiscordLauncherPresence.onResume(this)
     }

@@ -572,6 +572,11 @@ class MinecraftDownloader(
                         }
                     }
 
+                    // Sambungan yang ditutup lebih awal tidak boleh di-rename menjadi berkas "selesai".
+                    if (expectedSize > 0L && bytesCopied != expectedSize) {
+                        throw IOException("Unduhan tidak lengkap: $bytesCopied dari $expectedSize byte ($candidateUrl)")
+                    }
+
                     if (tempFile.exists() && tempFile.length() > 0L) {
                         if (targetFile.exists()) targetFile.delete()
                         if (tempFile.renameTo(targetFile)) {
