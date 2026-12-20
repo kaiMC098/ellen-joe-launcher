@@ -488,10 +488,9 @@ class MinecraftDownloader(
      */
     private fun parallelism(base: Int): Int {
         val ramMb = com.israadev.nuxlauncher.core.settings.SettingsManager.getTotalDeviceMemoryMb(context)
-        return when {
-            ramMb < 2500 -> minOf(base, 12)
-            else -> base
-        }
+        // 4-6 koneksi bersamaan sudah cukup cepat di jaringan HP dan tidak membuat perangkat panas/kehabisan RAM.
+        // Batas lama 20/24/32 koneksi membanjiri memori dan server saat mengunduh ribuan aset kecil.
+        return minOf(base, if (ramMb < 2500) 4 else 6)
     }
 
 
@@ -590,7 +589,8 @@ class MinecraftDownloader(
                     if (e is HashMismatchException) break
                     useHttp1 = true
                     if (attempt < retries) {
-                        Thread.sleep(100L * attempt)
+                        // Backoff eksponensial: gangguan jaringan sesaat tidak membanjiri server, tapi tetap cepat pulih.
+                        Thread.sleep(minOf(4000L, 400L * (1L shl (attempt - 1))))
                     }
                 }
             }

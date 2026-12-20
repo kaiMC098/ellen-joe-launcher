@@ -63,9 +63,9 @@ object DownloadQueue {
     private val attemptCounts = ConcurrentHashMap<String, AtomicInteger>()
     private val customWorks = ConcurrentHashMap<String, suspend (DownloadTask, (Float, Long) -> Unit) -> Unit>()
 
-    /** Số task chạy đồng thời tối đa. 1-2 theo thiết kế. */
+    /** Số task chạy đồng thời tối đa. 4 đủ nhanh mà không làm HP nóng hay thiếu RAM. */
     @Volatile
-    var maxConcurrent: Int = 1
+    var maxConcurrent: Int = 4
 
     /** Scope chạy worker. Có thể override trong test. */
     @Volatile

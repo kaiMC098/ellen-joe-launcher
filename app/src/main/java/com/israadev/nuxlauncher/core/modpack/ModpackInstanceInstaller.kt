@@ -1,0 +1,94 @@
+package com.israadev.nuxlauncher.core.modpack
+
+import android.content.Context
+import android.net.Uri
+import com.israadev.nuxlauncher.core.instance.InstanceInstaller
+import com.israadev.nuxlauncher.core.instance.InstanceManager
+import com.israadev.nuxlauncher.core.instance.resolveInstanceImportName
+import com.israadev.nuxlauncher.core.models.Instance
+import com.israadev.nuxlauncher.core.utils.SafePaths
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.FileOutputStream
+import java.util.UUID
+
+/**
+ * Memasang sebuah modpack ke **instance baru yang khusus**, seperti ZalithLauncher: instance yang sedang dipilih
+ * tidak pernah ditimpa. Metadata arsip (nama, versi Minecraft, loader, versi loader) menentukan instance baru;
+ * Minecraft + loader dipasang oleh [InstanceInstaller], lalu isi modpack dipasang dari penampung ModpackStaging.
+ *
+ * Karena pemasangan aslinya berjalan di [InstanceInstaller]/[InstallSession], instance baru dibiarkan dengan
+ * penanda modpack yang belum selesai bila proses terputus. Tombol UNDUH di Beranda melanjutkannya, dan game
+ * tidak bisa diluncurkan sebelum penanda itu hilang.
+ */
+object ModpackInstanceInstaller {
+
+    /** Menyalin arsip dari URI ke berkas sementara aplikasi, lalu memasangnya sebagai instance baru. */
+    suspend fun installFromUri(
+        context: Context,
+        uri: Uri,
+        displayName: String,
+        onProgress: (String, Int, Int) -> Unit = { _, _, _ -> },
+        onComplete: (Boolean) -> Unit = {}
+    ): Result<Instance> = withContext(Dispatchers.IO) {
+        val name = SafePaths.fileName(displayName)
+        val temp = File(context.cacheDir, "modpack-import-${System.currentTimeMillis()}-${UUID.randomUUID()}")
+        try {
+            onProgress("Menyalin $name...", 0, 0)
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                FileOutputStream(temp).use { output -> input.copyTo(output, 64 * 1024) }
+            } ?: return@withContext Result.failure(java.io.IOException("Gagal membaca berkas modpack"))
+            createAndInstall(context, temp, name, onProgress, onComplete)
+        } finally {
+            temp.delete()
+        }
+    }
+
+    /**
+     * Membaca metadata [archive], membuat instance baru, menaruh arsip di penampung instance itu, lalu memulai
+     * pemasangan game + loader + isi modpack. Hasil sukses berarti **pemasangan telah dimulai**; status
+     * akhirnya dikirim lewat [onComplete] (true hanya bila semua tahap selesai).
+     */
+    suspend fun createAndInstall(
+        context: Context,
+        archive: File,
+        displayName: String,
+        onProgress: (String, Int, Int) -> Unit = { _, _, _ -> },
+        onComplete: (Boolean) -> Unit = {}
+    ): Result<Instance> = withContext(Dispatchers.IO) {
+        try {
+            onProgress("Membaca metadata modpack...", 0, 0)
+            val info = ModpackReader.read(archive)
+
+            val names = InstanceManager.instances.value.map { it.name }.toHashSet()
+            val name = resolveInstanceImportName(info.title.ifBlank { displayName }, names)
+            val instance = Instance(
+                id = "inst_${UUID.randomUUID().toString().replace("-", "")}",
+                name = name,
+                mcVersion = info.minecraft,
+                loader = info.loader,
+                loaderVersion = info.loaderVersion
+            )
+
+            // Buat instance baru dulu: berkas modpack dan semua isinya masuk ke folder instance ini, bukan ke instance
+            // yang sedang dipilih. Instance lama tidak disentuh sama sekali.
+            InstanceManager.createInstance(context, instance)
+            val instanceDir = InstanceManager.getInstanceDir(context, instance)
+            onProgress("Menyimpan modpack ke instance $name...", 0, 0)
+            ModpackStaging.stage(instanceDir, archive, ModpackStaging.archiveName(displayName, info.source))
+
+            val started = InstanceInstaller.install(context, instance) { ok -> onComplete(ok) }
+            if (!started) {
+                // Pemasangan lain masih berjalan: penanda tetap ada, UNDUH di Beranda akan melanjutkan instance ini.
+                onProgress("Modpack disiapkan. Tekan UNDUH di Beranda setelah pemasangan lain selesai.", 0, 0)
+            }
+            Result.success(instance)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}

@@ -8,6 +8,7 @@ import android.net.Uri
 import java.io.File
 import android.provider.OpenableColumns
 import com.israadev.nuxlauncher.ui.i18n.Toast
+import com.israadev.nuxlauncher.ui.i18n.Tr
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -18,6 +19,7 @@ import com.israadev.nuxlauncher.ui.dialogs.NuxDownloadQueueDialog
 import com.israadev.nuxlauncher.core.download.DownloadQueue
 import com.israadev.nuxlauncher.core.download.DownloadStatus
 import com.israadev.nuxlauncher.core.download.DownloadTask
+import com.israadev.nuxlauncher.core.modpack.ModpackInstanceInstaller
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.horizontalScroll
@@ -402,6 +404,7 @@ fun ModsScreen(
     var modpackImportCurrent by remember { mutableStateOf(0) }
     var modpackImportTotal by remember { mutableStateOf(0) }
     var modpackImportName by remember { mutableStateOf("") }
+    var modpackImportJob by remember { mutableStateOf<Job?>(null) }
 
     // Voice Chat (dikompilasi ke dalam mesin) memakai mikrofon. Mesin Amber tidak punya server pembangun yang memberi
     // tahu aktivitas mesin izin apa yang dibutuhkan mod, jadi izinnya ditanyakan di sini saat mod dinyalakan.
@@ -445,7 +448,8 @@ fun ModsScreen(
     ) { uris: List<Uri>? ->
         if (!uris.isNullOrEmpty() && selectedInstance != null) {
             val inst = selectedInstance!!
-            scope.launch {
+            val appContext = context.applicationContext
+            modpackImportJob = scope.launch {
                 val targetWorld = if (activeType == "datapacks") selectedWorld else null
 
                 // 1. Filter file berdasarkan ekstensi yang di-support
@@ -546,16 +550,26 @@ fun ModsScreen(
                         modpackImportCurrent = 0
                         modpackImportTotal = 0
 
-                        val importRes = NuxModManager.importLocalFile(
-                            context = context,
-                            instance = inst,
-                            itemType = activeType,
+                        // Modpack tidak pernah dipasang ke instance yang sedang dipilih: selalu buat instance baru
+                        // dengan versi Minecraft dan loader sesuai metadata arsip.
+                        val importRes = ModpackInstanceInstaller.installFromUri(
+                            context = appContext,
                             uri = uri,
-                            worldName = targetWorld,
+                            displayName = fileName,
                             onProgress = { statusText, cur, tot ->
                                 modpackImportStatus = statusText
                                 modpackImportCurrent = cur
                                 modpackImportTotal = tot
+                            },
+                            onComplete = { ok ->
+                                scope.launch(Dispatchers.Main) {
+                                    if (ok) {
+                                        Toast.makeText(appContext, "Modpack terpasang di instance baru.", Toast.LENGTH_LONG).show()
+                                    } else {
+                                        Toast.makeText(appContext, "Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.", Toast.LENGTH_LONG).show()
+                                    }
+                                    reloadInstalled()
+                                }
                             }
                         )
 
@@ -572,7 +586,7 @@ fun ModsScreen(
                     if (successCount > 0) {
                         Toast.makeText(
                             context,
-                            "Berhasil mengimpor dan memasang $successCount modpack!",
+                            "Menyiapkan $successCount instance modpack baru. Pemasangan selesai di Beranda.",
                             Toast.LENGTH_SHORT
                         ).show()
                     } else if (lastError != null) {
@@ -655,7 +669,7 @@ fun ModsScreen(
     // Pasang cepat dari daftar (versi paling cocok + dependensi)
     fun quickInstall(hit: ModrinthSearchHit) {
         val inst = selectedInstance ?: run {
-            Toast.makeText(context, "Hãy tạo instance ở Trang chủ trước khi cài đặt!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, Tr.t("Buat instance di Beranda sebelum memasang!"), Toast.LENGTH_SHORT).show()
             return
         }
         val appContext = context.applicationContext
@@ -687,6 +701,35 @@ fun ModsScreen(
                 }
 
                 val targetVer = compList.first()
+                if (activeType == "modpacks") {
+                    // Modpack selalu mendapat instance baru; instance terpilih tidak diubah isinya.
+                    downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mengunduh arsip modpack...")
+                    val archiveRes = NuxModManager.downloadModpackArchive(appContext, targetVer) { status ->
+                        downloadingProjectIds = downloadingProjectIds + (hit.projectId to status)
+                        report(0.3f, 0L)
+                    }
+                    val archive = archiveRes.getOrNull()
+                        ?: throw (archiveRes.exceptionOrNull() ?: IllegalStateException("Gagal mengunduh modpack"))
+                    val res = ModpackInstanceInstaller.createAndInstall(
+                        context = appContext,
+                        archive = archive,
+                        displayName = hit.title,
+                        onProgress = { status, cur, total ->
+                            downloadingProjectIds = downloadingProjectIds + (hit.projectId to status)
+                            if (total > 0) report(0.3f + 0.7f * cur / total, cur.toLong())
+                        },
+                        onComplete = { ok ->
+                            scope.launch(Dispatchers.Main) {
+                                if (ok) Toast.makeText(appContext, "Modpack ${hit.title} terpasang di instance baru.", Toast.LENGTH_LONG).show()
+                                else Toast.makeText(appContext, "Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.", Toast.LENGTH_LONG).show()
+                                reloadInstalled()
+                            }
+                        }
+                    )
+                    res.getOrNull() ?: throw (res.exceptionOrNull() ?: IllegalStateException("Gagal menyiapkan instance modpack"))
+                    report(1f, 1L)
+                    return@enqueue
+                }
                 downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mengunduh...")
                 val targetWorld = if (activeType == "datapacks") selectedWorld else null
                 val downRes = NuxModManager.downloadVersionAndDependencies(
@@ -737,7 +780,7 @@ fun ModsScreen(
     fun installFromDetail(hit: ModrinthSearchHit) {
         val ver = selectedVersion ?: compatibleVersions.firstOrNull()
         val inst = selectedInstance ?: run {
-            Toast.makeText(context, "Hãy tạo instance ở Trang chủ trước khi cài đặt!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, Tr.t("Buat instance di Beranda sebelum memasang!"), Toast.LENGTH_SHORT).show()
             return
         }
         if (ver == null) return
@@ -756,6 +799,34 @@ fun ModsScreen(
         ) { _, report ->
             try {
                 report(0f, 0L)
+                if (activeType == "modpacks") {
+                    detailProgressText = "Mengunduh arsip modpack..."
+                    val archiveRes = NuxModManager.downloadModpackArchive(appContext, ver) { status ->
+                        detailProgressText = status
+                        report(0.3f, 0L)
+                    }
+                    val archive = archiveRes.getOrNull()
+                        ?: throw (archiveRes.exceptionOrNull() ?: IllegalStateException("Gagal mengunduh modpack"))
+                    val res = ModpackInstanceInstaller.createAndInstall(
+                        context = appContext,
+                        archive = archive,
+                        displayName = hit.title,
+                        onProgress = { status, cur, total ->
+                            detailProgressText = status
+                            if (total > 0) report(0.3f + 0.7f * cur / total, cur.toLong())
+                        },
+                        onComplete = { ok ->
+                            scope.launch(Dispatchers.Main) {
+                                if (ok) Toast.makeText(appContext, "Modpack ${hit.title} terpasang di instance baru.", Toast.LENGTH_LONG).show()
+                                else Toast.makeText(appContext, "Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.", Toast.LENGTH_LONG).show()
+                                reloadInstalled()
+                            }
+                        }
+                    )
+                    res.getOrNull() ?: throw (res.exceptionOrNull() ?: IllegalStateException("Gagal menyiapkan instance modpack"))
+                    report(1f, 1L)
+                    return@enqueue
+                }
                 val targetWorld = if (activeType == "datapacks") selectedWorld else null
                 val res = NuxModManager.downloadVersionAndDependencies(
                     context = appContext,
@@ -1594,6 +1665,22 @@ fun ModsScreen(
                     color = NuxColors.GrayNeutral.copy(alpha = 0.75f),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
+
+                Spacer(modifier = Modifier.height(10.dp))
+                NuxButton(
+                    onClick = {
+                        modpackImportJob?.cancel()
+                        modpackImportJob = null
+                        isImportingModpack = false
+                        modpackImportStatus = ""
+                    },
+                    backgroundColor = NuxColors.SurfaceWhite,
+                    contentColor = NuxColors.DarkGray,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                ) {
+                    Text(text = "BATAL", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
             }
         }
     }
