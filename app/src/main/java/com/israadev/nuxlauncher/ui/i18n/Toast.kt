@@ -19,10 +19,12 @@ object Toast {
     }
 
     fun makeText(context: Context, resId: Int, duration: Int): android.widget.Toast {
-        try {
-            LauncherLog.event("Toast", context.getString(resId))
+        // Teks resource juga diterjemahkan lewat kamus yang sama, bukan ditampilkan apa adanya.
+        val text = try {
+            context.getString(resId)
         } catch (_: Throwable) {
+            null
         }
-        return android.widget.Toast.makeText(context, resId, duration)
+        return makeText(context, text, duration)
     }
 }

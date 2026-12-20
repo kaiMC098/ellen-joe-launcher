@@ -25,6 +25,9 @@ import java.util.UUID
  */
 object ModpackInstanceInstaller {
 
+    /** Batas ukuran arsip modpack yang disalin (sama dengan batas di layar Buat Instance). */
+    private const val MAX_PACK_BYTES = 1024L * 1024L * 1024L
+
     /** Menyalin arsip dari URI ke berkas sementara aplikasi, lalu memasangnya sebagai instance baru. */
     suspend fun installFromUri(
         context: Context,
@@ -38,7 +41,20 @@ object ModpackInstanceInstaller {
         try {
             onProgress("Menyalin $name...", 0, 0)
             context.contentResolver.openInputStream(uri)?.use { input ->
-                FileOutputStream(temp).use { output -> input.copyTo(output, 64 * 1024) }
+                FileOutputStream(temp).use { output ->
+                    // Sumber dari aplikasi lain: batasi ukurannya supaya tidak menghabiskan penyimpanan.
+                    val buffer = ByteArray(64 * 1024)
+                    var total = 0L
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        total += read
+                        if (total > MAX_PACK_BYTES) {
+                            throw java.io.IOException("Berkas modpack terlalu besar (lebih dari 1 GB)")
+                        }
+                        output.write(buffer, 0, read)
+                    }
+                }
             } ?: return@withContext Result.failure(java.io.IOException("Gagal membaca berkas modpack"))
             createAndInstall(context, temp, name, onProgress, onComplete)
         } finally {
