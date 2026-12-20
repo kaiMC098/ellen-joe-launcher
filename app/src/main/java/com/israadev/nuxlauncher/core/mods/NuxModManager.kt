@@ -1273,6 +1273,7 @@ object NuxModManager {
         }
         val visitedProjects = mutableSetOf<String>()
         val downloadedFiles = mutableListOf<String>()
+        val unresolvedDeps = mutableListOf<String>()
 
         try {
             // Ambil daftar file yang sudah terpasang agar tidak mendownload ulang
@@ -1313,8 +1314,16 @@ object NuxModManager {
                 } ?: emptyList()
 
                 for (dep in requiredDeps) {
+                    // Dependensi wajib yang tidak bisa dicari tidak boleh diabaikan diam-diam:
+                    // game akan crash atau mod tidak termuat tanpa penjelasan.
+                    var depResolved = false
                     try {
                         if (!dep.projectId.isNullOrBlank() && visitedProjects.contains(dep.projectId)) {
+                            continue
+                        }
+                        // Sudah terpasang (nama berkas disebut Modrinth): tidak perlu dicari lagi.
+                        val knownName = dep.fileName?.let { SafePaths.fileName(it).lowercase() }
+                        if (knownName != null && installedFilenames.contains(knownName)) {
                             continue
                         }
 
@@ -1348,14 +1357,24 @@ object NuxModManager {
                                 onProgress("Menyelesaikan dependensi: ${depPrimary.filename}...")
                                 resolveAndDownload(depVersionObj)
                             }
+                            depResolved = true
                         }
                     } catch (e: Exception) {
-                        // Jangan batalkan seluruh instalasi jika salah satu dependensi sekunder gagal diakses
+                        LauncherLog.w("NuxModManager", "Dependensi wajib gagal disiapkan: ${e.message}")
+                    }
+                    if (!depResolved) {
+                        val label = dep.fileName ?: dep.projectId ?: dep.versionId ?: "?"
+                        unresolvedDeps.add(label)
                     }
                 }
             }
 
             resolveAndDownload(version)
+            if (unresolvedDeps.isNotEmpty()) {
+                throw java.io.IOException(
+                    "Dependensi wajib tidak bisa dipasang: ${unresolvedDeps.distinct().joinToString(", ")}"
+                )
+            }
             Result.success(downloadedFiles)
         } catch (e: Exception) {
             Result.failure(e)

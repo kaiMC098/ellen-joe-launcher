@@ -69,7 +69,7 @@ object ModpackInstanceInstaller {
                 name = name,
                 mcVersion = info.minecraft,
                 loader = info.loader,
-                loaderVersion = info.loaderVersion
+                loaderVersion = resolveLoaderVersion(info)
             )
 
             // Buat instance baru dulu: berkas modpack dan semua isinya masuk ke folder instance ini, bukan ke instance
@@ -92,6 +92,31 @@ object ModpackInstanceInstaller {
             throw e
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    /**
+     * Versi loader dari metadata modpack dicocokkan dengan build yang benar-benar ditawarkan server untuk
+     * versi Minecraft itu (manifest CurseForge kadang menulis "1.20.1-47.2.0" padahal build-nya "47.2.0").
+     * Bila tidak ada yang cocok atau server tidak bisa dihubungi, versi dari modpack dipakai apa adanya
+     * seperti sebelumnya.
+     */
+    private suspend fun resolveLoaderVersion(info: ModpackReader.Info): String {
+        if (info.loader == "vanilla" || info.loaderVersion.isBlank()) return info.loaderVersion
+        return try {
+            if (info.loader == "fabric") {
+                val available = com.israadev.nuxlauncher.core.fabric.FabricService
+                    .getFabricLoaders(info.minecraft).getOrNull() ?: emptyList()
+                ModpackReader.matchLoaderVersion(info.loaderVersion, available, info.minecraft) ?: info.loaderVersion
+            } else {
+                val flavor = com.israadev.nuxlauncher.core.forge.ForgeFlavor.of(info.loader)
+                    ?: return info.loaderVersion
+                val available = com.israadev.nuxlauncher.core.forge.ForgeService
+                    .getBuilds(info.minecraft, flavor).getOrNull()?.map { it.version } ?: emptyList()
+                ModpackReader.matchLoaderVersion(info.loaderVersion, available, info.minecraft) ?: info.loaderVersion
+            }
+        } catch (_: Exception) {
+            info.loaderVersion
         }
     }
 }
