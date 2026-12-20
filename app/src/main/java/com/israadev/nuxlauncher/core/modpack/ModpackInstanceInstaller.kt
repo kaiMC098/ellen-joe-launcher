@@ -83,6 +83,9 @@ object ModpackInstanceInstaller {
             if (!started) {
                 // Pemasangan lain masih berjalan: penanda tetap ada, UNDUH di Beranda akan melanjutkan instance ini.
                 onProgress("Modpack disiapkan. Tekan UNDUH di Beranda setelah pemasangan lain selesai.", 0, 0)
+                // Tidak ada callback akhir dari InstanceInstaller karena tidak dimulai: beri tahu pemanggil
+                // supaya UI tidak menunggu selamanya dan tidak menganggapnya sudah terpasang.
+                onComplete(false)
             }
             Result.success(instance)
         } catch (e: CancellationException) {

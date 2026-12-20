@@ -99,8 +99,11 @@ object InstanceInstaller {
             }
 
             val packReport = packRes?.getOrNull()
-            // Penanda dihapus hanya bila semuanya terpasang; kalau tidak, UNDUH mengulang dan melengkapi
-            if (packReport != null && packReport.failed == 0) ModpackStaging.clear(instDir)
+            // Berkas yang gagal maupun yang dilewati (tidak bisa diunduh/path tidak aman) berarti isi modpack
+            // belum lengkap. Penanda hanya dihapus bila semuanya terpasang; kalau tidak, UNDUH mengulang dan
+            // melengkapi, dan PLAY tetap tertahan.
+            val packProblems = packReport?.let { it.failed + it.skipped } ?: 0
+            if (packReport != null && packProblems == 0) ModpackStaging.clear(instDir)
 
             var success = false
             when {
@@ -116,9 +119,9 @@ object InstanceInstaller {
                     "Game terpasang, tapi modpack gagal: ${packRes.exceptionOrNull()?.localizedMessage}. Tekan UNDUH untuk mencoba lagi.",
                     Toast.LENGTH_LONG
                 ).show()
-                packReport != null && packReport.failed > 0 -> Toast.makeText(
+                packReport != null && packProblems > 0 -> Toast.makeText(
                     appContext,
-                    "${packReport.failed} berkas modpack gagal diunduh. Periksa koneksi lalu tekan UNDUH untuk melengkapi.",
+                    "$packProblems berkas modpack gagal atau dilewati. Periksa koneksi lalu tekan UNDUH untuk melengkapi.",
                     Toast.LENGTH_LONG
                 ).show()
                 else -> {

@@ -39,12 +39,24 @@ object ModpackStaging {
     }
 
     /**
-     * Berkas modpack yang menunggu dipasang di [instanceDir], atau null bila tidak ada. Berkas sementara
-     * (.part) dari penyalinan yang terputus tidak dihitung.
+     * Berkas modpack yang menunggu dipasang di [instanceDir], atau null bila tidak ada.
+     *
+     * Salinan `.part` dari penyalinan yang terputus dipakai hanya bila arsipnya ternyata utuh (aplikasi mati
+     * setelah salinan selesai tetapi sebelum ganti nama) lalu diganti namanya. Bila `.part` rusak, berkas itu
+     * dihapus: tidak ada yang bisa dilanjutkan, dan instance tidak boleh tertahan selamanya di UNDUH.
      */
     fun pending(instanceDir: File): File? {
-        val files = dir(instanceDir).listFiles { f -> f.isFile && !f.name.endsWith(PART_SUFFIX) }
-        return files?.minByOrNull { it.name }
+        val files = dir(instanceDir).listFiles { f -> f.isFile }?.sortedBy { it.name } ?: return null
+        files.firstOrNull { !it.name.endsWith(PART_SUFFIX) }?.let { return it }
+        val part = files.firstOrNull() ?: return null
+        return try {
+            java.util.zip.ZipFile(part).use { }
+            val dest = File(part.parentFile, part.name.removeSuffix(PART_SUFFIX))
+            if (part.renameTo(dest)) dest else null
+        } catch (_: Exception) {
+            part.delete()
+            null
+        }
     }
 
     fun hasPending(instanceDir: File): Boolean = pending(instanceDir) != null
@@ -56,7 +68,6 @@ object ModpackStaging {
      */
     fun stage(instanceDir: File, source: File, fileName: String): File {
         val target = dir(instanceDir)
-        clear(instanceDir)
         if (!target.mkdirs() && !target.isDirectory) {
             throw java.io.IOException("Gagal menyiapkan folder modpack")
         }
@@ -64,11 +75,13 @@ object ModpackStaging {
         val dest = File(target, safeName)
         val part = File(target, safeName + PART_SUFFIX)
         try {
+            // Salinan baru ditulis ke .part dulu; isi penampung lama baru diganti setelah salinan utuh,
+            // jadi salinan yang gagal di tengah jalan tidak menghapus modpack yang masih bisa dilanjutkan.
             source.copyTo(part, overwrite = true)
+            target.listFiles()?.forEach { old -> if (old.name != part.name) old.deleteRecursively() }
             if (!part.renameTo(dest)) throw java.io.IOException("Gagal menyimpan berkas modpack")
         } catch (e: Exception) {
             part.delete()
-            dest.delete()
             throw e
         }
         source.delete()

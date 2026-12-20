@@ -368,12 +368,14 @@ object NuxModManager {
                 // (dan bukan dunia/saves) yang boleh dihapus.
                 for (relPath in fileList) {
                     val activeFile = resolveModpackFile(gameDir, relPath)
+                    // delete() pada folder hanya berhasil bila kosong: manifest lama bisa memuat entri
+                    // folder, dan isinya tidak boleh ikut terhapus.
                     if (activeFile != null && activeFile.exists()) {
-                        if (activeFile.isDirectory) activeFile.deleteRecursively() else activeFile.delete()
+                        activeFile.delete()
                     }
                     val disabledFile = resolveModpackFile(gameDir, "$relPath.disabled")
                     if (disabledFile != null && disabledFile.exists()) {
-                        if (disabledFile.isDirectory) disabledFile.deleteRecursively() else disabledFile.delete()
+                        disabledFile.delete()
                     }
                 }
 
@@ -457,6 +459,19 @@ object NuxModManager {
                 }
             }
 
+            // Modpack selalu dipasang ke instance baru yang dibuat dari metadata arsipnya: instance yang
+            // sedang dipilih tidak pernah ditimpa (lihat ModpackInstanceInstaller). Ini titik pusatnya,
+            // jadi impor dari layar Mod, dari dialog file, maupun dari intent berbagi berkas semuanya aman.
+            if (itemType == "modpacks") {
+                val res = com.israadev.nuxlauncher.core.modpack.ModpackInstanceInstaller.installFromUri(
+                    context = context,
+                    uri = uri,
+                    displayName = fileName,
+                    onProgress = { status, cur, tot -> onProgress?.invoke(status, cur, tot) }
+                )
+                return@withContext res.map { it.name }
+            }
+
             val targetDir = getTargetDir(context, instance, itemType, worldName)
             val destFile = File(targetDir, fileName)
 
@@ -466,19 +481,6 @@ object NuxModManager {
                     input.copyTo(output)
                 }
             } ?: return@withContext Result.failure(Exception("Gagal membaca file sumber"))
-
-            // Jika modpack (.mrpack atau .zip), baca daftar mod dan unduh semua file seperti versi Windows!
-            if (itemType == "modpacks" && (lowerName.endsWith(".mrpack") || lowerName.endsWith(".zip"))) {
-                onProgress?.invoke("Membaca daftar modpack...", 0, 0)
-                val report = processMrpackFile(instance, destFile, context) { statusText, cur, tot ->
-                    onProgress?.invoke(statusText, cur, tot)
-                }
-                if (report.failed > 0) {
-                    return@withContext Result.failure(
-                        java.io.IOException("${report.failed} berkas modpack gagal diunduh. Coba pasang ulang.")
-                    )
-                }
-            }
 
             Result.success(fileName)
         } catch (e: Exception) {
@@ -1242,6 +1244,33 @@ object NuxModManager {
         if (StarlingEngine.isRust(instance.loader)) {
             return@withContext downloadForEngine(context, version, itemType, instance.loader, onProgress)
         }
+        // Modpack selalu dipasang ke instance baru: instance yang sedang dipilih tidak boleh ditimpa.
+        if (itemType == "modpacks") {
+            if (version.files.isEmpty()) {
+                return@withContext Result.failure(IllegalStateException("Modpack tidak punya berkas untuk diunduh"))
+            }
+            val primary = version.files.firstOrNull { it.primary } ?: version.files.first()
+            val fileName = SafePaths.fileName(primary.filename)
+            val temp = File(context.cacheDir, "modpack-${System.currentTimeMillis()}-$fileName")
+            try {
+                onProgress("Mengunduh $fileName...")
+                downloadFile(primary.url, temp, expectedBytes = primary.size)
+                verifyHashes(temp, primary.hashes)
+                onProgress("Membuat instance baru dari modpack...")
+                val res = com.israadev.nuxlauncher.core.modpack.ModpackInstanceInstaller.createAndInstall(
+                    context = context,
+                    archive = temp,
+                    displayName = fileName,
+                    onProgress = { status, _, _ -> onProgress(status) }
+                )
+                return@withContext res.fold(
+                    onSuccess = { inst -> Result.success(listOf(inst.name)) },
+                    onFailure = { err -> Result.failure(err) }
+                )
+            } finally {
+                temp.delete()
+            }
+        }
         val visitedProjects = mutableSetOf<String>()
         val downloadedFiles = mutableListOf<String>()
 
@@ -1275,18 +1304,6 @@ object NuxModManager {
                     verifyHashes(destFile, primaryFile.hashes)
                     installedFilenames.add(filename.lowercase())
                     downloadedFiles.add(filename)
-
-                    if (itemType == "modpacks" && (filename.endsWith(".mrpack", ignoreCase = true) || filename.endsWith(".zip", ignoreCase = true))) {
-                        onProgress("Mengekstrak dan menyiapkan modpack...")
-                        val report = processMrpackFile(instance, destFile, context) { status, _, _ ->
-                            onProgress(status)
-                        }
-                        if (report.failed > 0) {
-                            throw java.io.IOException(
-                                "${report.failed} berkas modpack gagal diunduh. Instance ini belum lengkap; coba pasang ulang."
-                            )
-                        }
-                    }
                 }
 
                 // 2. Periksa dependensi wajib (required dependencies)
@@ -1394,7 +1411,8 @@ object NuxModManager {
                                 // Sudah ada: periksa dulu. Berkas yang mengubah isi/terpotong tidak boleh dipakai.
                                 verifyHashes(item.target, item.hashes)
                                 totalBytes.addAndGet(item.target.length())
-                                installed.add(item.relPath)
+                                // Berkas yang sudah ada sebelum modpack dipasang bukan milik modpack: tidak
+                                // dicatat di manifest, supaya hapus/matikan modpack tidak menyentuh berkas pengguna.
                             } else {
                                 item.target.parentFile?.mkdirs()
                                 var reported = 0L
@@ -1501,9 +1519,14 @@ object NuxModManager {
                                     if (env != null && env.has("client") && env.get("client").asString.equals("unsupported", ignoreCase = true)) {
                                         continue
                                     }
-                                    val relPath = fileObj.get("path")?.asString ?: continue
+                                    val relPath = fileObj.get("path")?.asString
                                     val downloads = fileObj.getAsJsonArray("downloads")
-                                    if (downloads == null || downloads.size() == 0) continue
+                                    if (relPath.isNullOrBlank() || downloads == null || downloads.size() == 0) {
+                                        // Entri tanpa path/alamat tidak bisa dipasang: dihitung, bukan diabaikan diam-diam.
+                                        skippedFiles++
+                                        LauncherLog.w("NuxModManager", "Entri modpack tanpa path/alamat unduhan dilewati")
+                                        continue
+                                    }
                                     val dlUrl = downloads.get(0).asString
 
                                     // Path harus tetap di dalam folder instance, dan sumber unduhan harus HTTPS
@@ -1567,10 +1590,12 @@ object NuxModManager {
                                 LauncherLog.w("NuxModManager", "Isi modpack dilewati (path tidak aman): $name")
                                 continue
                             }
-                            installedRelativeFiles.add(rel)
                             if (entry.isDirectory) {
                                 outFile.mkdirs()
                             } else {
+                                // Hanya berkas yang dicatat: entri folder di manifest membuat
+                                // "hapus modpack" bisa menghapus seluruh folder milik pengguna.
+                                installedRelativeFiles.add(rel)
                                 extractedBytes = extractZipEntry(zip, entry, outFile, extractedBytes)
                             }
                         }
@@ -1632,10 +1657,11 @@ object NuxModManager {
                             LauncherLog.w("NuxModManager", "Isi modpack dilewati (path tidak aman): $name")
                             continue
                         }
-                        installedRelativeFiles.add(rel)
                         if (entry.isDirectory) {
                             outFile.mkdirs()
                         } else {
+                            // Hanya berkas yang dicatat (lihat catatan di cabang Modrinth).
+                            installedRelativeFiles.add(rel)
                             extractedBytes = extractZipEntry(zip, entry, outFile, extractedBytes)
                         }
                     }
@@ -1793,48 +1819,75 @@ object NuxModManager {
         destFile: File,
         maxBytes: Long = Long.MAX_VALUE,
         expectedBytes: Long = 0L,
+        retries: Int = 3,
         onBytes: ((read: Long, total: Long) -> Unit)? = null
     ) {
         if (!url.trim().startsWith("https://", ignoreCase = true)) {
             throw java.io.IOException("Alamat unduhan ditolak karena tidak memakai HTTPS")
         }
-        val request = Request.Builder()
-            .url(url.trim())
-            .header("User-Agent", USER_AGENT)
-            .build()
-
+        val cleanUrl = url.trim()
         val partFile = File(destFile.parentFile, destFile.name + ".part")
-        try {
-            httpClient.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) {
-                    throw Exception("Gagal mengunduh file: HTTP ${response.code}")
-                }
-                val body = response.body ?: throw Exception("Body stream kosong")
-                val promised = if (expectedBytes > 0L) expectedBytes else body.contentLength().coerceAtLeast(0L)
-                body.byteStream().use { input ->
-                    FileOutputStream(partFile).use { output ->
-                        val buffer = ByteArray(64 * 1024)
-                        var total = 0L
-                        while (true) {
-                            val read = input.read(buffer)
-                            if (read < 0) break
-                            total += read
-                            // Sumber yang mengirim lebih banyak dari yang dijanjikan dihentikan di tengah jalan
-                            if (total > maxBytes) throw java.io.IOException(HorizonRegistry.MSG_SIZE)
-                            output.write(buffer, 0, read)
-                            onBytes?.invoke(total, promised)
+        var lastError: Exception? = null
+
+        // Beberapa percobaan dengan backoff eksponensial. Berkas .part dipertahankan, jadi percobaan
+        // berikutnya melanjutkan dengan HTTP Range (bila server mendukung) alih-alih mulai dari nol.
+        for (attempt in 1..retries.coerceAtLeast(1)) {
+            try {
+                var existing = if (partFile.exists()) partFile.length().coerceAtLeast(0L) else 0L
+                val builder = Request.Builder().url(cleanUrl).header("User-Agent", USER_AGENT)
+                if (existing > 0L) builder.header("Range", "bytes=$existing-")
+                httpClient.newCall(builder.build()).execute().use { response ->
+                    if (response.code == 416 && existing > 0L) {
+                        // Bagian lama tidak cocok lagi dengan berkas di server: ulangi dari awal.
+                        partFile.delete()
+                        throw java.io.IOException("Rentang unduhan lama ditolak server")
+                    }
+                    if (!response.isSuccessful) {
+                        throw java.io.IOException("Gagal mengunduh file: HTTP ${response.code}")
+                    }
+                    val body = response.body ?: throw java.io.IOException("Body stream kosong")
+                    val append = response.code == 206 && existing > 0L
+                    if (!append) existing = 0L
+                    val promised = when {
+                        expectedBytes > 0L -> expectedBytes
+                        body.contentLength() > 0 -> existing + body.contentLength()
+                        else -> 0L
+                    }
+                    body.byteStream().use { input ->
+                        java.io.RandomAccessFile(partFile, "rw").use { output ->
+                            if (append) output.seek(existing) else output.setLength(0)
+                            val buffer = ByteArray(64 * 1024)
+                            var total = existing
+                            while (true) {
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                total += read
+                                // Sumber yang mengirim lebih banyak dari yang dijanjikan dihentikan di tengah jalan
+                                if (total > maxBytes) throw java.io.IOException(HorizonRegistry.MSG_SIZE)
+                                output.write(buffer, 0, read)
+                                onBytes?.invoke(total, promised)
+                            }
+                            // Unduhan yang terputus di tengah tidak boleh dianggap selesai
+                            if (expectedBytes > 0L && total != expectedBytes) {
+                                throw java.io.IOException("Unduhan tidak lengkap: $total dari $expectedBytes byte")
+                            }
                         }
                     }
                 }
+                if (destFile.exists()) destFile.delete()
+                if (!partFile.renameTo(destFile)) {
+                    partFile.copyTo(destFile, overwrite = true)
+                    partFile.delete()
+                }
+                return
+            } catch (e: Exception) {
+                lastError = e
+                if (attempt < retries) {
+                    Thread.sleep(minOf(4000L, 300L * (1L shl (attempt - 1))))
+                }
             }
-            if (destFile.exists()) destFile.delete()
-            if (!partFile.renameTo(destFile)) {
-                throw java.io.IOException("Gagal menyimpan file unduhan")
-            }
-        } catch (e: Exception) {
-            partFile.delete()
-            throw e
         }
+        throw lastError ?: java.io.IOException("Gagal mengunduh $url")
     }
 
     /**
