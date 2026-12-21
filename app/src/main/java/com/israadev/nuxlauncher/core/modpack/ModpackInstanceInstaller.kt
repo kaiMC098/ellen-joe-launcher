@@ -40,6 +40,8 @@ object ModpackInstanceInstaller {
         val temp = File(context.cacheDir, "modpack-import-${System.currentTimeMillis()}-${UUID.randomUUID()}")
         try {
             onProgress("Menyalin $name...", 0, 0)
+            // Sisa ruang diperiksa sambil menyalin: arsip dari aplikasi lain bisa sebesar apa pun.
+            val freeBytes = try { context.cacheDir.usableSpace } catch (_: Throwable) { Long.MAX_VALUE }
             context.contentResolver.openInputStream(uri)?.use { input ->
                 FileOutputStream(temp).use { output ->
                     // Sumber dari aplikasi lain: batasi ukurannya supaya tidak menghabiskan penyimpanan.
@@ -51,6 +53,9 @@ object ModpackInstanceInstaller {
                         total += read
                         if (total > MAX_PACK_BYTES) {
                             throw java.io.IOException("Berkas modpack terlalu besar (lebih dari 1 GB)")
+                        }
+                        if (freeBytes != Long.MAX_VALUE && total > freeBytes - 64L * 1024 * 1024) {
+                            throw java.io.IOException("Ruang penyimpanan tidak cukup untuk berkas modpack ini")
                         }
                         output.write(buffer, 0, read)
                     }
