@@ -138,7 +138,6 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.israadev.nuxlauncher.R
 import com.israadev.nuxlauncher.core.account.AccountManager
 import com.israadev.nuxlauncher.core.background.BgImportResult
-import com.israadev.nuxlauncher.core.background.BundledBackgrounds
 import com.israadev.nuxlauncher.core.background.HomeVideo
 import com.israadev.nuxlauncher.core.crash.CrashManager
 import com.israadev.nuxlauncher.core.download.MinecraftDownloader
@@ -162,7 +161,6 @@ import com.israadev.nuxlauncher.ui.components.AmbientSampler
 import com.israadev.nuxlauncher.ui.components.AmbientState
 import com.israadev.nuxlauncher.ui.components.HomeInfo
 import com.israadev.nuxlauncher.ui.components.HomeVideoLayer
-import com.israadev.nuxlauncher.ui.components.HomeVideoSource
 import com.israadev.nuxlauncher.core.seasonal.ChristmasSeason
 import com.israadev.nuxlauncher.ui.components.ChristmasGarlandLayer
 import com.israadev.nuxlauncher.ui.components.LocalChristmasDecor
@@ -1817,29 +1815,10 @@ private fun HomeBackground(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val bundledItem = remember(bgPreset) { BundledBackgrounds.find(bgPreset) }
-    // Poster video bawaan dibuat dari aset di thread latar lalu disimpan di cache.
-    val bundledPoster by produceState<File?>(null, bundledItem) {
-        value = bundledItem?.let { item ->
-            withContext(Dispatchers.IO) { BundledBackgrounds.poster(context, item) }
-        }
-    }
-    // Video pengguna didahulukan; video bawaan hanya dipakai bila tidak ada latar pilihan pengguna.
-    val videoSource: HomeVideoSource? = when {
-        videoFile != null -> HomeVideoSource.Local(videoFile)
-        customFile == null && bundledItem != null -> HomeVideoSource.Asset(bundledItem.asset)
-        else -> null
-    }
-    // Gambar diam yang menutupi video: poster video pengguna, poster bawaan, atau latar pilihan pengguna.
-    val stillForVideo = when {
-        videoFile != null -> customFile
-        customFile == null -> bundledPoster
-        else -> customFile
-    }
-    var videoFailed by remember(videoSource, version) { mutableStateOf(false) }
+    var videoFailed by remember(videoFile, version) { mutableStateOf(false) }
     // animate ikut jadi kunci: saat animasi dimatikan lalu dinyalakan lagi, pemutar video dibuat
     // ulang dan poster harus menutupinya lagi sampai bingkai pertama siap.
-    var videoReady by remember(videoSource, version, animate) { mutableStateOf(false) }
+    var videoReady by remember(videoFile, version, animate) { mutableStateOf(false) }
     LaunchedEffect(videoFailed) {
         if (videoFailed) {
             Toast.makeText(
@@ -1850,10 +1829,10 @@ private fun HomeBackground(
         }
     }
 
-    if (videoSource != null && animate && !videoFailed) {
+    if (videoFile != null && animate && !videoFailed) {
         Box(modifier = modifier) {
             HomeVideoLayer(
-                source = videoSource,
+                file = videoFile,
                 volume = videoVolume,
                 playing = true,
                 ambient = ambient,
@@ -1864,7 +1843,7 @@ private fun HomeBackground(
             // Poster diam menutupi video sampai bingkai pertama tampil, lalu hilang seketika (tanpa pudar).
             if (!videoReady) {
                 HomeStillBackground(
-                    customFile = stillForVideo,
+                    customFile = customFile,
                     bgPreset = bgPreset,
                     version = version,
                     animate = false,
@@ -1875,7 +1854,7 @@ private fun HomeBackground(
         }
     } else {
         HomeStillBackground(
-            customFile = if (videoSource != null) stillForVideo else customFile,
+            customFile = customFile,
             bgPreset = bgPreset,
             version = version,
             animate = animate,
@@ -1985,7 +1964,7 @@ private fun BackgroundDialog(
             Triple("ellen", "Ellen Chiến", R.drawable.art2_ellen),
             Triple("ender", "Ellen Đêm", R.drawable.art2_ender),
             Triple("diamond", "Ellen Eridu", R.drawable.art2_diamond)
-        ) + BundledBackgrounds.items.map { Triple(it.id, it.label, 0) }
+        )
     }
     val themeAccents = remember {
         listOf(
@@ -2053,33 +2032,15 @@ private fun BackgroundDialog(
                                 .padding(4.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            if (resId != 0) {
-                                Image(
-                                    painter = painterResource(id = resId),
-                                    contentDescription = label,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(48.dp)
-                                        .clip(RoundedCornerShape(7.dp))
-                                )
-                            } else {
-                                // Latar video bawaan: pratinjau berupa kartu dengan ikon putar.
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(48.dp)
-                                        .clip(RoundedCornerShape(7.dp))
-                                        .background(
-                                            Brush.linearGradient(
-                                                listOf(Color(0xFF2A2233), Color(0xFF6B3FA0))
-                                            )
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text("▶", color = Color.White, fontSize = 18.sp)
-                                }
-                            }
+                            Image(
+                                painter = painterResource(id = resId),
+                                contentDescription = label,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clip(RoundedCornerShape(7.dp))
+                            )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = label,
