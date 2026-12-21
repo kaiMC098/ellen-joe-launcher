@@ -360,9 +360,12 @@ val fetchHorizonEngine by tasks.registering(Exec::class) {
 
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(fetchHorizonEngine) }
 
-// Aset video latar harus sudah digabung sebelum aset dikemas.
+// Aset video latar harus sudah digabung sebelum aset dikemas, dan sebelum tugas lint membaca
+// model sumber (kalau tidak, Gradle menolak karena dependensi implisit).
 tasks.configureEach {
-    if (name.startsWith("merge") && name.endsWith("Assets")) dependsOn(prepareBundledBg)
+    if ((name.startsWith("merge") && name.endsWith("Assets")) || name.contains("Lint")) {
+        dependsOn(prepareBundledBg)
+    }
 }
 
 dependencies {
