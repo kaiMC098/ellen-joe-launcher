@@ -116,6 +116,12 @@ class MainActivity : ComponentActivity() {
                 tSettings = System.nanoTime()
                 // Di proses launcher, pengaturan ditulis di thread latar (slider tidak lagi menunggu fsync di thread UI)
                 SettingsManager.enableDeferredWrites()
+                // Antrean unduhan dipulihkan dari sesi sebelumnya dan task QUEUED dilanjutkan.
+                // Ditaruh di sini (bukan NuxApplication) karena hanya proses launcher yang memakai antrean ini,
+                // dan membaca berkas + memulai unduhan tidak boleh di thread utama.
+                try {
+                    com.israadev.nuxlauncher.core.download.DownloadQueue.init(appCtx)
+                } catch (_: Throwable) {}
             } catch (t: Throwable) {
                 com.israadev.nuxlauncher.core.crash.LauncherLog.w("Mulai", "Inisialisasi inti gagal: ${t.message}")
             }

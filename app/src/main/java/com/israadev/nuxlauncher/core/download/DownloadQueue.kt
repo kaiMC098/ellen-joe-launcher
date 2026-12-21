@@ -1,5 +1,6 @@
 package com.israadev.nuxlauncher.core.download
 
+import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -12,11 +13,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.coroutineContext
@@ -37,7 +42,10 @@ data class DownloadTask(
     val status: DownloadStatus = DownloadStatus.QUEUED,
     val progress: Float = 0f,
     val bytes: Long = 0L,
-    val error: String? = null
+    val error: String? = null,
+    // Ditaruh paling akhir supaya pemanggilan konstruktor posisional yang lama tetap valid.
+    val totalBytes: Long = 0L,
+    val bytesPerSecond: Long = 0L
 )
 
 /**
@@ -62,6 +70,16 @@ object DownloadQueue {
     private val jobs = ConcurrentHashMap<String, Job>()
     private val attemptCounts = ConcurrentHashMap<String, AtomicInteger>()
     private val customWorks = ConcurrentHashMap<String, suspend (DownloadTask, (Float, Long) -> Unit) -> Unit>()
+
+    private val initLock = Any()
+
+    @Volatile
+    private var persistFile: File? = null
+
+    @Volatile
+    private var persistExecutor: ExecutorService? = null
+
+    private const val QUEUE_FILE_NAME = "download-queue.json"
 
     /** Số task chạy đồng thời tối đa. 6 cukup cepat tanpa membuat HP nóng hay thiếu RAM. */
     @Volatile
@@ -93,6 +111,37 @@ object DownloadQueue {
     @Volatile
     var maxAutoRetries: Int = 2
 
+    /**
+     * Siapkan penyimpanan antrean lalu pulihkan task dari sesi sebelumnya. Aman dipanggil berkali-kali;
+     * panggilan berikutnya tidak melakukan apa pun. Hanya untuk proses launcher karena membaca berkas
+     * dan bisa langsung melanjutkan unduhan.
+     */
+    fun init(context: Context) {
+        synchronized(initLock) {
+            if (persistFile != null) return
+            val appContext = context.applicationContext ?: context
+            val file = File(appContext.filesDir, QUEUE_FILE_NAME)
+            persistFile = file
+            persistExecutor = Executors.newSingleThreadExecutor { runnable ->
+                Thread(runnable, "download-queue-persist").apply { isDaemon = true }
+            }
+            restore(file)
+        }
+        // Tulis ulang keadaan gabungan (mis. bila enqueue terjadi saat init berjalan), lalu lanjutkan QUEUED.
+        persistAsync()
+        pump()
+    }
+
+    /** Coba lagi semua task yang ERROR atau PAUSED. */
+    fun retryAllFailed() {
+        val ids = synchronized(stateLock) {
+            _tasks.value
+                .filter { it.status == DownloadStatus.ERROR || it.status == DownloadStatus.PAUSED }
+                .map { it.id }
+        }
+        ids.forEach { retry(it) }
+    }
+
     fun enqueue(task: DownloadTask): String = enqueue(task, null)
 
     /**
@@ -110,6 +159,7 @@ object DownloadQueue {
             attemptCounts.putIfAbsent(id, AtomicInteger(0))
             if (work != null) customWorks[id] = work else customWorks.remove(id)
         }
+        persistAsync()
         pump()
         return id
     }
@@ -117,8 +167,9 @@ object DownloadQueue {
     fun pause(id: String) {
         synchronized(stateLock) {
             jobs.remove(id)?.cancel()
-            updateTaskLocked(id) { it.copy(status = DownloadStatus.PAUSED) }
+            updateTaskLocked(id) { it.copy(status = DownloadStatus.PAUSED, bytesPerSecond = 0L) }
         }
+        persistAsync()
         pump()
     }
 
@@ -128,8 +179,18 @@ object DownloadQueue {
             if (current.status != DownloadStatus.PAUSED) return
             // Reset progress: URL tải có thể resume bằng Range, nhưng custom-work (vd mod install)
             // có thể phải chạy lại từ đầu; hiển thị tiến độ cũ sẽ gây hiểu nhầm.
-            updateTaskLocked(id) { it.copy(status = DownloadStatus.QUEUED, progress = 0f, bytes = 0L, error = null) }
+            updateTaskLocked(id) {
+                it.copy(
+                    status = DownloadStatus.QUEUED,
+                    progress = 0f,
+                    bytes = 0L,
+                    totalBytes = 0L,
+                    bytesPerSecond = 0L,
+                    error = null
+                )
+            }
         }
+        persistAsync()
         pump()
     }
 
@@ -138,13 +199,23 @@ object DownloadQueue {
             val current = _tasks.value.firstOrNull { it.id == id } ?: return
             if (current.status != DownloadStatus.ERROR && current.status != DownloadStatus.PAUSED && current.status != DownloadStatus.COMPLETED) return
             attemptCounts[id]?.set(0)
-            updateTaskLocked(id) { it.copy(status = DownloadStatus.QUEUED, progress = 0f, bytes = 0L, error = null) }
+            updateTaskLocked(id) {
+                it.copy(
+                    status = DownloadStatus.QUEUED,
+                    progress = 0f,
+                    bytes = 0L,
+                    totalBytes = 0L,
+                    bytesPerSecond = 0L,
+                    error = null
+                )
+            }
             // Retry từ đầu: xóa file .part cũ để tránh nối sai offset.
             runCatching {
                 val dest = File(current.dest)
                 File(dest.parentFile, dest.name + ".part").delete()
             }
         }
+        persistAsync()
         pump()
     }
 
@@ -164,6 +235,7 @@ object DownloadQueue {
                 File(dest.parentFile, dest.name + ".part").delete()
             }
         }
+        persistAsync()
         pump()
     }
 
@@ -205,7 +277,9 @@ object DownloadQueue {
                     // Chỉ hoàn tất nếu task vẫn đang DOWNLOADING. Nếu đã PAUSED/cancelled (custom work
                     // không hợp tác hủy và trả về bình thường), không ghi đè trạng thái.
                     if (current?.status == DownloadStatus.DOWNLOADING) {
-                        updateTaskLocked(task.id) { it.copy(status = DownloadStatus.COMPLETED, progress = 1f, error = null) }
+                        updateTaskLocked(task.id) {
+                            it.copy(status = DownloadStatus.COMPLETED, progress = 1f, error = null, bytesPerSecond = 0L)
+                        }
                         customWorks.remove(task.id)
                     }
                 }
@@ -214,7 +288,11 @@ object DownloadQueue {
                 synchronized(stateLock) {
                     // pause/cancel đã set trạng thái; nếu vẫn DOWNLOADING thì coi như pause.
                     updateTaskLocked(task.id) {
-                        if (it.status == DownloadStatus.DOWNLOADING) it.copy(status = DownloadStatus.PAUSED) else it
+                        if (it.status == DownloadStatus.DOWNLOADING) {
+                            it.copy(status = DownloadStatus.PAUSED, bytesPerSecond = 0L)
+                        } else {
+                            it
+                        }
                     }
                 }
             } catch (t: Throwable) {
@@ -227,14 +305,28 @@ object DownloadQueue {
                     } else if (attempts <= maxAutoRetries) {
                         // Progres lama milik percobaan yang gagal: dikosongkan supaya UI tidak menampilkan persen palsu.
                         updateTaskLocked(task.id) {
-                            it.copy(status = DownloadStatus.QUEUED, progress = 0f, bytes = 0L, error = t.message)
+                            it.copy(
+                                status = DownloadStatus.QUEUED,
+                                progress = 0f,
+                                bytes = 0L,
+                                totalBytes = 0L,
+                                bytesPerSecond = 0L,
+                                error = t.message
+                            )
                         }
                     } else {
-                        updateTaskLocked(task.id) { it.copy(status = DownloadStatus.ERROR, error = t.message ?: t.javaClass.simpleName) }
+                        updateTaskLocked(task.id) {
+                            it.copy(
+                                status = DownloadStatus.ERROR,
+                                error = t.message ?: t.javaClass.simpleName,
+                                bytesPerSecond = 0L
+                            )
+                        }
                         customWorks.remove(task.id)
                     }
                 }
             } finally {
+                persistAsync()
                 pump()
             }
         }
@@ -254,6 +346,123 @@ object DownloadQueue {
         val copy = list.toMutableList()
         copy[idx] = updated
         _tasks.value = copy
+    }
+
+    /** Perbarui total/kecepatan hanya bila task masih DOWNLOADING (pause/cancel tidak boleh tertimpa). */
+    private fun updateTransferMetrics(id: String, totalBytes: Long? = null, bytesPerSecond: Long? = null) {
+        synchronized(stateLock) {
+            updateTaskLocked(id) { task ->
+                if (task.status != DownloadStatus.DOWNLOADING) {
+                    task
+                } else {
+                    task.copy(
+                        totalBytes = totalBytes ?: task.totalBytes,
+                        bytesPerSecond = bytesPerSecond ?: task.bytesPerSecond
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * Simpan antrean di latar belakang. Snapshot dan pengiriman tugas dilakukan di bawah kunci
+     * state yang sama, jadi urutan penulisan selalu sama dengan urutan perubahan status.
+     */
+    private fun persistAsync() {
+        val file = persistFile ?: return
+        val executor = persistExecutor ?: return
+        synchronized(stateLock) {
+            val json = serializedQueueLocked()
+            runCatching {
+                executor.execute {
+                    runCatching {
+                        // Tulis ke berkas sementara lalu ganti nama: proses yang mati di tengah tulis
+                        // tidak meninggalkan JSON terpotong yang membuat seluruh antrean hilang.
+                        val tmp = File(file.parentFile, file.name + ".tmp")
+                        tmp.writeText(json)
+                        if (!tmp.renameTo(file)) {
+                            file.writeText(json)
+                            tmp.delete()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Hanya status yang bisa dilanjutkan setelah restart yang ditulis: QUEUED/PAUSED/ERROR.
+     * DOWNLOADING dan COMPLETED tidak pernah masuk berkas.
+     */
+    private fun serializedQueueLocked(): String {
+        val array = JSONArray()
+        for (task in _tasks.value) {
+            // Hanya unduhan URL langsung yang bisa dilanjutkan setelah proses mati.
+            // Custom work (mis. pemasangan mod) punya URL skema lain dan dest yang belum tentu jalur berkas.
+            if (customWorks.containsKey(task.id)) continue
+            if (!task.url.startsWith("http://", true) && !task.url.startsWith("https://", true)) continue
+            val status = when (task.status) {
+                DownloadStatus.QUEUED -> "QUEUED"
+                DownloadStatus.PAUSED -> "PAUSED"
+                DownloadStatus.ERROR -> "ERROR"
+                else -> continue
+            }
+            val obj = JSONObject()
+            obj.put("id", task.id)
+            obj.put("name", task.name)
+            obj.put("url", task.url)
+            obj.put("dest", task.dest)
+            obj.put("status", status)
+            if (status == "ERROR" && !task.error.isNullOrBlank()) obj.put("error", task.error)
+            array.put(obj)
+        }
+        return array.toString()
+    }
+
+    private fun restore(file: File) {
+        val restored = readPersisted(file)
+        if (restored.isEmpty()) return
+        synchronized(stateLock) {
+            val existing = _tasks.value.mapTo(HashSet()) { it.id }
+            _tasks.value = _tasks.value + restored.filterNot { it.id in existing }
+        }
+    }
+
+    private fun readPersisted(file: File): List<DownloadTask> {
+        if (!file.isFile) return emptyList()
+        return try {
+            val array = JSONArray(file.readText())
+            val list = ArrayList<DownloadTask>()
+            for (i in 0 until array.length()) {
+                val obj = array.optJSONObject(i) ?: continue
+                val id = obj.optString("id").trim()
+                val url = obj.optString("url").trim()
+                val dest = obj.optString("dest").trim()
+                if (id.isEmpty() || url.isEmpty() || dest.isEmpty()) continue
+                val status = when (obj.optString("status")) {
+                    "QUEUED" -> DownloadStatus.QUEUED
+                    "PAUSED" -> DownloadStatus.PAUSED
+                    "ERROR" -> DownloadStatus.ERROR
+                    else -> continue
+                }
+                val name = obj.optString("name").trim().ifEmpty { url.substringAfterLast('/') }
+                val error = obj.optString("error").takeIf { it.isNotEmpty() && status == DownloadStatus.ERROR }
+                list.add(
+                    DownloadTask(
+                        id = id,
+                        name = name,
+                        url = url,
+                        dest = dest,
+                        status = status,
+                        error = error
+                    )
+                )
+            }
+            list
+        } catch (_: Throwable) {
+            // Berkas rusak/JSON tidak valid: mulai kosong, jangan gagalkan startup.
+            emptyList()
+        }
     }
 
     private suspend fun defaultRunner(task: DownloadTask, onProgress: (Float, Long) -> Unit) {
@@ -297,6 +506,8 @@ object DownloadQueue {
                     contentLen > 0 -> contentLen
                     else -> -1L
                 }
+                // Total dari HTTP dipakai UI untuk menampilkan terunduh/total.
+                if (total > 0L) updateTransferMetrics(task.id, totalBytes = total)
 
                 RandomAccessFile(part, "rw").use { raf ->
                     if (append) {
@@ -309,6 +520,8 @@ object DownloadQueue {
                         var read: Int
                         var copied = startAt
                         var last = 0L
+                        var speedWindowStart = System.currentTimeMillis()
+                        var speedWindowBytes = copied
                         if (startAt > 0L) {
                             val initialProgress = if (total > 0) startAt.toFloat() / total.toFloat() else 0f
                             onProgress(initialProgress, startAt)
@@ -322,6 +535,15 @@ object DownloadQueue {
                                 last = now
                                 val p = if (total > 0) copied.toFloat() / total.toFloat() else 0f
                                 onProgress(p, copied)
+                            }
+                            // Kecepatan rata-rata jendela >= 500 ms supaya angkanya tidak berkedip.
+                            val windowMs = now - speedWindowStart
+                            if (windowMs >= 500L) {
+                                val deltaBytes = copied - speedWindowBytes
+                                val bps = if (windowMs > 0) deltaBytes * 1000L / windowMs else 0L
+                                updateTransferMetrics(task.id, bytesPerSecond = bps.coerceAtLeast(0L))
+                                speedWindowStart = now
+                                speedWindowBytes = copied
                             }
                         }
                         // Sambungan yang ditutup lebih awal tidak boleh dianggap selesai lalu di-rename.
@@ -347,6 +569,9 @@ object DownloadQueue {
         jobs.clear()
         attemptCounts.clear()
         customWorks.clear()
+        persistExecutor?.shutdown()
+        persistExecutor = null
+        persistFile = null
         synchronized(stateLock) {
             _tasks.value = emptyList()
         }

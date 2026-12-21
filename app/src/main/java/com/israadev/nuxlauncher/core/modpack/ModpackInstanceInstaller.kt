@@ -1,6 +1,7 @@
 package com.israadev.nuxlauncher.core.modpack
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.net.Uri
 import com.israadev.nuxlauncher.core.instance.InstanceInstaller
 import com.israadev.nuxlauncher.core.instance.InstanceManager
@@ -28,13 +29,44 @@ object ModpackInstanceInstaller {
     /** Batas ukuran arsip modpack yang disalin (sama dengan batas di layar Buat Instance). */
     private const val MAX_PACK_BYTES = 1024L * 1024L * 1024L
 
+    /**
+     * Ukuran modpack yang memicu konfirmasi kuota: di atas ini, pemasangan di jaringan berkuota
+     * (data seluler) ditanyakan dulu ke pengguna lewat `confirmMobileData` bila pemanggil menyediakannya.
+     */
+    const val MOBILE_DATA_CONFIRM_BYTES = 50L * 1024L * 1024L
+
+    /** Jaringan aktif dihitung berkuota (mis. data seluler)? Ragu dianggap tidak, supaya tidak menghalangi. */
+    fun isMeteredNetwork(context: Context): Boolean = try {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        cm?.isActiveNetworkMetered == true
+    } catch (_: Throwable) {
+        false
+    }
+
+    /**
+     * true = boleh lanjut. Pertanyaan hanya muncul untuk pack besar di jaringan berkuota dan bila
+     * pemanggil menyediakan [confirmMobileData]; pemanggil lama tanpa parameter itu tetap berjalan.
+     */
+    private suspend fun allowPackOnMeteredNetwork(
+        context: Context,
+        bytes: Long,
+        confirmMobileData: (suspend () -> Boolean)?
+    ): Boolean {
+        if (confirmMobileData == null) return true
+        if (bytes <= MOBILE_DATA_CONFIRM_BYTES) return true
+        if (!isMeteredNetwork(context)) return true
+        return confirmMobileData()
+    }
+
     /** Menyalin arsip dari URI ke berkas sementara aplikasi, lalu memasangnya sebagai instance baru. */
     suspend fun installFromUri(
         context: Context,
         uri: Uri,
         displayName: String,
         onProgress: (String, Int, Int) -> Unit = { _, _, _ -> },
-        onComplete: (Boolean) -> Unit = {}
+        onComplete: (Boolean) -> Unit = {},
+        instanceName: String? = null,
+        confirmMobileData: (suspend () -> Boolean)? = null
     ): Result<Instance> = withContext(Dispatchers.IO) {
         val name = SafePaths.fileName(displayName)
         val temp = File(context.cacheDir, "modpack-import-${System.currentTimeMillis()}-${UUID.randomUUID()}")
@@ -61,7 +93,15 @@ object ModpackInstanceInstaller {
                     }
                 }
             } ?: return@withContext Result.failure(java.io.IOException("Gagal membaca berkas modpack"))
-            createAndInstall(context, temp, name, onProgress, onComplete)
+            createAndInstall(
+                context = context,
+                archive = temp,
+                displayName = name,
+                onProgress = onProgress,
+                onComplete = onComplete,
+                instanceName = instanceName,
+                confirmMobileData = confirmMobileData
+            )
         } finally {
             temp.delete()
         }
@@ -77,14 +117,25 @@ object ModpackInstanceInstaller {
         archive: File,
         displayName: String,
         onProgress: (String, Int, Int) -> Unit = { _, _, _ -> },
-        onComplete: (Boolean) -> Unit = {}
+        onComplete: (Boolean) -> Unit = {},
+        instanceName: String? = null,
+        confirmMobileData: (suspend () -> Boolean)? = null
     ): Result<Instance> = withContext(Dispatchers.IO) {
         try {
             onProgress("Membaca metadata modpack...", 0, 0)
             val info = ModpackReader.read(archive)
 
+            // Pack besar di jaringan berkuota: tanya dulu sebelum instance dibuat, supaya batal tidak
+            // meninggalkan instance setengah jadi.
+            if (!allowPackOnMeteredNetwork(context, archive.length(), confirmMobileData)) {
+                return@withContext Result.failure(
+                    IllegalStateException("Pemasangan dibatalkan: tidak diizinkan memakai data seluler untuk modpack besar.")
+                )
+            }
+
             val names = InstanceManager.instances.value.map { it.name }.toHashSet()
-            val name = resolveInstanceImportName(info.title.ifBlank { displayName }, names)
+            val baseName = instanceName?.takeIf { it.isNotBlank() } ?: info.title.ifBlank { displayName }
+            val name = resolveInstanceImportName(baseName, names)
             val instance = Instance(
                 id = "inst_${UUID.randomUUID().toString().replace("-", "")}",
                 name = name,

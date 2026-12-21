@@ -42,6 +42,7 @@ import com.israadev.nuxlauncher.ui.components.AmberActionButton
 import com.israadev.nuxlauncher.ui.components.AmberOverlay
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import java.util.Locale
 
 /**
  * Dialog hàng đợi tải xuống: hiển thị task với nút pause/resume/retry/xóa.
@@ -106,8 +107,17 @@ fun NuxDownloadQueueDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 14.dp),
-                    horizontalArrangement = Arrangement.End
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    AmberActionButton(
+                        text = "Coba lagi semua",
+                        onClick = { DownloadQueue.retryAllFailed() },
+                        enabled = tasks.any {
+                            it.status == DownloadStatus.ERROR || it.status == DownloadStatus.PAUSED
+                        },
+                        filled = false
+                    )
                     AmberActionButton(text = "Đóng", onClick = onDismissRequest)
                 }
             }
@@ -136,24 +146,35 @@ private fun QueueTaskRow(task: DownloadTask) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                val statusLabel = when (task.status) {
-                    DownloadStatus.QUEUED -> "Đang chờ"
-                    DownloadStatus.DOWNLOADING -> "Đang tải"
-                    DownloadStatus.PAUSED -> "Tạm dừng"
-                    DownloadStatus.COMPLETED -> "Hoàn tất"
-                    DownloadStatus.ERROR -> "Lỗi${task.error?.let { ": $it" } ?: ""}"
-                }
                 Text(
-                    text = statusLabel,
+                    text = statusLabel(task.status),
                     color = when (task.status) {
                         DownloadStatus.ERROR -> Color(0xFFFF8A80)
                         DownloadStatus.COMPLETED -> Color(0xFF9BE59B)
                         else -> AmberUi.TextDim
                     },
                     fontSize = 11.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = progressSummary(task),
+                    color = AmberUi.TextDim,
+                    fontSize = 11.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
+                if (task.status == DownloadStatus.ERROR) {
+                    task.error?.takeIf { it.isNotBlank() }?.let { errorText ->
+                        Text(
+                            text = errorText,
+                            color = Color(0xFFFF8A80),
+                            fontSize = 11.sp,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
             }
 
             when (task.status) {
@@ -188,5 +209,38 @@ private fun QueueTaskRow(task: DownloadTask) {
                 trackColor = Color.White.copy(alpha = 0.08f)
             )
         }
+    }
+}
+
+private fun statusLabel(status: DownloadStatus): String = when (status) {
+    DownloadStatus.QUEUED -> "Đang chờ"
+    DownloadStatus.DOWNLOADING -> "Đang tải"
+    DownloadStatus.PAUSED -> "Tạm dừng"
+    DownloadStatus.COMPLETED -> "Hoàn tất"
+    DownloadStatus.ERROR -> "Lỗi"
+}
+
+/** Satu baris ringkas: persen, ukuran terunduh/total, lalu kecepatan. */
+private fun progressSummary(task: DownloadTask): String {
+    val percent = (task.progress.coerceIn(0f, 1f) * 100f).toInt()
+    val size = if (task.totalBytes > 0L) {
+        "${formatBytes(task.bytes)} / ${formatBytes(task.totalBytes)}"
+    } else {
+        formatBytes(task.bytes)
+    }
+    val speed = String.format(Locale.US, "%.2f MB/s", task.bytesPerSecond.coerceAtLeast(0L) / 1048576.0)
+    return "$percent% · $size · $speed"
+}
+
+private fun formatBytes(bytes: Long): String {
+    val value = bytes.coerceAtLeast(0L)
+    val kb = 1024.0
+    val mb = kb * 1024.0
+    val gb = mb * 1024.0
+    return when {
+        value >= gb -> String.format(Locale.US, "%.2f GB", value / gb)
+        value >= mb -> String.format(Locale.US, "%.1f MB", value / mb)
+        value >= kb -> String.format(Locale.US, "%.0f KB", value / kb)
+        else -> "$value B"
     }
 }
