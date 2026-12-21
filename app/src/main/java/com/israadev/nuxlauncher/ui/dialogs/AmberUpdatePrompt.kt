@@ -66,19 +66,6 @@ import com.israadev.nuxlauncher.ui.components.AmberWaitBar
 fun AmberUpdatePrompt(enabled: Boolean) {
     val open by UpdateManager.promptOpen.collectAsState()
     val state by UpdateManager.state.collectAsState()
-    val contentOpen by ContentUpdateChecker.promptOpen.collectAsState()
-    val contentInfo by ContentUpdateChecker.info.collectAsState()
-    val selectedInstance by InstanceManager.selectedInstance.collectAsState()
-    val context = androidx.compose.ui.platform.LocalContext.current
-
-    // Kiểm tra cập nhật phiên bản MC/modpack (nhẹ, có throttle) khi có instance đang chọn.
-    LaunchedEffect(enabled, selectedInstance?.mcVersion) {
-        val mc = selectedInstance?.mcVersion?.trim().orEmpty()
-        if (enabled && mc.isNotEmpty()) {
-            UpdateManager.checkContentUpdate(context, mc)
-        }
-    }
-
     val launcherShowing = enabled && open && when (state) {
         is UpdateState.Available,
         is UpdateState.Downloading,
@@ -101,15 +88,6 @@ fun AmberUpdatePrompt(enabled: Boolean) {
         }
     }
 
-    // Badge + dialog riêng cho cập nhật nội dung (MC/modpack), không chồng lên dialog launcher.
-    if (enabled && !launcherShowing) {
-        val info = contentInfo
-        if (contentOpen && info != null) {
-            ContentUpdateDialog(info)
-        } else if (info != null) {
-            ContentUpdateBadge(info)
-        }
-    }
 }
 
 @Composable
@@ -442,83 +420,6 @@ private fun FailedDialog(s: UpdateState.ActionFailed) {
             lineHeight = 21.sp,
             modifier = Modifier.padding(top = 6.dp)
         )
-    }
-}
-
-@Composable
-private fun ContentUpdateDialog(info: ContentUpdateInfo) {
-    val context = LocalContext.current
-    AmberAlert(
-        onDismissRequest = { ContentUpdateChecker.dismiss(context) },
-        title = "Cập nhật nội dung",
-        icon = "download",
-        accent = AmberUi.Accent,
-        actions = {
-            AmberButton(
-                text = "Để sau",
-                onClick = { ContentUpdateChecker.dismiss(context) },
-                modifier = Modifier.weight(1f),
-                style = AmberButtonStyle.Ghost
-            )
-            AmberButton(
-                text = "Đã hiểu",
-                onClick = { ContentUpdateChecker.dismiss(context) },
-                modifier = Modifier.weight(1f),
-                style = AmberButtonStyle.Primary
-            )
-        }
-    ) {
-        Text(
-            text = "Có phiên bản Minecraft mới.",
-            color = Amber.Text,
-            fontSize = 14.sp,
-            lineHeight = 21.sp
-        )
-        Text(
-            text = "Đang dùng: ${info.currentMcVersion}  •  Mới nhất: ${info.latestMcVersion}",
-            color = Amber.TextDim,
-            fontSize = 13.sp,
-            modifier = Modifier.padding(top = 8.dp)
-        )
-        Text(
-            text = "Bạn có thể chọn phiên bản mới khi tạo/cài instance. Bản modpack/mod cần kiểm tra tương thích trước khi cập nhật.",
-            color = Amber.TextFaint,
-            fontSize = 12.sp,
-            lineHeight = 17.sp,
-            modifier = Modifier.padding(top = 10.dp)
-        )
-    }
-}
-
-@Composable
-private fun ContentUpdateBadge(info: ContentUpdateInfo) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        contentAlignment = Alignment.TopEnd
-    ) {
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(999.dp))
-                .background(AmberUi.Accent.copy(alpha = 0.18f))
-                .clickable { ContentUpdateChecker.openPrompt() }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = "MC ${info.latestMcVersion} mới",
-                color = AmberUi.Accent,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Nhấn để xem",
-                color = Amber.TextDim,
-                fontSize = 11.sp
-            )
-        }
     }
 }
 
