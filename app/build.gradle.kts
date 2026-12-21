@@ -363,7 +363,7 @@ tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(fetchHorizonE
 // Aset video latar harus sudah digabung sebelum aset dikemas, dan sebelum tugas lint membaca
 // model sumber (kalau tidak, Gradle menolak karena dependensi implisit).
 tasks.configureEach {
-    if ((name.startsWith("merge") && name.endsWith("Assets")) || name.contains("Lint")) {
+    if ((name.startsWith("merge") && name.endsWith("Assets")) || name.contains("lint", ignoreCase = true)) {
         dependsOn(prepareBundledBg)
     }
 }
