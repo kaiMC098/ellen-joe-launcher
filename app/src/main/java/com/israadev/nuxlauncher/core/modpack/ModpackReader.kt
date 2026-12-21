@@ -20,7 +20,7 @@ import java.util.zip.ZipFile
  */
 object ModpackReader {
 
-    enum class Source { MODRINTH, CURSEFORGE }
+    enum class Source { MODRINTH, CURSEFORGE, MULTIMC }
 
     /** Isi penting sebuah modpack. [loader] salah satu "fabric", "forge", "neoforge", atau "vanilla". */
     class Info(
@@ -67,8 +67,66 @@ object ModpackReader {
                 val pack = root?.let { CurseForgeMapper.parseManifest(it) }
                 if (pack != null) return fromCurseForge(pack, file)
             }
+            // MultiMC / Prism / ATLauncher dan arsip instance sejenis menyimpan komponen versi di mmc-pack.json.
+            val mmcEntry = zip.getEntry("mmc-pack.json")
+            if (mmcEntry != null) {
+                val root = parseObject(zip, mmcEntry) ?: throw ReadException(MSG_NOT_PACK)
+                val cfg = zip.getEntry("instance.cfg")?.let { entry ->
+                    runCatching {
+                        zip.getInputStream(entry).bufferedReader().use { it.readText() }
+                    }.getOrNull()
+                }
+                val modCount = zip.entries().asSequence().count { entry ->
+                    !entry.isDirectory &&
+                        (entry.name.startsWith("minecraft/mods/") || entry.name.startsWith(".minecraft/mods/"))
+                }
+                return fromMultiMC(root, cfg, file, modCount)
+            }
         }
         throw ReadException(MSG_NOT_PACK)
+    }
+
+    /**
+     * MultiMC/Prism: komponen di mmc-pack.json menentukan versi Minecraft dan loader.
+     * Nama instance diambil dari instance.cfg, isi game dari folder minecraft/ saat dipasang.
+     */
+    private fun fromMultiMC(root: JsonObject, instanceCfg: String?, file: File, modCount: Int): Info {
+        var minecraft = ""
+        var loader = "vanilla"
+        var loaderVersion = ""
+        var quilt = false
+        root.get("components")?.takeIf { it.isJsonArray }?.asJsonArray?.forEach { el ->
+            val obj = el.takeIf { it.isJsonObject }?.asJsonObject ?: return@forEach
+            val uid = obj.text("uid").orEmpty()
+            val version = obj.text("version").orEmpty()
+            when {
+                uid == "net.minecraft" -> minecraft = version
+                uid == "net.fabricmc.fabric-loader" -> { loader = "fabric"; loaderVersion = version }
+                uid == "net.minecraftforge" -> { loader = "forge"; loaderVersion = version }
+                uid == "net.neoforged" -> { loader = "neoforge"; loaderVersion = version }
+                uid.contains("quilt", ignoreCase = true) -> quilt = true
+            }
+        }
+        if (quilt) throw ReadException(MSG_QUILT)
+        if (minecraft.isEmpty()) throw ReadException(MSG_NO_MC)
+        val title = instanceCfg
+            ?.lineSequence()
+            ?.firstOrNull { it.trimStart().startsWith("name=") }
+            ?.substringAfter('=')
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+            ?: file.nameWithoutExtension
+        return checked(
+            Info(
+                title = title,
+                version = "",
+                minecraft = minecraft,
+                loader = loader,
+                loaderVersion = if (loader == "vanilla") "" else loaderVersion,
+                fileCount = modCount,
+                source = Source.MULTIMC
+            )
+        )
     }
 
     private fun fromModrinth(root: JsonObject, file: File): Info {

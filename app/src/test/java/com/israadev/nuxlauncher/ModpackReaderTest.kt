@@ -65,6 +65,37 @@ class ModpackReaderTest {
     }
 
     @Test
+    fun `reads multimc mmc-pack metadata and instance name`() {
+        val file = File(System.getProperty("java.io.tmpdir"), "mmc-${System.nanoTime()}.zip")
+        ZipOutputStream(file.outputStream()).use { zip ->
+            zip.putNextEntry(ZipEntry("mmc-pack.json"))
+            zip.write(
+                """{"formatVersion":1,"components":[
+                   {"uid":"net.minecraft","version":"1.20.1"},
+                   {"uid":"net.fabricmc.fabric-loader","version":"0.15.7"}]}""".toByteArray()
+            )
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("instance.cfg"))
+            zip.write("name=My Pack\nOverrides=mmc-pack.json\n".toByteArray())
+            zip.closeEntry()
+            zip.putNextEntry(ZipEntry("minecraft/mods/a.jar"))
+            zip.write(byteArrayOf(1))
+            zip.closeEntry()
+        }
+        try {
+            val info = ModpackReader.read(file)
+            assertEquals("My Pack", info.title)
+            assertEquals("1.20.1", info.minecraft)
+            assertEquals("fabric", info.loader)
+            assertEquals("0.15.7", info.loaderVersion)
+            assertEquals(1, info.fileCount)
+            assertEquals(ModpackReader.Source.MULTIMC, info.source)
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun `rejects archive without modpack metadata`() {
         val file = pack("{}")
         try {

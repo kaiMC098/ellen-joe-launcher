@@ -1695,11 +1695,14 @@ object NuxModManager {
                         val name = entry.name
                         if (entry.isDirectory) continue
 
+                        // MultiMC/Prism membungkus isi game di folder minecraft/ (atau .minecraft/):
+                        // dibuka dulu supaya mods/, config/, ... masuk ke tempat yang benar.
+                        val inner = name.removePrefix("minecraft/").removePrefix(".minecraft/")
                         val relPath: String? = when {
-                            name.startsWith("mods/") || name.startsWith("config/") ||
-                            name.startsWith("shaderpacks/") || name.startsWith("resourcepacks/") ||
-                            name.startsWith("datapacks/") -> name
-                            name.endsWith(".jar", ignoreCase = true) && !name.contains("/") -> "mods/" + SafePaths.fileName(name)
+                            inner.startsWith("mods/") || inner.startsWith("config/") ||
+                            inner.startsWith("shaderpacks/") || inner.startsWith("resourcepacks/") ||
+                            inner.startsWith("datapacks/") -> inner
+                            inner.endsWith(".jar", ignoreCase = true) && !inner.contains("/") -> "mods/" + SafePaths.fileName(inner)
                             else -> null
                         }
                         if (relPath == null) continue
