@@ -45,6 +45,26 @@ class ModpackReaderTest {
     }
 
     @Test
+    fun `file count ignores server-only entries`() {
+        val file = pack(
+            """
+            {"formatVersion":1,"game":"minecraft","name":"Test Pack",
+             "dependencies":{"minecraft":"1.20.1","fabric-loader":"0.14.21"},
+             "files":[
+               {"path":"mods/a.jar","downloads":["https://example.com/a.jar"]},
+               {"path":"mods/server-only.jar","downloads":["https://example.com/s.jar"],"env":{"client":"unsupported","server":"required"}},
+               {"path":"mods/b.jar","downloads":["https://example.com/b.jar"],"env":{"client":"required"}}
+             ]}
+            """.trimIndent()
+        )
+        try {
+            assertEquals(2, ModpackReader.read(file).fileCount)
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
     fun `rejects archive without modpack metadata`() {
         val file = pack("{}")
         try {
