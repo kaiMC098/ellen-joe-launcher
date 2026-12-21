@@ -77,8 +77,11 @@ import com.israadev.nuxlauncher.core.horizon.StarlingFiles
 import com.israadev.nuxlauncher.core.manifest.MojangManifestService
 import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.core.models.VersionItem
+import com.israadev.nuxlauncher.core.modpack.ModpackInstanceInstaller
 import com.israadev.nuxlauncher.core.modpack.ModpackReader
 import com.israadev.nuxlauncher.ui.components.LoaderGlyph
+import com.israadev.nuxlauncher.ui.components.NuxDialog
+import com.israadev.nuxlauncher.ui.components.NuxTextField
 import com.israadev.nuxlauncher.ui.components.hasLoaderGlyph
 import com.israadev.nuxlauncher.core.modpack.ModpackStaging
 import com.israadev.nuxlauncher.core.utils.SafePaths
@@ -94,6 +97,7 @@ import java.io.File
 import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -193,6 +197,10 @@ fun CreateInstanceScreen(
     var packLoaderLoading by remember { mutableStateOf(false) }
     var packLoaderFailed by remember { mutableStateOf(false) }
     var packReloadTick by remember { mutableStateOf(0) }
+    // Nama instance untuk modpack: diisi judul pack saat dibaca, boleh diubah sebelum Install.
+    var packInstanceName by remember { mutableStateOf("") }
+    // Konfirmasi kuota yang sedang menunggu jawaban (null = tidak ada dialog).
+    var mobileDataDecision by remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
     val packHolder = remember { CiPackHolder() }
 
     // Keluar dari layar tanpa memasang: buang salinan sementaranya (setelah Install, Home yang memegangnya).
@@ -208,6 +216,7 @@ fun CreateInstanceScreen(
                 packReading = true
                 packError = null
                 pack = null
+                packInstanceName = ""
                 val previous = packHolder.file
                 packHolder.file = null
                 val result = withContext(Dispatchers.IO) {
@@ -225,6 +234,7 @@ fun CreateInstanceScreen(
                     packHolder.file = picked.file
                     packName = picked.displayName
                     pack = picked.info
+                    packInstanceName = picked.info.title.take(48)
                 } else {
                     val problem = result.exceptionOrNull()
                     packError = if (problem is ModpackReader.ReadException) {
@@ -545,37 +555,49 @@ fun CreateInstanceScreen(
                 AmberPillButton(
                     text = "Install",
                     icon = Icons.Outlined.Download,
-                    enabled = canInstall,
+                    enabled = canInstall && mobileDataDecision == null,
                     onClick = {
                         val mc = selectedVersion
                         val readPack = pack
                         val packFile = packHolder.file
                         if (isModpack) {
-                            if (readPack != null && packFile != null && !packHolder.handedOff) {
-                                val freeBytes = context.filesDir.usableSpace
-                                val minBytes = 500L * 1024L * 1024L
-                                if (freeBytes in 1 until minBytes) {
-                                    android.widget.Toast.makeText(
-                                        context,
-                                        "Dung lượng trống quá thấp (cần ít nhất 500 MB) để cài modpack. Còn trống: ${freeBytes / (1024L * 1024L)} MB.",
-                                        android.widget.Toast.LENGTH_LONG
-                                    ).show()
-                                } else {
-                                // Dari sini berkasnya dipegang Home; layar ini tidak boleh menghapusnya lagi
-                                packHolder.handedOff = true
-                                onModpackImport(
-                                    Instance(
-                                        id = "inst_${UUID.randomUUID()}",
-                                        name = instanceName.trim().ifBlank { defaultName },
-                                        mcVersion = readPack.minecraft,
-                                        loader = readPack.loader,
-                                        loaderVersion = if (readPack.loader == "vanilla") "" else packLoaderVersion,
-                                        icon = if (readPack.loader == "fabric") "fabric" else "crafting_table",
-                                        isDownloaded = false
-                                    ),
-                                    packFile,
-                                    ModpackStaging.archiveName(packName, readPack.source)
-                                )
+                            if (readPack != null && packFile != null && !packHolder.handedOff && mobileDataDecision == null) {
+                                scope.launch {
+                                    // Pack besar di jaringan berkuota: tanya dulu sebelum diserahkan ke Home.
+                                    if (packFile.length() > ModpackInstanceInstaller.MOBILE_DATA_CONFIRM_BYTES &&
+                                        ModpackInstanceInstaller.isMeteredNetwork(context)
+                                    ) {
+                                        val decision = CompletableDeferred<Boolean>()
+                                        mobileDataDecision = decision
+                                        val allowed = decision.await()
+                                        mobileDataDecision = null
+                                        if (!allowed) return@launch
+                                    }
+                                    val freeBytes = context.filesDir.usableSpace
+                                    val minBytes = 500L * 1024L * 1024L
+                                    if (freeBytes in 1 until minBytes) {
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            "Dung lượng trống quá thấp (cần ít nhất 500 MB) untuk memasang modpack. Sisa ruang: ${freeBytes / (1024L * 1024L)} MB.",
+                                            android.widget.Toast.LENGTH_LONG
+                                        ).show()
+                                    } else {
+                                        // Dari sini berkasnya dipegang Home; layar ini tidak boleh menghapusnya lagi
+                                        packHolder.handedOff = true
+                                        onModpackImport(
+                                            Instance(
+                                                id = "inst_${UUID.randomUUID()}",
+                                                name = packInstanceName.trim().ifBlank { defaultName },
+                                                mcVersion = readPack.minecraft,
+                                                loader = readPack.loader,
+                                                loaderVersion = if (readPack.loader == "vanilla") "" else packLoaderVersion,
+                                                icon = if (readPack.loader == "fabric") "fabric" else "crafting_table",
+                                                isDownloaded = false
+                                            ),
+                                            packFile,
+                                            ModpackStaging.archiveName(packName, readPack.source)
+                                        )
+                                    }
                                 }
                             }
                         } else if (mc != null) {
@@ -695,6 +717,8 @@ fun CreateInstanceScreen(
                         loaderLoading = packLoaderLoading,
                         loaderFailed = packLoaderFailed,
                         loaderNote = packLoaderNote,
+                        instanceName = packInstanceName,
+                        onInstanceNameChange = { packInstanceName = it },
                         onPick = { packPicker.launch(arrayOf("*/*")) },
                         onRetryLoader = { packReloadTick += 1 }
                     )
@@ -761,6 +785,13 @@ fun CreateInstanceScreen(
                 }
             }
         }
+    }
+
+    mobileDataDecision?.let { decision ->
+        CiMobileDataDialog(
+            onCancel = { decision.complete(false) },
+            onContinue = { decision.complete(true) }
+        )
     }
 }
 
@@ -1363,6 +1394,8 @@ private fun ColumnScope.CiModpackPane(
     loaderLoading: Boolean,
     loaderFailed: Boolean,
     loaderNote: String,
+    instanceName: String,
+    onInstanceNameChange: (String) -> Unit,
     onPick: () -> Unit,
     onRetryLoader: () -> Unit
 ) {
@@ -1437,6 +1470,17 @@ private fun ColumnScope.CiModpackPane(
                     )
                 }
                 Text(
+                    text = "Nama instance",
+                    color = AmberUi.TextDim,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                NuxTextField(
+                    value = instanceName,
+                    onValueChange = { onInstanceNameChange(it.take(48)) },
+                    placeholder = info.title
+                )
+                Text(
                     text = "Minecraft ${info.minecraft}",
                     color = AmberUi.Text,
                     fontSize = 14.sp,
@@ -1505,6 +1549,51 @@ private fun ColumnScope.CiModpackPane(
                     filled = false,
                     enabled = !reading,
                     onClick = onPick
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Konfirmasi sebelum modpack besar dipasang di jaringan berkuota (data seluler).
+ * Jawaban dikirim lewat [onCancel]/[onContinue] ke CompletableDeferred pemanggil.
+ */
+@Composable
+private fun CiMobileDataDialog(onCancel: () -> Unit, onContinue: () -> Unit) {
+    NuxDialog(onDismissRequest = onCancel, compact = true) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "Koneksi seluler",
+                color = AmberUi.Text,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Modpack ini lebih dari 50 MB. Mengunduh dan memasangnya bisa memakan kuota data seluler.",
+                color = AmberUi.TextDim,
+                fontSize = 13.sp,
+                lineHeight = 18.sp
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                AmberPillButton(
+                    text = "Batal",
+                    filled = false,
+                    modifier = Modifier.weight(1f),
+                    onClick = onCancel
+                )
+                AmberPillButton(
+                    text = "Lanjut",
+                    modifier = Modifier.weight(1f),
+                    onClick = onContinue
                 )
             }
         }

@@ -35,10 +35,14 @@ import com.israadev.nuxlauncher.core.modpack.ModpackInstanceInstaller
 import com.israadev.nuxlauncher.core.mods.PendingAddonImport
 import com.israadev.nuxlauncher.ui.components.NuxButton
 import com.israadev.nuxlauncher.ui.components.NuxCard
+import com.israadev.nuxlauncher.ui.components.NuxDialog
 import com.israadev.nuxlauncher.ui.components.NuxWindowDialog
 import com.israadev.nuxlauncher.ui.theme.NuxColors
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import com.israadev.nuxlauncher.ui.components.AmberSpinner
 import com.israadev.nuxlauncher.ui.components.AmberWaitBar
 
@@ -82,6 +86,8 @@ fun NuxAddonImportDialog(
     var importCurrent by remember { mutableStateOf(0) }
     var importTotal by remember { mutableStateOf(0) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    // Konfirmasi kuota yang sedang menunggu jawaban (null = tidak ada dialog).
+    var mobileDataRequest by remember { mutableStateOf<CompletableDeferred<Boolean>?>(null) }
 
     NuxWindowDialog(
         onDismissRequest = {
@@ -505,6 +511,13 @@ fun NuxAddonImportDialog(
                                                 importStatusText = status
                                                 importCurrent = current
                                                 importTotal = total
+                                            },
+                                            confirmMobileData = {
+                                                val decision = CompletableDeferred<Boolean>()
+                                                withContext(Dispatchers.Main) { mobileDataRequest = decision }
+                                                val allowed = decision.await()
+                                                withContext(Dispatchers.Main) { mobileDataRequest = null }
+                                                allowed
                                             }
                                         ).map { it.name }
                                     } else {
@@ -577,6 +590,77 @@ fun NuxAddonImportDialog(
                             }
                         }
                     }
+                }
+            }
+        }
+    }
+
+    mobileDataRequest?.let { request ->
+        NuxMobileDataDialog(
+            onCancel = { request.complete(false) },
+            onContinue = { request.complete(true) }
+        )
+    }
+}
+
+/**
+ * Konfirmasi sebelum modpack besar dipasang di jaringan berkuota (data seluler).
+ * Jawaban dikirim lewat [onCancel]/[onContinue] ke CompletableDeferred pemanggil.
+ */
+@Composable
+private fun NuxMobileDataDialog(onCancel: () -> Unit, onContinue: () -> Unit) {
+    NuxDialog(onDismissRequest = onCancel, compact = true) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(20.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Text(
+                text = "Koneksi seluler",
+                color = NuxColors.DarkGray,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Black
+            )
+            Text(
+                text = "Modpack ini lebih dari 50 MB. Mengunduh dan memasangnya bisa memakan kuota data seluler.",
+                color = NuxColors.GrayNeutral,
+                fontSize = 12.sp,
+                lineHeight = 17.sp
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                NuxButton(
+                    onClick = onCancel,
+                    backgroundColor = Color.Transparent,
+                    borderColor = NuxColors.CardBorder,
+                    cornerRadius = 10.dp,
+                    modifier = Modifier.height(38.dp)
+                ) {
+                    Text(
+                        text = "Batal",
+                        color = NuxColors.DarkGray,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                NuxButton(
+                    onClick = onContinue,
+                    backgroundColor = NuxColors.ForestGreen,
+                    contentColor = NuxColors.DarkGray,
+                    cornerRadius = 10.dp,
+                    modifier = Modifier.height(38.dp)
+                ) {
+                    Text(
+                        text = "Lanjut",
+                        color = NuxColors.Ink,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 11.sp
+                    )
                 }
             }
         }

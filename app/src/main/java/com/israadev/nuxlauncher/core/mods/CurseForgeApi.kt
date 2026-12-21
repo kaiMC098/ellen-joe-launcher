@@ -14,6 +14,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
 import java.net.URLEncoder
 
 /**
@@ -119,17 +120,44 @@ object CurseForgeApi {
 
     private fun httpError(code: Int): Exception = when (code) {
         401, 403 -> KeyException("Kunci API CurseForge ditolak (kode $code). Periksa kuncinya lalu isi ulang.")
-        429 -> Exception("CurseForge membatasi permintaan. Tunggu sebentar lalu coba lagi.")
+        404 -> Exception("Data tidak ditemukan di CurseForge (kode 404). Mungkin sudah dihapus.")
+        429 -> Exception("CurseForge membatasi permintaan (kode 429). Tunggu sebentar lalu coba lagi.")
+        in 500..599 -> Exception("Server CurseForge sedang bermasalah (kode $code). Coba lagi nanti.")
         else -> Exception("CurseForge API error: kode $code")
     }
 
+    /** Jumlah percobaan untuk galat server (5xx) dan galat jaringan. */
+    private const val MAX_ATTEMPTS = 3
+
+    /** Jeda sebelum percobaan berikutnya; percobaan ke-3 tidak diulang lagi. */
+    private val RETRY_DELAYS_MS = longArrayOf(300, 600, 1200)
+
+    /**
+     * Menjalankan [request] dengan percobaan ulang. Galat server (5xx) dan [IOException] (jaringan
+     * putus, timeout) diulang dengan jeda bertambah; kode 4xx tidak diulang karena tidak akan berubah
+     * (kunci salah, tidak ditemukan, atau dibatasi). Timeout mengikuti klien bersama di
+     * [NuxModManager.httpClient]: 15 detik menyambung, 30 detik membaca.
+     */
     private fun execute(request: Request): JsonObject {
-        return NuxModManager.httpClient.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) throw httpError(response.code)
-            val body = response.body?.string() ?: throw Exception("Respons kosong dari CurseForge")
-            val parsed = JsonParser.parseString(body)
-            if (!parsed.isJsonObject) throw Exception("Respons CurseForge tidak dikenali")
-            parsed.asJsonObject
+        var attempt = 0
+        while (true) {
+            attempt++
+            try {
+                NuxModManager.httpClient.newCall(request).execute().use { response ->
+                    if (response.isSuccessful) {
+                        val body = response.body?.string() ?: throw Exception("Respons kosong dari CurseForge")
+                        val parsed = JsonParser.parseString(body)
+                        if (!parsed.isJsonObject) throw Exception("Respons CurseForge tidak dikenali")
+                        return parsed.asJsonObject
+                    }
+                    // 5xx diulang; 4xx (kunci ditolak, 404, 429, ...) langsung dilaporkan.
+                    if (response.code !in 500..599 || attempt >= MAX_ATTEMPTS) throw httpError(response.code)
+                }
+            } catch (e: IOException) {
+                if (attempt >= MAX_ATTEMPTS) throw e
+            }
+            // Backoff eksponensial: 300 ms setelah percobaan 1, 600 ms setelah percobaan 2.
+            Thread.sleep(RETRY_DELAYS_MS[(attempt - 1).coerceAtMost(RETRY_DELAYS_MS.lastIndex)])
         }
     }
 
