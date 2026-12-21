@@ -213,12 +213,8 @@ object SettingsManager {
     private fun migrateLegacySecrets(context: Context) {
         val legacy = _settings.value.curseForgeApiKey
         if (legacy.isBlank()) return
-        try {
-            com.israadev.nuxlauncher.core.security.SecretStore.setCurseForgeKey(legacy.trim())
-        } catch (_: Throwable) {
-            // Keystore tidak tersedia: kunci lama dibiarkan supaya pengguna tidak kehilangan aksesnya.
-            return
-        }
+        // Keystore tidak tersedia: kunci lama dibiarkan supaya pengguna tidak kehilangan aksesnya.
+        if (!com.israadev.nuxlauncher.core.security.SecretStore.setCurseForgeKey(legacy.trim())) return
         _settings.value = _settings.value.copy(curseForgeApiKey = "")
         save(context)
     }

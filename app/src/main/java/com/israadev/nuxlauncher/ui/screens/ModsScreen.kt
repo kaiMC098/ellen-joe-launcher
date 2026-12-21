@@ -1448,7 +1448,10 @@ fun ModsScreen(
             onSave = { key ->
                 val cleaned = CurseForgeApi.sanitizeKey(key)
                 // Rahasia disimpan terenkripsi (Android Keystore), bukan di berkas pengaturan.
-                com.israadev.nuxlauncher.core.security.SecretStore.setCurseForgeKey(cleaned)
+                if (!com.israadev.nuxlauncher.core.security.SecretStore.setCurseForgeKey(cleaned)) {
+                    Toast.makeText(context, "Gagal menyimpan kunci dengan aman. Coba lagi.", Toast.LENGTH_LONG).show()
+                    return@CurseForgeKeyDialog
+                }
                 if (SettingsManager.settings.value.curseForgeApiKey.isNotEmpty()) {
                     SettingsManager.updateSettings(
                         context,

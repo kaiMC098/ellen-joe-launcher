@@ -35,8 +35,12 @@ object SecretStore {
 
     fun curseForgeKey(): String = get(CURSEFORGE)
 
-    fun setCurseForgeKey(value: String) {
+    /** Menyimpan (atau menghapus bila kosong) kunci CurseForge. False = Keystore gagal, kunci tidak tersimpan. */
+    fun setCurseForgeKey(value: String): Boolean = try {
         if (value.isBlank()) remove(CURSEFORGE) else put(CURSEFORGE, value)
+        true
+    } catch (_: Throwable) {
+        false
     }
 
     private fun prefs() = appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
