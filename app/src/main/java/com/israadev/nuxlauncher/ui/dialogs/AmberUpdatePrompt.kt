@@ -101,13 +101,12 @@ fun AmberUpdatePrompt(enabled: Boolean) {
         }
     }
 
-    // Badge + dialog riêng cho cập nhật nội dung (MC/modpack), không chồng lên dialog launcher.
+    // Dialog pembaruan konten (MC/modpack) hanya tampil saat diminta. Lencana kecil di pojok kanan
+    // atas dihapus: posisinya menutupi tombol profil performa ("Cân bằng") dan tombol info di Beranda.
     if (enabled && !launcherShowing) {
         val info = contentInfo
         if (contentOpen && info != null) {
             ContentUpdateDialog(info)
-        } else if (info != null) {
-            ContentUpdateBadge(info)
         }
     }
 }
@@ -487,38 +486,6 @@ private fun ContentUpdateDialog(info: ContentUpdateInfo) {
             lineHeight = 17.sp,
             modifier = Modifier.padding(top = 10.dp)
         )
-    }
-}
-
-@Composable
-private fun ContentUpdateBadge(info: ContentUpdateInfo) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 8.dp),
-        contentAlignment = Alignment.TopEnd
-    ) {
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(999.dp))
-                .background(AmberUi.Accent.copy(alpha = 0.18f))
-                .clickable { ContentUpdateChecker.openPrompt() }
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = "MC ${info.latestMcVersion} mới",
-                color = AmberUi.Accent,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = "Nhấn để xem",
-                color = Amber.TextDim,
-                fontSize = 11.sp
-            )
-        }
     }
 }
 
