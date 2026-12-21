@@ -34,11 +34,20 @@ import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.delay
 import java.io.File
 
+/** Sumber video latar: berkas pilihan pengguna, atau video bawaan yang dipaketkan di assets. */
+sealed interface HomeVideoSource {
+    data class Local(val file: File) : HomeVideoSource
+    data class Asset(val path: String) : HomeVideoSource
+}
+
 /**
  * Mengendalikan MediaPlayer dan TextureView untuk latar video Beranda. Semua dipanggil dari
  * thread utama. Hanya memakai API bawaan Android, jadi tidak menambah ukuran APK.
  */
-private class HomeVideoController(private val file: File) {
+private class HomeVideoController(private val source: HomeVideoSource) {
+
+    private var appContext: Context? = null
+
     /** true = bingkai pertama sudah tampil; false = permukaan hilang dan perlu poster lagi. */
     var onFrame: (Boolean) -> Unit = {}
     var onError: () -> Unit = {}
@@ -59,6 +68,7 @@ private class HomeVideoController(private val file: File) {
     private val samplePixels = AmbientSampler.newPixels()
 
     fun createView(ctx: Context): View {
+        appContext = ctx.applicationContext
         val frame = FrameLayout(ctx)
         val tv = TextureView(ctx)
         frame.addView(
@@ -126,7 +136,17 @@ private class HomeVideoController(private val file: File) {
                     .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
                     .build()
             )
-            mp.setDataSource(file.absolutePath)
+            when (val src = source) {
+                is HomeVideoSource.Local -> mp.setDataSource(src.file.absolutePath)
+                is HomeVideoSource.Asset -> {
+                    val assets = appContext?.assets
+                        ?: throw IllegalStateException("Context belum siap")
+                    // Aset mp4 tidak dimampatkan (lihat build.gradle), jadi bisa dibaca langsung.
+                    assets.openFd(src.path).use { afd ->
+                        mp.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                    }
+                }
+            }
             mp.setSurface(s)
             mp.isLooping = true
             mp.setVolume(volume, volume)
@@ -240,7 +260,7 @@ private class HomeVideoController(private val file: File) {
  */
 @Composable
 fun HomeVideoLayer(
-    file: File,
+    source: HomeVideoSource,
     volume: Float,
     playing: Boolean,
     ambient: AmbientState?,
@@ -252,7 +272,7 @@ fun HomeVideoLayer(
     val resumed = rememberIsResumed()
     val shouldPlay = playing && resumed
 
-    val controller = remember(file) { HomeVideoController(file) }
+    val controller = remember(source) { HomeVideoController(source) }
     val frameCallback by rememberUpdatedState(onFrameReady)
     val failCallback by rememberUpdatedState(onFailed)
     remember(controller) {

@@ -51,6 +51,9 @@ jobs:
         env:
           HORIZON_ENGINE: off
           AMBER_VERSION_NAME: "1.0.${{ github.run_number }}"
+          # Kunci API CurseForge (jika diatur sebagai secret repo) ikut masuk ke BuildConfig,
+          # jadi pengguna tidak perlu mengisinya manual di aplikasi. Tidak pernah ditulis di repo.
+          CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY }}
         run: ./gradlew assembleRelease assembleDebug --stacktrace --console=plain
 
       - name: Prepare APK artifacts for Release

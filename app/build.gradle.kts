@@ -61,6 +61,33 @@ val buildArm32 = System.getenv("AMBER_ABI") == "arm32"
 // (dipakai workflow untuk membangun ulang tanpa SDK bila build dengan SDK gagal).
 val hasDiscordSdk = file("libs/discord_partner_sdk.aar").exists() && System.getenv("AMBER_DISCORD") != "0"
 
+// Video latar bawaan disimpan di bgvideo/. Berkas yang lebih besar dari batas satu berkas GitHub
+// (100 MB) dipecah dengan akhiran .p00, .p01, ... lalu digabung kembali ke folder aset hasil build.
+// Pecahannya tidak ikut dikemas, jadi APK hanya berisi video utuh.
+val bundledBgOut = layout.buildDirectory.dir("generated/bundledBg")
+val prepareBundledBg = tasks.register("prepareBundledBg") {
+    val src = file("bgvideo")
+    inputs.files(fileTree(src))
+    outputs.dir(bundledBgOut)
+    doLast {
+        val outDir = bundledBgOut.get().dir("home_bg").asFile
+        outDir.deleteRecursively()
+        outDir.mkdirs()
+        val files = src.listFiles()?.sortedBy { it.name } ?: emptyList()
+        val isPart = { name: String -> name.contains(".mp4.p") }
+        files.filter { !isPart(it.name) }.forEach { it.copyTo(File(outDir, it.name), overwrite = true) }
+        files.filter { isPart(it.name) }
+            .groupBy { it.name.substringBefore(".mp4") + ".mp4" }
+            .forEach { (name, parts) ->
+                File(outDir, name).outputStream().use { out ->
+                    parts.sortedBy { it.name }.forEach { part ->
+                        part.inputStream().use { it.copyTo(out) }
+                    }
+                }
+            }
+    }
+}
+
 android {
     namespace = "com.israadev.nuxlauncher"
     compileSdk = 37
@@ -114,6 +141,12 @@ android {
             abiFilters.clear()
             abiFilters.add(if (buildArm32) "armeabi-v7a" else "arm64-v8a")
         }
+    }
+
+    androidResources {
+        // Video latar bawaan dibaca langsung dari aset lewat AssetFileDescriptor; MediaPlayer dan
+        // MediaMetadataRetriever hanya bisa begitu bila asetnya tidak dimampatkan.
+        noCompress += "mp4"
     }
 
     if (buildArm32) {
@@ -195,6 +228,8 @@ android {
             java.srcDir("src/starling/java")
             res.srcDir("src/starling/res")
             assets.srcDir("src/starling/assets")
+            // Video latar bawaan hasil penggabungan pecahan (lihat prepareBundledBg).
+            assets.srcDir(bundledBgOut.get().asFile)
         }
     }
 
@@ -324,6 +359,11 @@ val fetchHorizonEngine by tasks.registering(Exec::class) {
 }
 
 tasks.matching { it.name == "preBuild" }.configureEach { dependsOn(fetchHorizonEngine) }
+
+// Aset video latar harus sudah digabung sebelum aset dikemas.
+tasks.configureEach {
+    if (name.startsWith("merge") && name.endsWith("Assets")) dependsOn(prepareBundledBg)
+}
 
 dependencies {
     implementation(libs.androidx.core.ktx)

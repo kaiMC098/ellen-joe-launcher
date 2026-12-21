@@ -332,6 +332,9 @@ fun ModsScreen(
         searchErrorMessage = null
         keyProblem = false
         val source = activeSource
+        // Modpack membuat instance sendiri: daftarnya tidak boleh disaring oleh instance yang sedang dipilih,
+        // kalau tidak hanya modpack yang cocok dengan versi/loader instance itu yang muncul.
+        val isModpackTab = activeType == "modpacks"
         scope.launch {
             val cat = if (selectedCategory == "Semua") null else selectedCategory
             val res = NuxModManager.searchProjects(
@@ -339,10 +342,10 @@ fun ModsScreen(
                 itemType = activeType,
                 instance = inst,
                 category = cat,
-                filterByGameVersion = hasRealInstance && filterByGameVersion,
+                filterByGameVersion = hasRealInstance && filterByGameVersion && !isModpackTab,
                 page = page,
                 sortIndex = selectedSort,
-                filterByLoader = hasRealInstance && filterByLoader,
+                filterByLoader = hasRealInstance && filterByLoader && !isModpackTab,
                 source = source
             )
             if (res.isSuccess) {
@@ -1094,15 +1097,15 @@ fun ModsScreen(
                                         onClick = { showCategoryMenu = true }
                                     )
                                 }
-                                // Shader dan resource pack untuk mesin Rust tidak disaring per versi game
-                                if (!rustInstance) {
+                                // Shader, resource pack, dan modpack tidak disaring per versi game/loader
+                                if (!rustInstance && activeType != "modpacks") {
                                     AmberFilterPill(
                                         label = "Versi",
                                         value = if (filterByGameVersion) "Auto" else "Semua",
                                         onClick = { showVersionMenu = true }
                                     )
                                 }
-                                if (!rustInstance && (activeType == "mods" || activeType == "modpacks")) {
+                                if (!rustInstance && activeType == "mods") {
                                     AmberFilterPill(
                                         label = "Loader",
                                         value = if (filterByLoader) "Auto" else "Semua",
