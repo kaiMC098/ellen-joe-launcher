@@ -20,7 +20,8 @@ import java.net.URLEncoder
  * Klien CurseForge (https://api.curseforge.com/v1). Hasilnya dipetakan oleh [CurseForgeMapper] ke
  * model yang sama dengan Modrinth.
  *
- * Kunci API: kunci yang diisi pengguna di aplikasi dipakai lebih dulu; bila kosong dipakai kunci yang
+ * Kunci API: kunci milik pengguna disimpan terenkripsi lewat [com.israadev.nuxlauncher.core.security.SecretStore]
+ * (kunci enkripsinya dijaga Android Keystore) dan dipakai lebih dulu; bila kosong dipakai kunci yang
  * dipasang saat build (BuildConfig.CURSEFORGE_API_KEY, dari Secrets). Kunci hanya dikirim ke
  * api.curseforge.com lewat header x-api-key, tidak pernah ke server unduhan, dan tidak pernah dicatat
  * atau dimasukkan ke pesan galat.
@@ -41,13 +42,56 @@ object CurseForgeApi {
     /** Kunci API belum diisi atau ditolak server; layar menawarkan mengisi ulang kunci. */
     class KeyException(message: String) : Exception(message)
 
-    /** Kunci aktif: isian pengguna, atau kunci bawaan build. Kosong = belum ada. */
+    /**
+     * Membersihkan kunci yang ditempel: spasi, baris baru, tanda kutip, dan karakter tak terlihat
+     * ikut terbawa saat menyalin kunci dari halaman CurseForge, dan membuat server menolaknya.
+     */
+    fun sanitizeKey(raw: String): String =
+        raw.filterNot {
+            it.isWhitespace() || it == '"' || it == '\'' || it == '\\' ||
+                it == '\u200B' || it == '\u200C' || it == '\u200D' || it == '\uFEFF'
+        }
+
+    /** Kunci aktif: yang tersimpan terenkripsi, lalu sisa data lama, lalu kunci bawaan build. */
     fun apiKey(): String {
-        val own = SettingsManager.settings.value.curseForgeApiKey.trim()
-        return if (own.isNotEmpty()) own else BuildConfig.CURSEFORGE_API_KEY.trim()
+        val stored = sanitizeKey(com.israadev.nuxlauncher.core.security.SecretStore.curseForgeKey())
+        if (stored.isNotEmpty()) return stored
+        // Data dari versi lama yang belum sempat dipindahkan ke SecretStore.
+        val legacy = sanitizeKey(SettingsManager.settings.value.curseForgeApiKey)
+        if (legacy.isNotEmpty()) return legacy
+        return sanitizeKey(BuildConfig.CURSEFORGE_API_KEY)
     }
 
     fun isConfigured(): Boolean = apiKey().isNotEmpty()
+
+    /**
+     * Menguji [candidate] ke server CurseForge tanpa menyimpannya. Sukses = kunci diterima.
+     * 401/403 = kunci salah; galat jaringan dikembalikan apa adanya supaya layar bisa menawarkan ulang.
+     */
+    suspend fun validateKey(candidate: String): Result<Unit> = withContext(Dispatchers.IO) {
+        val key = sanitizeKey(candidate)
+        if (key.isEmpty()) return@withContext Result.failure(KeyException("Kunci API kosong."))
+        try {
+            val request = Request.Builder()
+                .url("$BASE/games?index=0&pageSize=1")
+                .header("Accept", "application/json")
+                .header("x-api-key", key)
+                .header("User-Agent", NuxModManager.USER_AGENT)
+                .build()
+            NuxModManager.httpClient.newCall(request).execute().use { response ->
+                when {
+                    response.isSuccessful -> Result.success(Unit)
+                    response.code == 401 || response.code == 403 ->
+                        Result.failure(KeyException("Kunci API ditolak CurseForge (kode ${response.code})."))
+                    response.code == 429 ->
+                        Result.failure(Exception("CurseForge membatasi permintaan. Coba lagi nanti."))
+                    else -> Result.failure(Exception("CurseForge API error: kode ${response.code}"))
+                }
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
     // ------------------------------------------------------------------
     // Permintaan dasar

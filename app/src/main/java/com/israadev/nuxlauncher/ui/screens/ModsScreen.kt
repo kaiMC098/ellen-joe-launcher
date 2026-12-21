@@ -1442,14 +1442,19 @@ fun ModsScreen(
     // --- KUNCI API CURSEFORGE ---
     if (showKeyDialog) {
         CurseForgeKeyDialog(
-            hasOwnKey = SettingsManager.settings.value.curseForgeApiKey.isNotBlank(),
+            hasOwnKey = com.israadev.nuxlauncher.core.security.SecretStore.curseForgeKey().isNotBlank() ||
+                SettingsManager.settings.value.curseForgeApiKey.isNotBlank(),
             onDismiss = { showKeyDialog = false },
             onSave = { key ->
-                val cleaned = key.trim()
-                SettingsManager.updateSettings(
-                    context,
-                    SettingsManager.settings.value.copy(curseForgeApiKey = cleaned)
-                )
+                val cleaned = CurseForgeApi.sanitizeKey(key)
+                // Rahasia disimpan terenkripsi (Android Keystore), bukan di berkas pengaturan.
+                com.israadev.nuxlauncher.core.security.SecretStore.setCurseForgeKey(cleaned)
+                if (SettingsManager.settings.value.curseForgeApiKey.isNotEmpty()) {
+                    SettingsManager.updateSettings(
+                        context,
+                        SettingsManager.settings.value.copy(curseForgeApiKey = "")
+                    )
+                }
                 showKeyDialog = false
                 keyProblem = false
                 if (CurseForgeApi.isConfigured()) {
@@ -2005,7 +2010,40 @@ private fun CurseForgeKeyDialog(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
+    var checking by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun openKeyPage() {
+        try {
+            context.startActivity(
+                android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://console.curseforge.com/")
+                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Throwable) {
+        }
+    }
+
+    // Kunci diperiksa ke CurseForge dulu; hanya kunci yang diterima server yang disimpan.
+    fun checkAndSave() {
+        if (checking || text.isBlank()) return
+        checking = true
+        error = null
+        scope.launch {
+            val key = CurseForgeApi.sanitizeKey(text)
+            val result = CurseForgeApi.validateKey(key)
+            checking = false
+            result.fold(
+                onSuccess = { onSave(key) },
+                onFailure = { e -> error = e.message ?: "Kunci tidak bisa diperiksa." }
+            )
+        }
+    }
+
     NuxDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier
@@ -2027,22 +2065,42 @@ private fun CurseForgeKeyDialog(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = if (hasOwnKey) {
-                    "Kunci sudah tersimpan. Isi kunci baru untuk menggantinya, atau hapus kunci ini."
+                    "Kunci tersimpan terenkripsi di perangkat ini. Isi kunci baru untuk menggantinya, atau hapus."
                 } else {
-                    "CurseForge butuh kunci API. Tempel kunci dari email CurseForge. " +
-                        "Kunci hanya disimpan di HP ini dan hanya dikirim ke CurseForge."
+                    "CurseForge memakai kunci API gratis. Buat kunci di situs resmi CurseForge, lalu tempel di sini. " +
+                        "Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke api.curseforge.com."
                 },
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
                 color = NuxColors.GrayNeutral
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+            NuxButton(
+                onClick = { openKeyPage() },
+                backgroundColor = Color.Transparent,
+                cornerRadius = 20.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Buka halaman kunci CurseForge", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             NuxTextField(
                 value = text,
-                onValueChange = { text = it },
+                onValueChange = {
+                    text = it
+                    error = null
+                },
                 placeholder = "Tempel kunci di sini",
                 visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
             )
+            error?.let { message ->
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = message,
+                    fontSize = 11.sp,
+                    color = AmberUi.Danger
+                )
+            }
             Spacer(modifier = Modifier.height(14.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -2067,12 +2125,20 @@ private fun CurseForgeKeyDialog(
                     }
                 }
                 NuxButton(
-                    onClick = { if (text.isNotBlank()) onSave(text) },
-                    enabled = text.isNotBlank(),
+                    onClick = { checkAndSave() },
+                    enabled = text.isNotBlank() && !checking,
                     cornerRadius = 20.dp,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Simpan", fontWeight = FontWeight.Black, fontSize = 13.sp)
+                    Text(
+                        when {
+                            checking -> "Memeriksa..."
+                            error != null -> "Coba lagi"
+                            else -> "Periksa & Simpan"
+                        },
+                        fontWeight = FontWeight.Black,
+                        fontSize = 13.sp
+                    )
                 }
             }
         }
