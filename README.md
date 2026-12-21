@@ -73,6 +73,41 @@ Trình khởi chạy **Minecraft: Java Edition** dành cho Android, tối ưu ch
 
 ---
 
+## 🧰 Yêu cầu hệ thống & Build từ mã nguồn
+
+**Yêu cầu:** Android 8.0 (API 26) trở lên, kiến trúc **arm64-v8a**, RAM khuyến nghị từ 4 GB và khoảng 3–5 GB dung lượng trống (client Minecraft, Java runtime và modpack). Máy tính/terminal build cần **JDK 17+**, **Android SDK (Platform 37, Build Tools 36+)** và có kết nối Internet lần đầu để Gradle tải dependency.
+
+```bash
+git clone https://github.com/kaiMC098/ellen-joe-launcher.git
+cd ellen-joe-launcher
+# Tạo local.properties (không commit) với dòng: sdk.dir=/đường/dẫn/Android/Sdk
+./gradlew :app:testDebugUnitTest   # unit test
+./gradlew :app:assembleDebug       # APK debug
+# Release dùng cùng chữ ký ổn định "ejConsistent" đã có trong repo:
+./gradlew :app:assembleRelease
+# APK kết quả: app/build/outputs/apk/<debug|release>/
+```
+
+GitHub Actions (`.github/workflows/build-apk.yml`) tự động build APK và đính kèm artifact khi có push vào nhánh main; bản Release chính thức dùng khóa ký riêng từ Secrets, fork/build local dùng chữ ký debug nhất quán có sẵn. Không thay đổi package name/application ID hay cơ chế cập nhật APK.
+
+## 🎮 Hướng dẫn sử dụng
+
+1. Mở app, thêm tài khoản (**Microsoft**, **Ely.by** hoặc **Offline**) tại tab **Akun**.
+2. Tại **Trang chủ**, chọn **Tạo instance** (thủ công) hoặc chọn tab **Modpack** để tạo instance trực tiếp từ tệp `.mrpack`/`.zip` — modpack luôn có instance riêng, không ghi đè instance đang chọn.
+3. Nhấn **UNDUH** và đợi hoàn tất (cần Internet); sau đó nhấn **PLAY**. Instance đang tải sẽ không thể khởi chạy.
+4. Tab **Mod** dùng để cài mod, resource pack, shader và datapack từ Modrinth/CurseForge hoặc từ tệp local. Cài modpack từ đây cũng tạo instance mới.
+5. Tùy chỉnh giao diện, hình nền (ảnh/GIF/MP4), màu chủ đề, điều khiển cảm ứng và hiệu năng tại **Pengaturan**.
+
+## 🐞 Báo lỗi
+
+Mở tab **Issues** của repository, dùng template có sẵn và đính kèm: model điện thoại, phiên bản Android, phiên bản launcher, tên instance/loader/phiên bản Minecraft và log (nút **Sao lưu log** trong phần Crash Analyzer). Log đã tự động che token/API key. Không gửi khóa ký hay thông tin đăng nhập vào issue công khai.
+
+## 🌐 Ngôn ngữ
+
+[Tiếng Việt](README.md) · [English](README.en.md) · [Español](README.es.md) · [Filipino](README.fil.md) · [Português](README.pt.md) · [ภาษาไทย](README.th.md) · [中文](README.zh.md)
+
+---
+
 ## 🙏 Ghi công & Cảm ơn (Credits)
 
 Xin chân thành cảm ơn các dự án nguồn mở và tác giả đã xây dựng nền tảng, giao diện, hệ thống điều khiển và trình kết xuất giúp hoàn thiện **Ellen Joe Launcher**:

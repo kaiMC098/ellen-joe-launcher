@@ -57,6 +57,19 @@ object GameLauncher {
             StarlingEngine.launch(context, instance, account)
             return
         }
+        // Jaring pengaman: modpack yang isinya belum selesai dipasang tidak boleh dibuka (UI sudah
+        // mengarahkan PLAY ke UNDUH, tetapi pemanggil lain juga harus tertahan di sini).
+        if (com.israadev.nuxlauncher.core.modpack.ModpackStaging.hasPending(
+                InstanceManager.getInstanceDir(context, instance)
+            )
+        ) {
+            Toast.makeText(
+                context,
+                "Modpack instance ini belum selesai dipasang. Tekan UNDUH di Beranda.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
         LauncherLog.event(
             "Peluncuran",
             "PLAY ditekan: instance=" + instance.name + ", Minecraft " + instance.mcVersion +

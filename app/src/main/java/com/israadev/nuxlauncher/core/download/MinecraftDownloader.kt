@@ -488,10 +488,14 @@ class MinecraftDownloader(
      */
     private fun parallelism(base: Int): Int {
         val ramMb = com.israadev.nuxlauncher.core.settings.SettingsManager.getTotalDeviceMemoryMb(context)
-        return when {
-            ramMb < 2500 -> minOf(base, 12)
-            else -> base
+        // Lebih banyak koneksi = lebih cepat untuk ribuan aset kecil, tetapi tetap dibatasi supaya HP
+        // tidak panas/kehabisan RAM. Batas lama 20/24/32 koneksi membanjiri memori dan server.
+        val cap = when {
+            ramMb < 2000 -> 4
+            ramMb < 4096 -> 6
+            else -> 8
         }
+        return minOf(base, cap)
     }
 
 
@@ -573,6 +577,11 @@ class MinecraftDownloader(
                         }
                     }
 
+                    // Sambungan yang ditutup lebih awal tidak boleh di-rename menjadi berkas "selesai".
+                    if (expectedSize > 0L && bytesCopied != expectedSize) {
+                        throw IOException("Unduhan tidak lengkap: $bytesCopied dari $expectedSize byte ($candidateUrl)")
+                    }
+
                     if (tempFile.exists() && tempFile.length() > 0L) {
                         if (targetFile.exists()) targetFile.delete()
                         if (tempFile.renameTo(targetFile)) {
@@ -590,7 +599,8 @@ class MinecraftDownloader(
                     if (e is HashMismatchException) break
                     useHttp1 = true
                     if (attempt < retries) {
-                        Thread.sleep(100L * attempt)
+                        // Backoff eksponensial: gangguan jaringan sesaat tidak membanjiri server, tapi tetap cepat pulih.
+                        Thread.sleep(minOf(4000L, 400L * (1L shl (attempt - 1))))
                     }
                 }
             }

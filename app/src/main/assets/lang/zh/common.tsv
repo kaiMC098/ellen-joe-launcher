@@ -37,3 +37,112 @@ Default	默认
 DEFAULT	默认
 Ambient	氛围
 Slide (trackpad)	滑动（触控板）
+Buat instance di Beranda sebelum memasang!	安装前请先在首页创建实例！
+Kelola file	管理文件
+Video tidak bisa diputar di HP ini, latar memakai gambar diam	此视频无法在本机播放，壁纸将使用静态图片
+Akar launcher	启动器根目录
+Di luar cakupan folder launcher	超出启动器文件夹范围
+Gagal membaca folder	读取文件夹失败
+Tidak bisa membuka di luar folder launcher	无法打开启动器文件夹之外的内容
+Folder cepat	快捷文件夹
+Buka eksternal	在外部打开
+Memuat...	加载中...
+Folder kosong	文件夹为空
+Dihapus {0}	已删除 {0}
+Tidak bisa menghapus {0}	无法删除 {0}
+Hapus item ini?	删除此项目？
+“{0}” akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.	“{0}”将被永久删除，此操作无法撤销。
+Nama tidak valid	名称无效
+Nama sudah ada	名称已存在
+Gagal mengubah nama	重命名失败
+Nama diubah menjadi {0}	已重命名为 {0}
+Nama baru	新名称
+{0} item	{0} 个项目
+Tidak ada folder induk	没有父文件夹
+Disalin menjadi {0}	已复制为 {0}
+Gagal menyalin: {0}	复制失败：{0}
+Tidak bisa membuka file: {~0}	无法打开文件：{0}
+tidak ada aplikasi yang cocok	没有合适的应用
+Unduh game	下载游戏
+Unduh versi Minecraft Bedrock yang ingin kamu mainkan langsung di launcher.	直接在启动器中下载你想玩的 Minecraft Bedrock 版本。
+Buka tab Unduhan, pilih versi, lalu tunggu unduhan selesai.	打开“下载”标签页，选择版本，等待下载完成。
+Buat instance	创建实例
+Setiap instance adalah pemasangan terpisah dengan mod, resource pack, dan pengaturannya sendiri.	每个实例都是独立的安装，拥有自己的模组、资源包和设置。
+Buka tab Instance untuk membuat yang baru atau menggandakan yang sudah ada.	打开“实例”标签页以创建新实例或复制现有实例。
+Atur control	调整控制
+Sesuaikan tombol kontrol sentuh agar cocok dengan cara kamu bermain.	调整触控按钮，以适合你的操作习惯。
+Buka Pengaturan > Kontrol untuk mengatur tata letak, ukuran, dan transparansi tombol.	打开“设置”>“控制”调整布局、大小和按钮透明度。
+Kamu sudah siap. Pilih instance lalu tekan PLAY untuk mulai bermain.	你已准备就绪。选择实例，然后点按 PLAY 开始游戏。
+Kamu bisa melihat tips ini lagi kapan saja di Pengaturan.	你随时可以在“设置”中重新查看这些提示。
+Lanjut	下一步
+Langkah {0}/{1}	第 {0}/{1} 步
+TOKO CONTROL KOMUNITAS	社区控制仓库
+Unduh, nilai, simpan, dan bagikan layout control lewat kode atau ke toko	通过代码或商店下载、评分、保存和分享控制布局
+Cari layout (PvP, survival...)	搜索布局（PvP、生存……）
+Masukkan kode	输入代码
+Banyak diunduh	下载最多
+Rating tertinggi	评分最高
+Memuat toko control...	正在加载控制仓库……
+Layout control yang cocok tidak ditemukan.	未找到匹配的控制布局。
+Memberi rating {0} bintang untuk {1}	已为 {1} 评分 {0} 星
+'{0}' disimpan ke Preset!	“{0}”已保存到预设！
+Tidak bisa menyimpan preset (mungkin sudah mencapai batas)	无法保存预设（可能已达上限）
+Kode layout tidak valid	布局代码无效
+Sedang memakai layout '{0}'!	正在使用“{0}”布局！
+Kode berbagi disalin ({0})	分享代码已复制（{0}）
+Dipublikasikan ke Toko Control & kode berbagi disalin!	已发布到控制仓库并复制分享代码！
+Layout '{0}' diimpor!	已导入“{0}”布局！
+Pembuat: {0} • {1} tombol • {2} unduhan	作者：{0} • {1} 个按钮 • {2} 次下载
+Beri rating {0} bintang	评 {0} 星
+Kode	代码
+Bagikan layout saat ini	分享当前布局
+Nama layout (mis. PvP 4 jari)	布局名称（例如四指 PvP）
+Namamu	你的名字
+Deskripsi singkat cara menekan...	简短描述按键方式……
+Publikasikan & salin kode	发布并复制代码
+Tidak bisa membagikan	无法分享
+Impor / Ekspor kode berbagi Control	导入 / 导出控制分享代码
+Tempel kode yang diawali EJC1:... atau JSON layout, atau salin kode layout yang sedang kamu pakai.	粘贴以 EJC1:... 开头的代码或布局 JSON，或复制你正在使用的布局代码。
+Nama preset yang disimpan (opsional)	保存的预设名称（可选）
+Tempel kode EJC1:... atau JSON	粘贴 EJC1:... 代码或 JSON
+Simpan & langsung pakai	保存并立即使用
+Hanya simpan Preset	仅保存预设
+Salin kode saat ini	复制当前代码
+Kode layout saat ini disalin!	已复制当前布局代码！
+Impor layout	导入布局
+Kode atau JSON layout tidak valid!	布局代码或 JSON 无效！
+Control bersama	共享控制
+Backup control otomatis tidak ditemukan	未找到自动控制备份
+Layout dipulihkan dari backup otomatis	已从自动备份恢复布局
+Kode berbagi '{0}' disalin!	已复制“{0}”的分享代码！
+Pulihkan backup otomatis	恢复自动备份
+Pulihkan backup otomatis?	恢复自动备份？
+Pulihkan	恢复
+Layout control saat ini akan diganti dengan backup otomatis terbaru (Documents/media LauncherBackup).	当前控制布局将被最新的自动备份替换（Documents/media LauncherBackup）。
+Salin kode	复制代码
+Impor/Ekspor kode	导入/导出代码
+Sedang mengompres cadangan...	正在压缩备份……
+Berhasil mengekspor {0} file ke berkas .zip!	已将 {0} 个文件导出到 .zip 文件！
+Gagal mengekspor cadangan: {0}	导出备份失败：{0}
+Sedang mengimpor cadangan...	正在导入备份……
+Instance diimpor: {0}	已导入实例：{0}
+Impor gagal: {0}	导入失败：{0}
+Cadangan pengaturan diekspor	设置备份已导出
+Gagal mengekspor pengaturan: {0}	导出设置失败：{0}
+Pengaturan dipulihkan dari cadangan	已从备份恢复设置
+Gagal memulihkan pengaturan: {0}	恢复设置失败：{0}
+Runtime yang dipakai: {0} • Renderer (global): {1}	使用的运行时：{0} • 渲染器（全局）：{1}
+Paket mod (Atasi lag / Survival)	模组包（修复卡顿 / 生存）
+Pilih mod satu per satu	逐个选择模组
+Ekspor cadangan (.zip)	导出备份（.zip）
+Mengompres...	正在压缩……
+Impor cadangan (.zip)	导入备份（.zip）
+Pulihkan world / control	恢复世界 / 控制
+Buka bagian konten	打开内容部分
+Cadangkan pengaturan (.json)	备份设置（.json）
+Pulihkan pengaturan (.json)	恢复设置（.json）
+Nama instance sama	实例名称重复
+Sudah ada instance dengan nama yang sama. Timpa instance lama atau impor sebagai salinan baru{0}?	已存在同名实例。要覆盖旧实例还是作为新副本导入{0}？
+Impor salinan	导入副本
+Timpa	覆盖
+Toko Control	控制仓库

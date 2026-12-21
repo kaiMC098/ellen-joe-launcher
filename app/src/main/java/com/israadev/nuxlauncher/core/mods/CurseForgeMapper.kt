@@ -417,6 +417,7 @@ object CurseForgeMapper {
     fun folderFor(classId: Int?, fileName: String): String = when (classId) {
         12 -> "resourcepacks"
         6552 -> "shaderpacks"
+        6945 -> "datapacks"
         6 -> "mods"
         else -> if (fileName.endsWith(".jar", ignoreCase = true)) "mods" else "resourcepacks"
     }

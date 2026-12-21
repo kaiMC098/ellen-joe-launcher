@@ -300,9 +300,9 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
             }
             busy = false
             if (restored == null) {
-                toast("Không tìm thấy bản backup control tự động")
+                toast("Backup control otomatis tidak ditemukan")
             } else {
-                toast("Đã khôi phục layout từ backup tự động")
+                toast("Layout dipulihkan dari backup otomatis")
             }
             confirmRestoreAuto = false
             reload()
@@ -363,14 +363,14 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     AmberButton(
-                        text = "Kho Control",
+                        text = "Toko Control",
                         onClick = { showStore = true },
                         style = AmberButtonStyle.Primary,
                         modifier = Modifier.weight(1f),
                         height = 38.dp
                     )
                     AmberButton(
-                        text = "Nhập/Xuất mã",
+                        text = "Impor/Ekspor kode",
                         onClick = { showShareCode = true },
                         style = AmberButtonStyle.Ghost,
                         modifier = Modifier.weight(1f),
@@ -571,9 +571,9 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                                         val code = ControlLayoutIO.toShareCode(btns)
                                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
                                         cm?.setPrimaryClip(android.content.ClipData.newPlainText("Control Code", code))
-                                        toast("Đã chép mã chia sẻ '${preset.name}'!")
+                                        toast("Kode berbagi '${preset.name}' disalin!")
                                     } else {
-                                        toast("Không thể đọc preset")
+                                        toast("Preset tidak bisa dibaca")
                                     }
                                 }
                             },
@@ -636,7 +636,7 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                         }
                     }
                     AmberButton(
-                        text = "Khôi phục backup tự động",
+                        text = "Pulihkan backup otomatis",
                         onClick = { confirmRestoreAuto = true },
                         modifier = Modifier.fillMaxWidth(),
                         style = AmberButtonStyle.Ghost,
@@ -660,7 +660,7 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
             onDismiss = { showShareCode = false },
             onImported = { importedName ->
                 showShareCode = false
-                toast("Đã nhập layout '$importedName'!")
+                toast("Layout '$importedName' diimpor!")
                 reload()
             }
         )
@@ -669,19 +669,19 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
     if (confirmRestoreAuto) {
         AmberAlert(
             onDismissRequest = { if (!busy) confirmRestoreAuto = false },
-            title = "Khôi phục backup tự động?",
+            title = "Pulihkan backup otomatis?",
             icon = "warning",
             accent = Amber.Yellow,
             actions = {
                 AmberButton(
-                    text = "Hủy",
+                    text = "Batal",
                     onClick = { confirmRestoreAuto = false },
                     modifier = Modifier.weight(1f),
                     style = AmberButtonStyle.Ghost,
                     enabled = !busy
                 )
                 AmberButton(
-                    text = "Khôi phục",
+                    text = "Pulihkan",
                     onClick = { restoreAutoBackup() },
                     modifier = Modifier.weight(1f),
                     style = AmberButtonStyle.Primary,
@@ -689,7 +689,7 @@ fun NuxControlPresetsDialog(onDismiss: () -> Unit, onOpenEditor: () -> Unit = {}
                 )
             }
         ) {
-            Text("Layout control hiện tại sẽ được thay bằng bản backup tự động gần nhất (Documents/media LauncherBackup).")
+            Text("Layout control saat ini akan diganti dengan backup otomatis terbaru (Documents/media LauncherBackup).")
         }
     }
 
@@ -891,7 +891,7 @@ private fun PresetRow(
                     height = 36.dp
                 )
                 AmberButton(
-                    text = "Chép mã",
+                    text = "Salin kode",
                     onClick = onCopyCode,
                     style = AmberButtonStyle.Ghost,
                     icon = "copy",

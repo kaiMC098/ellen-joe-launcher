@@ -25,3 +25,112 @@ Buka pengaturan	Open settings
 Ubah instance	Edit instance
 Hapus instance	Delete instance
 Lihat log	View log
+Buat instance di Beranda sebelum memasang!	Create an instance on Home before installing!
+Kelola file	Manage files
+Video tidak bisa diputar di HP ini, latar memakai gambar diam	This video cannot be played on this phone; the wallpaper uses a still image
+Akar launcher	Launcher root
+Di luar cakupan folder launcher	Outside the launcher folder
+Gagal membaca folder	Failed to read folder
+Tidak bisa membuka di luar folder launcher	Can't open outside the launcher folder
+Folder cepat	Quick folders
+Buka eksternal	Open externally
+Memuat...	Loading...
+Folder kosong	Folder is empty
+Dihapus {0}	Deleted {0}
+Tidak bisa menghapus {0}	Couldn't delete {0}
+Hapus item ini?	Delete this item?
+“{0}” akan dihapus permanen. Tindakan ini tidak bisa dibatalkan.	“{0}” will be deleted permanently. This action cannot be undone.
+Nama tidak valid	Invalid name
+Nama sudah ada	Name already exists
+Gagal mengubah nama	Failed to rename
+Nama diubah menjadi {0}	Renamed to {0}
+Nama baru	New name
+{0} item	{0} items
+Tidak ada folder induk	No parent folder
+Disalin menjadi {0}	Copied as {0}
+Gagal menyalin: {0}	Failed to copy: {0}
+Tidak bisa membuka file: {~0}	Can't open file: {0}
+tidak ada aplikasi yang cocok	no compatible app
+Unduh game	Download the game
+Unduh versi Minecraft Bedrock yang ingin kamu mainkan langsung di launcher.	Download the Minecraft Bedrock version you want to play right in the launcher.
+Buka tab Unduhan, pilih versi, lalu tunggu unduhan selesai.	Open the Downloads tab, pick a version, then wait for the download to finish.
+Buat instance	Create an instance
+Setiap instance adalah pemasangan terpisah dengan mod, resource pack, dan pengaturannya sendiri.	Each instance is a separate install with its own mods, resource packs, and settings.
+Buka tab Instance untuk membuat yang baru atau menggandakan yang sudah ada.	Open the Instance tab to create a new one or duplicate an existing one.
+Atur control	Set up controls
+Sesuaikan tombol kontrol sentuh agar cocok dengan cara kamu bermain.	Adjust the touch control buttons to match how you play.
+Buka Pengaturan > Kontrol untuk mengatur tata letak, ukuran, dan transparansi tombol.	Open Settings > Controls to adjust the layout, size, and opacity of the buttons.
+Kamu sudah siap. Pilih instance lalu tekan PLAY untuk mulai bermain.	You're ready. Pick an instance, then tap PLAY to start playing.
+Kamu bisa melihat tips ini lagi kapan saja di Pengaturan.	You can review these tips anytime in Settings.
+Lanjut	Next
+Langkah {0}/{1}	Step {0}/{1}
+TOKO CONTROL KOMUNITAS	COMMUNITY CONTROL STORE
+Unduh, nilai, simpan, dan bagikan layout control lewat kode atau ke toko	Download, rate, save, and share control layouts by code or to the store
+Cari layout (PvP, survival...)	Search layouts (PvP, survival...)
+Masukkan kode	Enter code
+Banyak diunduh	Most downloaded
+Rating tertinggi	Top rated
+Memuat toko control...	Loading control store...
+Layout control yang cocok tidak ditemukan.	No matching control layout found.
+Memberi rating {0} bintang untuk {1}	Rated {0} stars for {1}
+'{0}' disimpan ke Preset!	'{0}' saved to Presets!
+Tidak bisa menyimpan preset (mungkin sudah mencapai batas)	Couldn't save the preset (the limit may have been reached)
+Kode layout tidak valid	Invalid layout code
+Sedang memakai layout '{0}'!	Now using layout '{0}'!
+Kode berbagi disalin ({0})	Share code copied ({0})
+Dipublikasikan ke Toko Control & kode berbagi disalin!	Published to the Control Store & share code copied!
+Layout '{0}' diimpor!	Layout '{0}' imported!
+Pembuat: {0} • {1} tombol • {2} unduhan	By: {0} • {1} buttons • {2} downloads
+Beri rating {0} bintang	Rate {0} stars
+Kode	Code
+Bagikan layout saat ini	Share the current layout
+Nama layout (mis. PvP 4 jari)	Layout name (e.g. 4-finger PvP)
+Namamu	Your name
+Deskripsi singkat cara menekan...	Short description of how to press...
+Publikasikan & salin kode	Publish & copy code
+Tidak bisa membagikan	Couldn't share
+Impor / Ekspor kode berbagi Control	Import / Export Control share code
+Tempel kode yang diawali EJC1:... atau JSON layout, atau salin kode layout yang sedang kamu pakai.	Paste a code starting with EJC1:... or layout JSON, or copy the code of the layout you're using.
+Nama preset yang disimpan (opsional)	Saved preset name (optional)
+Tempel kode EJC1:... atau JSON	Paste EJC1:... code or JSON
+Simpan & langsung pakai	Save & use now
+Hanya simpan Preset	Only save Preset
+Salin kode saat ini	Copy the current code
+Kode layout saat ini disalin!	The current layout code was copied!
+Impor layout	Import layout
+Kode atau JSON layout tidak valid!	Invalid layout code or JSON!
+Control bersama	Shared Control
+Backup control otomatis tidak ditemukan	Automatic control backup not found
+Layout dipulihkan dari backup otomatis	Layout restored from the automatic backup
+Kode berbagi '{0}' disalin!	Share code '{0}' copied!
+Pulihkan backup otomatis	Restore automatic backup
+Pulihkan backup otomatis?	Restore automatic backup?
+Pulihkan	Restore
+Layout control saat ini akan diganti dengan backup otomatis terbaru (Documents/media LauncherBackup).	The current control layout will be replaced with the latest automatic backup (Documents/media LauncherBackup).
+Salin kode	Copy code
+Impor/Ekspor kode	Import/Export code
+Sedang mengompres cadangan...	Compressing the backup...
+Berhasil mengekspor {0} file ke berkas .zip!	Exported {0} files to the .zip file!
+Gagal mengekspor cadangan: {0}	Failed to export the backup: {0}
+Sedang mengimpor cadangan...	Importing the backup...
+Instance diimpor: {0}	Instance imported: {0}
+Impor gagal: {0}	Import failed: {0}
+Cadangan pengaturan diekspor	Settings backup exported
+Gagal mengekspor pengaturan: {0}	Failed to export settings: {0}
+Pengaturan dipulihkan dari cadangan	Settings restored from backup
+Gagal memulihkan pengaturan: {0}	Failed to restore settings: {0}
+Runtime yang dipakai: {0} • Renderer (global): {1}	Runtime in use: {0} • Renderer (global): {1}
+Paket mod (Atasi lag / Survival)	Mod pack (Fix lag / Survival)
+Pilih mod satu per satu	Pick mods one by one
+Ekspor cadangan (.zip)	Export backup (.zip)
+Mengompres...	Compressing...
+Impor cadangan (.zip)	Import backup (.zip)
+Pulihkan world / control	Restore world / control
+Buka bagian konten	Open the content section
+Cadangkan pengaturan (.json)	Back up settings (.json)
+Pulihkan pengaturan (.json)	Restore settings (.json)
+Nama instance sama	Duplicate instance name
+Sudah ada instance dengan nama yang sama. Timpa instance lama atau impor sebagai salinan baru{0}?	An instance with the same name already exists. Overwrite the old instance or import as a new copy{0}?
+Impor salinan	Import copy
+Timpa	Overwrite
+Toko Control	Control Store

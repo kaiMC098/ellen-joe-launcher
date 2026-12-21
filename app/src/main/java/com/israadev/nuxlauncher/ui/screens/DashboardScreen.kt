@@ -143,6 +143,7 @@ import com.israadev.nuxlauncher.core.crash.CrashManager
 import com.israadev.nuxlauncher.core.download.MinecraftDownloader
 import com.israadev.nuxlauncher.core.horizon.StarlingEngine
 import com.israadev.nuxlauncher.core.horizon.StarlingFiles
+import com.israadev.nuxlauncher.core.instance.InstanceInstaller
 import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.launch.GameLauncher
 import com.israadev.nuxlauncher.core.modpack.ModpackStaging
@@ -320,86 +321,7 @@ fun DashboardScreen() {
     // terpasang, isinya dipasang, lalu penanda dihapus. Bila terputus atau dibatalkan, tombol UNDUH melanjutkan
     // dari penanda itu dengan [packFile] kosong.
     fun installInstance(inst: Instance, packFile: File? = null, packName: String = "") {
-        val targetRuntime = JavaRuntimeManager.getRecommendedRuntime(inst.mcVersion)
-        val runtimeMessage = "Menyiapkan OpenJDK (${JavaRuntimeManager.getRuntimeDisplayName(targetRuntime)})..."
-        // Context aplikasi: pemasangan berjalan di luar layar ini dan tidak boleh menahan Activity di memori.
-        val appContext = context.applicationContext
-        InstallSession.start(appContext, inst.name, runtimeMessage) {
-            if (packFile != null) {
-                dl.message = "Menyimpan modpack..."
-                val saved = withContext(Dispatchers.IO) {
-                    runCatching { ModpackStaging.stage(InstanceManager.getInstanceDir(appContext, inst), packFile, packName) }
-                }
-                if (!isActive) return@start
-                if (saved.isFailure) {
-                    // Tanpa penanda modpack-nya akan hilang diam-diam: batalkan instance ini seluruhnya
-                    InstanceManager.deleteInstance(appContext, inst.id)
-                    Toast.makeText(
-                        appContext,
-                        "Gagal menyimpan modpack: ${saved.exceptionOrNull()?.localizedMessage}. Instance dibatalkan.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                    return@start
-                }
-                dl.message = runtimeMessage
-            }
-
-            JavaRuntimeManager.extractRuntime(appContext, targetRuntime) { p, msg ->
-                dl.progress = p
-                dl.message = msg
-            }
-            // Dibatalkan lewat tombol Batal: layar sudah dikembalikan oleh pemanggil, jangan disentuh lagi.
-            if (!isActive) return@start
-
-            val res = MinecraftDownloader(appContext).downloadInstance(inst) { p, msg ->
-                dl.progress = p
-                dl.message = msg
-            }
-            if (!isActive) return@start
-            // Salin LWJGL di latar sekarang (sekali per versi) supaya PLAY pertama tidak menunggu salinan puluhan MB
-            if (res.isSuccess) GameLauncher.prewarm(appContext, inst)
-
-            // Game dan loader sudah terpasang; bila ada modpack yang menunggu, pasang isinya sekarang
-            val instDir = InstanceManager.getInstanceDir(appContext, inst)
-            val waiting = if (res.isSuccess) ModpackStaging.pending(instDir) else null
-            val packRes = if (waiting != null) {
-                dl.progress = 0f
-                dl.message = "Memasang modpack..."
-                NuxModManager.installStagedModpack(appContext, inst, waiting) { text, cur, total ->
-                    dl.message = text
-                    if (total > 0) dl.progress = (cur.toFloat() / total).coerceIn(0f, 1f)
-                }
-            } else {
-                null
-            }
-            if (!isActive) return@start
-
-            val packReport = packRes?.getOrNull()
-            // Penanda dihapus hanya bila semuanya terpasang; kalau tidak, UNDUH mengulang dan melengkapi
-            if (packReport != null && packReport.failed == 0) ModpackStaging.clear(instDir)
-
-            when {
-                !res.isSuccess -> InstallSession.reportFailure(
-                    "Gagal memasang ${inst.name}", res.exceptionOrNull(), retryInstanceId = inst.id
-                )
-                packRes == null -> Toast.makeText(
-                    appContext, "Instalasi selesai! Tekan PLAY untuk bermain.", Toast.LENGTH_SHORT
-                ).show()
-                packRes.isFailure -> Toast.makeText(
-                    appContext,
-                    "Game terpasang, tapi modpack gagal: ${packRes.exceptionOrNull()?.localizedMessage}. Tekan UNDUH untuk mencoba lagi.",
-                    Toast.LENGTH_LONG
-                ).show()
-                packReport != null && packReport.failed > 0 -> Toast.makeText(
-                    appContext,
-                    "${packReport.failed} berkas modpack gagal diunduh. Periksa koneksi lalu tekan UNDUH untuk melengkapi.",
-                    Toast.LENGTH_LONG
-                ).show()
-                else -> Toast.makeText(
-                    appContext, "Instalasi selesai! Modpack terpasang. Tekan PLAY untuk bermain.", Toast.LENGTH_LONG
-                ).show()
-            }
-        }
+        InstanceInstaller.install(context, inst, packFile, packName)
     }
 
     // Starling: berkas resmi Minecraft (client, server, library, aset; ±500 MiB) diunduh launcher dengan dialog yang
@@ -519,6 +441,17 @@ fun DashboardScreen() {
             onNavigateBack = { currentTab = "settings" },
             modifier = Modifier.fillMaxSize()
         )
+        // Pemasangan tetap berjalan di latar saat editor terbuka: progres dan tombol batal harus tetap
+        // bisa dijangkau, dan crash dari proses lain tetap dilaporkan.
+        if (isDownloading) {
+            DownloadDialogHost(name = InstallSession.targetName, state = dl, onCancel = { cancelInstall() })
+        }
+        activeCrash?.let { crash ->
+            NuxCrashDialog(
+                crashInfo = crash,
+                onDismiss = { CrashManager.dismissCrash(context) }
+            )
+        }
     } else {
         // Semua layar utama memakai layar penuh dengan latar pilihan pengguna di belakangnya.
         // Jarak kiri/kanan hanya selebar kamera (plus sedikit celah); navigasi sistem tidak dihitung.
@@ -961,7 +894,7 @@ fun DashboardScreen() {
                 accent = com.israadev.nuxlauncher.ui.theme.AmberUi.Danger,
                 actions = {
                     com.israadev.nuxlauncher.ui.components.AmberButton(
-                        text = "Hủy",
+                        text = "Batal",
                         onClick = {
                             pendingConflictInstance = null
                             pendingConflictMessages = emptyList()
@@ -1137,7 +1070,7 @@ private fun HomeScene(
         if (skinShown && account != null) {
             val rowWidthDp = designWidthDp - startInset.value - endInset.value - 32f
             val skinFit = ((rowWidthDp - HOME_MIN_GAP_DP) /
-                (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP + HOME_MAIN_BUTTON_DP).toFloat()).coerceIn(0.7f, 1f)
+                (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP + HOME_MAIN_BUTTON_DP).toFloat()).coerceIn(0.42f, 1f)
             AccountSkinPreview(
                 account = account,
                 forHome = true,
@@ -1244,7 +1177,7 @@ private fun HomeScene(
                         .clip(CircleShape)
                         .amberGlass(CircleShape)
                         .clickable { onCyclePerformance() }
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = if (compact) 8.dp else 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
@@ -1254,13 +1187,16 @@ private fun HomeScene(
                         tint = AmberUi.AccentSoft,
                         modifier = Modifier.size(16.dp)
                     )
-                    Text(
-                        text = perfLabel,
-                        color = AmberUi.Text,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1
-                    )
+                    // Di layar sempit teks profil bisa mendorong pil akun dan tombol Tentang saling menimpa.
+                    if (!compact) {
+                        Text(
+                            text = perfLabel,
+                            color = AmberUi.Text,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
@@ -1348,14 +1284,14 @@ private fun HomeScene(
                         Spacer(modifier = Modifier.width(10.dp))
                         HomeInstanceButton(
                             icon = Icons.Outlined.Folder,
-                            description = "Quản lý file",
+                            description = Tr.t("Kelola file"),
                             onClick = { onNavigate("file_manager") }
                         )
                     }
 
                     // Versi | loader (biru muda) | Java
                     Row(
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
@@ -1364,7 +1300,9 @@ private fun HomeScene(
                             fontWeight = FontWeight.Medium,
                             fontSize = 14.sp,
                             maxLines = 1,
-                            style = textStyle
+                            overflow = TextOverflow.Ellipsis,
+                            style = textStyle,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         HomeMetaDivider()
                         Text(
@@ -1372,7 +1310,9 @@ private fun HomeScene(
                             color = AmberUi.AccentSoft,
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 14.sp,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         HomeMetaDivider()
                         Text(
@@ -1381,7 +1321,9 @@ private fun HomeScene(
                             fontWeight = FontWeight.Medium,
                             fontSize = 14.sp,
                             maxLines = 1,
-                            style = textStyle
+                            overflow = TextOverflow.Ellipsis,
+                            style = textStyle,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                     }
 
@@ -1392,7 +1334,7 @@ private fun HomeScene(
                         else -> NuxColors.ErrorRed
                     }
                     Row(
-                        modifier = Modifier.padding(top = 10.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Box(
@@ -1407,7 +1349,9 @@ private fun HomeScene(
                             fontWeight = FontWeight.Medium,
                             fontSize = 13.sp,
                             maxLines = 1,
-                            style = textStyle
+                            overflow = TextOverflow.Ellipsis,
+                            style = textStyle,
+                            modifier = Modifier.weight(1f, fill = false)
                         )
                         if (!compact) {
                             Spacer(modifier = Modifier.width(18.dp))
@@ -1417,7 +1361,9 @@ private fun HomeScene(
                                 fontWeight = FontWeight.Medium,
                                 fontSize = 13.sp,
                                 maxLines = 1,
-                                style = textStyle
+                                overflow = TextOverflow.Ellipsis,
+                                style = textStyle,
+                                modifier = Modifier.weight(1f, fill = false)
                             )
                         }
                     }
@@ -1455,7 +1401,9 @@ private fun HomeScene(
                         .fillMaxWidth()
                 ) {
                     val ideal = (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP + HOME_MAIN_BUTTON_DP).toFloat()
-                    val fit = ((maxWidth.value - HOME_MIN_GAP_DP) / ideal).coerceIn(0.7f, 1f)
+                    // Jangan memaksa 70%: di layar portrait sempit 60-70% dari 632dp tetap lebih lebar dari layar,
+                    // sehingga bar tombol menimpa tombol PLAY. Ikuti ruang yang ada sampai ~42%.
+                    val fit = ((maxWidth.value - HOME_MIN_GAP_DP) / ideal).coerceIn(0.42f, 1f)
                     val navItemWidth = (HOME_NAV_ITEM_DP * fit).dp
                     val mainWidth = (HOME_MAIN_BUTTON_DP * fit).dp
                     Row(
@@ -1639,7 +1587,9 @@ private fun HomeNavBar(
                     color = if (isSelected) Color.White else Color.White.copy(alpha = 0.78f),
                     fontWeight = FontWeight.Medium,
                     fontSize = 12.sp,
-                    maxLines = 1
+                    maxLines = 1,
+                    // Bilah menyusut di layar sempit: potong dengan elipsis, jangan terpotong di tengah kata.
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -1866,12 +1816,14 @@ private fun HomeBackground(
 ) {
     val context = LocalContext.current
     var videoFailed by remember(videoFile, version) { mutableStateOf(false) }
-    var videoReady by remember(videoFile, version) { mutableStateOf(false) }
+    // animate ikut jadi kunci: saat animasi dimatikan lalu dinyalakan lagi, pemutar video dibuat
+    // ulang dan poster harus menutupinya lagi sampai bingkai pertama siap.
+    var videoReady by remember(videoFile, version, animate) { mutableStateOf(false) }
     LaunchedEffect(videoFailed) {
         if (videoFailed) {
             Toast.makeText(
                 context,
-                "Video tidak bisa diputar di HP ini, latar memakai gambar diam",
+                Tr.t("Video tidak bisa diputar di HP ini, latar memakai gambar diam"),
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -2036,7 +1988,7 @@ private fun BackgroundDialog(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "HÌNH NỀN & CHỦ ĐỀ",
+                    text = "LATAR BELAKANG",
                     color = NuxColors.DarkGray,
                     fontWeight = FontWeight.Black,
                     fontSize = 17.sp,
@@ -2060,44 +2012,51 @@ private fun BackgroundDialog(
                 fontSize = 12.sp
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                presets.forEach { (id, label, resId) ->
-                    val selected = !hasCustom && currentPreset == id
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .border(
-                                width = if (selected) 2.dp else 1.dp,
-                                color = if (selected) AmberUi.AccentSoft else NuxColors.DarkGray.copy(alpha = 0.25f),
-                                shape = RoundedCornerShape(10.dp)
-                            )
-                            .clickable { onSelectPreset(id) }
-                            .padding(4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        Image(
-                            painter = painterResource(id = resId),
-                            contentDescription = label,
-                            contentScale = ContentScale.Crop,
+            presets.chunked(4).forEach { rowItems ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    rowItems.forEach { (id, label, resId) ->
+                        val selected = !hasCustom && currentPreset == id
+                        Column(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(48.dp)
-                                .clip(RoundedCornerShape(7.dp))
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = label,
-                            color = if (selected) AmberUi.AccentSoft else NuxColors.DarkGray,
-                            fontSize = 10.sp,
-                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                            maxLines = 1
-                        )
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .border(
+                                    width = if (selected) 2.dp else 1.dp,
+                                    color = if (selected) AmberUi.AccentSoft else NuxColors.DarkGray.copy(alpha = 0.25f),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+                                .clickable { onSelectPreset(id) }
+                                .padding(4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Image(
+                                painter = painterResource(id = resId),
+                                contentDescription = label,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(48.dp)
+                                    .clip(RoundedCornerShape(7.dp))
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = label,
+                                color = if (selected) AmberUi.AccentSoft else NuxColors.DarkGray,
+                                fontSize = 10.sp,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    repeat(4 - rowItems.size) {
+                        Spacer(modifier = Modifier.weight(1f))
                     }
                 }
+                Spacer(modifier = Modifier.height(8.dp))
             }
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -2150,7 +2109,7 @@ private fun BackgroundDialog(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "CHỌN ẢNH / GIF / VIDEO TỪ MÁY",
+                    text = "PILIH FOTO / GIF / VIDEO",
                     fontWeight = FontWeight.Black,
                     fontSize = 14.sp,
                     letterSpacing = 0.5.sp
@@ -2167,7 +2126,7 @@ private fun BackgroundDialog(
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp)
                 ) {
                     Text(
-                        text = "KHÔI PHỤC MẶC ĐỊNH",
+                        text = "KEMBALI KE BAWAAN",
                         fontWeight = FontWeight.Black,
                         fontSize = 13.sp,
                         letterSpacing = 0.5.sp

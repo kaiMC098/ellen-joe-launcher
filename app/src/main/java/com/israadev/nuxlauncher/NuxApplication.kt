@@ -14,6 +14,9 @@ class NuxApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        // Rahasia (kunci API) disimpan terenkripsi dengan kunci Android Keystore.
+        com.israadev.nuxlauncher.core.security.SecretStore.init(this)
+
         // Buku harian kejadian launcher (tiap proses): masalah di luar game tercatat di sini.
         try {
             LauncherLog.init(this)

@@ -58,6 +58,7 @@ import com.israadev.nuxlauncher.ui.components.NuxTextField
 import com.israadev.nuxlauncher.ui.components.clickable
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.i18n.Toast
+import com.israadev.nuxlauncher.ui.i18n.Tr
 import com.israadev.nuxlauncher.ui.theme.Amber
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import kotlinx.coroutines.Dispatchers
@@ -132,13 +133,13 @@ fun ControlStoreDialog(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "KHO CONTROL CỘNG ĐỒNG",
+                        text = "TOKO CONTROL KOMUNITAS",
                         color = AmberUi.Text,
                         fontWeight = FontWeight.Black,
                         fontSize = 17.sp
                     )
                     Text(
-                        text = "Tải, đánh giá, lưu và chia sẻ layout control bằng mã hoặc lên kho",
+                        text = "Unduh, nilai, simpan, dan bagikan layout control lewat kode atau ke toko",
                         color = AmberUi.TextDim,
                         fontSize = 12.sp
                     )
@@ -150,7 +151,7 @@ fun ControlStoreDialog(
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(Icons.Default.Close, contentDescription = "Đóng", tint = AmberUi.Text)
+                    Icon(Icons.Default.Close, contentDescription = Tr.t("Tutup"), tint = AmberUi.Text)
                 }
             }
 
@@ -164,18 +165,18 @@ fun ControlStoreDialog(
                 NuxTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = "Tìm layout (PvP, sinh tồn...)",
+                    placeholder = "Cari layout (PvP, survival...)",
                     modifier = Modifier.weight(1f),
                     singleLine = true
                 )
                 AmberButton(
-                    text = "Nhập mã",
+                    text = "Masukkan kode",
                     onClick = { showCodeImport = true },
                     style = AmberButtonStyle.Ghost,
                     height = 44.dp
                 )
                 AmberButton(
-                    text = "Chia sẻ",
+                    text = "Bagikan",
                     onClick = { showPublish = true },
                     style = AmberButtonStyle.Primary,
                     height = 44.dp
@@ -199,7 +200,7 @@ fun ControlStoreDialog(
                     )
                 }
                 Spacer(modifier = Modifier.width(6.dp))
-                listOf("popular" to "Tải nhiều", "rating" to "Sao cao", "newest" to "Mới nhất").forEach { (id, label) ->
+                listOf("popular" to "Banyak diunduh", "rating" to "Rating tertinggi", "newest" to "Terbaru").forEach { (id, label) ->
                     AmberChoicePill(
                         text = label,
                         selected = sortBy == id,
@@ -219,14 +220,14 @@ fun ControlStoreDialog(
             ) {
                 if (loading) {
                     Text(
-                        text = "Đang tải kho control...",
+                        text = "Memuat toko control...",
                         color = AmberUi.TextDim,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(16.dp)
                     )
                 } else if (filtered.isEmpty()) {
                     Text(
-                        text = "Không tìm thấy layout control phù hợp.",
+                        text = "Layout control yang cocok tidak ditemukan.",
                         color = AmberUi.TextDim,
                         fontSize = 13.sp,
                         modifier = Modifier.padding(16.dp)
@@ -241,7 +242,7 @@ fun ControlStoreDialog(
                                     withContext(Dispatchers.IO) {
                                         ControlStoreManager.rateEntry(context, entry.id, stars)
                                     }
-                                    Toast.makeText(context, "Đã đánh giá $stars sao cho ${entry.name}", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Memberi rating $stars bintang untuk ${entry.name}", Toast.LENGTH_SHORT).show()
                                     reload()
                                 }
                             },
@@ -256,13 +257,13 @@ fun ControlStoreDialog(
                                         val ok = saved is ControlPresetManager.SaveResult.Saved
                                         Toast.makeText(
                                             context,
-                                            if (ok) "Đã lưu '${entry.name}' vào Preset!" else "Không thể lưu preset (có thể đã đạt giới hạn)",
+                                            if (ok) "'${entry.name}' disimpan ke Preset!" else "Tidak bisa menyimpan preset (mungkin sudah mencapai batas)",
                                             Toast.LENGTH_SHORT
                                         ).show()
                                         onPresetsChanged()
                                         reload()
                                     } else {
-                                        Toast.makeText(context, "Mã layout không hợp lệ", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Kode layout tidak valid", Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             },
@@ -276,7 +277,7 @@ fun ControlStoreDialog(
                                             ControlLayoutManager.importLayout(context, res.buttons)
                                             ControlPresetManager.saveButtons(presetDir, entry.name, res.buttons)
                                         }
-                                        Toast.makeText(context, "Đang dùng layout '${entry.name}'!", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, "Sedang memakai layout '${entry.name}'!", Toast.LENGTH_SHORT).show()
                                         onPresetsChanged()
                                         onDismiss()
                                     }
@@ -284,7 +285,7 @@ fun ControlStoreDialog(
                             },
                             onCopyCode = {
                                 copyTextToClipboard(context, "Control Share Code", entry.shareCode)
-                                Toast.makeText(context, "Đã sao chép mã chia sẻ (${entry.name})", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Kode berbagi disalin (${entry.name})", Toast.LENGTH_SHORT).show()
                             }
                         )
                     }
@@ -299,7 +300,7 @@ fun ControlStoreDialog(
             onPublished = { entry ->
                 showPublish = false
                 copyTextToClipboard(context, "Control Share Code", entry.shareCode)
-                Toast.makeText(context, "Đã đăng lên Kho Control & sao chép mã chia sẻ!", Toast.LENGTH_LONG).show()
+                Toast.makeText(context, "Dipublikasikan ke Toko Control & kode berbagi disalin!", Toast.LENGTH_LONG).show()
                 reload()
             }
         )
@@ -310,7 +311,7 @@ fun ControlStoreDialog(
             onDismiss = { showCodeImport = false },
             onImported = { presetName ->
                 showCodeImport = false
-                Toast.makeText(context, "Đã nhập layout '$presetName'!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Layout '$presetName' diimpor!", Toast.LENGTH_SHORT).show()
                 onPresetsChanged()
                 onDismiss()
             }
@@ -364,7 +365,7 @@ private fun StoreEntryCard(
                     }
                 }
                 Text(
-                    text = "Tác giả: ${entry.author} • ${entry.buttonCount} nút • ${entry.downloads} lượt tải",
+                    text = "Pembuat: ${entry.author} • ${entry.buttonCount} tombol • ${entry.downloads} unduhan",
                     color = AmberUi.TextDim,
                     fontSize = 11.sp,
                     maxLines = 1
@@ -409,7 +410,7 @@ private fun StoreEntryCard(
                     ) {
                         Icon(
                             imageVector = if (active) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                            contentDescription = "Đánh giá $star sao",
+                            contentDescription = Tr.t("Beri rating $star bintang"),
                             tint = if (active) Amber.Yellow else AmberUi.TextDim,
                             modifier = Modifier.size(18.dp)
                         )
@@ -418,19 +419,19 @@ private fun StoreEntryCard(
             }
             Spacer(modifier = Modifier.weight(1f))
             AmberButton(
-                text = "Mã",
+                text = "Kode",
                 onClick = onCopyCode,
                 style = AmberButtonStyle.Ghost,
                 height = 38.dp
             )
             AmberButton(
-                text = "Lưu",
+                text = "Simpan",
                 onClick = onSavePreset,
                 style = AmberButtonStyle.Ghost,
                 height = 38.dp
             )
             AmberButton(
-                text = "Dùng",
+                text = "Pakai",
                 onClick = onUseNow,
                 style = AmberButtonStyle.Primary,
                 height = 38.dp
@@ -464,14 +465,14 @@ private fun PublishControlDialog(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Chia sẻ layout hiện tại",
+                text = "Bagikan layout saat ini",
                 color = AmberUi.Text,
                 fontWeight = FontWeight.Black,
                 fontSize = 16.sp
             )
-            NuxTextField(value = name, onValueChange = { name = it }, placeholder = "Tên layout (vd: PvP 4 ngón)", singleLine = true)
-            NuxTextField(value = author, onValueChange = { author = it }, placeholder = "Tên của bạn", singleLine = true)
-            NuxTextField(value = description, onValueChange = { description = it }, placeholder = "Mô tả ngắn cách bấm...", singleLine = false)
+            NuxTextField(value = name, onValueChange = { name = it }, placeholder = "Nama layout (mis. PvP 4 jari)", singleLine = true)
+            NuxTextField(value = author, onValueChange = { author = it }, placeholder = "Namamu", singleLine = true)
+            NuxTextField(value = description, onValueChange = { description = it }, placeholder = "Deskripsi singkat cara menekan...", singleLine = false)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -486,9 +487,9 @@ private fun PublishControlDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                AmberButton(text = "Hủy", onClick = onDismiss, style = AmberButtonStyle.Ghost, modifier = Modifier.weight(1f), height = 42.dp)
+                AmberButton(text = "Batal", onClick = onDismiss, style = AmberButtonStyle.Ghost, modifier = Modifier.weight(1f), height = 42.dp)
                 AmberButton(
-                    text = "Đăng & chép mã",
+                    text = "Publikasikan & salin kode",
                     onClick = {
                         scope.launch {
                             val currentButtons = ControlLayoutManager.buttons.value.ifEmpty {
@@ -500,7 +501,7 @@ private fun PublishControlDialog(
                                 )
                             }
                             res.onSuccess(onPublished).onFailure {
-                                Toast.makeText(context, it.message ?: "Không thể chia sẻ", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, it.message ?: "Tidak bisa membagikan", Toast.LENGTH_SHORT).show()
                             }
                         }
                     },
@@ -536,35 +537,35 @@ fun ImportControlCodeDialog(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Nhập / Xuất mã chia sẻ Control",
+                text = "Impor / Ekspor kode berbagi Control",
                 color = AmberUi.Text,
                 fontWeight = FontWeight.Black,
                 fontSize = 16.sp
             )
             Text(
-                text = "Dán mã bắt đầu bằng EJC1:... hoặc JSON layout, hoặc sao chép mã của layout bạn đang dùng.",
+                text = "Tempel kode yang diawali EJC1:... atau JSON layout, atau salin kode layout yang sedang kamu pakai.",
                 color = AmberUi.TextDim,
                 fontSize = 12.sp
             )
-            NuxTextField(value = presetName, onValueChange = { presetName = it }, placeholder = "Tên lưu preset (tùy chọn)", singleLine = true)
-            NuxTextField(value = codeText, onValueChange = { codeText = it }, placeholder = "Dán mã EJC1:... hoặc JSON", singleLine = false)
+            NuxTextField(value = presetName, onValueChange = { presetName = it }, placeholder = "Nama preset yang disimpan (opsional)", singleLine = true)
+            NuxTextField(value = codeText, onValueChange = { codeText = it }, placeholder = "Tempel kode EJC1:... atau JSON", singleLine = false)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 AmberChoicePill(
-                    text = if (applyImmediately) "Lưu & Dùng luôn" else "Chỉ lưu Preset",
+                    text = if (applyImmediately) "Simpan & langsung pakai" else "Hanya simpan Preset",
                     selected = applyImmediately,
                     onClick = { applyImmediately = !applyImmediately }
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 AmberButton(
-                    text = "Chép mã hiện tại",
+                    text = "Salin kode saat ini",
                     onClick = {
                         val buttons = ControlLayoutManager.buttons.value.ifEmpty { ControlLayoutManager.getDefaultButtons() }
                         val code = ControlLayoutIO.toShareCode(buttons)
                         copyTextToClipboard(context, "Control Share Code", code)
-                        Toast.makeText(context, "Đã sao chép mã layout hiện tại!", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Kode layout saat ini disalin!", Toast.LENGTH_SHORT).show()
                     },
                     style = AmberButtonStyle.Ghost,
                     height = 40.dp
@@ -574,17 +575,17 @@ fun ImportControlCodeDialog(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                AmberButton(text = "Hủy", onClick = onDismiss, style = AmberButtonStyle.Ghost, modifier = Modifier.weight(1f), height = 42.dp)
+                AmberButton(text = "Batal", onClick = onDismiss, style = AmberButtonStyle.Ghost, modifier = Modifier.weight(1f), height = 42.dp)
                 AmberButton(
-                    text = "Nhập layout",
+                    text = "Impor layout",
                     onClick = {
                         val parsed = ControlLayoutIO.fromShareCode(codeText)
                         if (parsed !is ControlLayoutIO.ImportResult.Ok) {
-                            Toast.makeText(context, "Mã hoặc JSON layout không hợp lệ!", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, "Kode atau JSON layout tidak valid!", Toast.LENGTH_SHORT).show()
                             return@AmberButton
                         }
                         val finalName = ControlPresetManager.cleanName(presetName).ifBlank {
-                            "Control chia sẻ"
+                            "Control bersama"
                         }
                         scope.launch {
                             val dir = ControlPresetManager.dir(context)

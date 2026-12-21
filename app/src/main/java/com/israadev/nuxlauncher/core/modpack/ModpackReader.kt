@@ -88,7 +88,11 @@ object ModpackReader {
             else -> { loader = "vanilla"; loaderVersion = "" }
         }
 
-        val files = root.get("files")?.takeIf { it.isJsonArray }?.asJsonArray?.size() ?: 0
+        // Berkas yang khusus server tidak ikut dihitung: launcher tidak memasangnya.
+        val files = root.get("files")?.takeIf { it.isJsonArray }?.asJsonArray?.count { el ->
+            val env = el.takeIf { it.isJsonObject }?.asJsonObject?.getAsJsonObject("env")
+            !(env != null && env.has("client") && env.get("client").asString.equals("unsupported", ignoreCase = true))
+        } ?: 0
         return checked(
             Info(
                 title = root.text("name").orEmpty().ifEmpty { file.nameWithoutExtension },

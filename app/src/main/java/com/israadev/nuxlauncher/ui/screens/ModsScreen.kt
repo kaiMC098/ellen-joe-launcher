@@ -8,6 +8,7 @@ import android.net.Uri
 import java.io.File
 import android.provider.OpenableColumns
 import com.israadev.nuxlauncher.ui.i18n.Toast
+import com.israadev.nuxlauncher.ui.i18n.Tr
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -18,6 +19,7 @@ import com.israadev.nuxlauncher.ui.dialogs.NuxDownloadQueueDialog
 import com.israadev.nuxlauncher.core.download.DownloadQueue
 import com.israadev.nuxlauncher.core.download.DownloadStatus
 import com.israadev.nuxlauncher.core.download.DownloadTask
+import com.israadev.nuxlauncher.core.modpack.ModpackInstanceInstaller
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.horizontalScroll
@@ -248,8 +250,10 @@ fun ModsScreen(
     var searchHits by remember { mutableStateOf<List<ModrinthSearchHit>>(emptyList()) }
     var isSearching by remember { mutableStateOf(false) }
     var searchErrorMessage by remember { mutableStateOf<String?>(null) }
-    var filterByGameVersion by remember { mutableStateOf(true) }
-    var filterByLoader by remember { mutableStateOf(true) }
+    // Bawaan: tampilkan semua versi/loader. Saringan "Auto" (cocok dengan instance) tetap bisa
+    // dipilih lewat pil Versi/Loader bila pengguna ingin daftar yang lebih sempit.
+    var filterByGameVersion by remember { mutableStateOf(false) }
+    var filterByLoader by remember { mutableStateOf(false) }
     var selectedSort by remember { mutableStateOf("relevance") }
     // Sumber unduhan: Modrinth atau CurseForge (butuh kunci API; lihat CurseForgeApi)
     var browseSource by remember { mutableStateOf(NuxModManager.SOURCE_MODRINTH) }
@@ -330,6 +334,9 @@ fun ModsScreen(
         searchErrorMessage = null
         keyProblem = false
         val source = activeSource
+        // Modpack membuat instance sendiri: daftarnya tidak boleh disaring oleh instance yang sedang dipilih,
+        // kalau tidak hanya modpack yang cocok dengan versi/loader instance itu yang muncul.
+        val isModpackTab = activeType == "modpacks"
         scope.launch {
             val cat = if (selectedCategory == "Semua") null else selectedCategory
             val res = NuxModManager.searchProjects(
@@ -337,10 +344,10 @@ fun ModsScreen(
                 itemType = activeType,
                 instance = inst,
                 category = cat,
-                filterByGameVersion = hasRealInstance && filterByGameVersion,
+                filterByGameVersion = hasRealInstance && filterByGameVersion && !isModpackTab,
                 page = page,
                 sortIndex = selectedSort,
-                filterByLoader = hasRealInstance && filterByLoader,
+                filterByLoader = hasRealInstance && filterByLoader && !isModpackTab,
                 source = source
             )
             if (res.isSuccess) {
@@ -402,6 +409,7 @@ fun ModsScreen(
     var modpackImportCurrent by remember { mutableStateOf(0) }
     var modpackImportTotal by remember { mutableStateOf(0) }
     var modpackImportName by remember { mutableStateOf("") }
+    var modpackImportJob by remember { mutableStateOf<Job?>(null) }
 
     // Voice Chat (dikompilasi ke dalam mesin) memakai mikrofon. Mesin Amber tidak punya server pembangun yang memberi
     // tahu aktivitas mesin izin apa yang dibutuhkan mod, jadi izinnya ditanyakan di sini saat mod dinyalakan.
@@ -445,7 +453,8 @@ fun ModsScreen(
     ) { uris: List<Uri>? ->
         if (!uris.isNullOrEmpty() && selectedInstance != null) {
             val inst = selectedInstance!!
-            scope.launch {
+            val appContext = context.applicationContext
+            modpackImportJob = scope.launch {
                 val targetWorld = if (activeType == "datapacks") selectedWorld else null
 
                 // 1. Filter file berdasarkan ekstensi yang di-support
@@ -546,16 +555,26 @@ fun ModsScreen(
                         modpackImportCurrent = 0
                         modpackImportTotal = 0
 
-                        val importRes = NuxModManager.importLocalFile(
-                            context = context,
-                            instance = inst,
-                            itemType = activeType,
+                        // Modpack tidak pernah dipasang ke instance yang sedang dipilih: selalu buat instance baru
+                        // dengan versi Minecraft dan loader sesuai metadata arsip.
+                        val importRes = ModpackInstanceInstaller.installFromUri(
+                            context = appContext,
                             uri = uri,
-                            worldName = targetWorld,
+                            displayName = fileName,
                             onProgress = { statusText, cur, tot ->
                                 modpackImportStatus = statusText
                                 modpackImportCurrent = cur
                                 modpackImportTotal = tot
+                            },
+                            onComplete = { ok ->
+                                scope.launch(Dispatchers.Main) {
+                                    if (ok) {
+                                        Toast.makeText(appContext, "Modpack terpasang di instance baru.", Toast.LENGTH_LONG).show()
+                                    } else {
+                                        Toast.makeText(appContext, "Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.", Toast.LENGTH_LONG).show()
+                                    }
+                                    reloadInstalled()
+                                }
                             }
                         )
 
@@ -572,7 +591,7 @@ fun ModsScreen(
                     if (successCount > 0) {
                         Toast.makeText(
                             context,
-                            "Berhasil mengimpor dan memasang $successCount modpack!",
+                            "Menyiapkan $successCount instance modpack baru. Pemasangan selesai di Beranda.",
                             Toast.LENGTH_SHORT
                         ).show()
                     } else if (lastError != null) {
@@ -654,8 +673,10 @@ fun ModsScreen(
 
     // Pasang cepat dari daftar (versi paling cocok + dependensi)
     fun quickInstall(hit: ModrinthSearchHit) {
-        val inst = selectedInstance ?: run {
-            Toast.makeText(context, "Hãy tạo instance ở Trang chủ trước khi cài đặt!", Toast.LENGTH_SHORT).show()
+        val inst = selectedInstance
+        // Modpack membuat instance sendiri dari metadata arsipnya: tidak perlu instance terpilih.
+        if (inst == null && activeType != "modpacks") {
+            Toast.makeText(context, Tr.t("Buat instance di Beranda sebelum memasang!"), Toast.LENGTH_SHORT).show()
             return
         }
         val appContext = context.applicationContext
@@ -666,14 +687,17 @@ fun ModsScreen(
                 id = taskId,
                 name = hit.title,
                 url = "modrinth://${hit.projectId}",
-                dest = inst.id,
+                // Modpack tidak menulis ke instance mana pun; pakai jalur cache supaya pembersihan .part aman.
+                dest = inst?.id ?: File(context.cacheDir, "modpack-queue").absolutePath,
                 status = DownloadStatus.QUEUED
             )
         ) { _, report ->
             try {
                 report(0f, 0L)
                 downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mencari versi...")
-                val vRes = NuxModManager.getCompatibleVersions(hit.projectId, inst, activeType, source = activeSource)
+                // Untuk modpack, semua versi ditampilkan: tidak disaring oleh instance yang sedang dipilih.
+                val versionInstance = if (activeType == "modpacks") null else inst
+                val vRes = NuxModManager.getCompatibleVersions(hit.projectId, versionInstance, activeType, source = activeSource)
                 val compList = vRes.getOrNull()
                 if (compList.isNullOrEmpty()) {
                     val failure = vRes.exceptionOrNull()
@@ -682,16 +706,46 @@ fun ModsScreen(
                     }
                     throw failure ?: IllegalStateException(
                         if (rustInstance) HorizonContent.MSG_NO_ZIP
-                        else "Tidak ada versi cocok untuk ${inst.mcVersion}!"
+                        else if (inst != null) "Tidak ada versi cocok untuk ${inst.mcVersion}!"
+                        else "Tidak ada versi yang tersedia!"
                     )
                 }
 
                 val targetVer = compList.first()
+                if (activeType == "modpacks") {
+                    // Modpack selalu mendapat instance baru; instance terpilih tidak diubah isinya.
+                    downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mengunduh arsip modpack...")
+                    val archiveRes = NuxModManager.downloadModpackArchive(appContext, targetVer) { status ->
+                        downloadingProjectIds = downloadingProjectIds + (hit.projectId to status)
+                        report(0.3f, 0L)
+                    }
+                    val archive = archiveRes.getOrNull()
+                        ?: throw (archiveRes.exceptionOrNull() ?: IllegalStateException("Gagal mengunduh modpack"))
+                    val res = ModpackInstanceInstaller.createAndInstall(
+                        context = appContext,
+                        archive = archive,
+                        displayName = hit.title,
+                        onProgress = { status, cur, total ->
+                            downloadingProjectIds = downloadingProjectIds + (hit.projectId to status)
+                            if (total > 0) report(0.3f + 0.7f * cur / total, cur.toLong())
+                        },
+                        onComplete = { ok ->
+                            scope.launch(Dispatchers.Main) {
+                                if (ok) Toast.makeText(appContext, "Modpack ${hit.title} terpasang di instance baru.", Toast.LENGTH_LONG).show()
+                                else Toast.makeText(appContext, "Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.", Toast.LENGTH_LONG).show()
+                                reloadInstalled()
+                            }
+                        }
+                    )
+                    res.getOrNull() ?: throw (res.exceptionOrNull() ?: IllegalStateException("Gagal menyiapkan instance modpack"))
+                    report(1f, 1L)
+                    return@enqueue
+                }
                 downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Mengunduh...")
                 val targetWorld = if (activeType == "datapacks") selectedWorld else null
                 val downRes = NuxModManager.downloadVersionAndDependencies(
                     context = appContext,
-                    instance = inst,
+                    instance = inst ?: throw IllegalStateException("Pilih instance dulu"),
                     version = targetVer,
                     itemType = activeType,
                     worldName = targetWorld,
@@ -736,8 +790,9 @@ fun ModsScreen(
     // Pasang dari jendela detail (versi yang dipilih)
     fun installFromDetail(hit: ModrinthSearchHit) {
         val ver = selectedVersion ?: compatibleVersions.firstOrNull()
-        val inst = selectedInstance ?: run {
-            Toast.makeText(context, "Hãy tạo instance ở Trang chủ trước khi cài đặt!", Toast.LENGTH_SHORT).show()
+        val inst = selectedInstance
+        if (inst == null && activeType != "modpacks") {
+            Toast.makeText(context, Tr.t("Buat instance di Beranda sebelum memasang!"), Toast.LENGTH_SHORT).show()
             return
         }
         if (ver == null) return
@@ -750,16 +805,44 @@ fun ModsScreen(
                 id = taskId,
                 name = hit.title,
                 url = "modrinth://${hit.projectId}",
-                dest = inst.id,
+                dest = inst?.id ?: File(context.cacheDir, "modpack-queue").absolutePath,
                 status = DownloadStatus.QUEUED
             )
         ) { _, report ->
             try {
                 report(0f, 0L)
+                if (activeType == "modpacks") {
+                    detailProgressText = "Mengunduh arsip modpack..."
+                    val archiveRes = NuxModManager.downloadModpackArchive(appContext, ver) { status ->
+                        detailProgressText = status
+                        report(0.3f, 0L)
+                    }
+                    val archive = archiveRes.getOrNull()
+                        ?: throw (archiveRes.exceptionOrNull() ?: IllegalStateException("Gagal mengunduh modpack"))
+                    val res = ModpackInstanceInstaller.createAndInstall(
+                        context = appContext,
+                        archive = archive,
+                        displayName = hit.title,
+                        onProgress = { status, cur, total ->
+                            detailProgressText = status
+                            if (total > 0) report(0.3f + 0.7f * cur / total, cur.toLong())
+                        },
+                        onComplete = { ok ->
+                            scope.launch(Dispatchers.Main) {
+                                if (ok) Toast.makeText(appContext, "Modpack ${hit.title} terpasang di instance baru.", Toast.LENGTH_LONG).show()
+                                else Toast.makeText(appContext, "Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.", Toast.LENGTH_LONG).show()
+                                reloadInstalled()
+                            }
+                        }
+                    )
+                    res.getOrNull() ?: throw (res.exceptionOrNull() ?: IllegalStateException("Gagal menyiapkan instance modpack"))
+                    report(1f, 1L)
+                    return@enqueue
+                }
                 val targetWorld = if (activeType == "datapacks") selectedWorld else null
                 val res = NuxModManager.downloadVersionAndDependencies(
                     context = appContext,
-                    instance = inst,
+                    instance = inst ?: throw IllegalStateException("Pilih instance dulu"),
                     version = ver,
                     itemType = activeType,
                     worldName = targetWorld,
@@ -1016,15 +1099,15 @@ fun ModsScreen(
                                         onClick = { showCategoryMenu = true }
                                     )
                                 }
-                                // Shader dan resource pack untuk mesin Rust tidak disaring per versi game
-                                if (!rustInstance) {
+                                // Shader, resource pack, dan modpack tidak disaring per versi game/loader
+                                if (!rustInstance && activeType != "modpacks") {
                                     AmberFilterPill(
                                         label = "Versi",
                                         value = if (filterByGameVersion) "Auto" else "Semua",
                                         onClick = { showVersionMenu = true }
                                     )
                                 }
-                                if (!rustInstance && (activeType == "mods" || activeType == "modpacks")) {
+                                if (!rustInstance && activeType == "mods") {
                                     AmberFilterPill(
                                         label = "Loader",
                                         value = if (filterByLoader) "Auto" else "Semua",
@@ -1359,14 +1442,22 @@ fun ModsScreen(
     // --- KUNCI API CURSEFORGE ---
     if (showKeyDialog) {
         CurseForgeKeyDialog(
-            hasOwnKey = SettingsManager.settings.value.curseForgeApiKey.isNotBlank(),
+            hasOwnKey = com.israadev.nuxlauncher.core.security.SecretStore.curseForgeKey().isNotBlank() ||
+                SettingsManager.settings.value.curseForgeApiKey.isNotBlank(),
             onDismiss = { showKeyDialog = false },
             onSave = { key ->
-                val cleaned = key.trim()
-                SettingsManager.updateSettings(
-                    context,
-                    SettingsManager.settings.value.copy(curseForgeApiKey = cleaned)
-                )
+                val cleaned = CurseForgeApi.sanitizeKey(key)
+                // Rahasia disimpan terenkripsi (Android Keystore), bukan di berkas pengaturan.
+                if (!com.israadev.nuxlauncher.core.security.SecretStore.setCurseForgeKey(cleaned)) {
+                    Toast.makeText(context, "Gagal menyimpan kunci dengan aman. Coba lagi.", Toast.LENGTH_LONG).show()
+                    return@CurseForgeKeyDialog
+                }
+                if (SettingsManager.settings.value.curseForgeApiKey.isNotEmpty()) {
+                    SettingsManager.updateSettings(
+                        context,
+                        SettingsManager.settings.value.copy(curseForgeApiKey = "")
+                    )
+                }
                 showKeyDialog = false
                 keyProblem = false
                 if (CurseForgeApi.isConfigured()) {
@@ -1594,6 +1685,22 @@ fun ModsScreen(
                     color = NuxColors.GrayNeutral.copy(alpha = 0.75f),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
+
+                Spacer(modifier = Modifier.height(10.dp))
+                NuxButton(
+                    onClick = {
+                        modpackImportJob?.cancel()
+                        modpackImportJob = null
+                        isImportingModpack = false
+                        modpackImportStatus = ""
+                    },
+                    backgroundColor = NuxColors.SurfaceWhite,
+                    contentColor = NuxColors.DarkGray,
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
+                ) {
+                    Text(text = "BATAL", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                }
             }
         }
     }
@@ -1906,7 +2013,40 @@ private fun CurseForgeKeyDialog(
     onDismiss: () -> Unit,
     onSave: (String) -> Unit
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     var text by remember { mutableStateOf("") }
+    var checking by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun openKeyPage() {
+        try {
+            context.startActivity(
+                android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse("https://console.curseforge.com/")
+                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Throwable) {
+        }
+    }
+
+    // Kunci diperiksa ke CurseForge dulu; hanya kunci yang diterima server yang disimpan.
+    fun checkAndSave() {
+        if (checking || text.isBlank()) return
+        checking = true
+        error = null
+        scope.launch {
+            val key = CurseForgeApi.sanitizeKey(text)
+            val result = CurseForgeApi.validateKey(key)
+            checking = false
+            result.fold(
+                onSuccess = { onSave(key) },
+                onFailure = { e -> error = e.message ?: "Kunci tidak bisa diperiksa." }
+            )
+        }
+    }
+
     NuxDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier
@@ -1928,22 +2068,42 @@ private fun CurseForgeKeyDialog(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = if (hasOwnKey) {
-                    "Kunci sudah tersimpan. Isi kunci baru untuk menggantinya, atau hapus kunci ini."
+                    "Kunci tersimpan terenkripsi di perangkat ini. Isi kunci baru untuk menggantinya, atau hapus."
                 } else {
-                    "CurseForge butuh kunci API. Tempel kunci dari email CurseForge. " +
-                        "Kunci hanya disimpan di HP ini dan hanya dikirim ke CurseForge."
+                    "CurseForge memakai kunci API gratis. Buat kunci di situs resmi CurseForge, lalu tempel di sini. " +
+                        "Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke api.curseforge.com."
                 },
                 fontSize = 12.sp,
                 lineHeight = 17.sp,
                 color = NuxColors.GrayNeutral
             )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+            NuxButton(
+                onClick = { openKeyPage() },
+                backgroundColor = Color.Transparent,
+                cornerRadius = 20.dp,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("Buka halaman kunci CurseForge", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
             NuxTextField(
                 value = text,
-                onValueChange = { text = it },
+                onValueChange = {
+                    text = it
+                    error = null
+                },
                 placeholder = "Tempel kunci di sini",
                 visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
             )
+            error?.let { message ->
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = message,
+                    fontSize = 11.sp,
+                    color = AmberUi.Danger
+                )
+            }
             Spacer(modifier = Modifier.height(14.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -1968,12 +2128,20 @@ private fun CurseForgeKeyDialog(
                     }
                 }
                 NuxButton(
-                    onClick = { if (text.isNotBlank()) onSave(text) },
-                    enabled = text.isNotBlank(),
+                    onClick = { checkAndSave() },
+                    enabled = text.isNotBlank() && !checking,
                     cornerRadius = 20.dp,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Simpan", fontWeight = FontWeight.Black, fontSize = 13.sp)
+                    Text(
+                        when {
+                            checking -> "Memeriksa..."
+                            error != null -> "Coba lagi"
+                            else -> "Periksa & Simpan"
+                        },
+                        fontWeight = FontWeight.Black,
+                        fontSize = 13.sp
+                    )
                 }
             }
         }

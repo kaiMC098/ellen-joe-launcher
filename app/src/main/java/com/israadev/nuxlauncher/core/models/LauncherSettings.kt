@@ -141,7 +141,8 @@ data class LauncherSettings(
     val homeAmbientEnabled: Boolean = false, // cahaya di sekitar kartu Beranda (hanya GIF/video)
     val homeAmbientIntensity: Int = 60, // 20 - 100
 
-    // Kunci API CurseForge milik pengguna (diisi dari layar Mod). Kosong = pakai kunci bawaan build bila ada.
+    // Sisa versi lama: kunci API kini disimpan terenkripsi di SecretStore (Android Keystore).
+    // Nilai ini dibaca sekali saat upgrade untuk dipindahkan, lalu dikosongkan dan tidak dipakai lagi.
     val curseForgeApiKey: String = "",
 
     // Perbarui mod otomatis saat Manajemen Mod (tab Mod) dibuka, paling sering sekali per 6 jam per instance.

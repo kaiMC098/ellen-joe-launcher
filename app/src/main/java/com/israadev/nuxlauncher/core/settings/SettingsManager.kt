@@ -202,6 +202,21 @@ object SettingsManager {
         _settings.value = defaultSettingsFor(context)
         initialized = true
         save(context)
+        migrateLegacySecrets(context)
+    }
+
+    /**
+     * Versi lama menyimpan kunci API CurseForge sebagai teks biasa di berkas pengaturan (dan ikut
+     * tercadangkan saat pengaturan diekspor). Dipindahkan sekali ke [SecretStore] yang terenkripsi,
+     * lalu dihapus dari pengaturan.
+     */
+    private fun migrateLegacySecrets(context: Context) {
+        val legacy = _settings.value.curseForgeApiKey
+        if (legacy.isBlank()) return
+        // Keystore tidak tersedia: kunci lama dibiarkan supaya pengguna tidak kehilangan aksesnya.
+        if (!com.israadev.nuxlauncher.core.security.SecretStore.setCurseForgeKey(legacy.trim())) return
+        _settings.value = _settings.value.copy(curseForgeApiKey = "")
+        save(context)
     }
 
     /**

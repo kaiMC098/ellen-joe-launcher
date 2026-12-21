@@ -66,7 +66,8 @@ object ResilientHttp {
                 } catch (e: IOException) {
                     last = e
                     useHttp1 = true
-                    if (attempt < attemptsPerUrl) Thread.sleep(300L * attempt)
+                    // Backoff eksponensial: gangguan jaringan sesaat tidak membanjiri server.
+                    if (attempt < attemptsPerUrl) Thread.sleep(minOf(4000L, 300L * (1L shl (attempt - 1))))
                 }
             }
         }

@@ -31,6 +31,7 @@ import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.core.mods.NuxAddonImportManager
 import com.israadev.nuxlauncher.core.mods.NuxModManager
+import com.israadev.nuxlauncher.core.modpack.ModpackInstanceInstaller
 import com.israadev.nuxlauncher.core.mods.PendingAddonImport
 import com.israadev.nuxlauncher.ui.components.NuxButton
 import com.israadev.nuxlauncher.ui.components.NuxCard
@@ -481,10 +482,13 @@ fun NuxAddonImportDialog(
                             Spacer(modifier = Modifier.width(8.dp))
                         }
 
-                        val canInstall = selectedInstance != null && !isImporting
+                        // Modpack selalu membuat instance baru, jadi tidak perlu memilih instance dulu.
+                        val isModpackImport = selectedType == "modpacks"
+                        val canInstall = (isModpackImport || selectedInstance != null) && !isImporting
                         NuxButton(
                             onClick = {
-                                val target = selectedInstance ?: return@NuxButton
+                                val target = selectedInstance
+                                if (!isModpackImport && target == null) return@NuxButton
                                 isImporting = true
                                 errorMessage = null
                                 importStatusText = "Mempersiapkan pemasangan..."
@@ -492,23 +496,41 @@ fun NuxAddonImportDialog(
                                 importTotal = 0
 
                                 scope.launch {
-                                    val result = NuxModManager.importLocalFile(
-                                        context = context,
-                                        instance = target,
-                                        itemType = selectedType,
-                                        uri = pendingImport.uri,
-                                        onProgress = { status, current, total ->
-                                            importStatusText = status
-                                            importCurrent = current
-                                            importTotal = total
-                                        }
-                                    )
+                                    val result = if (isModpackImport) {
+                                        ModpackInstanceInstaller.installFromUri(
+                                            context = context,
+                                            uri = pendingImport.uri,
+                                            displayName = pendingImport.fileName,
+                                            onProgress = { status, current, total ->
+                                                importStatusText = status
+                                                importCurrent = current
+                                                importTotal = total
+                                            }
+                                        ).map { it.name }
+                                    } else {
+                                        NuxModManager.importLocalFile(
+                                            context = context,
+                                            instance = target!!,
+                                            itemType = selectedType,
+                                            uri = pendingImport.uri,
+                                            onProgress = { status, current, total ->
+                                                importStatusText = status
+                                                importCurrent = current
+                                                importTotal = total
+                                            }
+                                        )
+                                    }
 
                                     isImporting = false
                                     if (result.isSuccess) {
+                                        val successMessage = if (isModpackImport) {
+                                            "✓ Đã tạo instance mới từ modpack \"${pendingImport.fileName}\"!"
+                                        } else {
+                                            "✓ Berhasil memasang \"${pendingImport.fileName}\" ke ${target?.name}!"
+                                        }
                                         Toast.makeText(
                                             context,
-                                            "✓ Berhasil memasang \"${pendingImport.fileName}\" ke ${target.name}!",
+                                            successMessage,
                                             Toast.LENGTH_LONG
                                         ).show()
                                         NuxAddonImportManager.clearPendingImport()
