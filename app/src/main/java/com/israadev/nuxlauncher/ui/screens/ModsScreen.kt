@@ -250,8 +250,10 @@ fun ModsScreen(
     var searchHits by remember { mutableStateOf<List<ModrinthSearchHit>>(emptyList()) }
     var isSearching by remember { mutableStateOf(false) }
     var searchErrorMessage by remember { mutableStateOf<String?>(null) }
-    var filterByGameVersion by remember { mutableStateOf(true) }
-    var filterByLoader by remember { mutableStateOf(true) }
+    // Bawaan: tampilkan semua versi/loader. Saringan "Auto" (cocok dengan instance) tetap bisa
+    // dipilih lewat pil Versi/Loader bila pengguna ingin daftar yang lebih sempit.
+    var filterByGameVersion by remember { mutableStateOf(false) }
+    var filterByLoader by remember { mutableStateOf(false) }
     var selectedSort by remember { mutableStateOf("relevance") }
     // Sumber unduhan: Modrinth atau CurseForge (butuh kunci API; lihat CurseForgeApi)
     var browseSource by remember { mutableStateOf(NuxModManager.SOURCE_MODRINTH) }

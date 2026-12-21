@@ -488,9 +488,14 @@ class MinecraftDownloader(
      */
     private fun parallelism(base: Int): Int {
         val ramMb = com.israadev.nuxlauncher.core.settings.SettingsManager.getTotalDeviceMemoryMb(context)
-        // 4-6 koneksi bersamaan sudah cukup cepat di jaringan HP dan tidak membuat perangkat panas/kehabisan RAM.
-        // Batas lama 20/24/32 koneksi membanjiri memori dan server saat mengunduh ribuan aset kecil.
-        return minOf(base, if (ramMb < 2500) 4 else 6)
+        // Lebih banyak koneksi = lebih cepat untuk ribuan aset kecil, tetapi tetap dibatasi supaya HP
+        // tidak panas/kehabisan RAM. Batas lama 20/24/32 koneksi membanjiri memori dan server.
+        val cap = when {
+            ramMb < 2000 -> 4
+            ramMb < 4096 -> 6
+            else -> 8
+        }
+        return minOf(base, cap)
     }
 
 

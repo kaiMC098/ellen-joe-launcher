@@ -77,7 +77,7 @@ object NuxModManager {
     /** Batas total isi yang boleh diekstrak dari satu modpack (cegah arsip "bom" yang memenuhi penyimpanan). */
     private const val MAX_MODPACK_EXTRACT_BYTES = 1_500L * 1024L * 1024L
     /** 4 koneksi bersamaan: cukup cepat di HP tanpa memanaskan perangkat atau memenuhi RAM. */
-    private const val MAX_PACK_CONCURRENCY = 4
+    private const val MAX_PACK_CONCURRENCY = 6
     private const val MAX_PACK_RETRIES = 3
     internal const val MODRINTH_API_BASE = "https://api.modrinth.com/v2"
 
