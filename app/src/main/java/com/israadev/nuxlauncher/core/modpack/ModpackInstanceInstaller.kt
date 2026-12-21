@@ -90,7 +90,9 @@ object ModpackInstanceInstaller {
                 name = name,
                 mcVersion = info.minecraft,
                 loader = info.loader,
-                loaderVersion = resolveLoaderVersion(info)
+                loaderVersion = resolveLoaderVersion(info),
+                // Modpack yang menyebut alokasi RAM (mis. MultiMC MaxMemAlloc) langsung memakainya.
+                overrideRamMb = info.ramMb
             )
 
             // Buat instance baru dulu: berkas modpack dan semua isinya masuk ke folder instance ini, bukan ke instance

@@ -76,7 +76,7 @@ class ModpackReaderTest {
             )
             zip.closeEntry()
             zip.putNextEntry(ZipEntry("instance.cfg"))
-            zip.write("name=My Pack\nOverrides=mmc-pack.json\n".toByteArray())
+            zip.write("name=My Pack\nMaxMemAlloc=4096\nOverrides=mmc-pack.json\n".toByteArray())
             zip.closeEntry()
             zip.putNextEntry(ZipEntry("minecraft/mods/a.jar"))
             zip.write(byteArrayOf(1))
@@ -89,6 +89,7 @@ class ModpackReaderTest {
             assertEquals("fabric", info.loader)
             assertEquals("0.15.7", info.loaderVersion)
             assertEquals(1, info.fileCount)
+            assertEquals(4096, info.ramMb ?: 0)
             assertEquals(ModpackReader.Source.MULTIMC, info.source)
         } finally {
             file.delete()

@@ -31,7 +31,9 @@ object ModpackReader {
         val loaderVersion: String,
         /** Jumlah berkas yang terdaftar di modpack (mod, resource pack, dan sebagainya). */
         val fileCount: Int,
-        val source: Source
+        val source: Source,
+        /** RAM yang disarankan modpack (MB), bila metadatanya menyebutkannya. */
+        val ramMb: Int? = null
     )
 
     /** Modpack tidak bisa dipakai; pesannya aman ditampilkan ke pengguna. */
@@ -109,13 +111,12 @@ object ModpackReader {
         }
         if (quilt) throw ReadException(MSG_QUILT)
         if (minecraft.isEmpty()) throw ReadException(MSG_NO_MC)
-        val title = instanceCfg
-            ?.lineSequence()
-            ?.firstOrNull { it.trimStart().startsWith("name=") }
-            ?.substringAfter('=')
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-            ?: file.nameWithoutExtension
+        val cfgLines = instanceCfg?.lineSequence()?.map { it.trim() }?.toList().orEmpty()
+        fun cfgValue(key: String): String? =
+            cfgLines.firstOrNull { it.startsWith("$key=") }?.substringAfter('=')?.trim()?.takeIf { it.isNotEmpty() }
+        val title = cfgValue("name") ?: file.nameWithoutExtension
+        // MultiMC menyimpan alokasi RAM dalam MB (mis. MaxMemAlloc=4096).
+        val ramMb = cfgValue("MaxMemAlloc")?.toIntOrNull()?.takeIf { it in 512..65536 }
         return checked(
             Info(
                 title = title,
@@ -124,7 +125,8 @@ object ModpackReader {
                 loader = loader,
                 loaderVersion = if (loader == "vanilla") "" else loaderVersion,
                 fileCount = modCount,
-                source = Source.MULTIMC
+                source = Source.MULTIMC,
+                ramMb = ramMb
             )
         )
     }
