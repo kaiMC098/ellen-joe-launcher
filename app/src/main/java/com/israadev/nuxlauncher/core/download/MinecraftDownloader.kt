@@ -109,9 +109,32 @@ class MinecraftDownloader(
         return result
     }
 
-    private suspend fun downloadInstanceInternal(
+    /**
+     * Memperbaiki instance: berkas versi dan client yang sudah ada tetapi rusak (kosong, ukurannya salah, atau
+     * isinya tidak cocok dengan sidik jari resmi) dihapus lebih dulu, lalu unduhan biasa dijalankan ulang.
+     * Berkas yang sudah benar tidak diunduh ulang. Sidik jari tetap diperiksa seperti unduhan biasa.
+     */
+    suspend fun repairInstance(
         instance: Instance,
         onProgress: (Float, String) -> Unit
+    ): Result<Unit> {
+        LauncherLog.event("Unduhan", "Mulai memperbaiki ${instance.name} (Minecraft ${instance.mcVersion}, loader=${instance.loader})")
+        val result = downloadInstanceInternal(instance, onProgress, repair = true)
+        val err = result.exceptionOrNull()
+        if (err == null) {
+            LauncherLog.event("Unduhan", "Perbaikan ${instance.name} selesai")
+        } else if (err is java.util.concurrent.CancellationException) {
+            LauncherLog.event("Unduhan", "Perbaikan ${instance.name} dibatalkan")
+        } else {
+            LauncherLog.e("Unduhan", "Perbaikan ${instance.name} gagal: ${err.message}", err)
+        }
+        return result
+    }
+
+    private suspend fun downloadInstanceInternal(
+        instance: Instance,
+        onProgress: (Float, String) -> Unit,
+        repair: Boolean = false
     ): Result<Unit> = withContext(Dispatchers.IO) {
         try {
             onProgress(0.05f, "Mengambil metadata versi ${instance.mcVersion}...")
@@ -139,6 +162,19 @@ class MinecraftDownloader(
                 InstanceManager.getLibrariesDir(context),
                 File(InstanceManager.getAssetsDir(context), "objects")
             )
+
+            // Perbaikan: berkas versi/client yang ada tetapi rusak dihapus dulu, sehingga langkah di bawah
+            // mengunduhnya ulang. Berkas yang isinya masih cocok dengan sidik jari resmi dibiarkan.
+            if (repair) {
+                onProgress(0.12f, "Memeriksa berkas game ${instance.mcVersion}...")
+                removeIfCorrupt(file = File(versionDir, "${instance.mcVersion}.json"), expectedSha1 = versionItem.sha1)
+                val client = detail.downloads?.client
+                removeIfCorrupt(
+                    file = File(versionDir, "${instance.mcVersion}.jar"),
+                    expectedSha1 = client?.sha1,
+                    expectedSize = client?.size ?: 0L
+                )
+            }
 
             // Unduhan baru butuh sekitar setengah GB. Gagal di tengah jalan karena penyimpanan penuh hanya
             // memunculkan galat samar, jadi dicek di awal dengan pesan yang jelas.
@@ -453,6 +489,45 @@ class MinecraftDownloader(
             }
         }
         return allowed
+    }
+
+    /** Sidik jari SHA-1 isi [file], atau null bila berkasnya tidak bisa dibaca. */
+    private fun fileSha1(file: File): String? = try {
+        val digest = MessageDigest.getInstance("SHA-1")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                digest.update(buffer, 0, read)
+            }
+        }
+        digest.digest().joinToString("") { "%02x".format(it) }
+    } catch (_: Exception) {
+        null
+    }
+
+    /**
+     * Menghapus [file] bila kosong, isinya tidak cocok dengan [expectedSha1], atau ukurannya tidak cocok
+     * (bila sidik jari tidak tersedia). Berkas yang tidak ada diabaikan. true bila berkas dihapus.
+     */
+    private fun removeIfCorrupt(file: File, expectedSha1: String?, expectedSize: Long = 0L): Boolean {
+        if (!file.exists()) return false
+        val wantedSha1 = expectedSha1?.trim()?.lowercase()
+            ?.takeIf { hash -> hash.length == 40 && hash.all { it in '0'..'9' || it in 'a'..'f' } }
+        val corrupt = when {
+            file.length() == 0L -> true
+            wantedSha1 != null -> fileSha1(file) != wantedSha1
+            expectedSize > 0L -> file.length() != expectedSize
+            else -> false
+        }
+        if (!corrupt) return false
+        val deleted = file.delete()
+        LauncherLog.w(
+            "Unduhan",
+            if (deleted) "Berkas rusak dihapus: ${file.name}" else "Berkas rusak tidak bisa dihapus: ${file.name}"
+        )
+        return deleted
     }
 
     private fun getMirrorUrls(url: String): List<String> {

@@ -61,6 +61,7 @@ import com.israadev.nuxlauncher.core.models.*
 import com.israadev.nuxlauncher.core.mods.CurseForgeApi
 import com.israadev.nuxlauncher.core.mods.ModUpdater
 import com.israadev.nuxlauncher.core.mods.NuxModManager
+import com.israadev.nuxlauncher.core.mods.SearchCache
 import com.israadev.nuxlauncher.core.mods.WorldInfo
 import com.israadev.nuxlauncher.core.mods.WorldInstaller
 import com.israadev.nuxlauncher.core.mods.WorldExporter
@@ -71,6 +72,7 @@ import com.israadev.nuxlauncher.ui.theme.NuxColors
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.text.DecimalFormat
 import com.israadev.nuxlauncher.ui.components.AmberSpinner
@@ -281,6 +283,8 @@ fun ModsScreen(
     var showSortMenu by remember { mutableStateOf(false) }
     var currentPage by remember { mutableStateOf(1) }
     var totalHits by remember { mutableStateOf(0) }
+    // Job pencarian yang sedang berjalan; dibatalkan saat pencarian baru dimulai atau layar ditinggalkan.
+    var searchJob by remember { mutableStateOf<Job?>(null) }
     var downloadingProjectIds by remember { mutableStateOf<Map<String, String>>(emptyMap()) } // projectId -> status
 
     // Detail Modal state
@@ -326,46 +330,86 @@ fun ModsScreen(
         Instance(id = "", name = "Chưa có instance", mcVersion = "1.21.4", loader = "fabric")
     }
 
-    // Search Modrinth
+    // Search Modrinth/CurseForge/Horizon
     fun performSearch(page: Int = 1) {
         val inst = selectedInstance ?: browseFallbackInstance
         val hasRealInstance = selectedInstance != null
-        isSearching = true
-        searchErrorMessage = null
-        keyProblem = false
         val source = activeSource
         // Modpack membuat instance sendiri: daftarnya tidak boleh disaring oleh instance yang sedang dipilih,
         // kalau tidak hanya modpack yang cocok dengan versi/loader instance itu yang muncul.
         val isModpackTab = activeType == "modpacks"
-        scope.launch {
-            val cat = if (selectedCategory == "Semua") null else selectedCategory
-            val res = NuxModManager.searchProjects(
-                query = browseQuery,
-                itemType = activeType,
-                instance = inst,
-                category = cat,
-                filterByGameVersion = hasRealInstance && filterByGameVersion && !isModpackTab,
-                page = page,
-                sortIndex = selectedSort,
-                filterByLoader = hasRealInstance && filterByLoader && !isModpackTab,
-                source = source
-            )
-            if (res.isSuccess) {
-                val data = res.getOrNull()
-                searchHits = data?.hits ?: emptyList()
-                totalHits = data?.totalHits ?: 0
-                currentPage = page
-                searchErrorMessage = null
-            } else {
-                searchHits = emptyList()
-                totalHits = 0
-                val failure = res.exceptionOrNull()
-                keyProblem = failure is CurseForgeApi.KeyException
-                searchErrorMessage = failure?.message
-                    ?: "Gagal terhubung ke ${if (source == NuxModManager.SOURCE_CURSEFORGE) "CurseForge" else "Modrinth"}"
-            }
+        val cat = if (selectedCategory == "Semua") null else selectedCategory
+        val useGameVersion = hasRealInstance && filterByGameVersion && !isModpackTab
+        val useLoader = hasRealInstance && filterByLoader && !isModpackTab
+        // Nilai saat pencarian dimulai; perubahan berikutnya membatalkan job ini (lihat onQueryChanged/LaunchedEffect).
+        val queryText = browseQuery
+        val itemType = activeType
+        val sortIndex = selectedSort
+        val cacheKey = SearchCache.key(
+            source,
+            itemType,
+            queryText,
+            cat,
+            page.toString(),
+            sortIndex,
+            "mc=" + if (useGameVersion) inst.mcVersion else "",
+            "loader=" + if (useLoader) NuxModManager.effectiveLoader(inst) else ""
+        )
+
+        // Pencarian lama dibatalkan supaya jawabannya tidak menimpa hasil pencarian baru.
+        searchJob?.cancel()
+        searchErrorMessage = null
+        keyProblem = false
+
+        val cached = SearchCache.get(cacheKey)
+        if (cached != null) {
+            searchHits = cached.hits
+            totalHits = cached.totalHits
+            currentPage = page
             isSearching = false
+            return
         }
+
+        isSearching = true
+        searchJob = scope.launch {
+            try {
+                val res = NuxModManager.searchProjects(
+                    query = queryText,
+                    itemType = itemType,
+                    instance = inst,
+                    category = cat,
+                    filterByGameVersion = useGameVersion,
+                    page = page,
+                    sortIndex = sortIndex,
+                    filterByLoader = useLoader,
+                    source = source
+                )
+                // Bisa saja dibatalkan selagi menunggu jaringan: jangan sentuh state lagi.
+                if (!isActive) return@launch
+                if (res.isSuccess) {
+                    val data = res.getOrNull()
+                    if (data != null) SearchCache.put(cacheKey, data)
+                    searchHits = data?.hits ?: emptyList()
+                    totalHits = data?.totalHits ?: 0
+                    currentPage = page
+                    searchErrorMessage = null
+                } else {
+                    searchHits = emptyList()
+                    totalHits = 0
+                    val failure = res.exceptionOrNull()
+                    keyProblem = failure is CurseForgeApi.KeyException
+                    searchErrorMessage = failure?.message
+                        ?: "Gagal terhubung ke ${if (source == NuxModManager.SOURCE_CURSEFORGE) "CurseForge" else "Modrinth"}"
+                }
+            } finally {
+                if (isActive) isSearching = false
+            }
+        }
+    }
+
+    // Saat layar ditinggalkan, hentikan pencarian yang masih berjalan.
+    DisposableEffect(Unit) {
+        onDispose { searchJob?.cancel() }
     }
 
     // Trigger reload when tab, type, world or instance changes
@@ -376,6 +420,9 @@ fun ModsScreen(
         }
         if (mainMode == "browse") {
             performSearch(1)
+        } else {
+            // Pindah ke tab kelola: hentikan pencarian yang masih berjalan.
+            searchJob?.cancel()
         }
     }
 
@@ -393,11 +440,13 @@ fun ModsScreen(
     }
 
     // Debounce search query
-    var searchJob by remember { mutableStateOf<Job?>(null) }
+    var queryDebounceJob by remember { mutableStateOf<Job?>(null) }
     fun onQueryChanged(newQuery: String) {
         browseQuery = newQuery
+        // Hasil untuk kata kunci lama tidak boleh muncul selagi menunggu jeda ketik.
         searchJob?.cancel()
-        searchJob = scope.launch {
+        queryDebounceJob?.cancel()
+        queryDebounceJob = scope.launch {
             delay(300)
             currentPage = 1
             performSearch(1)

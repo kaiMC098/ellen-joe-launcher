@@ -547,6 +547,22 @@ object InstanceManager {
         return true
     }
 
+    /**
+     * Menyegarkan penanda [Instance.isDownloaded] satu instance dari isi penyimpanan (mis. sesudah "Perbaiki
+     * instance"), lalu menyimpannya bila berubah. Pilihan aktif ikut diperbarui supaya tombol PLAY menyala.
+     * Mengembalikan status terbaru, atau null bila instance tidak ada di daftar.
+     */
+    fun refreshDownloadStatus(context: Context, instanceId: String): Boolean? {
+        val current = _instances.value.firstOrNull { it.id == instanceId } ?: return null
+        val ready = isInstanceDownloadedIn(context, current, File(getInstancesDir(context), folderOf(current)))
+        if (current.isDownloaded != ready) {
+            updateInstance(context, current.copy(isDownloaded = ready))
+        } else if (_selectedInstance.value?.id == instanceId && _selectedInstance.value?.isDownloaded != ready) {
+            _selectedInstance.value = current
+        }
+        return ready
+    }
+
 
     fun createInstance(context: Context, newInstance: Instance) {
         // Folder baru diberi nama dari nama instance (mudah dicari di pengelola berkas), tanpa menimpa folder lain

@@ -90,6 +90,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
@@ -322,6 +323,39 @@ fun DashboardScreen() {
     // dari penanda itu dengan [packFile] kosong.
     fun installInstance(inst: Instance, packFile: File? = null, packName: String = "") {
         InstanceInstaller.install(context, inst, packFile, packName)
+    }
+
+    // "Perbaiki instance": memeriksa ulang berkas versi/client dengan sidik jari resmi lalu mengunduh ulang yang
+    // rusak. Lewat InstallSession yang sama dengan UNDUH (progres + Batal). Penanda isDownloaded TIDAK dimatikan
+    // lebih dulu: bila perbaikan gagal, tombol PLAY tetap sesuai isi disk.
+    fun repairInstance(inst: Instance) {
+        if (isDownloading) {
+            Toast.makeText(context, "Tunggu sampai pemasangan yang sedang berjalan selesai.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val appContext = context.applicationContext
+        InstallSession.start(appContext, inst.name, "Memeriksa berkas game ${inst.name}...") {
+            val res = MinecraftDownloader(appContext).repairInstance(inst) { p, msg ->
+                dl.progress = p
+                dl.message = msg
+            }
+            if (!isActive) return@start
+            // Status tombol PLAY dihitung ulang dari isi disk, berhasil maupun gagal (sebagian berkas bisa sudah diperbaiki).
+            withContext(Dispatchers.IO) { InstanceManager.refreshDownloadStatus(appContext, inst.id) }
+            if (res.isSuccess) {
+                Toast.makeText(
+                    appContext,
+                    "Instance ${inst.name} diperbaiki. Tekan PLAY untuk bermain.",
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                Toast.makeText(
+                    appContext,
+                    "Gagal memperbaiki ${inst.name}: ${res.exceptionOrNull()?.localizedMessage ?: "kesalahan tidak diketahui"}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
     }
 
     // Starling: berkas resmi Minecraft (client, server, library, aset; ±500 MiB) diunduh launcher dengan dialog yang
@@ -616,6 +650,8 @@ fun DashboardScreen() {
                             onOpenAbout = { showAboutDialog = true },
                             onPickInstance = { showInstancePicker = true },
                             onPlay = { selectedInstance?.let { startInstance(it) } },
+                            onRepair = { selectedInstance?.let { repairInstance(it) } },
+                            installing = isDownloading,
                             onCreateInstance = { currentTab = "create_instance" },
                             onEditInstance = { showEditInstanceDialog = true },
                             onNavigate = { tab ->
@@ -827,11 +863,8 @@ fun DashboardScreen() {
                     onRepair = if (StarlingEngine.isEngine(inst.loader)) null else {
                         {
                             showEditInstanceDialog = false
-                            // Tandai belum lengkap lalu jalankan alur UNDUH: hanya berkas yang hilang atau salah ukuran
-                            // yang diunduh ulang, sisanya dipakai apa adanya.
-                            val marked = inst.copy(isDownloaded = false)
-                            InstanceManager.updateInstance(context, marked)
-                            installInstance(marked)
+                            // Verifikasi sungguhan: berkas versi/client yang rusak dihapus dan diunduh ulang.
+                            repairInstance(inst)
                         }
                     },
                     onInstanceDeleted = { toDelete ->
@@ -1000,6 +1033,7 @@ fun DashboardScreen() {
 private fun HomeScene(
     instance: Instance?,
     isReady: Boolean,
+    installing: Boolean,
     account: UserAccount?,
     showSkin: Boolean,
     skinScale: Float,
@@ -1013,6 +1047,7 @@ private fun HomeScene(
     onOpenAbout: () -> Unit,
     onPickInstance: () -> Unit,
     onPlay: () -> Unit,
+    onRepair: () -> Unit,
     onCreateInstance: () -> Unit,
     onEditInstance: () -> Unit,
     onNavigate: (String) -> Unit,
@@ -1069,7 +1104,12 @@ private fun HomeScene(
         // tombol (i) sampai tepat di atas PLAY. Digambar di belakang kolom UI, jadi tidak menghalangi ketukan.
         if (skinShown && account != null) {
             val rowWidthDp = designWidthDp - startInset.value - endInset.value - 32f
-            val skinFit = ((rowWidthDp - HOME_MIN_GAP_DP) /
+            val repairSlot = if (instance != null && !StarlingEngine.isEngine(instance.loader)) {
+                HOME_REPAIR_BUTTON_DP + HOME_REPAIR_GAP_DP
+            } else {
+                0f
+            }
+            val skinFit = ((rowWidthDp - HOME_MIN_GAP_DP - repairSlot) /
                 (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP + HOME_MAIN_BUTTON_DP).toFloat()).coerceIn(0.42f, 1f)
             AccountSkinPreview(
                 account = account,
@@ -1401,9 +1441,15 @@ private fun HomeScene(
                         .fillMaxWidth()
                 ) {
                     val ideal = (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP + HOME_MAIN_BUTTON_DP).toFloat()
+                    // Tombol Perbaiki ikut dihitung supaya bar navigasi dan PLAY tidak saling menimpa.
+                    val repairSlot = if (instance != null && !StarlingEngine.isEngine(instance.loader)) {
+                        HOME_REPAIR_BUTTON_DP + HOME_REPAIR_GAP_DP
+                    } else {
+                        0f
+                    }
                     // Jangan memaksa 70%: di layar portrait sempit 60-70% dari 632dp tetap lebih lebar dari layar,
                     // sehingga bar tombol menimpa tombol PLAY. Ikuti ruang yang ada sampai ~42%.
-                    val fit = ((maxWidth.value - HOME_MIN_GAP_DP) / ideal).coerceIn(0.42f, 1f)
+                    val fit = ((maxWidth.value - HOME_MIN_GAP_DP - repairSlot) / ideal).coerceIn(0.42f, 1f)
                     val navItemWidth = (HOME_NAV_ITEM_DP * fit).dp
                     val mainWidth = (HOME_MAIN_BUTTON_DP * fit).dp
                     Row(
@@ -1417,13 +1463,28 @@ private fun HomeScene(
                             itemWidth = navItemWidth
                         )
                         if (instance != null) {
-                            HomeMainButton(
-                                text = if (launching) "MEMUAT" else if (isReady) "PLAY" else "UNDUH",
-                                icon = if (isReady) Icons.Default.PlayArrow else Icons.Default.Download,
-                                onClick = onPlay,
-                                enabled = !launching,
-                                modifier = Modifier.width(mainWidth)
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(HOME_REPAIR_GAP_DP.dp)
+                            ) {
+                                // Perbaiki: verifikasi ulang berkas versi/client lalu unduh ulang yang rusak.
+                                // Bukan untuk mesin Rust (berkas game-nya dikelola Starling).
+                                if (!StarlingEngine.isEngine(instance.loader)) {
+                                    HomeInstanceButton(
+                                        icon = Icons.Outlined.Refresh,
+                                        description = "Perbaiki instance",
+                                        enabled = !installing && !launching,
+                                        onClick = onRepair
+                                    )
+                                }
+                                HomeMainButton(
+                                    text = if (launching) "MEMUAT" else if (isReady) "PLAY" else "UNDUH",
+                                    icon = if (isReady) Icons.Default.PlayArrow else Icons.Default.Download,
+                                    onClick = onPlay,
+                                    enabled = !launching,
+                                    modifier = Modifier.width(mainWidth)
+                                )
+                            }
                         } else {
                             HomeMainButton(
                                 text = "TAMBAH",
@@ -1503,15 +1564,17 @@ private fun HomeMetaDivider() {
 private fun HomeInstanceButton(
     icon: ImageVector,
     description: String,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     Box(
         modifier = Modifier
             .size(38.dp)
-            .amberPress()
+            .alpha(if (enabled) 1f else 0.5f)
+            .amberPress(enabled = enabled)
             .clip(CircleShape)
             .amberGlass(CircleShape)
-            .clickable { onClick() },
+            .clickable(enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Icon(
@@ -1536,6 +1599,8 @@ private const val HOME_NAV_CHROME_DP = 16
 private const val HOME_MAIN_BUTTON_DP = 216
 private const val HOME_MAIN_BUTTON_HEIGHT_DP = 64
 private const val HOME_MIN_GAP_DP = 16f
+private const val HOME_REPAIR_BUTTON_DP = 38f
+private const val HOME_REPAIR_GAP_DP = 12f
 
 /**
  * Bar navigasi berbentuk pil di kiri bawah: Home, Mod, Akun, Pengaturan (ikon di atas label). Lebarnya mengikuti isi
