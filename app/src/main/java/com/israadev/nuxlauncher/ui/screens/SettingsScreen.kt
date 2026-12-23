@@ -89,6 +89,8 @@ import com.israadev.nuxlauncher.ui.theme.NuxColors
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import com.israadev.nuxlauncher.ui.theme.NuxType
+import com.israadev.nuxlauncher.ui.theme.EllenType
+import com.israadev.nuxlauncher.ui.theme.amberGlass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -361,50 +363,15 @@ fun SettingsScreen(
         }
     }
 
-    // Kategori aktif: 0 = Game, 1 = Kontrol, 2 = Tampilan, 3 = Tentang, 4 = Rust (urutan di sisi kiri: Game, Rust,
-    // Kontrol, Tampilan, Tentang). Kategori yang isinya banyak dibagi lagi jadi tab; hanya halaman tab yang aktif yang
-    // disusun, jadi membuka kategori juga lebih ringan daripada menyusun semua kelompoknya sekaligus.
-    var section by remember { mutableIntStateOf(0) }
-    var gameTab by remember { mutableIntStateOf(0) }
-    var controlTab by remember { mutableIntStateOf(0) }
-    var displayTab by remember { mutableIntStateOf(0) }
-    var rustTab by remember { mutableIntStateOf(0) }
+    // Satu deret tab bernomor untuk seluruh Pengaturan. Isi lama tidak ditulis ulang: tiap halaman lama
+    // dipindah ke tab terdekatnya, dan 01-09 menggantikan kolom kategori di kiri. Hanya halaman tab aktif
+    // yang disusun, jadi membuka satu tab tetap ringan.
+    var settingsTab by remember { mutableIntStateOf(0) }
     var query by remember { mutableStateOf("") }
     val searching = query.isNotBlank()
     var showLanguageDialog by remember { mutableStateOf(false) }
     val contentScroll = rememberScrollState()
-    LaunchedEffect(section, searching, gameTab, controlTab, displayTab, rustTab) { contentScroll.scrollTo(0) }
-
-    // Tombol tab di atas isi kategori. Dibuat sekali (bukan tiap penyusunan ulang).
-    val gameTabs = remember {
-        listOf(
-            Icons.Outlined.Speed to "Performa",
-            Icons.Outlined.Layers to "Grafis",
-            Icons.Outlined.Videocam to "Rekam & Streamer",
-            Icons.Outlined.Tune to "Lanjutan"
-        )
-    }
-    val controlTabs = remember {
-        listOf(
-            Icons.Outlined.TouchApp to "Sentuh",
-            Icons.Outlined.Keyboard to "Keyboard & mouse",
-            Icons.Outlined.Gamepad to "Controller"
-        )
-    }
-    val displayTabs = remember {
-        listOf(
-            Icons.Outlined.Settings to "Umum",
-            Icons.Outlined.Palette to "Warna & gaya",
-            Icons.Outlined.Image to "Latar & efek"
-        )
-    }
-    val rustTabs = remember {
-        listOf(
-            Icons.Outlined.Memory to "Umum",
-            Icons.Outlined.Layers to "Grafis & performa",
-            Icons.Outlined.Tune to "Kontrol & lainnya"
-        )
-    }
+    LaunchedEffect(settingsTab, searching) { contentScroll.scrollTo(0) }
 
     val languageOptions = listOf(
         Tr.SYSTEM to "Ikuti sistem",
@@ -419,16 +386,8 @@ fun SettingsScreen(
     )
 
     val hasRustEngine = remember(context) { com.israadev.nuxlauncher.core.horizon.StarlingEngine.isBundled(context) }
-    val categories = remember(hasRustEngine) {
-        buildList {
-            add(Triple(0, "Game", Icons.Outlined.ViewInAr))
-            if (hasRustEngine) add(Triple(4, "Rust", Icons.Outlined.Memory))
-            add(Triple(1, "Kontrol", Icons.Outlined.SportsEsports))
-            add(Triple(2, "Tampilan", Icons.Outlined.Image))
-            add(Triple(3, "Tentang", Icons.Outlined.Info))
-        }
-    }
-    val chipNav = embedded && compactNav
+    // Di jendela Mode Desktop yang sempit tab dibuat lebih pendek dan bisa digeser.
+    val compactTabs = embedded && compactNav
 
     Column(
         modifier = modifier
@@ -476,101 +435,31 @@ fun SettingsScreen(
             }
         }
 
-        if (chipNav) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(bottom = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                categories.forEach { (index, label, _) ->
-                    SettingChip(
-                        text = label,
-                        selected = !searching && section == index,
-                        onClick = {
-                            section = index
-                            query = ""
-                        }
-                    )
-                }
-            }
+        // Navigasi utama Pengaturan: satu deret tab bernomor yang bisa digeser. Saat mencari,
+        // tab disembunyikan karena hasil pencarian sudah mencakup semua halaman.
+        if (!searching) {
+            NumberedSettingsTabBar(
+                tabs = SETTINGS_TAB_SPECS,
+                selected = settingsTab,
+                onSelect = { settingsTab = it },
+                compact = compactTabs,
+                modifier = Modifier.padding(bottom = 2.dp)
+            )
+            SettingsTabHeader(spec = SETTINGS_TAB_SPECS[settingsTab])
         }
 
         Row(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(if (embedded) 10.dp else 12.dp)
+                .fillMaxWidth()
         ) {
-            // Kategori (sidebar)
-            if (!chipNav) Column(
-                modifier = Modifier
-                    .width(if (embedded) 132.dp else 148.dp)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                categories.forEach { (index, label, icon) ->
-                    AmberSideItem(
-                        icon = icon,
-                        label = label,
-                        selected = !searching && section == index,
-                        onClick = {
-                            section = index
-                            query = ""
-                        }
-                    )
-                }
-                if (!searching) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = "${totalRamMb / 1024} GB RAM · $cpuCores inti CPU",
-                        color = AmberUi.TextFaint,
-                        style = NuxType.Caption,
-                        maxLines = 2,
-                        modifier = Modifier.padding(horizontal = 6.dp)
-                    )
-                }
-            }
-
-            // Isi kategori. Tab (bila ada) tetap di atas dan tidak ikut tergulir, supaya pindah halaman tidak perlu
-            // menggulir balik. Tiap kelompok berupa kartu panjang. Saat mencari, semua baris yang cocok dari semua
-            // halaman tampil, masing-masing di kartunya sendiri dan menyebut letaknya (mis. Kontrol › Sentuh).
+            // Isi tab. Tiap kelompok berupa kartu panjang. Saat mencari, semua baris yang cocok dari semua
+            // halaman tampil, masing-masing di kartunya sendiri dan menyebut letaknya (mis. 05 Sentuh › Kontrol layar).
             Column(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
             ) {
-                val activeTabs = if (searching) null else when (section) {
-                    0 -> gameTabs
-                    1 -> controlTabs
-                    2 -> displayTabs
-                    4 -> rustTabs
-                    else -> null
-                }
-                if (activeTabs != null) {
-                    SettingTabBar(
-                        tabs = activeTabs,
-                        selected = when (section) {
-                            0 -> gameTab
-                            1 -> controlTab
-                            2 -> displayTab
-                            else -> rustTab
-                        },
-                        onSelect = { picked ->
-                            when (section) {
-                                0 -> gameTab = picked
-                                1 -> controlTab = picked
-                                2 -> displayTab = picked
-                                else -> rustTab = picked
-                            }
-                        },
-                        showIcons = !embedded && activeTabs.size <= 3,
-                        scrollable = embedded,
-                        modifier = Modifier.padding(bottom = 8.dp)
-                    )
-                }
                 Column(
                     modifier = Modifier
                         .weight(1f)
@@ -581,67 +470,19 @@ fun SettingsScreen(
                         LocalSettingsFilter provides (if (searching) SettingsFilter(query) else null)
                     ) {
                         // ===================== GAME =====================
-                        SettingsPage("Game › Performa", searching || (section == 0 && gameTab == 0)) {
+                        SettingsPage("02 Game › Performa", searching || settingsTab == 1) {
                             // Profil khusus perangkat: hanya muncul di HP yang terdaftar, di HP lain tidak menggambar apa pun.
                             if (!searching) DeviceProfileCard()
 
-                            SettingsGroup("Memori") {
-                            val ramTooBig = ramMb > (totalRamMb * 0.5f)
-                            SettingSliderRow(
-                                title = "Memori game (RAM)",
-                                desc = if (ramTooBig) {
-                                    "Lebih dari separuh RAM HP: game bisa ditutup sendiri oleh Android."
-                                } else {
-                                    "Batas memori Java (-Xmx). Lebih besar tidak selalu lebih cepat."
-                                },
-                                valueText = "${String.format("%.1f", ramMb / 1024f)} GB",
-                                value = ramMb.toFloat(),
-                                valueRange = 512f..maxAllocatableRam.toFloat(),
-                                steps = ((maxAllocatableRam - 512) / 128) - 1,
-                                onValueChange = {
-                                    ramMb = ((it / 128).roundToInt() * 128).coerceIn(512, maxAllocatableRam)
-                                    commitSettings()
-                                },
-                                warn = ramTooBig,
-                                footer = {
-                                    Row(
-                                        modifier = Modifier
-                                            .padding(top = 8.dp)
-                                            .horizontalScroll(rememberScrollState()),
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        listOf(
-                                            1024 to "1 GB",
-                                            1536 to "1,5 GB",
-                                            2048 to "2 GB",
-                                            3072 to "3 GB",
-                                            4096 to "4 GB"
-                                        ).forEach { (preset, label) ->
-                                            if (preset <= maxAllocatableRam) {
-                                                SettingChip(
-                                                    text = label,
-                                                    selected = ramMb == preset,
-                                                    onClick = {
-                                                        ramMb = preset
-                                                        commitSettings()
-                                                    }
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            )
-                            }
-
                             if (!searching) PowerSaverCard()
 
-                            SettingsGroup("Chế độ máy yếu") {
+                            SettingsGroup("Mode hemat perangkat") {
                                 SettingSwitchRow(
-                                    title = "Chế độ máy yếu",
-                                    desc = "Giảm hiệu ứng, phân giải và RAM để máy yếu chạy mượt hơn. Có thể bật/tắt bất cứ lúc nào.",
+                                    title = "Mode hemat perangkat",
+                                    desc = "Mengurangi efek, resolusi, dan RAM supaya perangkat lemah lebih lancar. Bisa dinyalakan/dimatikan kapan saja.",
                                     checked = lowEndMode,
                                     onCheckedChange = { enabled ->
-                                        // applyLowEndMode là nguồn ghi duy nhất; không gọi commitSettings() để tránh ghi đè.
+                                        // applyLowEndMode adalah satu-satunya penulis; jangan panggil commitSettings() agar tidak menimpanya.
                                         val applied = SettingsManager.applyLowEndMode(context, enabled)
                                         lowEndMode = applied.lowEndMode
                                         uiAnim = applied.uiAnimations
@@ -670,9 +511,9 @@ fun SettingsScreen(
                                 )
                                 SettingDivider()
                                 SettingValueRow(
-                                    title = "Giới hạn FPS",
-                                    desc = "Giới hạn FPS trong game (0 = không giới hạn). Khác với \"Khoá màn hình 60 Hz\": mục này giới hạn FPS render của game, còn khoá 60 Hz khoá tần số quét màn hình.",
-                                    value = if (fpsCap <= 0) "Không giới hạn" else "$fpsCap FPS",
+                                    title = "Batas FPS",
+                                    desc = "Batas FPS di dalam game (0 = tanpa batas). Berbeda dari \"Kunci layar 60 Hz\": ini membatasi FPS render game, sedangkan kunci 60 Hz membatasi refresh layar.",
+                                    value = if (fpsCap <= 0) "Tanpa batas" else "$fpsCap FPS",
                                     onClick = {
                                         val presets = listOf(0, 30, 45, 60, 90, 120, 144, 240)
                                         val idx = presets.indexOf(fpsCap).let { if (it < 0) 0 else (it + 1) % presets.size }
@@ -723,7 +564,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("Game › Grafis", searching || (section == 0 && gameTab == 1)) {
+                        SettingsPage("04 Grafis › Renderer", searching || settingsTab == 3) {
                             SettingsGroup("Renderer") {
                                 val activeRendererInfo = remember(selectedRenderer) {
                                     NuxRendererRegistry.findRendererById(selectedRenderer)
@@ -810,7 +651,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("Game › Rekam & Streamer", searching || (section == 0 && gameTab == 2)) {
+                        SettingsPage("02 Game › Rekam & Streamer", searching || settingsTab == 1) {
                             SettingsGroup("Perekaman layar") {
                             // Rekam layar bawaan (tombol Rekam ada di menu dalam game). Bawaannya sengaja hemat.
                             SettingChoiceRow(
@@ -886,7 +727,7 @@ fun SettingsScreen(
                                 SettingDivider()
                                 SettingSwitchRow(
                                     title = "Live TikTok overlay",
-                                    desc = "Hiển thị comment/gift TikTok Live trong overlay. Tự tắt khi overlay tắt, chế độ máy yếu, hoặc khi vào game.",
+                                    desc = "Menampilkan komentar/gift TikTok Live di overlay. Mati otomatis saat overlay mati, mode hemat perangkat, atau saat masuk game.",
                                     checked = tiktokLiveEnabled,
                                     onCheckedChange = {
                                         tiktokLiveEnabled = it
@@ -898,32 +739,80 @@ fun SettingsScreen(
                                     }
                                 )
                                 SettingDivider()
-                                SettingFrame("Tên kênh TikTok", "Tên người dùng TikTok (không có @) để nhận comment/gift live.") {
+                                SettingFrame("Nama kanal TikTok", "Nama pengguna TikTok (tanpa @) untuk menerima komentar/gift live.") {
                                     NuxTextField(
                                         value = tiktokUsername,
                                         onValueChange = {
                                             tiktokUsername = it
                                             commitSettings()
                                         },
-                                        placeholder = "Ví dụ: ellenjoe"
+                                        placeholder = "Contoh: ellenjoe"
                                     )
                                 }
                                 SettingDivider()
-                                SettingFrame("TikTok Session ID (tuỳ chọn)", "Chỉ cần khi live cần đăng nhập. Không bao giờ ghi vào log/chia sẻ.") {
+                                SettingFrame("TikTok Session ID (opsional)", "Hanya perlu saat live butuh login. Tidak pernah ditulis ke log atau dibagikan.") {
                                     NuxTextField(
                                         value = tiktokSessionId,
                                         onValueChange = {
                                             tiktokSessionId = it
                                             commitSettings()
                                         },
-                                        placeholder = "sessionid (để trống nếu không cần)"
+                                        placeholder = "sessionid (kosongkan bila tidak perlu)"
                                     )
                                 }
                             }
                         }
 
-                        SettingsPage("Game › Lanjutan", searching || (section == 0 && gameTab == 3)) {
+                        SettingsPage("08 Java", searching || settingsTab == 7) {
                             // Pengaturan untuk pengguna mahir: tidak perlu disentuh untuk bermain.
+                            SettingsGroup("Memori") {
+                            val ramTooBig = ramMb > (totalRamMb * 0.5f)
+                            SettingSliderRow(
+                                title = "Memori game (RAM)",
+                                desc = if (ramTooBig) {
+                                    "Lebih dari separuh RAM HP: game bisa ditutup sendiri oleh Android."
+                                } else {
+                                    "Batas memori Java (-Xmx). Lebih besar tidak selalu lebih cepat."
+                                },
+                                valueText = "${String.format("%.1f", ramMb / 1024f)} GB",
+                                value = ramMb.toFloat(),
+                                valueRange = 512f..maxAllocatableRam.toFloat(),
+                                steps = ((maxAllocatableRam - 512) / 128) - 1,
+                                onValueChange = {
+                                    ramMb = ((it / 128).roundToInt() * 128).coerceIn(512, maxAllocatableRam)
+                                    commitSettings()
+                                },
+                                warn = ramTooBig,
+                                footer = {
+                                    Row(
+                                        modifier = Modifier
+                                            .padding(top = 8.dp)
+                                            .horizontalScroll(rememberScrollState()),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        listOf(
+                                            1024 to "1 GB",
+                                            1536 to "1,5 GB",
+                                            2048 to "2 GB",
+                                            3072 to "3 GB",
+                                            4096 to "4 GB"
+                                        ).forEach { (preset, label) ->
+                                            if (preset <= maxAllocatableRam) {
+                                                SettingChip(
+                                                    text = label,
+                                                    selected = ramMb == preset,
+                                                    onClick = {
+                                                        ramMb = preset
+                                                        commitSettings()
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            )
+                            }
+
                             SettingsGroup("Java") {
                                 SettingFrame("Argumen JVM tambahan", "Opsional, untuk pengguna mahir. Salah isi bisa membuat game gagal jalan.") {
                             Column(
@@ -989,11 +878,11 @@ fun SettingsScreen(
                             }
                             }
 
-                            SettingsGroup("Kiểm tra cấu hình") {
+                            SettingsGroup("Periksa konfigurasi") {
                                 SettingActionRow(
-                                    title = "Kiểm tra & sửa cấu hình",
-                                    desc = "Quét cài đặt và instance hiện tại, phát hiện lỗi và đề xuất sửa nhanh.",
-                                    actionLabel = if (doctorBusy) "Đang kiểm tra..." else "Kiểm tra",
+                                    title = "Periksa & perbaiki konfigurasi",
+                                    desc = "Memindai pengaturan dan instance saat ini, menemukan masalah, dan menawarkan perbaikan cepat.",
+                                    actionLabel = if (doctorBusy) "Sedang memeriksa..." else "Periksa",
                                     onClick = {
                                         if (doctorBusy) return@SettingActionRow
                                         doctorBusy = true
@@ -1001,7 +890,7 @@ fun SettingsScreen(
                                             val (fixed, settingsMsgs) = withContext(Dispatchers.IO) {
                                                 SettingsManager.checkAndFixSettings(context)
                                             }
-                                            // Đồng bộ local từ kết quả sửa để tránh commitSettings() ghi đè giá trị đã sửa.
+                                            // Samakan nilai lokal dengan hasil perbaikan agar commitSettings() tidak menimpanya.
                                             ramMb = fixed.ramMb
                                             initialHeapMb = fixed.initialHeapMb
                                             resolutionRatio = fixed.resolutionRatio
@@ -1023,29 +912,29 @@ fun SettingsScreen(
                         // ===================== RUST =====================
                         // Pengaturan mesin Rust (Starling). Hanya tampil bila mesin Rust terpasang di build ini.
                         if (hasRustEngine) {
-                            if (searching || section == 4) {
+                            if (searching || settingsTab == 1 || settingsTab == 3) {
                                 RustSettingsLoader()
                             }
-                            SettingsPage("Rust › Umum", searching || (section == 4 && rustTab == 0)) {
+                            SettingsPage("02 Game › Mesin Rust", searching || settingsTab == 1) {
                                 SettingsGroup("Mesin Rust") { RustStatusRows() }
                                 SettingsGroup("Permainan") { RustGameRows() }
                                 SettingsGroup("Layar") { RustScreenRows() }
                             }
 
-                            SettingsPage("Rust › Grafis & performa", searching || (section == 4 && rustTab == 1)) {
+                            SettingsPage("04 Grafis › Rust", searching || settingsTab == 3) {
                                 SettingsGroup("Grafis") { RustGraphicsRows() }
                                 SettingsGroup("Performa") { RustPerformanceRows() }
                             }
 
-                            SettingsPage("Rust › Kontrol & lainnya", searching || (section == 4 && rustTab == 2)) {
+                            SettingsPage("02 Game › Rust kontrol", searching || settingsTab == 1) {
                                 SettingsGroup("Kontrol") { RustControlRows() }
                                 SettingsGroup("Diagnostik") { RustDiagnosticRows() }
                                 SettingsGroup("Lirik") { RustLyricsRows() }
                             }
                         }
 
-                        // ===================== KONTROL =====================
-                        SettingsPage("Kontrol › Sentuh", searching || (section == 1 && controlTab == 0)) {
+                        // ===================== TATA LETAK HUD =====================
+                        SettingsPage("07 Tata Letak HUD", searching || settingsTab == 6) {
                             if (!searching) SettingsGroup("Tata letak kontrol") {
                             Row(
                                 modifier = Modifier
@@ -1175,7 +1064,10 @@ fun SettingsScreen(
                             }
 
                             }
+                        }
 
+                        // ===================== KONTROL =====================
+                        SettingsPage("05 Sentuh › Kontrol layar", searching || settingsTab == 4) {
                             SettingsGroup("Kontrol sentuh") {
                             SettingSwitchRow(
                                 title = "Pukul lewat layar",
@@ -1360,7 +1252,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("Kontrol › Keyboard & mouse", searching || (section == 1 && controlTab == 1)) {
+                        SettingsPage("05 Sentuh › Mouse & keyboard", searching || settingsTab == 4) {
                             SettingsGroup("Mouse dan keyboard") {
                                 SettingFrame(
                                     "Langsung bisa dipakai",
@@ -1438,7 +1330,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("Kontrol › Controller", searching || (section == 1 && controlTab == 2)) {
+                        SettingsPage("06 Gamepad › Controller", searching || settingsTab == 5) {
                             // Tidak ada sakelar: controller langsung bekerja begitu dipakai.
                             SettingsGroup("Controller") {
                                 SettingFrame(
@@ -1468,13 +1360,13 @@ fun SettingsScreen(
                                     title = "Kecepatan stick",
                                     desc = "Stick memakai Sensitivitas kamera dan Sensitivitas kursor virtual yang diatur di tab Sentuh.",
                                     actionLabel = "Buka Sentuh",
-                                    onClick = { controlTab = 0 }
+                                    onClick = { settingsTab = 4 }
                                 )
                             }
                         }
 
                         // ===================== TAMPILAN =====================
-                        SettingsPage("Tampilan › Umum", searching || (section == 2 && displayTab == 0)) {
+                        SettingsPage("03 Launcher › Umum", searching || settingsTab == 2) {
                             SettingsGroup("Bahasa") {
                                 SettingValueRow(
                                     title = "Bahasa",
@@ -1552,16 +1444,16 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("Tampilan › Warna & gaya", searching || (section == 2 && displayTab == 1)) {
+                        SettingsPage("01 Antarmuka › Warna & gaya", searching || settingsTab == 0) {
                             SettingsGroup("Tema") {
                                 SettingChoiceRow(
-                                    title = "Chủ đề giao diện",
-                                    desc = "Sáng, tối, AMOLED (đen thuần, tiết kiệm pin màn hình OLED) hoặc tùy chỉnh (một màu). Đổi trực tiếp không cần khởi động lại.",
+                                    title = "Tema antarmuka",
+                                    desc = "Terang, gelap, AMOLED (hitam pekat, hemat baterai layar OLED), atau kustom (satu warna). Langsung berubah tanpa perlu restart.",
                                     options = listOf(
-                                        "dark" to "Tối",
-                                        "light" to "Sáng",
+                                        "dark" to "Gelap",
+                                        "light" to "Terang",
                                         "amoled" to "AMOLED",
-                                        "custom" to "Tùy chỉnh"
+                                        "custom" to "Kustom"
                                     ),
                                     selected = themeMode.lowercase(),
                                     onSelect = { mode ->
@@ -1775,7 +1667,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("Tampilan › Latar & efek", searching || (section == 2 && displayTab == 2)) {
+                        SettingsPage("01 Antarmuka › Latar & efek", searching || settingsTab == 0) {
                             SettingsGroup("Latar") {
                                 SettingBackgroundRow(onChange = onChangeBackground)
                                 SettingDivider()
@@ -1862,8 +1754,8 @@ fun SettingsScreen(
                                 }
                                 SettingDivider()
                                 SettingSwitchRow(
-                                    title = "Hoạt ảnh model skin",
-                                    desc = "Model skin 3D trong Home chạy hoạt động: idle, chào, đứng dậy, chạy, ăn, ngồi, làm việc. Tắt để tiết kiệm sức làm việc, hữu ích trên máy yếu.",
+                                    title = "Animasi model skin",
+                                    desc = "Model skin 3D di Home bergerak: diam, melambai, berdiri, berlari, makan, duduk, bekerja. Matikan untuk menghemat daya, berguna di perangkat lemah.",
                                     checked = skinAnimOn,
                                     onCheckedChange = {
                                         skinAnimOn = it
@@ -1873,16 +1765,16 @@ fun SettingsScreen(
                                 if (skinAnimOn) {
                                     SettingDivider()
                                     SettingChoiceRow(
-                                        title = "Tư thế hoạt ảnh skin",
-                                        desc = "Chọn hoạt ảnh chuyển động cho nhân vật 3D ở Trang chủ và Tài khoản.",
+                                        title = "Pose animasi skin",
+                                        desc = "Pilih animasi gerakan untuk karakter 3D di Beranda dan Akun.",
                                         options = listOf(
-                                            "idle" to "Đứng thở",
-                                            "wave" to "Chào",
-                                            "dance" to "Múa",
-                                            "eat" to "Ăn",
-                                            "sit" to "Ngồi",
-                                            "run" to "Chạy",
-                                            "work" to "Làm việc"
+                                            "idle" to "Diam bernapas",
+                                            "wave" to "Melambai",
+                                            "dance" to "Menari",
+                                            "eat" to "Makan",
+                                            "sit" to "Duduk",
+                                            "run" to "Berlari",
+                                            "work" to "Bekerja"
                                         ),
                                         selected = skinAnimPose,
                                         onSelect = {
@@ -1924,7 +1816,7 @@ fun SettingsScreen(
                                         }
                                     )
                                     if (homeEffect == HOME_EFFECT_SNOW) {
-                                        // Đã bỏ hiệu ứng Noel mặc định theo yêu cầu
+                                        // Efek Natal bawaan sudah dihapus sesuai permintaan.
                                     }
                                     SettingDivider()
                                     SettingSliderRow(
@@ -1943,18 +1835,8 @@ fun SettingsScreen(
                         }
 
                         // ===================== TENTANG =====================
-                        SettingsPage("Tentang", searching || section == 3) {
-                            if (!searching) {
-                                SettingsGroup("Pembaruan") {
-                                    UpdateSettingsSection()
-                                }
-                                SettingsGroup("Log game") {
-                                    GameLogSettingsSection()
-                                }
-                                SettingsGroup("Penyimpanan data") {
-                                    StorageSettingsSection()
-                                }
-                            }
+                        // Mod launcher dan asisten adalah fitur launcher, jadi tinggal di 03 Launcher.
+                        SettingsPage("03 Launcher › Ekstensi", searching || settingsTab == 2) {
                             SettingsGroup("Ekstensi") {
                                 SettingActionRow(
                                     title = "Launcher Mods",
@@ -1970,6 +1852,27 @@ fun SettingsScreen(
                                     actionLabel = "Buka",
                                     onClick = onOpenAssistant
                                 )
+                            }
+                        }
+
+                        SettingsPage("09 Info", searching || settingsTab == 8) {
+                            if (!searching) {
+                                Text(
+                                    text = "${totalRamMb / 1024} GB RAM · $cpuCores inti CPU",
+                                    color = AmberUi.TextFaint,
+                                    style = NuxType.Caption,
+                                    maxLines = 2,
+                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+                                )
+                                SettingsGroup("Pembaruan") {
+                                    UpdateSettingsSection()
+                                }
+                                SettingsGroup("Log game") {
+                                    GameLogSettingsSection()
+                                }
+                                SettingsGroup("Penyimpanan data") {
+                                    StorageSettingsSection()
+                                }
                             }
                             SettingsGroup("Aplikasi") {
                                 SettingActionRow(
@@ -2307,7 +2210,7 @@ fun SettingsScreen(
                                 if (rendererItem.deviceHint.isNotBlank()) {
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = "Thiết bị: ${rendererItem.deviceHint}",
+                                        text = "Perangkat: ${rendererItem.deviceHint}",
                                         style = NuxType.Caption,
                                         color = AmberUi.TextDim,
                                         maxLines = 2,
@@ -2454,14 +2357,14 @@ fun SettingsScreen(
             accent = AmberUi.Accent,
             actions = {
                 AmberButton(
-                    text = "Đóng",
+                    text = "Tutup",
                     onClick = { showConfigDoctor = false },
                     style = AmberButtonStyle.Ghost
                 )
             }
         ) {
             if (messages.isEmpty()) {
-                Text("Không phát hiện vấn đề.", color = AmberUi.TextDim, style = NuxType.Label)
+                Text("Tidak ada masalah yang ditemukan.", color = AmberUi.TextDim, style = NuxType.Label)
             } else {
                 messages.forEach { msg ->
                     Text("• $msg", color = AmberUi.Text, style = NuxType.Label)
@@ -2484,7 +2387,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         AmberButton(
-                            text = issue.fixLabel ?: "Sửa",
+                            text = issue.fixLabel ?: "Perbaiki",
                             onClick = {
                                 val fix = issue.autoFix ?: return@AmberButton
                                 scope.launch {
@@ -2654,5 +2557,130 @@ private fun SettingBackgroundRow(onChange: () -> Unit) {
                 )
             }
         }
+    }
+}
+
+// =============================================================================
+// NAVIGASI TAB BERNOMOR 01-09
+// =============================================================================
+
+/**
+ * Satu tab di deret tab Pengaturan. Nomor dipisah dari judul supaya gaya editorialnya
+ * (angka kecil renggang di depan judul) tetap sama di semua ukuran layar.
+ */
+private data class SettingsTabSpec(
+    val number: String,
+    val title: String,
+    val subtitle: String
+)
+
+/** Sembilan tab Pengaturan, berurutan. Isinya halaman pengaturan lama yang dikelompokkan ulang. */
+private val SETTINGS_TAB_SPECS = listOf(
+    SettingsTabSpec("01", "Antarmuka", "Tema, warna, latar, efek"),
+    SettingsTabSpec("02", "Game", "Performa, rekaman, Rust"),
+    SettingsTabSpec("03", "Launcher", "Bahasa, desktop, mod"),
+    SettingsTabSpec("04", "Grafis", "Renderer, Vulkan, Zink"),
+    SettingsTabSpec("05", "Sentuh", "Kontrol layar, kamera, gyro"),
+    SettingsTabSpec("06", "Gamepad", "Controller dan tombol"),
+    SettingsTabSpec("07", "Tata Letak HUD", "Editor tombol dan HUD"),
+    SettingsTabSpec("08", "Java", "Memori, JVM, plugin"),
+    SettingsTabSpec("09", "Info", "Pembaruan, bantuan, data")
+)
+
+/**
+ * Deret tab bernomor yang bisa digeser ke samping. Terpilih = isian aksen dengan kilau kaca;
+ * lainnya = kaca tipis dengan tepi Ellen. Nama tab dipotong dengan elipsis bila ruangnya sempit.
+ * [compact] dipakai jendela Mode Desktop yang sempit (tab lebih pendek).
+ */
+@Composable
+private fun NumberedSettingsTabBar(
+    tabs: List<SettingsTabSpec>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    compact: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val scroll = rememberScrollState()
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .horizontalScroll(scroll),
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        tabs.forEachIndexed { index, tab ->
+            val isSelected = index == selected
+            val shape = RoundedCornerShape(percent = 50)
+            Row(
+                modifier = Modifier
+                    .height(if (compact) 34.dp else 38.dp)
+                    .widthIn(max = 176.dp)
+                    .clip(shape)
+                    .then(
+                        if (isSelected) {
+                            Modifier
+                                .background(AmberUi.AccentBrush, shape)
+                                .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        } else {
+                            Modifier.amberGlass(shape)
+                        }
+                    )
+                    .border(1.dp, if (isSelected) AmberUi.AccentEdge else AmberUi.Outline, shape)
+                    .clickable { onSelect(index) }
+                    .padding(horizontal = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = tab.number,
+                    color = if (isSelected) Color.White else AmberUi.AccentSoft,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.8.sp,
+                    maxLines = 1
+                )
+                Spacer(modifier = Modifier.width(7.dp))
+                Text(
+                    text = tab.title,
+                    color = AmberUi.Text,
+                    fontSize = if (compact) 12.sp else 13.sp,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** Judul editorial tab aktif: nomor, nama besar, dan keterangan satu baris yang memotong dengan elipsis. */
+@Composable
+private fun SettingsTabHeader(spec: SettingsTabSpec) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 6.dp, top = 10.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = spec.number,
+            color = AmberUi.AccentSoft,
+            style = EllenType.Kicker,
+            maxLines = 1
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = spec.title.uppercase(),
+            color = AmberUi.Text,
+            style = EllenType.Kicker,
+            maxLines = 1
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = spec.subtitle,
+            color = AmberUi.TextDim,
+            fontSize = 11.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
