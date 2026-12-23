@@ -41,6 +41,7 @@ import com.israadev.nuxlauncher.ui.theme.LocalNuxScale
 import androidx.compose.animation.slideInVertically
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import com.israadev.nuxlauncher.ui.theme.rememberCameraSideInsets
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.TileMode
@@ -186,8 +187,11 @@ import com.israadev.nuxlauncher.ui.dialogs.NuxEditInstanceDialog
 import com.israadev.nuxlauncher.ui.dialogs.NuxInstancePickerDialog
 import com.israadev.nuxlauncher.ui.dialogs.NuxRendererWarningDialog
 import com.israadev.nuxlauncher.ui.theme.NuxColors
+import com.israadev.nuxlauncher.ui.theme.NuxElevation
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxReadable
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -1065,7 +1069,14 @@ private fun HomeScene(
     val designWidthDp = config.screenWidthDp / uiScale
     val designHeightDp = config.screenHeightDp / uiScale
     val compact = designWidthDp < 760f
-    val nameSize = if (designHeightDp < 372f) 40.sp else 48.sp
+    // Nama besar: mengecil di layar sempit (portrait) supaya tidak langsung habis oleh elipsis,
+    // dan di layar pendek (landscape tipis) supaya baris bawah tetap muat.
+    val nameSize = when {
+        designWidthDp < 500f -> 36.sp
+        designWidthDp < 640f -> 42.sp
+        designHeightDp < 372f -> 40.sp
+        else -> 48.sp
+    }
     val skinShown = showSkin && account != null
     val textShadow = remember { Shadow(NuxColors.Ink.copy(alpha = 0.40f), Offset(0f, 2f), 12f) }
 
@@ -1141,7 +1152,7 @@ private fun HomeScene(
                     bottom = 16.dp
                 )
         ) {
-            // ---- BARIS ATAS: pil pemain di kiri, satu tombol bulat Tentang di kanan ----
+            // ---- BARIS ATAS: pil pemain di kiri, chip performa dan tombol Tentang di kanan ----
             Row(
                 modifier = Modifier.fillMaxWidth().amberEnter(riseDp = (-10).dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -1149,10 +1160,10 @@ private fun HomeScene(
                 // Pil pemain (ketuk = menu akun cepat)
                 Row(
                     modifier = Modifier
-                        .height(42.dp)
+                        .height(44.dp)
                         .amberPress()
                         .clip(CircleShape)
-                        .amberGlass(CircleShape)
+                        .amberGlass(CircleShape, AmberGlassKind.Home)
                         .clickable {
                             // Belum ada akun: langsung buka dialog tambah akun
                             if (accounts.isEmpty()) showAddAccount = true
@@ -1165,13 +1176,14 @@ private fun HomeScene(
                         NuxAccountAvatar(
                             account = account,
                             modifier = Modifier
-                                .size(30.dp)
+                                .size(32.dp)
                                 .clip(CircleShape)
+                                .border(1.dp, NuxGradients.edge(AmberUi.BorderStrong), CircleShape)
                         )
                     } else {
                         Box(
                             modifier = Modifier
-                                .size(30.dp)
+                                .size(32.dp)
                                 .background(AmberUi.AccentBrush, CircleShape),
                             contentAlignment = Alignment.Center
                         ) {
@@ -1187,17 +1199,17 @@ private fun HomeScene(
                     Text(
                         text = account?.username ?: "Tambah akun",
                         color = AmberUi.Text,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 15.sp,
+                        style = NuxType.BodyStrong,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.widthIn(max = 150.dp)
+                        // Di layar sempit nama akun menyingkat, bukan mendorong chip dan tombol Tentang.
+                        modifier = Modifier.widthIn(max = if (compact) 96.dp else 150.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(
                         imageVector = if (accountMenuOpen) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
                         contentDescription = Tr.t("Ganti akun"),
-                        tint = AmberUi.Text.copy(alpha = 0.8f),
+                        tint = AmberUi.SecondarySoft,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -1215,16 +1227,16 @@ private fun HomeScene(
                         .height(40.dp)
                         .amberPress()
                         .clip(CircleShape)
-                        .amberGlass(CircleShape)
+                        .amberGlass(CircleShape, AmberGlassKind.Home)
                         .clickable { onCyclePerformance() }
-                        .padding(horizontal = if (compact) 8.dp else 12.dp),
+                        .padding(horizontal = if (compact) 10.dp else 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Icon(
                         imageVector = perfIcon,
                         contentDescription = perfLabel,
-                        tint = AmberUi.AccentSoft,
+                        tint = AmberUi.SecondarySoft,
                         modifier = Modifier.size(16.dp)
                     )
                     // Di layar sempit teks profil bisa mendorong pil akun dan tombol Tentang saling menimpa.
@@ -1232,22 +1244,22 @@ private fun HomeScene(
                         Text(
                             text = perfLabel,
                             color = AmberUi.Text,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1
+                            style = NuxType.Label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(10.dp))
 
                 // Tentang & Lisensi (memuat pemberitahuan versi modifikasi tidak resmi dan lisensi GPL-3.0)
                 Box(
                     modifier = Modifier
-                        .size(43.dp)
+                        .size(44.dp)
                         .amberPress()
                         .clip(CircleShape)
-                        .amberGlass(CircleShape)
+                        .amberGlass(CircleShape, AmberGlassKind.Home)
                         .clickable { onOpenAbout() },
                     contentAlignment = Alignment.Center
                 ) {
@@ -1264,180 +1276,200 @@ private fun HomeScene(
 
             // ---- KIRI BAWAH: instance aktif, lalu navigasi + PLAY ----
             Column(modifier = Modifier.fillMaxWidth().amberEnter(delayMs = 60, riseDp = 14.dp)) {
-                if (instance != null) {
-                    val javaLabel = remember(instance.id, instance.mcVersion, instance.javaRuntime, instance.loader) {
-                        if (StarlingEngine.isEngine(instance.loader)) {
-                            "Tanpa Java"
-                        } else {
-                            val rt = if (instance.javaRuntime != "auto") instance.javaRuntime
-                            else JavaRuntimeManager.getRecommendedRuntime(instance.mcVersion)
-                            rt.replace("jre-", "Java ")
+                // Kartu utama: instance aktif beserta statusnya. Kaca gelap tipis dengan kilau atas
+                // dan tepi berangsur amber ke es-biru, jadi teks tetap terbaca tanpa menutupi wallpaper.
+                val infoShape = RoundedCornerShape(NuxSizes.CornerRadiusLarge)
+                Column(
+                    modifier = Modifier
+                        // Figur skin di kanan: kartu menyisakan ruangnya supaya keduanya tidak bertumpuk.
+                        .fillMaxWidth(if (skinShown) 0.68f else 1f)
+                        .clip(infoShape)
+                        .background(NuxColors.Ink.copy(alpha = 0.34f), infoShape)
+                        .drawBehind { drawRect(NuxGradients.Sheen) }
+                        .then(
+                            if (AmberUi.outlineOn) {
+                                Modifier.border(1.dp, NuxGradients.edge(AmberUi.Border), infoShape)
+                            } else {
+                                Modifier
+                            }
+                        )
+                        .padding(horizontal = 18.dp, vertical = 14.dp)
+                ) {
+                    if (instance != null) {
+                        val javaLabel = remember(instance.id, instance.mcVersion, instance.javaRuntime, instance.loader) {
+                            if (StarlingEngine.isEngine(instance.loader)) {
+                                "Tanpa Java"
+                            } else {
+                                val rt = if (instance.javaRuntime != "auto") instance.javaRuntime
+                                else JavaRuntimeManager.getRecommendedRuntime(instance.mcVersion)
+                                rt.replace("jre-", "Java ")
+                            }
                         }
-                    }
-                    val textStyle = LocalTextStyle.current.copy(shadow = textShadow)
+                        val textStyle = LocalTextStyle.current.copy(shadow = textShadow)
 
-                    Text(
-                        text = "INSTANCE AKTIF",
-                        color = Color.White.copy(alpha = 0.85f),
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = 11.sp,
-                        letterSpacing = 2.6.sp,
-                        maxLines = 1,
-                        style = textStyle
-                    )
-
-                    // Nama besar + dropdown (ganti instance) + pensil (ubah instance)
-                    Row(
-                        modifier = Modifier
-                            .padding(top = 4.dp)
-                            // Dengan figur skin di kanan, nama panjang tidak boleh menjalar ke bawah figur itu
-                            .fillMaxWidth(if (!compact) 0.7f else if (skinShown) 0.64f else 1f),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = instance.name,
-                            color = Color.White,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = nameSize,
-                            lineHeight = nameSize * 1.1f,
-                            letterSpacing = (-1.5).sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = textStyle,
-                            // Mengetuk nama instance langsung membuka "Pilih instance" (sama seperti tombol panah di sebelahnya).
-                            modifier = Modifier
-                                .weight(1f, fill = false)
-                                .clickable(onClick = onPickInstance)
-                        )
-                        Spacer(modifier = Modifier.width(14.dp))
-                        HomeInstanceButton(
-                            icon = Icons.Default.KeyboardArrowDown,
-                            description = "Ganti instance",
-                            onClick = onPickInstance
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        HomeInstanceButton(
-                            icon = Icons.Outlined.Edit,
-                            description = "Ubah instance",
-                            onClick = onEditInstance
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        HomeInstanceButton(
-                            icon = Icons.Outlined.Folder,
-                            description = Tr.t("Kelola file"),
-                            onClick = { onNavigate("file_manager") }
-                        )
-                    }
-
-                    // Versi | loader (biru muda) | Java
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = instance.mcVersion,
-                            color = Color.White.copy(alpha = 0.92f),
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = textStyle,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        HomeMetaDivider()
-                        Text(
-                            text = com.israadev.nuxlauncher.core.forge.ForgeFlavor.label(instance.loader),
-                            color = AmberUi.AccentSoft,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        HomeMetaDivider()
-                        Text(
-                            text = javaLabel,
-                            color = Color.White.copy(alpha = 0.92f),
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 14.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = textStyle,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                    }
-
-                    // Status RAM dan renderer
-                    val ramColor = when (HomeInfo.ramLevel(freeRamMb)) {
-                        2 -> AmberUi.AccentSoft
-                        1 -> NuxColors.Amber
-                        else -> NuxColors.ErrorRed
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .background(ramColor, CircleShape)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = HomeInfo.ramText(freeRamMb),
-                            color = Color.White.copy(alpha = 0.85f),
-                            fontWeight = FontWeight.Medium,
-                            fontSize = 13.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            style = textStyle,
-                            modifier = Modifier.weight(1f, fill = false)
-                        )
-                        if (!compact) {
-                            Spacer(modifier = Modifier.width(18.dp))
+                        // Label kecil: titik es-biru menandai bagian informasi.
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(
+                                modifier = Modifier
+                                    .size(6.dp)
+                                    .background(AmberUi.Secondary, CircleShape)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "Renderer $rendererLabel",
-                                color = Color.White.copy(alpha = 0.85f),
-                                fontWeight = FontWeight.Medium,
-                                fontSize = 13.sp,
+                                text = "INSTANCE AKTIF",
+                                color = Color.White.copy(alpha = 0.86f),
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 10.sp,
+                                letterSpacing = 2.2.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = textStyle
+                            )
+                        }
+
+                        // Nama besar + dropdown (ganti instance) + pensil (ubah instance) + folder
+                        Row(
+                            modifier = Modifier
+                                .padding(top = 6.dp)
+                                .fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = instance.name,
+                                color = Color.White,
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = nameSize,
+                                lineHeight = nameSize * 1.06f,
+                                letterSpacing = (-1.2).sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = textStyle,
+                                // Mengetuk nama instance langsung membuka "Pilih instance" (sama seperti tombol panah di sebelahnya).
+                                modifier = Modifier
+                                    .weight(1f, fill = false)
+                                    .clickable(onClick = onPickInstance)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            HomeInstanceButton(
+                                icon = Icons.Default.KeyboardArrowDown,
+                                description = "Ganti instance",
+                                onClick = onPickInstance
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            HomeInstanceButton(
+                                icon = Icons.Outlined.Edit,
+                                description = "Ubah instance",
+                                onClick = onEditInstance
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            HomeInstanceButton(
+                                icon = Icons.Outlined.Folder,
+                                description = Tr.t("Kelola file"),
+                                onClick = { onNavigate("file_manager") }
+                            )
+                        }
+
+                        // Versi | loader (es-biru) | Java
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = instance.mcVersion,
+                                color = Color.White.copy(alpha = 0.90f),
+                                style = NuxType.Label,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            HomeMetaDivider()
+                            Text(
+                                text = com.israadev.nuxlauncher.core.forge.ForgeFlavor.label(instance.loader),
+                                color = AmberUi.SecondarySoft,
+                                fontWeight = FontWeight.Bold,
+                                style = NuxType.Label,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            HomeMetaDivider()
+                            Text(
+                                text = javaLabel,
+                                color = Color.White.copy(alpha = 0.90f),
+                                style = NuxType.Label,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
                         }
+
+                        // Status RAM dan renderer
+                        val ramColor = when (HomeInfo.ramLevel(freeRamMb)) {
+                            2 -> AmberUi.Secondary
+                            1 -> NuxColors.Amber
+                            else -> NuxColors.ErrorRed
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .background(ramColor, CircleShape)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = HomeInfo.ramText(freeRamMb),
+                                color = Color.White.copy(alpha = 0.82f),
+                                style = NuxType.Caption,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false)
+                            )
+                            if (!compact) {
+                                Spacer(modifier = Modifier.width(16.dp))
+                                Text(
+                                    text = "Renderer $rendererLabel",
+                                    color = Color.White.copy(alpha = 0.82f),
+                                    style = NuxType.Caption,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
+                                )
+                            }
+                        }
+                    } else {
+                        // Belum ada instance
+                        val textStyle = LocalTextStyle.current.copy(shadow = textShadow)
+                        Text(
+                            text = "Belum ada instance",
+                            color = Color.White,
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 30.sp,
+                            lineHeight = 34.sp,
+                            letterSpacing = (-0.5).sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = textStyle
+                        )
+                        Text(
+                            text = "Buat instance Minecraft pertamamu untuk mulai bermain.",
+                            color = Color.White.copy(alpha = 0.88f),
+                            style = NuxType.Body,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 6.dp)
+                        )
                     }
-                } else {
-                    // Belum ada instance
-                    val textStyle = LocalTextStyle.current.copy(shadow = textShadow)
-                    Text(
-                        text = "Belum ada instance",
-                        color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = nameSize,
-                        lineHeight = nameSize * 1.1f,
-                        letterSpacing = (-1.5).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = textStyle
-                    )
-                    Text(
-                        text = "Buat instance Minecraft pertamamu untuk mulai bermain.",
-                        color = Color.White.copy(alpha = 0.88f),
-                        fontWeight = FontWeight.Medium,
-                        fontSize = 14.sp,
-                        maxLines = 2,
-                        style = textStyle,
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
                 }
 
                 // Bar navigasi + tombol utama. Ukuran keduanya tetap: bar pil pendek di kiri, tombol utama di kanan, dan
-                // ruang kosong di antaranya (bukan bar yang melebar mengisi sisa ruang). Hanya bila ruangnya benar-benar
-                // kurang, keduanya mengecil bersama dengan perbandingan yang sama, paling kecil 70%.
+                // ruang kosong di antaranya (bukan bar yang melebar mengisi sisa ruang). Bila ruangnya kurang, keduanya
+                // mengecil bersama dengan perbandingan yang sama, sehingga tidak pernah saling menimpa.
                 BoxWithConstraints(
                     modifier = Modifier
-                        .padding(top = 16.dp)
+                        .padding(top = 14.dp)
                         .fillMaxWidth()
                 ) {
                     val ideal = (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP + HOME_MAIN_BUTTON_DP).toFloat()
@@ -1447,9 +1479,10 @@ private fun HomeScene(
                     } else {
                         0f
                     }
-                    // Jangan memaksa 70%: di layar portrait sempit 60-70% dari 632dp tetap lebih lebar dari layar,
-                    // sehingga bar tombol menimpa tombol PLAY. Ikuti ruang yang ada sampai ~42%.
-                    val fit = ((maxWidth.value - HOME_MIN_GAP_DP - repairSlot) / ideal).coerceIn(0.42f, 1f)
+                    // Tanpa batas bawah yang tinggi: dulu 42% dipaksakan, jadi di layar portrait tersempit bar
+                    // navigasi tetap menimpa PLAY. Sekarang ukuran mengikuti ruang yang benar-benar ada
+                    // (teks di dalamnya memakai elipsis), dengan jarak minimum tetap terjaga.
+                    val fit = ((maxWidth.value - HOME_MIN_GAP_DP - repairSlot) / ideal).coerceIn(0.2f, 1f)
                     val navItemWidth = (HOME_NAV_ITEM_DP * fit).dp
                     val mainWidth = (HOME_MAIN_BUTTON_DP * fit).dp
                     Row(
@@ -1523,7 +1556,7 @@ private fun HomeScene(
                 },
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(start = startInset + 16.dp, top = 16.dp + 42.dp + 8.dp)
+                    .padding(start = startInset + 16.dp, top = 16.dp + 44.dp + 8.dp)
                     .width(280.dp)
             )
         }
@@ -1547,19 +1580,19 @@ private fun HomeScene(
     }
 }
 
-/** Garis tegak tipis pemisah versi | loader | Java. */
+/** Garis tegak tipis (es-biru) pemisah versi | loader | Java. */
 @Composable
 private fun HomeMetaDivider() {
     Box(
         modifier = Modifier
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = 10.dp)
             .width(1.dp)
-            .height(14.dp)
-            .background(Color.White.copy(alpha = 0.40f))
+            .height(12.dp)
+            .background(AmberUi.Secondary.copy(alpha = 0.35f))
     )
 }
 
-/** Tombol bulat kecil di samping nama instance (dropdown dan pensil). */
+/** Tombol bulat kecil di samping nama instance (dropdown, pensil, folder). */
 @Composable
 private fun HomeInstanceButton(
     icon: ImageVector,
@@ -1573,14 +1606,14 @@ private fun HomeInstanceButton(
             .alpha(if (enabled) 1f else 0.5f)
             .amberPress(enabled = enabled)
             .clip(CircleShape)
-            .amberGlass(CircleShape)
+            .amberGlass(CircleShape, AmberGlassKind.Home)
             .clickable(enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = Color.White,
+            tint = AmberUi.Text,
             modifier = Modifier.size(20.dp)
         )
     }
@@ -1604,7 +1637,7 @@ private const val HOME_REPAIR_GAP_DP = 12f
 
 /**
  * Bar navigasi berbentuk pil di kiri bawah: Home, Mod, Akun, Pengaturan (ikon di atas label). Lebarnya mengikuti isi
- * ([itemWidth] per item), tidak melebar mengikuti ruang yang ada.
+ * ([itemWidth] per item), tidak melebar mengikuti ruang yang ada. Tingginya sama dengan tombol PLAY supaya satu baris.
  */
 @Composable
 private fun HomeNavBar(
@@ -1615,26 +1648,30 @@ private fun HomeNavBar(
 ) {
     Row(
         modifier = modifier
-            .height(61.dp)
-            .snowCap(cornerRadius = 30.dp, depth = 7.dp, seed = 1)
+            .height(HOME_MAIN_BUTTON_HEIGHT_DP.dp)
+            .snowCap(cornerRadius = 32.dp, depth = 7.dp, seed = 1)
             .clip(CircleShape)
-            .amberGlass(CircleShape)
+            .amberGlass(CircleShape, AmberGlassKind.Home)
             .padding(5.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         HOME_NAV_ITEMS.forEach { (id, label, icon) ->
             val isSelected = id == selected
+            val itemShape = CircleShape
+            val contentColor = if (isSelected) Color.White else Color.White.copy(alpha = 0.72f)
             Column(
                 modifier = Modifier
                     .width(itemWidth)
                     .fillMaxHeight()
                     .amberPress()
-                    .clip(CircleShape)
-                    .background(if (isSelected) AmberUi.SurfaceRaised else Color.Transparent, CircleShape)
-                    .border(
-                        1.dp,
-                        if (isSelected) AmberUi.BorderStrong else Color.Transparent,
-                        CircleShape
+                    .clip(itemShape)
+                    .background(if (isSelected) NuxElevation.fill(2) else Color.Transparent, itemShape)
+                    .then(
+                        if (isSelected) {
+                            Modifier.border(1.dp, NuxGradients.edge(NuxElevation.edge(2)), itemShape)
+                        } else {
+                            Modifier
+                        }
                     )
                     .clickable { if (!isSelected) onSelect(id) },
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -1643,15 +1680,14 @@ private fun HomeNavBar(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (isSelected) Color.White else Color.White.copy(alpha = 0.78f),
+                    tint = contentColor,
                     modifier = Modifier.size(20.dp)
                 )
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = label,
-                    color = if (isSelected) Color.White else Color.White.copy(alpha = 0.78f),
-                    fontWeight = FontWeight.Medium,
-                    fontSize = 12.sp,
+                    color = contentColor,
+                    style = NuxType.Caption,
                     maxLines = 1,
                     // Bilah menyusut di layar sempit: potong dengan elipsis, jangan terpotong di tengah kata.
                     overflow = TextOverflow.Ellipsis
@@ -1661,7 +1697,7 @@ private fun HomeNavBar(
     }
 }
 
-/** Tombol utama biru (PLAY / UNDUH / TAMBAH) dengan bayangan keras di bawah; menekan = turun. */
+/** Tombol utama (PLAY / UNDUH / TAMBAH) dengan bayangan keras di bawah; menekan = turun. */
 @Composable
 private fun HomeMainButton(
     text: String,
@@ -1673,28 +1709,33 @@ private fun HomeMainButton(
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val lift by animateDpAsState(if (pressed && enabled) 0.dp else 4.dp, label = "homeMainLift")
-    Box(
+    BoxWithConstraints(
         modifier = modifier
-            .height(64.dp)
+            .height(HOME_MAIN_BUTTON_HEIGHT_DP.dp)
             .alpha(if (enabled) 1f else 0.65f)
             .clickable(enabled = enabled, interactionSource = interaction, indication = null) { onClick() }
     ) {
+        // Saat baris bawah menyusut di layar sempit, isi tombol ikut mengecil supaya label tidak terpotong.
+        val tight = maxWidth < 150.dp
+        val faceHeight = HOME_MAIN_BUTTON_HEIGHT_DP.dp - 4.dp
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
+                .height(faceHeight)
                 .align(Alignment.BottomCenter)
                 .background(AmberUi.AccentDeep, CircleShape)
         )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
+                .height(faceHeight)
                 .align(Alignment.TopCenter)
                 .offset(y = 4.dp - lift)
                 .clip(CircleShape)
                 .background(AmberUi.AccentBrush, CircleShape)
-                .border(1.5.dp, AmberUi.AccentEdge, CircleShape),
+                .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                .border(1.5.dp, NuxGradients.edge(AmberUi.AccentEdge), CircleShape)
+                .padding(horizontal = if (tight) 8.dp else 14.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -1702,16 +1743,17 @@ private fun HomeMainButton(
                 imageVector = icon,
                 contentDescription = null,
                 tint = Color.White,
-                modifier = Modifier.size(26.dp)
+                modifier = Modifier.size(if (tight) 18.dp else 24.dp)
             )
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(if (tight) 6.dp else 10.dp))
             Text(
                 text = text,
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 20.sp,
-                letterSpacing = 3.sp,
-                maxLines = 1
+                fontSize = if (tight) 14.sp else 19.sp,
+                letterSpacing = if (tight) 1.2.sp else 2.4.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }
