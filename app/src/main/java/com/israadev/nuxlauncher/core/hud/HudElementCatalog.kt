@@ -39,7 +39,7 @@ object HudElementCatalog {
     const val ACTION_TOGGLE = "toggle"
     const val ACTION_HOLD = "hold"
 
-    private val presets = listOf(
+    private val builtInPresets = listOf(
         HudElementPreset(
             kind = FPS,
             label = "FPS",
@@ -78,9 +78,29 @@ object HudElementCatalog {
         )
     )
 
-    fun presets(): List<HudElementPreset> = presets
+    /**
+     * Presets contributed by launcher mods, per owner (an owner replaces its whole list).
+     * Kept separate from the built-ins so disabling a mod removes exactly its entries.
+     */
+    private val externalPresets = LinkedHashMap<String, List<HudElementPreset>>()
 
-    fun preset(kind: String): HudElementPreset? = presets.firstOrNull { it.kind == kind }
+    fun presets(): List<HudElementPreset> = synchronized(externalPresets) {
+        builtInPresets + externalPresets.values.flatten()
+    }
+
+    /** Adds or replaces the presets of one owner; an empty list removes the owner. */
+    fun setExternalPresets(owner: String, presets: List<HudElementPreset>) {
+        if (owner.isBlank()) return
+        synchronized(externalPresets) {
+            if (presets.isEmpty()) externalPresets.remove(owner) else externalPresets[owner] = presets
+        }
+    }
+
+    fun clearExternalPresets(owner: String) {
+        synchronized(externalPresets) { externalPresets.remove(owner) }
+    }
+
+    fun preset(kind: String): HudElementPreset? = presets().firstOrNull { it.kind == kind }
 
     /** True bila elemen ini aksi virtual mouse. */
     fun isVirtualMouse(element: HudElement): Boolean = element.kind == ACTION_VIRTUAL_MOUSE
