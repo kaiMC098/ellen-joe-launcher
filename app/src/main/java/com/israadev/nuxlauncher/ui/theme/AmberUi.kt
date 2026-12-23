@@ -1,5 +1,6 @@
 package com.israadev.nuxlauncher.ui.theme
 
+import android.content.Context
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,8 +47,27 @@ private fun accentOf(id: String, label: String, base: Color, end: Color? = null)
     )
 }
 
-/** Pilihan aksen yang tampil di Pengaturan > Tampilan. Navy adalah bawaan. */
+/** Aksen identitas Ellen dari token baru: tepi, teks, dan bayangan diturunkan dari warna dasarnya. */
+private fun ellenAccent(id: String, label: String, base: Color, highlight: Color, deep: Color): AmberAccent =
+    AmberAccent(
+        id = id,
+        label = label,
+        base = base,
+        edge = highlight,
+        soft = lerp(highlight, Color.White, 0.20f),
+        deep = deep
+    )
+
+/**
+ * Pilihan aksen yang tampil di Pengaturan > Tampilan. Empat pertama adalah identitas Ellen
+ * (crimson bawaan, lalu merah muda, amber, ungu); sisanya pilihan lama yang tetap dikenali
+ * supaya pengguna lama tidak berubah.
+ */
 val AMBER_ACCENTS = listOf(
+    ellenAccent("crimson", "Crimson", EllenColors.Crimson, EllenColors.CrimsonHighlight, EllenColors.CrimsonDeep),
+    ellenAccent("ellen-pink", "Merah muda", EllenColors.Pink, Color(0xFFFBCFE8), Color(0xFF9D174D)),
+    ellenAccent("ellen-amber", "Amber", EllenColors.Amber, Color(0xFFFDE68A), Color(0xFF92400E)),
+    ellenAccent("ellen-purple", "Ungu", EllenColors.Purple, Color(0xFFDDD6FE), Color(0xFF5B21B6)),
     AmberAccent("navy", "Navy", Color(0xFF1F3380), Color(0xFF8F99C0), Color(0xFFA9BDFF), Color(0xFF0F1A4D)),
     AmberAccent("green", "Hijau", Color(0xFF2FB86C), Color(0xFF9ADDB8), Color(0xFF8DF0B8), Color(0xFF14603A)),
     AmberAccent("purple", "Ungu", Color(0xFF6B4BD1), Color(0xFFB9A8EC), Color(0xFFC9B8FF), Color(0xFF39257D)),
@@ -71,10 +91,11 @@ val AMBER_ACCENTS = listOf(
 )
 
 /**
- * Pilihan cepat yang tampil di Pengaturan > Tampilan. Aksen lain di [AMBER_ACCENTS] tetap dikenali
- * (pengguna lama yang sudah memilihnya tidak berubah), dan warna apa pun bisa dipilih lewat tombol +.
+ * Pilihan cepat yang tampil di Pengaturan > Tampilan: empat aksen identitas Ellen.
+ * Aksen lain di [AMBER_ACCENTS] tetap dikenali (pengguna lama yang sudah memilihnya tidak
+ * berubah), dan warna apa pun bisa dipilih lewat tombol +.
  */
-val AMBER_QUICK_SOLID_IDS = listOf("navy", "green", "purple", "red", "amber")
+val AMBER_QUICK_SOLID_IDS = ELLEN_ACCENT_IDS
 val AMBER_QUICK_GRADIENT_IDS = listOf("dusk", "dawn", "ocean", "aurora")
 
 private const val CUSTOM_SOLID_PREFIX = "c:"
@@ -236,8 +257,12 @@ object AmberUi {
         panelOpacity = pct.coerceIn(60, 140) / 100f
     }
 
-    /** Menerapkan semua setelan tampilan sekaligus (dipakai saat launcher dan game dibuka). */
-    fun applySettings(s: LauncherSettings) {
+    /**
+     * Menerapkan semua setelan tampilan sekaligus (dipakai saat launcher dan game dibuka).
+     * [context] opsional: bila ada, tingkat kaca juga menyesuaikan RAM perangkat dan
+     * Penghemat Baterai Android.
+     */
+    fun applySettings(s: LauncherSettings, context: Context? = null) {
         setAccent(s.accentColor)
         setStyle(s.uiStyle)
         setThemeMode(s.themeMode)
@@ -245,6 +270,7 @@ object AmberUi {
         setOutline(s.outlineOn, s.outlineStrength, s.outlineFollowAccent)
         setPanelOpacity(s.panelOpacityPct)
         applyDim(s.bgDim / 100f)
+        if (context != null) EllenGlassUi.refreshEnvironment(context, s) else EllenGlassUi.applySettings(s)
     }
 
     val Accent: Color get() = accentPreset.base
@@ -255,33 +281,39 @@ object AmberUi {
     val AccentSoft: Color get() = accentPreset.soft
     val AccentDeep: Color get() = accentPreset.deep
 
-    // --- Identitas tetap: amber hangat, krem, hijau hutan, es-biru ---
+    // --- Identitas tetap: crimson Ellen, teks dingin, ungu editorial, perak dingin ---
 
-    /** Amber hangat khas Ellen: penanda merek yang tidak ikut aksen pilihan pengguna. */
-    val BrandAmber: Color get() = Color(0xFFF3B14B)
-    val BrandAmberSoft: Color get() = Color(0xFFFFD98E)
-    val BrandCream: Color get() = Color(0xFFF5EFE4)
-    val BrandForest: Color get() = Color(0xFF2F6B4F)
+    /** Crimson Ellen: penanda merek yang tidak ikut aksen pilihan pengguna. */
+    val BrandAmber: Color get() = EllenColors.Crimson
+    val BrandAmberSoft: Color get() = EllenColors.CrimsonHighlight
+    val BrandCream: Color get() = EllenColors.Text
+    val BrandForest: Color get() = EllenColors.Purple
 
     /**
-     * Aksen kedua es-biru (cryogenic): tepi bercahaya, penanda informasi, dan detail kaca.
-     * Selalu dingin, jadi terasa berbeda dari aksen utama yang hangat.
+     * Aksen kedua koral merah muda: tepi bercahaya, penanda informasi, dan detail kaca.
+     * Perak dingin tersedia lewat [Silver] untuk detail yang butuh kontras netral.
      */
-    val Secondary: Color get() = if (isLight) Color(0xFF2E7F8C) else Color(0xFF8FD8E4)
-    val SecondarySoft: Color get() = if (isLight) Color(0xFF14606B) else Color(0xFFC6EFF5)
-    val SecondaryDeep: Color get() = if (isLight) Color(0xFF164E56) else Color(0xFF3E8B99)
+    val Secondary: Color get() = if (isLight) EllenColors.CoralPinkDeep else EllenColors.CoralPink
+    val SecondarySoft: Color get() = if (isLight) EllenColors.CoralPinkDeep else EllenColors.CoralPinkSoft
+    val SecondaryDeep: Color get() = EllenColors.CoralPinkDeep
 
-    /** Tint es-biru tipis untuk isian penanda informasi. */
+    /** Perak dingin untuk garis, ikon redup, dan detail netral. */
+    val Silver: Color get() = EllenColors.ColdSilver
+
+    /** Kilau crimson paling terang. */
+    val Highlight: Color get() = EllenColors.CrimsonHighlight
+
+    /** Tint koral tipis untuk isian penanda informasi. */
     val SecondaryTint: Color get() = Secondary.copy(alpha = 0.16f)
 
-    // Permukaan: hỗ trợ Dark, AMOLED (#000000), Light và Custom tint.
+    // Permukaan: mendukung Dark, AMOLED (#000000), Light dan Custom tint.
 
     /** Latar paling dalam (tinta) di balik semua permukaan kaca. */
     val Background: Color
         get() = when {
             isAmoled -> Color(0xFF000000)
             isLight -> Color(0xFFF3F2EE)
-            else -> Color(0xFF0B0F0C)
+            else -> EllenColors.Charcoal
         }
 
     val Surface: Color
@@ -290,7 +322,7 @@ object AmberUi {
                 tintOn -> tint.surface
                 isAmoled -> Color(0xEC000000)
                 isLight -> Color(0xE0F5F6FA)
-                else -> Color(0x8A0B120E)
+                else -> Color(0x8A0B0D10)
             }
         )
     val SurfaceRaised: Color
@@ -313,7 +345,7 @@ object AmberUi {
 
     /** Permukaan melayang hampir buram untuk menu dan lembar yang menutupi isi lain. */
     val SurfaceOverlay: Color
-        get() = panelAlpha(if (isLight) Color(0xF7FFFFFF) else Color(0xF00F1512))
+        get() = panelAlpha(if (isLight) Color(0xF7FFFFFF) else Color(0xF00B0D10))
 
     /**
      * Isian untuk tombol dan chip yang tidak terpilih. Dengan tepi nyala cukup transparan; tanpa tepi mereka
@@ -341,14 +373,14 @@ object AmberUi {
     val Outline: Color get() = outlineOf(Border)
     val OutlineStrong: Color get() = outlineOf(BorderStrong)
 
-    val Text: Color get() = if (isLight) Color(0xFF14151A) else Color(0xFFF5EFE4)
-    val TextDim: Color get() = if (isLight) Color(0xFF535663) else Color(0xFFB8B0A2)
+    val Text: Color get() = if (isLight) Color(0xFF14151A) else EllenColors.Text
+    val TextDim: Color get() = if (isLight) Color(0xFF535663) else EllenColors.TextDim
 
     /** Teks paling redup: keterangan kecil, nilai kosong, ikon nonaktif. */
-    val TextFaint: Color get() = if (isLight) Color(0xFF7A7D88) else Color(0xFF8B8375)
+    val TextFaint: Color get() = if (isLight) Color(0xFF7A7D88) else EllenColors.TextFaint
 
     /** Teks/garis paling luar: label pada isian gelap, penanda batas. */
-    val TextOutline: Color get() = if (isLight) Color(0xFFB0AEA6) else Color(0xFF5C554A)
+    val TextOutline: Color get() = if (isLight) Color(0xFFB0AEA6) else EllenColors.TextOutline
 
     val ModrinthGreen = Color(0xFF2FDC7A)
 
@@ -359,7 +391,7 @@ object AmberUi {
                 tintOn -> tint.homeGlass
                 isAmoled -> Color(0xDF000000)
                 isLight -> Color(0xD8F2F3F7)
-                else -> Color(0xD1121915)
+                else -> Color(0xD10B0D10)
             }
         )
     val HomeGlassEdge: Color
@@ -378,12 +410,12 @@ object AmberUi {
                 tintOn -> tint.menuCard
                 isAmoled -> Color(0xFA000000)
                 isLight -> Color(0xF5F6F7FB)
-                else -> Color(0xF20F1512)
+                else -> Color(0xF20B0D10)
             }
         )
 
     /** Merah untuk aksi hapus. */
-    val Danger = Color(0xFFE5575A)
+    val Danger = EllenColors.Danger
 
     /** Hijau untuk status berhasil/online. */
     val Success: Color get() = if (isLight) Color(0xFF1F8F5B) else Color(0xFF4ECB8D)
@@ -429,7 +461,7 @@ fun amberScrimBrush(dim: Float): Brush {
     val base = when {
         AmberUi.isAmoled -> Color(0xFF000000)
         AmberUi.isLight -> Color(0xFFF3F2EE)
-        else -> Color(0xFF0B0F0C)
+        else -> EllenColors.Charcoal
     }
     return Brush.verticalGradient(
         listOf(

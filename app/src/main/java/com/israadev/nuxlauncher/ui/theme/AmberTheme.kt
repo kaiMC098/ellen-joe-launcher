@@ -3,59 +3,63 @@ package com.israadev.nuxlauncher.ui.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Warna identitas Ellen Joe Launcher: tinta hijau gelap, kaca berlapis dengan tepi tipis,
- * amber hangat sebagai aksen utama, hijau hutan sebagai warna merek, dan es-biru sebagai aksen kedua.
- * Dipakai oleh layar dan dialog baru. Kode lama masih memakai NuxColors (alias) sampai dipindahkan
- * bertahap.
+ * Warna identitas Ellen Joe Launcher: arang gelap, crimson Ellen sebagai aksen utama,
+ * koral merah muda dan perak dingin sebagai aksen kedua.
+ *
+ * Nama properti lama (Amber, Yellow, Ice, Forest, ...) sengaja dipertahankan supaya semua
+ * layar dan dialog lama tetap dikompilasi. Nilainya kini mengikuti [EllenColors].
  */
 object Amber {
     // --- Identitas merek (tetap, tidak ikut aksen pilihan pengguna) ---
-    /** Amber hangat: aksen utama khas Ellen. */
-    val AmberPrimary = Color(0xFFF3B14B)
+    /** Crimson Ellen: aksen utama khas Ellen. */
+    val AmberPrimary = EllenColors.Crimson
 
-    /** Amber terang untuk kilau dan gradient. */
-    val AmberSoft = Color(0xFFFFD98E)
+    /** Kilau crimson terang untuk gradient. */
+    val AmberSoft = EllenColors.CrimsonHighlight
 
-    /** Amber dalam untuk bayangan gradient dan teks di atas terang. */
-    val AmberDeep = Color(0xFFB97C12)
+    /** Crimson dalam untuk bayangan gradient dan teks di atas terang. */
+    val AmberDeep = EllenColors.CrimsonDeep
 
-    /** Krem hangat: warna teks utama di atas gelap dan isian terang. */
-    val Cream = Color(0xFFF5EFE4)
+    /** Putih dingin: warna teks utama di atas gelap dan isian terang. */
+    val Cream = EllenColors.Text
 
-    /** Hijau hutan: warna pendukung identitas Ellen. */
-    val Forest = Color(0xFF2F6B4F)
-    val ForestSoft = Color(0xFF5BA97E)
-    val ForestDeep = Color(0xFF12301F)
+    /** Ungu editorial: warna pendukung identitas Ellen. */
+    val Forest = Color(0xFF4C1D95)
+    val ForestSoft = EllenColors.Purple
+    val ForestDeep = Color(0xFF2E1065)
 
-    /** Es-biru: aksen kedua bergaya cryogenic untuk tepi, kilau, dan penanda informasi. */
-    val Ice = Color(0xFF8FD8E4)
-    val IceSoft = Color(0xFFC6EFF5)
-    val IceDeep = Color(0xFF3E8B99)
+    /** Perak dingin: aksen kedua untuk tepi, kilau, dan penanda informasi. */
+    val Ice = EllenColors.ColdSilver
+    val IceSoft = EllenColors.ColdSilverSoft
+    val IceDeep = EllenColors.ColdSilverDeep
+
+    /** Koral merah muda: aksen kedua hangat. */
+    val Coral = EllenColors.CoralPink
 
     // --- Nama lama yang masih dipakai banyak tempat ---
-    val Ink = Color(0xFF0B0F0C)
+    val Ink = EllenColors.CharcoalDeep
     val Yellow = AmberPrimary
     val YellowSoft = AmberSoft
-    val YellowTint = Color(0x26F3B14B)
+    val YellowTint = EllenColors.CrimsonMist
 
     /** Panel hampir buram supaya isi tetap terbaca di atas game (tanpa blur, hemat GPU). */
-    val Panel = Color(0xF2101713)
+    val Panel = Color(0xF20B0D10)
     /** Kaca gelap untuk panel kecil yang melayang di atas game. */
-    val Glass = Color(0xD90E1511)
+    val Glass = Color(0xD90B0D10)
 
     val Fill = Color(0x0FFFFFFF)
-    val Line = Color(0x26FFFFFF)
-    val LineStrong = Color(0x4DFFFFFF)
+    val Line = EllenColors.Outline
+    val LineStrong = EllenColors.OutlineStrong
     val Press = Color(0x1AFFFFFF)
 
-    val Text = Cream
-    val TextDim = Color(0xFFB8B0A2)
-    val TextFaint = Color(0xFF8B8375)
-    val TextOutline = Color(0xFF5C554A)
+    val Text = EllenColors.Text
+    val TextDim = EllenColors.TextDim
+    val TextFaint = EllenColors.TextFaint
+    val TextOutline = EllenColors.TextOutline
 
-    val Danger = Color(0xFFE5575A)
-    val DangerSoft = Color(0xFFFFA399)
-    val DangerTint = Color(0x1FE5575A)
-    val Warning = Color(0xFFF0B45A)
-    val Good = Color(0xFF4ECB8D)
+    val Danger = EllenColors.Danger
+    val DangerSoft = Color(0xFFFCA5A5)
+    val DangerTint = Color(0x1FEF4444)
+    val Warning = EllenColors.Warning
+    val Good = EllenColors.Success
 }

@@ -49,6 +49,10 @@ import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import com.israadev.nuxlauncher.ui.theme.AmberStyle
+import com.israadev.nuxlauncher.ui.theme.EllenBlur
+import com.israadev.nuxlauncher.ui.theme.EllenGlassLevel
+import com.israadev.nuxlauncher.ui.theme.EllenGlassPresets
+import com.israadev.nuxlauncher.ui.theme.EllenGlassUi
 import com.israadev.nuxlauncher.ui.theme.LocalGlassBackdrop
 import com.israadev.nuxlauncher.ui.theme.amberScrimBrush
 import androidx.compose.runtime.SideEffect
@@ -499,18 +503,26 @@ fun DashboardScreen() {
         val christmasDecor = false
 
         // Latar pilihan pengguna (foto/GIF/video, atau gambar bawaan) dan lapisan gelap tipisnya dipakai
-        // di semua layar. Untuk gaya Liquid Glass, latar direkam lalu diburamkan sekali di sini dan
-        // dipakai semua permukaan kaca (Android 12 ke atas; di bawah itu otomatis kembali ke Default).
-        val liquid = AmberUi.style == AmberStyle.LIQUID && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        // di semua layar. Untuk kaca terkendali (LIGHT/FULL) atau gaya Liquid Glass lama, latar direkam
+        // lalu diburamkan sekali di sini dan dipakai semua permukaan kaca (Android 12 ke atas; di bawah
+        // itu otomatis kembali ke permukaan tembus pandang).
+        val glassOn = EllenGlassUi.effective != EllenGlassLevel.OFF
+        val legacyLiquid = AmberUi.style == AmberStyle.LIQUID && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+        val liquid = (legacyLiquid || glassOn) && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
         val rawBackdrop = rememberGraphicsLayer()
         val blurBackdrop = rememberGraphicsLayer()
-        val blurPx = with(LocalDensity.current) { 26.dp.toPx() }
-        // Redupkan latar: di Liquid Glass lapisan gelapnya dikurangi supaya wallpaper tetap terlihat.
-        val scrim = remember(launcherSettings.bgDim, liquid) {
-            amberScrimBrush(launcherSettings.bgDim / 100f * (if (liquid) 0.7f else 1f))
+        // Gaya Liquid lama memakai 26dp; preset Ellen menentukan sendiri tebal blur-nya.
+        val blurDp = if (legacyLiquid) EllenBlur.Backdrop else EllenGlassPresets.spec(EllenGlassUi.effective).blurDp
+        val blurPx = with(LocalDensity.current) { blurDp.toPx() }
+        // Redupkan latar: hanya gaya Liquid lama yang mengurangi lapisan gelapnya; kaca terkendali
+        // sudah punya tabir sendiri di belakang teks, jadi latar tetap digelapkan penuh.
+        val scrim = remember(launcherSettings.bgDim, legacyLiquid) {
+            amberScrimBrush(launcherSettings.bgDim / 100f * (if (legacyLiquid) 0.7f else 1f))
         }
         SideEffect {
             AmberUi.applyDim(launcherSettings.bgDim / 100f)
+            // Menyesuaikan tingkat kaca dengan RAM perangkat dan Penghemat Baterai Android.
+            EllenGlassUi.refreshEnvironment(context, launcherSettings, powerSave)
             if (liquid) {
                 // Latar yang diburamkan dibuat lebih hidup warnanya supaya kaca terasa menyatu dengan wallpaper.
                 blurBackdrop.renderEffect = BlurEffect(blurPx, blurPx, TileMode.Clamp)

@@ -64,6 +64,8 @@ import androidx.compose.ui.window.DialogProperties
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.screens.AmberRoundIcon
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.EllenColors
+import com.israadev.nuxlauncher.ui.theme.EllenGlassRole
 import com.israadev.nuxlauncher.ui.theme.LocalGlassBackdrop
 import com.israadev.nuxlauncher.ui.theme.LocalNuxScaled
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
@@ -118,7 +120,7 @@ fun AmberOverlay(
                     modifier = modifier
                         .fillMaxSize()
                         .launcherPointer()
-                        .background(Color(0xFF0B0F0C).copy(alpha = scrimAlpha))
+                        .background(EllenColors.Charcoal.copy(alpha = scrimAlpha))
                         .then(
                             if (dismissOnScrimTap) {
                                 Modifier.pointerInput(Unit) { detectTapGestures { dismiss() } }
@@ -212,7 +214,7 @@ private fun AmberPageBar(
                 modifier = Modifier
                     .height(48.dp)
                     .clip(CircleShape)
-                    .amberGlass(CircleShape)
+                    .amberGlass(CircleShape, role = EllenGlassRole.TopBar)
                     .padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp),
                 verticalAlignment = Alignment.CenterVertically

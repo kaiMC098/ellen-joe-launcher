@@ -55,14 +55,14 @@ import com.israadev.nuxlauncher.ui.components.AmberActionButton
 import com.israadev.nuxlauncher.ui.components.AmberOverlay
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.EllenGlassRole
 import com.israadev.nuxlauncher.ui.theme.NuxColors
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import com.israadev.nuxlauncher.ui.theme.NuxType
+import com.israadev.nuxlauncher.ui.theme.ellenGlass
 import kotlin.math.sin
 
-private val ProgressCardShape = NuxSizes.ShapeLarge
-private val ProgressCardFill = NuxColors.Panel
 private val TankInnerFill = AmberUi.Background
 private const val TWO_PI = 6.2831855f
 private const val PI_F = 3.1415927f
@@ -129,10 +129,8 @@ fun NuxDownloadProgressDialog(
                         scaleX = 0.94f + 0.06f * e
                         scaleY = 0.94f + 0.06f * e
                     }
-                    .clip(ProgressCardShape)
-                    .background(ProgressCardFill, ProgressCardShape)
-                    .drawBehind { drawRect(NuxGradients.Sheen) }
-                    .border(1.dp, NuxGradients.edge(AmberUi.OutlineStrong), ProgressCardShape)
+                    // Lembar unduhan: salah satu dari sedikit permukaan yang boleh memakai kaca terkendali.
+                    .ellenGlass(NuxSizes.ShapeDialog, EllenGlassRole.Sheet)
                     .padding(if (compact) 14.dp else 20.dp)
             ) {
                 if (stacked) {

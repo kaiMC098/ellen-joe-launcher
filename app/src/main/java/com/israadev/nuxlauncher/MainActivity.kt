@@ -135,7 +135,7 @@ class MainActivity : ComponentActivity() {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 // Terapkan warna aksen dan gaya tampilan tersimpan sebelum layar pertama digambar
                 try {
-                    com.israadev.nuxlauncher.ui.theme.AmberUi.applySettings(SettingsManager.settings.value)
+                    com.israadev.nuxlauncher.ui.theme.AmberUi.applySettings(SettingsManager.settings.value, appCtx)
                 } catch (_: Throwable) {}
                 try {
                     launcherModsPlan?.let { com.israadev.nuxlauncher.ui.theme.EjmodHost.apply(appCtx, it) }

@@ -27,24 +27,24 @@ object NuxColors {
     val YellowMist: Color get() = AmberUi.AccentSoft.copy(alpha = 0.08f)  // Tint 8%
 
     // Identitas Ellen Joe Launcher (tetap, tidak ikut aksen pilihan pengguna)
-    val AmberPrimary = Color(0xFFF3B14B)  // Amber hangat: aksen merek
-    val AmberGlow = Color(0xFFFFD98E)     // Amber terang untuk gradient dan kilau
-    val AmberDeep = Color(0xFFB97C12)     // Amber dalam untuk bayangan gradient
-    val Forest = Color(0xFF2F6B4F)        // Hijau hutan: pendukung identitas
-    val ForestSoft = Color(0xFF5BA97E)
-    val ForestDeep = Color(0xFF12301F)
-    val Ice = Color(0xFF8FD8E4)           // Es-biru: aksen kedua (cryogenic)
-    val IceSoft = Color(0xFFC6EFF5)
-    val IceDeep = Color(0xFF3E8B99)
+    val AmberPrimary = EllenColors.Crimson  // Crimson Ellen: aksen merek
+    val AmberGlow = EllenColors.CrimsonHighlight // Kilau crimson untuk gradient
+    val AmberDeep = EllenColors.CrimsonDeep // Crimson dalam untuk bayangan gradient
+    val Forest = Color(0xFF4C1D95)        // Ungu editorial: pendukung identitas
+    val ForestSoft = EllenColors.Purple
+    val ForestDeep = Color(0xFF2E1065)
+    val Ice = EllenColors.ColdSilver      // Perak dingin: aksen kedua
+    val IceSoft = EllenColors.ColdSilverSoft
+    val IceDeep = EllenColors.ColdSilverDeep
 
     // Hitam / kaca
-    val Ink = Color(0xFF111111)          // Tinta: teks di atas kuning, bingkai luar, bayangan keras
+    val Ink = EllenColors.CharcoalDeep   // Tinta: bingkai luar, bayangan keras
     val Background: Color get() = AmberUi.Background
     val Panel: Color
         get() = when {
             AmberUi.isAmoled -> Color(0xF6000000)
             AmberUi.isLight -> Color(0xF5FFFFFF)
-            else -> Color(0xF2101713)
+            else -> Color(0xF20B0D10)
         }
     val SurfaceWhite: Color get() = if (AmberUi.isLight) Color(0x12000000) else Color(0x0FFFFFFF)
     val SurfaceElevated: Color get() = if (AmberUi.isLight) Color(0x1C000000) else Color(0x17FFFFFF)
@@ -60,13 +60,13 @@ object NuxColors {
     val GrayNeutral: Color get() = if (AmberUi.isLight) Color(0xFF535663) else Color(0xFFB8B0A2)
     val LightGray: Color get() = if (AmberUi.isLight) Color(0x22000000) else Color(0x1FFFFFFF)
     val CardBorder: Color get() = if (AmberUi.isLight) Color(0x2B14151A) else Color(0x2EFFFFFF)
-    val ErrorRed = Color(0xFFE11D48)     // Merah galat
-    val Amber = Color(0xFFFF8A00)        // Oranye peringatan (dibedakan dari kuning merek)
-    val AmberDark = Color(0xFFFBBF24)    // Oranye terang untuk teks di atas gelap
-    val SkyBlueDark = Color(0xFF38BDF8)  // Biru terang untuk teks di atas gelap
-    val PurpleDark = Color(0xFFC084FC)   // Ungu terang untuk teks di atas gelap
+    val ErrorRed = EllenColors.Danger // Merah galat (dibedakan dari crimson merek)
+    val Amber = EllenColors.Warning    // Oranye peringatan
+    val AmberDark = Color(0xFFFBBF24)  // Oranye terang untuk teks di atas gelap
+    val SkyBlueDark = EllenColors.ColdSilver // Perak dingin untuk teks di atas gelap
+    val PurpleDark = EllenColors.Purple // Ungu terang untuk teks di atas gelap
     val TextPrimary = DarkGray
-    val SuccessGreen = Color(0xFF16A34A) // Hijau khusus status berhasil/online
+    val SuccessGreen = EllenColors.Success // Hijau khusus status berhasil/online
 
     // Teks tambahan
     val TextFaint: Color get() = AmberUi.TextFaint
@@ -102,12 +102,12 @@ object NuxColors {
 }
 
 object NuxSizes {
-    val BorderWidth = 2.dp               // Tombol utama kuning (garis tinta tebal seperti PLAY)
+    val BorderWidth = 2.dp               // Tombol utama (garis tebal seperti PLAY)
     val GlassBorder = 1.dp               // Tepi kaca tipis untuk kartu, kolom, dialog
     val GlassBorderSoft = 0.8.dp         // Tepi paling tipis: kilau dalam dan garis pemisah
-    val CornerRadius = 20.dp
-    val CornerRadiusLarge = 28.dp
-    val CornerRadiusSmall = 14.dp
+    val CornerRadius = EllenRadii.Card
+    val CornerRadiusLarge = EllenRadii.CardLarge
+    val CornerRadiusSmall = EllenRadii.Chip
     val CornerRadiusXSmall = 10.dp
     val CornerRadiusXLarge = 32.dp
     val ShadowOffset = 3.dp
@@ -118,6 +118,12 @@ object NuxSizes {
     val ShapeXSmall = RoundedCornerShape(CornerRadiusXSmall)
     val ShapeXLarge = RoundedCornerShape(CornerRadiusXLarge)
     val ShapePill = RoundedCornerShape(percent = 50)
+
+    // Geometri editorial: sedikit terpotong dan tidak simetris, bukan kotak seragam.
+    val ShapeEditorial = EllenRadii.CardAsymmetric
+    val ShapeEditorialAlt = EllenRadii.CardAsymmetricAlt
+    val ShapeDialog = EllenRadii.DialogEditorial
+    val ShapeSheet = EllenRadii.SheetEditorial
 }
 
 /**
@@ -153,12 +159,14 @@ object NuxElevation {
  * di pemanggil. Warna sengaja tidak diisi: pemanggil memilih warna teksnya.
  */
 object NuxType {
-    val Caption = TextStyle(fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, letterSpacing = 0.2.sp)
-    val Label = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
-    val Body = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Normal)
-    val BodyStrong = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold)
-    val Title = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold)
-    val Headline = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold)
+    // Skala lama kini menunjuk token editorial Ellen, jadi tipografi baru ikut berlaku
+    // di semua layar tanpa mengubah satu pun ukuran huruf yang sudah dipakai.
+    val Caption = EllenType.Caption
+    val Label = EllenType.Label
+    val Body = EllenType.Body
+    val BodyStrong = EllenType.BodyStrong
+    val Title = EllenType.Title
+    val Headline = EllenType.Headline
 }
 
 /**
@@ -179,7 +187,7 @@ object NuxGradients {
         1f to Color.Transparent
     )
 
-    /** Tepi kaca: terang di kiri atas, redup di tengah, sedikit es-biru di kanan bawah. Kepekatan asli dijaga. */
+    /** Tepi kaca: terang di kiri atas, redup di tengah, sedikit perak dingin di kanan bawah. Kepekatan asli dijaga. */
     fun edge(base: Color, glow: Color = NuxColors.Ice): Brush {
         val a = base.alpha
         return Brush.linearGradient(
@@ -199,9 +207,9 @@ object NuxGradients {
         )
     }
 
-    /** Isian aksen merek yang berkilau (amber hangat). */
+    /** Isian aksen merek yang berkilau (crimson Ellen). */
     val Accent: Brush get() = Brush.horizontalGradient(listOf(NuxColors.AmberGlow, NuxColors.AmberPrimary))
 
-    /** Gradien es-biru untuk penanda informasi dan aksen kedua. */
+    /** Gradien perak dingin untuk penanda informasi dan aksen kedua. */
     val Ice: Brush get() = Brush.horizontalGradient(listOf(NuxColors.IceSoft, NuxColors.Ice))
 }

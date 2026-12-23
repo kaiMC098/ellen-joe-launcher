@@ -46,10 +46,12 @@ import com.israadev.nuxlauncher.ui.components.AmberOverlay
 import com.israadev.nuxlauncher.ui.components.clickable
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.EllenGlassRole
 import com.israadev.nuxlauncher.ui.theme.NuxColors
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import com.israadev.nuxlauncher.ui.theme.NuxType
+import com.israadev.nuxlauncher.ui.theme.ellenGlass
 import java.util.Locale
 
 /**
@@ -73,10 +75,8 @@ fun NuxDownloadQueueDialog(
                 modifier = Modifier
                     .widthIn(max = 620.dp)
                     .fillMaxWidth(0.94f)
-                    .clip(NuxSizes.ShapeLarge)
-                    .background(NuxColors.Panel, NuxSizes.ShapeLarge)
-                    .drawBehind { drawRect(NuxGradients.Sheen) }
-                    .border(1.dp, NuxGradients.edge(AmberUi.OutlineStrong), NuxSizes.ShapeLarge)
+                    // Lembar unduhan: kaca terkendali dengan tabir gelap, bukan lapisan penuh layar.
+                    .ellenGlass(NuxSizes.ShapeDialog, EllenGlassRole.Sheet)
                     .padding(18.dp)
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {

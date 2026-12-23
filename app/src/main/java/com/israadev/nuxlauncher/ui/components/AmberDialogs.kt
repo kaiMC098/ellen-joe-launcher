@@ -58,7 +58,8 @@ fun AmberButton(
     val ink = when {
         !enabled -> Amber.TextFaint
         style == AmberButtonStyle.Ghost -> Amber.Text
-        else -> Amber.Ink
+        // Isian utama kini crimson: teks terang lebih terbaca daripada tinta gelap.
+        else -> Amber.Text
     }
     val base = modifier
         .height(height)

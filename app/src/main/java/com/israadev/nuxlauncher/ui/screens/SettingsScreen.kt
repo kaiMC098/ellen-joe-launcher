@@ -2,6 +2,8 @@ package com.israadev.nuxlauncher.ui.screens
 
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import com.israadev.nuxlauncher.ui.theme.AmberStyle
+import com.israadev.nuxlauncher.ui.theme.EllenGlassLevel
+import com.israadev.nuxlauncher.ui.theme.EllenGlassUi
 import com.israadev.nuxlauncher.ui.theme.AMBER_ACCENTS
 import com.israadev.nuxlauncher.ui.theme.AMBER_QUICK_GRADIENT_IDS
 import com.israadev.nuxlauncher.ui.theme.AMBER_QUICK_SOLID_IDS
@@ -230,6 +232,7 @@ fun SettingsScreen(
     var bgAnimate by remember(currentSettings.homeBgAnimate) { mutableStateOf(currentSettings.homeBgAnimate) }
     var accentId by remember(currentSettings.accentColor) { mutableStateOf(currentSettings.accentColor) }
     var uiStyleId by remember(currentSettings.uiStyle) { mutableStateOf(currentSettings.uiStyle) }
+    var glassLevelId by remember(currentSettings.glassLevel) { mutableStateOf(currentSettings.glassLevel) }
     var themeMode by remember(currentSettings.themeMode) { mutableStateOf(currentSettings.themeMode) }
     var lowEndMode by remember(currentSettings.lowEndMode) { mutableStateOf(currentSettings.lowEndMode) }
     var simpleHue by remember(currentSettings.simpleHue) { mutableIntStateOf(currentSettings.simpleHue) }
@@ -317,6 +320,7 @@ fun SettingsScreen(
             homeAmbientIntensity = ambientIntensity,
             accentColor = accentId,
             uiStyle = uiStyleId,
+            glassLevel = glassLevelId,
             themeMode = themeMode,
             lowEndMode = lowEndMode,
             simpleHue = simpleHue,
@@ -1632,6 +1636,22 @@ fun SettingsScreen(
                                     }
                                 )
                                 SettingDivider()
+                                SettingChoiceRow(
+                                    title = "Liquid Glass",
+                                    desc = if (EllenGlassUi.blurAvailable) {
+                                        "Kaca hanya di bar atas, lembar, dialog, dan kartu melayang. Otomatis turun saat hemat baterai atau RAM kecil."
+                                    } else {
+                                        "Android 8-11 belum mendukung blur: kaca diganti permukaan tembus pandang. Pilihan tetap tersimpan."
+                                    },
+                                    options = EllenGlassLevel.entries.map { it.id to it.label },
+                                    selected = EllenGlassLevel.fromId(glassLevelId).id,
+                                    onSelect = {
+                                        glassLevelId = it
+                                        EllenGlassUi.applyLevel(EllenGlassLevel.fromId(it))
+                                        commitSettings()
+                                    }
+                                )
+                                SettingDivider()
                                 SettingFrame("Warna UI", "Warna panel, tepi, dan kartu. Hitam adalah tampilan bawaan; ketuk + untuk memilih warna sendiri.") {
                                     Column(
                                         modifier = Modifier
@@ -2024,6 +2044,7 @@ fun SettingsScreen(
                         ambientIntensity = reset.homeAmbientIntensity
                         accentId = reset.accentColor
                         uiStyleId = reset.uiStyle
+                        glassLevelId = reset.glassLevel
                         themeMode = reset.themeMode
                         lowEndMode = reset.lowEndMode
                         simpleHue = reset.simpleHue

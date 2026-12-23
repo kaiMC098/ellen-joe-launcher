@@ -163,8 +163,11 @@ data class LauncherSettings(
     // Tampilan: warna aksen (id pilihan seperti "navy", atau warna sendiri "c:RRGGBB" / "g:RRGGBB:RRGGBB"),
     // gaya ("default" atau "liquid"; "simple" dari versi lama dipindah ke Default oleh SettingsManager),
     // dan seberapa gelap latar di layar selain Home (0 - 100)
-    val accentColor: String = "red",
+    val accentColor: String = "crimson",
     val uiStyle: String = "default",
+    // Tingkat kaca terkendali: "off", "light" (bawaan), atau "full". Hanya dipakai bar atas, lembar,
+    // dialog, dan kartu melayang; otomatis turun saat hemat baterai atau RAM perangkat kecil.
+    val glassLevel: String = "light",
     val bgDim: Int = 50,
     // Warna UI (pengganti gaya Simple): bila uiTintOn nyala, panel, tepi, dan kartu diwarnai tipis dari satu warna,
     // yaitu rona 0 - 359 (simpleHue) dan kepekatan 0 - 100 (simpleTone, 0 = abu-abu netral). Nama kolom lama

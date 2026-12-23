@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.SolidColor
@@ -35,18 +36,25 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.israadev.nuxlauncher.ui.theme.EllenColors
+import com.israadev.nuxlauncher.ui.theme.EllenGlassRole
 import com.israadev.nuxlauncher.ui.theme.NuxColors
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import com.israadev.nuxlauncher.ui.theme.LocalNuxScale
 import com.israadev.nuxlauncher.ui.theme.LocalNuxScaled
 import com.israadev.nuxlauncher.ui.theme.NuxReadable
+import com.israadev.nuxlauncher.ui.theme.ellenGlass
 import com.israadev.nuxlauncher.ui.theme.resp
 
 /**
  * Kartu kaca: isian transparan tipis, tepi putih tipis (atau gradien lewat borderBrush), tanpa
  * bayangan. [shadowColor] dan [shadowOffset] dipertahankan supaya pemanggil lama tetap
  * dikompilasi, nilainya tidak dipakai lagi.
+ *
+ * [glassRole] mengubah kartu menjadi permukaan kaca terkendali ([ellenGlass]): hanya peran
+ * bar atas, lembar, dialog, dan kartu melayang yang boleh memakai blur; sisanya tembus pandang.
+ * [shape] menggantikan sudut bulat seragam dengan geometri editorial bila diisi.
  */
 @Suppress("UNUSED_PARAMETER")
 @Composable
@@ -60,23 +68,31 @@ fun NuxCard(
     borderWidth: Dp = NuxSizes.GlassBorder,
     borderBrush: Brush? = null,
     fillMaxHeight: Boolean = false,
+    shape: Shape? = null,
+    glassRole: EllenGlassRole? = null,
     content: @Composable BoxScope.() -> Unit
 ) {
     val cardModifier = if (fillMaxHeight) modifier.fillMaxSize() else modifier.fillMaxWidth()
-    val shape = RoundedCornerShape(cornerRadius)
+    val cardShape = shape ?: RoundedCornerShape(cornerRadius)
     val edge = when {
-        borderBrush != null -> Modifier.border(borderWidth, borderBrush, shape)
-        borderColor.alpha > 0f -> Modifier.border(borderWidth, NuxGradients.edge(borderColor), shape)
+        borderBrush != null -> Modifier.border(borderWidth, borderBrush, cardShape)
+        borderColor.alpha > 0f -> Modifier.border(borderWidth, NuxGradients.edge(borderColor), cardShape)
         else -> Modifier
+    }
+    val surface = if (glassRole != null) {
+        Modifier.ellenGlass(cardShape, glassRole)
+    } else {
+        Modifier
+            .background(backgroundColor, cardShape)
+            // Kilau atas tipis di atas isian, di bawah isi: kartu terasa seperti kaca berlapis.
+            .drawBehind { drawRect(NuxGradients.Sheen) }
+            .then(edge)
     }
 
     Box(
         modifier = cardModifier
-            .background(backgroundColor, shape)
-            // Kilau atas tipis di atas isian, di bawah isi: kartu terasa seperti kaca berlapis.
-            .drawBehind { drawRect(NuxGradients.Sheen) }
-            .then(edge)
-            .clip(shape)
+            .then(surface)
+            .clip(cardShape)
     ) {
         content()
     }
@@ -307,12 +323,12 @@ fun NuxDialog(
     val inScaledScreen = LocalNuxScaled.current
     val isTablet = LocalNuxScale.current.isTablet
     val defaultWidthFraction = if (isTablet) 0.82f else 0.96f
-    // Tepi dialog: amber hangat di kiri atas, netral di tengah, es-biru di kanan bawah.
+    // Tepi dialog: crimson Ellen di kiri atas, netral di tengah, perak dingin di kanan bawah.
     val dialogEdge = Brush.linearGradient(
         listOf(
-            NuxColors.AmberGlow.copy(alpha = 0.38f),
+            EllenColors.CrimsonHighlight.copy(alpha = 0.42f),
             Color.White.copy(alpha = 0.10f),
-            NuxColors.Ice.copy(alpha = 0.30f)
+            EllenColors.ColdSilver.copy(alpha = 0.30f)
         )
     )
 
@@ -369,6 +385,8 @@ fun NuxDialog(
                     backgroundColor = NuxColors.Panel,
                     borderBrush = dialogEdge,
                     cornerRadius = (28.dp).resp(),
+                    shape = NuxSizes.ShapeDialog,
+                    glassRole = EllenGlassRole.Dialog,
                     fillMaxHeight = fillMaxHeight
                 ) {
                     content()
