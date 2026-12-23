@@ -8,9 +8,6 @@ import android.provider.DocumentsContract
 import com.israadev.nuxlauncher.core.instance.InstanceManager
 import java.io.BufferedOutputStream
 import java.io.File
-import java.util.zip.Deflater
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /**
  * Mengekspor satu world (folder di saves, instance Java maupun mesin Rust) menjadi berkas .zip di lokasi yang
@@ -38,9 +35,6 @@ object WorldExporter {
 
     // Satu ekspor sekaligus
     @Volatile private var running = false
-
-    private const val BUFFER_BYTES = 64 * 1024
-    private const val MAX_DEPTH = 16
 
     /** Nama berkas zip yang disarankan di pemilih berkas. */
     fun suggestedFileName(worldName: String): String {
@@ -87,30 +81,8 @@ object WorldExporter {
     private fun writeZip(context: Context, worldDir: File, target: Uri): Int {
         val out = context.contentResolver.openOutputStream(target, "w")
             ?: throw java.io.IOException("tidak bisa membuka berkas tujuan")
-        var count = 0
-        ZipOutputStream(BufferedOutputStream(out, BUFFER_BYTES)).use { zip ->
-            // Isi region (.mca) sudah terkompresi di dalamnya, jadi kompresi paling cepat sudah cukup
-            zip.setLevel(Deflater.BEST_SPEED)
-            val root = worldDir.name
-            val buffer = ByteArray(BUFFER_BYTES)
-            worldDir.walkTopDown().maxDepth(MAX_DEPTH)
-                .filter { it.isFile && it.name != "session.lock" }
-                .forEach { file ->
-                    val rel = file.relativeTo(worldDir).path.replace('\\', '/')
-                    val entry = ZipEntry("$root/$rel")
-                    entry.time = file.lastModified()
-                    zip.putNextEntry(entry)
-                    file.inputStream().use { input ->
-                        while (true) {
-                            val n = input.read(buffer)
-                            if (n < 0) break
-                            zip.write(buffer, 0, n)
-                        }
-                    }
-                    zip.closeEntry()
-                    count++
-                }
+        BufferedOutputStream(out, WorldZip.BUFFER_BYTES).use { buffered ->
+            return WorldZip.write(worldDir, buffered)
         }
-        return count
     }
 }
