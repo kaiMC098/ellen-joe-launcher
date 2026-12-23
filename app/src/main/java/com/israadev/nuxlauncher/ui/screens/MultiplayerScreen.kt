@@ -4,9 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,11 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
@@ -28,7 +22,6 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Router
 import androidx.compose.material.icons.outlined.WifiTethering
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -40,7 +33,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,7 +49,6 @@ import com.israadev.nuxlauncher.ui.components.AmberButtonStyle
 import com.israadev.nuxlauncher.ui.components.AmberField
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
-import com.israadev.nuxlauncher.ui.theme.amberGlass
 import kotlinx.coroutines.launch
 
 // =============================================================================
@@ -128,51 +119,14 @@ fun MultiplayerScreen(
                 .fillMaxSize()
                 .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier
-                        .height(48.dp)
-                        .clip(CircleShape)
-                        .amberGlass(CircleShape)
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ToolIconButton(
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        description = "Kembali ke Home",
-                        onClick = onNavigateBack
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.Outlined.Groups,
-                        contentDescription = null,
-                        tint = AmberUi.AccentSoft,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Column(modifier = Modifier.padding(end = 12.dp)) {
-                        Text(
-                            text = "Multipemain",
-                            color = AmberUi.Text,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                            maxLines = 1
-                        )
-                        Text(
-                            text = "Room lewat kode",
-                            color = AmberUi.TextDim,
-                            fontSize = 11.sp,
-                            maxLines = 1
-                        )
-                    }
-                }
-                Spacer(Modifier.weight(1f))
-                RoomStatusChip(status.state)
-            }
+            EllenToolHeader(
+                icon = Icons.Outlined.Groups,
+                title = "Multipemain",
+                subtitle = "Room lewat kode",
+                backDescription = "Kembali ke Home",
+                onBack = onNavigateBack,
+                trailing = { RoomStatusChip(status.state) }
+            )
 
             Spacer(Modifier.height(12.dp))
 
@@ -292,22 +246,7 @@ private fun RoomStatusChip(state: RoomConnectionState) {
         RoomConnectionState.CONNECTED -> "Tersambung" to AmberUi.AccentSoft
         RoomConnectionState.FAILED -> "Gagal" to AmberUi.Danger
     }
-    Row(
-        modifier = Modifier
-            .height(34.dp)
-            .clip(CircleShape)
-            .amberGlass(CircleShape)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .background(tone, CircleShape)
-        )
-        Text(text = label, color = AmberUi.Text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-    }
+    EllenStatusChip(label = label, tone = tone)
 }
 
 @Composable
@@ -322,15 +261,8 @@ private fun RoomFormCard(
     onJoin: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .amberGlass(shape)
-            .padding(16.dp)
-    ) {
-        Text("Nama pemain", color = AmberUi.TextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+    EllenEditorialPanel(modifier = modifier.fillMaxWidth()) {
+        Text("Nama pemain", color = AmberUi.TextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(6.dp))
         AmberField(
             value = playerName,
@@ -340,7 +272,7 @@ private fun RoomFormCard(
         )
 
         Spacer(Modifier.height(14.dp))
-        Text("Gabung dengan kode", color = AmberUi.TextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text("Gabung dengan kode", color = AmberUi.TextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(6.dp))
         AmberField(
             value = roomInput,
@@ -358,7 +290,9 @@ private fun RoomFormCard(
                 "Kode belum lengkap/valid."
             },
             color = if (roomInput.isNotBlank() && !canJoin) AmberUi.Danger else AmberUi.TextDim,
-            fontSize = 11.5.sp
+            fontSize = 11.5.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
 
         Spacer(Modifier.height(16.dp))
@@ -390,16 +324,19 @@ private fun ConnectedRoomCard(
     onCopy: () -> Unit,
     onLeave: () -> Unit
 ) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .amberGlass(shape)
-            .padding(20.dp),
+    EllenEditorialPanel(
+        modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text("KODE ROOM", color = AmberUi.TextDim, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        Text(
+            "KODE ROOM",
+            color = AmberUi.TextDim,
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 2.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         Spacer(Modifier.height(6.dp))
         Text(
             text = RoomCode.grouped(statusCode),
@@ -413,7 +350,9 @@ private fun ConnectedRoomCard(
         Text(
             text = if (playerCount > 1) "$playerCount pemain di room" else "Bagikan kode ini ke temanmu",
             color = AmberUi.TextDim,
-            fontSize = 12.sp
+            fontSize = 12.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
         )
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -438,15 +377,15 @@ private fun ConnectedRoomCard(
 
 @Composable
 private fun HowToCard(modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(24.dp)
-    Column(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .amberGlass(shape)
-            .padding(16.dp)
-    ) {
-        Text("Cara bermain", color = AmberUi.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+    EllenEditorialPanel(modifier = modifier.fillMaxWidth()) {
+        Text(
+            "Cara bermain",
+            color = AmberUi.Text,
+            fontSize = 14.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         Spacer(Modifier.height(8.dp))
         listOf(
             "1. Satu orang menekan Buat room dan mendapat kode.",

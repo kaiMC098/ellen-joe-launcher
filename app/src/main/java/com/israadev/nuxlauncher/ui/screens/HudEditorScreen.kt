@@ -98,7 +98,7 @@ import com.israadev.nuxlauncher.ui.components.clickable
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.Amber
 import com.israadev.nuxlauncher.ui.theme.AmberUi
-import com.israadev.nuxlauncher.ui.theme.amberGlass
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -470,52 +470,13 @@ fun HudEditorScreen(
 
 @Composable
 private fun HudEditorTopBar(onNavigateBack: () -> Unit, instanceName: String?) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Row(
-            modifier = Modifier
-                .height(48.dp)
-                .clip(CircleShape)
-                .amberGlass(CircleShape)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ToolIconButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                description = "Kembali ke Home",
-                onClick = onNavigateBack
-            )
-            Spacer(Modifier.width(4.dp))
-            Icon(
-                imageVector = Icons.Outlined.DashboardCustomize,
-                contentDescription = null,
-                tint = AmberUi.AccentSoft,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.padding(end = 10.dp)) {
-                Text(
-                    text = "Editor HUD",
-                    color = AmberUi.Text,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
-                    maxLines = 1
-                )
-                if (!instanceName.isNullOrBlank()) {
-                    Text(
-                        text = instanceName,
-                        color = AmberUi.TextDim,
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-        }
-    }
+    EllenToolHeader(
+        icon = Icons.Outlined.DashboardCustomize,
+        title = "Editor HUD",
+        subtitle = instanceName,
+        backDescription = "Kembali ke Home",
+        onBack = onNavigateBack
+    )
 }
 
 @Composable
@@ -619,20 +580,13 @@ private fun ProfileDetailPane(
 ) {
     var adding by remember(profile.id) { mutableStateOf(false) }
     var selectedElementId by remember(profile.id) { mutableStateOf<String?>(null) }
-    val shape = RoundedCornerShape(24.dp)
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         item(key = "header") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .amberGlass(shape)
-                    .padding(14.dp)
-            ) {
+            EllenEditorialPanel(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (onBack != null) {
                         ToolIconButton(
@@ -696,25 +650,23 @@ private fun ProfileDetailPane(
         }
 
         item(key = "preview") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .amberGlass(shape)
-                    .padding(12.dp)
-            ) {
+            EllenEditorialPanel(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "Pratinjau layar",
                         color = AmberUi.Text,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 13.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f)
                     )
                     Text(
                         text = "geser elemen",
                         color = AmberUi.TextDim,
-                        fontSize = 11.sp
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 Spacer(Modifier.height(8.dp))
@@ -737,6 +689,8 @@ private fun ProfileDetailPane(
                     color = AmberUi.Text,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 15.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 AmberChoicePill(
@@ -818,13 +772,9 @@ private fun HudElementCard(
     var draft by remember(element.id) { mutableStateOf(element) }
     LaunchedEffect(element) { draft = element }
 
-    val shape = RoundedCornerShape(20.dp)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .amberGlass(shape)
-            .padding(horizontal = 12.dp, vertical = 10.dp)
+    EllenEditorialPanel(
+        modifier = Modifier.fillMaxWidth(),
+        accent = if (element.enabled) AmberUi.BrandAmber else AmberUi.Silver
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
@@ -886,7 +836,9 @@ private fun HudElementCard(
                 text = "Posisi: X ${draft.xPercent.roundToInt()}% · Y ${draft.yPercent.roundToInt()}% " +
                     "(persen layar)",
                 color = AmberUi.TextDim,
-                fontSize = 11.5.sp
+                fontSize = 11.5.sp,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             AmberSlider(
                 value = { draft.xPercent },
@@ -979,7 +931,7 @@ private fun HudPreview(
     LaunchedEffect(profile) { draft = profile }
     val chipWidthPx = with(density) { 104.dp.toPx() }
     val chipHeightPx = with(density) { 30.dp.toPx() }
-    val shape = RoundedCornerShape(18.dp)
+    val shape = remember { EditorialCutShape(corner = 16.dp, chamfer = 18.dp, cutCorner = 2) }
 
     Box(
         modifier = modifier
@@ -1089,13 +1041,20 @@ private fun HudPreview(
 
 @Composable
 private fun HudJsonInput(value: String, onValueChange: (String) -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = remember { EditorialCutShape(corner = 14.dp, chamfer = 18.dp, cutCorner = 1) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .height(150.dp)
             .clip(shape)
-            .amberGlass(shape)
+            .background(AmberUi.Surface, shape)
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), shape)
+                } else {
+                    Modifier
+                }
+            )
             .padding(12.dp)
     ) {
         if (value.isEmpty()) {

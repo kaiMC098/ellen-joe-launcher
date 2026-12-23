@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -20,8 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -94,7 +93,7 @@ import com.israadev.nuxlauncher.ui.components.SettingChip
 import com.israadev.nuxlauncher.ui.components.SettingSwitchRow
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
-import com.israadev.nuxlauncher.ui.theme.amberGlass
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -410,51 +409,14 @@ fun AssistantScreen(
                 .padding(horizontal = 14.dp, vertical = 12.dp)
         ) {
             // ------------------------------------------------------------- header
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Row(
-                    modifier = Modifier
-                        .height(48.dp)
-                        .clip(CircleShape)
-                        .amberGlass(CircleShape)
-                        .padding(horizontal = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    ToolIconButton(
-                        icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                        description = "Kembali ke Pengaturan",
-                        onClick = onNavigateBack
-                    )
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        imageVector = Icons.Outlined.SmartToy,
-                        contentDescription = null,
-                        tint = AmberUi.AccentSoft,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Column(modifier = Modifier.padding(end = 12.dp)) {
-                        Text(
-                            text = "Asisten AI",
-                            color = AmberUi.Text,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 14.sp,
-                            maxLines = 1
-                        )
-                        Text(
-                            text = "Opsional \u00b7 bawaan mati",
-                            color = AmberUi.TextDim,
-                            fontSize = 11.sp,
-                            maxLines = 1
-                        )
-                    }
-                }
-                Spacer(Modifier.weight(1f))
-                AssistantStatusChip(enabled)
-            }
+            EllenToolHeader(
+                icon = Icons.Outlined.SmartToy,
+                title = "Asisten AI",
+                subtitle = "Opsional \u00b7 bawaan mati",
+                backDescription = "Kembali ke Pengaturan",
+                onBack = onNavigateBack,
+                trailing = { AssistantStatusChip(enabled) }
+            )
 
             Spacer(Modifier.height(12.dp))
 
@@ -518,35 +480,17 @@ fun AssistantScreen(
 /** Ringkasan kecil: apakah asisten menyala. */
 @Composable
 private fun AssistantStatusChip(enabled: Boolean) {
-    Row(
-        modifier = Modifier
-            .height(34.dp)
-            .clip(CircleShape)
-            .amberGlass(CircleShape)
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(8.dp)
-                .background(if (enabled) AmberUi.AccentSoft else AmberUi.TextDim, CircleShape)
-        )
-        Text(
-            text = if (enabled) "Aktif" else "Mati",
-            color = AmberUi.Text,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 1
-        )
-    }
+    EllenStatusChip(
+        label = if (enabled) "Aktif" else "Mati",
+        tone = if (enabled) AmberUi.AccentSoft else AmberUi.TextDim
+    )
 }
 
 /** Kartu saklar utama. Bawaan mati; tidak ada yang berjalan sebelum dinyalakan. */
 @Composable
 private fun EnableCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
     AmberSectionLabel("Asisten")
-    AmberCard {
+    EllenEditorialPanel {
         SettingSwitchRow(
             title = "Aktifkan asisten AI",
             desc = if (enabled) {
@@ -586,9 +530,16 @@ private fun ProviderCard(
     onTest: () -> Unit
 ) {
     AmberSectionLabel("Penyedia")
-    AmberCard {
+    EllenEditorialPanel {
         Column(modifier = Modifier.padding(vertical = 10.dp)) {
-            Text("Penyedia AI", color = AmberUi.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+            Text(
+                "Penyedia AI",
+                color = AmberUi.Text,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Spacer(Modifier.height(8.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 AssistantProviderType.entries.forEach { p ->
@@ -614,7 +565,14 @@ private fun ProviderCard(
                 )
                 Spacer(Modifier.height(12.dp))
             }
-            Text("Nama model (kosong = bawaan)", color = AmberUi.TextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "Nama model (kosong = bawaan)",
+                color = AmberUi.TextDim,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Spacer(Modifier.height(6.dp))
             AmberField(
                 value = model,
@@ -622,7 +580,14 @@ private fun ProviderCard(
                 placeholder = AssistantProviders.defaultModel(provider)
             )
             Spacer(Modifier.height(12.dp))
-            Text("Kunci API", color = AmberUi.TextDim, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(
+                "Kunci API",
+                color = AmberUi.TextDim,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
             Spacer(Modifier.height(6.dp))
             when {
                 !keyChecked -> ToolBusy("Membaca kunci tersimpan...")
@@ -665,8 +630,8 @@ private fun ProviderCard(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .amberGlass(RoundedCornerShape(14.dp))
+                            .clip(EditorialCutShape(corner = 14.dp, chamfer = 18.dp, cutCorner = 2))
+                            .background(AmberUi.Surface)
                             .padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -729,7 +694,7 @@ private fun ProviderCard(
 @Composable
 private fun PrivacyCard() {
     AmberSectionLabel("Privasi")
-    AmberCard {
+    EllenEditorialPanel {
         Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.Top) {
             Icon(
                 imageVector = Icons.Outlined.PrivacyTip,
@@ -776,7 +741,7 @@ private fun FeatureCard(
     onSendGuidance: () -> Unit
 ) {
     AmberSectionLabel("Fitur")
-    AmberCard {
+    EllenEditorialPanel {
         Column(modifier = Modifier.padding(vertical = 10.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("Jelaskan crash", "Saran performa", "Panduan").forEachIndexed { index, label ->
@@ -950,13 +915,20 @@ private fun AssistantTextBox(
     placeholder: String,
     minHeight: androidx.compose.ui.unit.Dp
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = remember { EditorialCutShape(corner = 16.dp, chamfer = 20.dp, cutCorner = 1) }
     Box(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = minHeight)
             .clip(shape)
-            .amberGlass(shape)
+            .background(AmberUi.Surface, shape)
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), shape)
+                } else {
+                    Modifier
+                }
+            )
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         if (value.isEmpty()) {
@@ -976,7 +948,7 @@ private fun AssistantTextBox(
 /** Hasil AI: teks bisa dibaca utuh, disalin, atau ditutup. */
 @Composable
 private fun AnswerCard(answer: AssistantAnswer, onCopy: () -> Unit, onDismiss: () -> Unit) {
-    AmberCard {
+    EllenEditorialPanel {
         Column(modifier = Modifier.padding(vertical = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -991,6 +963,8 @@ private fun AnswerCard(answer: AssistantAnswer, onCopy: () -> Unit, onDismiss: (
                     color = AmberUi.Text,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 ToolIconButton(

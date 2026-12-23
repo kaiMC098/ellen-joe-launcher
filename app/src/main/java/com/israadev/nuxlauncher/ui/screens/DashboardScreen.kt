@@ -31,6 +31,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Home
@@ -39,7 +40,9 @@ import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import com.israadev.nuxlauncher.ui.theme.LocalNuxScale
+import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import com.israadev.nuxlauncher.ui.theme.rememberCameraSideInsets
 import androidx.compose.ui.draw.drawBehind
@@ -73,6 +76,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -103,6 +107,7 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
@@ -144,6 +149,7 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -223,6 +229,12 @@ fun DashboardScreen() {
     val scope = rememberCoroutineScope()
 
     var currentTab by remember { mutableStateOf("home") }
+    // Lembar samping (HUD Editor, Room, Asisten) yang terbuka di atas layar sekarang. Lembar
+    // tidak mengganti seluruh tata letak, jadi layar di belakangnya tetap hidup.
+    var sideSheet by rememberSaveable { mutableStateOf<String?>(null) }
+    // Isi lembar terakhir: selama animasi menutup isinya tetap tampil, bukan kaca kosong.
+    var lastSideSheet by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(sideSheet) { if (sideSheet != null) lastSideSheet = sideSheet }
     // Info instance di Home bisa disembunyikan dengan ketuk dua kali supaya wallpaper terlihat
     // penuh. Diingat selama sesi (dan saat layar diputar), tidak ditulis ke pengaturan.
     var homeInfoExpanded by rememberSaveable { mutableStateOf(true) }
@@ -233,7 +245,7 @@ fun DashboardScreen() {
 
     // Tombol Back sistem, gestur Back, dan tombol B gamepad: dari layar mana pun kembali ke layar asalnya
     // (sama dengan panah kembali di tiap layar), bukan menutup launcher. Di Home Back tetap keluar seperti biasa.
-    BackHandler(enabled = currentTab != "home") {
+    BackHandler(enabled = currentTab != "home" && sideSheet == null) {
         currentTab = when (currentTab) {
             "gui_editor" -> "settings"
             "mods" -> modsBackTab
@@ -688,6 +700,8 @@ fun DashboardScreen() {
                             onToggleInfo = { homeInfoExpanded = !homeInfoExpanded },
                             onCreateInstance = { currentTab = "create_instance" },
                             onEditInstance = { showEditInstanceDialog = true },
+                            assistantEnabled = launcherSettings.assistantEnabled,
+                            onOpenAssistant = { sideSheet = "assistant" },
                             onNavigate = { tab ->
                                 if (tab == "mods") {
                                     modsInitialType = "mods"
@@ -783,23 +797,8 @@ fun DashboardScreen() {
                                 onOpenSettings = { currentTab = "settings" },
                                 modifier = Modifier.fillMaxSize()
                             )
-                            // Profil HUD dan room multipemain dibuka dari Pengaturan > Kontrol,
-                            // kembali ke sana supaya navigasi tetap satu arah.
-                            "hud_editor" -> HudEditorScreen(
-                                onNavigateBack = { currentTab = "settings" },
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            "multiplayer" -> MultiplayerScreen(
-                                onNavigateBack = { currentTab = "settings" },
-                                modifier = Modifier.fillMaxSize()
-                            )
                             // Mod launcher (.ejmod): tema dan widget HUD. Dibuka dari Pengaturan.
                             "launcher_mods" -> LauncherModsScreen(
-                                onNavigateBack = { currentTab = "settings" },
-                                modifier = Modifier.fillMaxSize()
-                            )
-                            // Asisten AI opsional (bawaan mati). Dibuka dari Pengaturan, kembali ke sana.
-                            "assistant" -> AssistantScreen(
                                 onNavigateBack = { currentTab = "settings" },
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -808,10 +807,10 @@ fun DashboardScreen() {
                                 onOpenMods = openMods,
                                 onOpenAccounts = { currentTab = "accounts" },
                                 onOpenGuiEditor = { currentTab = "gui_editor" },
-                                onOpenHudEditor = { currentTab = "hud_editor" },
-                                onOpenMultiplayer = { currentTab = "multiplayer" },
+                                onOpenHudEditor = { sideSheet = "hud_editor" },
+                                onOpenMultiplayer = { sideSheet = "multiplayer" },
                                 onOpenLauncherMods = { currentTab = "launcher_mods" },
-                                onOpenAssistant = { currentTab = "assistant" },
+                                onOpenAssistant = { sideSheet = "assistant" },
                                 onChangeBackground = { showBgDialog = true },
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -828,6 +827,31 @@ fun DashboardScreen() {
                     amount = launcherSettings.snowAmount,
                     indoor = currentTab != "home"
                 )
+            }
+
+            // Lembar samping editorial: HUD Editor, Multipemain, dan Asisten AI terbuka di atas
+            // layar yang sedang terbuka (biasanya Pengaturan), bukan mengganti seluruh tata letak.
+            // Tabir bisa diketuk, tombol Back menutup lembar, dan isinya layar yang sama seperti dulu.
+            CompositionLocalProvider(LocalGlassBackdrop provides (if (liquid) blurBackdrop else null)) {
+                EllenSideSheet(
+                    open = sideSheet != null,
+                    onDismiss = { sideSheet = null }
+                ) {
+                    when (sideSheet ?: lastSideSheet) {
+                        "hud_editor" -> HudEditorScreen(
+                            onNavigateBack = { sideSheet = null },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        "multiplayer" -> MultiplayerScreen(
+                            onNavigateBack = { sideSheet = null },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        "assistant" -> AssistantScreen(
+                            onNavigateBack = { sideSheet = null },
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+                }
             }
 
             // Không vẽ dây đèn Giáng Sinh đè lên thanh điều hướng trên cùng.
@@ -1120,6 +1144,8 @@ private fun HomeScene(
     endInset: Dp,
     infoExpanded: Boolean,
     onToggleInfo: () -> Unit,
+    assistantEnabled: Boolean,
+    onOpenAssistant: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val freeRamMb = rememberFreeRamMb()
@@ -1705,6 +1731,17 @@ private fun HomeScene(
             )
         }
 
+        // Chip asisten AI: hanya muncul bila asisten dinyalakan di Pengaturan (bawaan mati).
+        // Ketuk = buka lembar asisten yang sudah ada; tidak ada model 3D atau sofa di Home.
+        if (assistantEnabled) {
+            AssistantChip(
+                onClick = onOpenAssistant,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = endInset + 16.dp, top = 16.dp + 44.dp + 10.dp)
+            )
+        }
+
         // Ketuk di luar menu = tutup
         if (accountMenuOpen) {
             Box(
@@ -1750,6 +1787,52 @@ private fun HomeScene(
         DeleteAccountDialog(
             target = target,
             onDismiss = { accountToDelete = null }
+        )
+    }
+}
+
+/**
+ * Chip asisten AI di sudut Home. Opt-in: hanya digambar bila asisten dinyalakan
+ * (bawaan mati di Pengaturan), jadi tanpa asisten tidak ada yang muncul sama sekali.
+ * Ketuk membuka lembar asisten yang sudah ada; tidak ada model 3D atau sofa di Home.
+ */
+@Composable
+private fun AssistantChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val shape = remember { EditorialCutShape(corner = 16.dp, chamfer = 18.dp, cutCorner = 2) }
+    Row(
+        modifier = modifier
+            .height(40.dp)
+            .amberPress()
+            .clip(shape)
+            .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.FloatingCard)
+            .clickable { onClick() }
+            .padding(start = 7.dp, end = 11.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(26.dp)
+                .clip(CircleShape)
+                .background(
+                    Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                    CircleShape
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.SmartToy,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(15.dp)
+            )
+        }
+        Spacer(Modifier.width(7.dp))
+        Text(
+            text = "Asisten",
+            color = AmberUi.Text,
+            style = NuxType.Label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -2023,11 +2106,230 @@ private fun rememberFreeRamMb(): Int {
 }
 
 /**
+ * Lembar samping editorial: tabir gelap yang bisa diketuk, panel kaca yang meluncur dari tepi
+ * kanan (kiri pada tata letak RTL), dan tombol Back untuk menutupnya. Isinya layar yang sudah
+ * ada (HUD, Room, Asisten), jadi perilaku aslinya tetap utuh.
+ */
+@Composable
+internal fun EllenSideSheet(
+    open: Boolean,
+    onDismiss: () -> Unit,
+    widthFraction: Float = 0.96f,
+    maxSheetWidth: Dp = 560.dp,
+    content: @Composable () -> Unit
+) {
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    BackHandler(enabled = open) { onDismiss() }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val sheetWidth = minOf(maxWidth * widthFraction, maxSheetWidth)
+        AnimatedVisibility(
+            visible = open,
+            enter = fadeIn(tween(180)),
+            exit = fadeOut(tween(160))
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(EllenColors.GlassScrim.copy(alpha = 0.66f))
+                    .scrimClickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null
+                    ) { onDismiss() }
+            )
+        }
+        AnimatedVisibility(
+            visible = open,
+            modifier = Modifier
+                .align(if (rtl) Alignment.CenterStart else Alignment.CenterEnd)
+                .width(sheetWidth)
+                .fillMaxHeight(),
+            enter = slideInHorizontally(
+                animationSpec = tween(280, easing = FastOutSlowInEasing),
+                initialOffsetX = { if (rtl) -it else it }
+            ) + fadeIn(tween(160)),
+            exit = slideOutHorizontally(
+                animationSpec = tween(200, easing = FastOutSlowInEasing),
+                targetOffsetX = { if (rtl) -it else it }
+            ) + fadeOut(tween(160))
+        ) {
+            val shape = remember(rtl) {
+                EditorialCutShape(corner = 26.dp, chamfer = 30.dp, cutCorner = if (rtl) 0 else 1)
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(vertical = 8.dp)
+                    .padding(
+                        start = if (rtl) 8.dp else 0.dp,
+                        end = if (rtl) 0.dp else 8.dp
+                    )
+                    .clip(shape)
+                    .amberGlass(shape, role = EllenGlassRole.Sheet)
+            ) {
+                content()
+            }
+        }
+    }
+}
+
+/**
+ * Bar atas yang sama untuk lembar HUD, Room, dan Asisten: pil kaca dengan panah kembali,
+ * tulang crimson, ikon, judul, dan keterangan kecil yang memakai elipsis di layar sempit.
+ * [trailing] dipakai chip status (Room, Asisten) di kanan.
+ */
+@Composable
+internal fun EllenToolHeader(
+    icon: ImageVector,
+    title: String,
+    subtitle: String?,
+    backDescription: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: (@Composable () -> Unit)? = null
+) {
+    val shape = remember { EditorialCutShape(corner = 18.dp, chamfer = 22.dp, cutCorner = 1) }
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .height(52.dp)
+                .amberPress()
+                .clip(shape)
+                .amberGlass(shape, role = EllenGlassRole.TopBar)
+                .padding(horizontal = 5.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ToolIconButton(
+                icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                description = backDescription,
+                onClick = onBack
+            )
+            Spacer(Modifier.width(2.dp))
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height(26.dp)
+                    .background(
+                        Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary))
+                    )
+            )
+            Spacer(Modifier.width(9.dp))
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = AmberUi.SecondarySoft,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(Modifier.width(8.dp))
+            Column(modifier = Modifier.padding(end = 12.dp)) {
+                Text(
+                    text = title,
+                    color = AmberUi.Text,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 14.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (!subtitle.isNullOrBlank()) {
+                    Text(
+                        text = subtitle,
+                        color = AmberUi.TextDim,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        }
+        if (trailing != null) trailing()
+    }
+}
+
+/**
+ * Panel editorial non-kaca: permukaan arang bertingkat, kilau tipis, tulang crimson ke koral
+ * di tepi kiri, dan sudut terpotong diagonal. Dipakai lembar HUD, Room, dan Asisten supaya
+ * kaca tetap terkendali di bar atas, lembar, dialog, dan chip melayang saja.
+ */
+@Composable
+internal fun EllenEditorialPanel(
+    modifier: Modifier = Modifier,
+    accent: Color = AmberUi.BrandAmber,
+    cutCorner: Int = 0,
+    contentPadding: PaddingValues = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    val shape = remember(cutCorner) {
+        EditorialCutShape(corner = 20.dp, chamfer = 26.dp, cutCorner = cutCorner)
+    }
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(AmberUi.Surface, shape)
+            .drawBehind {
+                drawRect(NuxGradients.Sheen)
+                drawRect(
+                    brush = Brush.verticalGradient(listOf(accent, AmberUi.Secondary)),
+                    topLeft = Offset(0f, size.height * 0.16f),
+                    size = Size(2.dp.toPx(), size.height * 0.68f)
+                )
+            }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), shape)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(contentPadding),
+        horizontalAlignment = horizontalAlignment,
+        content = content
+    )
+}
+
+/** Chip status kecil di kanan bar atas (Room, Asisten): titik warna + label pendek. */
+@Composable
+internal fun EllenStatusChip(
+    label: String,
+    tone: Color,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { EditorialCutShape(corner = 14.dp, chamfer = 16.dp, cutCorner = 2) }
+    Row(
+        modifier = modifier
+            .height(34.dp)
+            .clip(shape)
+            .amberGlass(shape, role = EllenGlassRole.TopBar)
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(7.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .background(tone, CircleShape)
+        )
+        Text(
+            text = label,
+            color = AmberUi.Text,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
  * Bentuk editorial Ellen: persegi dengan tiga sudut membulat dan satu sudut terpotong
  * diagonal (chamfer), seperti kartu majalah anime. [cutCorner]: 0 kanan atas, 1 kiri atas,
  * 2 kanan bawah, 3 kiri bawah.
  */
-private class EditorialCutShape(
+internal class EditorialCutShape(
     private val corner: Dp = 22.dp,
     private val chamfer: Dp = 16.dp,
     private val cutCorner: Int = 0
