@@ -195,6 +195,7 @@ import com.israadev.nuxlauncher.ui.components.NUX_NAV_ITEMS
 import com.israadev.nuxlauncher.ui.components.rememberIsResumed
 import com.israadev.nuxlauncher.ui.components.rememberPowerSaveMode
 import com.israadev.nuxlauncher.ui.dialogs.AmberErrorDialog
+import com.israadev.nuxlauncher.ui.dialogs.AssistantAboutEntry
 import com.israadev.nuxlauncher.ui.dialogs.NuxAboutDialog
 import com.israadev.nuxlauncher.ui.dialogs.NuxAddonImportDialog
 import com.israadev.nuxlauncher.ui.dialogs.NuxCrashDialog
@@ -277,6 +278,14 @@ fun DashboardScreen() {
     var pendingConflictInstance by remember { mutableStateOf<Instance?>(null) }
     var pendingConflictMessages by remember { mutableStateOf<List<String>>(emptyList()) }
     var showAboutDialog by remember { mutableStateOf(false) }
+    // Titik masuk asisten: Tentang mengirim saran cepat (performa, crash, wiki) ke lembar yang sama.
+    var assistantEntry by remember { mutableStateOf(AssistantAboutEntry.GENERAL) }
+    var assistantSession by remember { mutableIntStateOf(0) }
+    val openAssistant: (AssistantAboutEntry) -> Unit = { entry ->
+        assistantEntry = entry
+        assistantSession += 1
+        sideSheet = "assistant"
+    }
     val pendingImport by NuxAddonImportManager.pendingImport.collectAsState()
 
     // Status pemasangan dipegang InstallSession (hidup selama proses), bukan layar ini, supaya unduhan yang sedang
@@ -695,7 +704,7 @@ fun DashboardScreen() {
                             onCreateInstance = { currentTab = "create_instance" },
                             onEditInstance = { showEditInstanceDialog = true },
                             assistantEnabled = launcherSettings.assistantEnabled,
-                            onOpenAssistant = { sideSheet = "assistant" },
+                            onOpenAssistant = { openAssistant(AssistantAboutEntry.GENERAL) },
                             onNavigate = { tab ->
                                 if (tab == "mods") {
                                     modsInitialType = "mods"
@@ -804,7 +813,7 @@ fun DashboardScreen() {
                                 onOpenHudEditor = { sideSheet = "hud_editor" },
                                 onOpenMultiplayer = { sideSheet = "multiplayer" },
                                 onOpenLauncherMods = { currentTab = "launcher_mods" },
-                                onOpenAssistant = { sideSheet = "assistant" },
+                                onOpenAssistant = { openAssistant(AssistantAboutEntry.GENERAL) },
                                 onChangeBackground = { showBgDialog = true },
                                 modifier = Modifier.fillMaxSize()
                             )
@@ -842,7 +851,10 @@ fun DashboardScreen() {
                         )
                         "assistant" -> AssistantScreen(
                             onNavigateBack = { sideSheet = null },
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier.fillMaxSize(),
+                            initialFeature = assistantEntry.feature,
+                            initialGuidance = assistantEntry.guidance,
+                            sessionKey = assistantSession
                         )
                     }
                 }
@@ -1097,7 +1109,12 @@ fun DashboardScreen() {
         // About & Open Source Licenses Dialog (GPL-3.0 & Zalith Compliance)
         if (showAboutDialog) {
             NuxAboutDialog(
-                onDismissRequest = { showAboutDialog = false }
+                onDismissRequest = { showAboutDialog = false },
+                // Tentang adalah tempat utama asisten: tutup dialog dulu, lalu buka lembar samping.
+                onOpenAssistant = { entry ->
+                    showAboutDialog = false
+                    openAssistant(entry)
+                }
             )
         }
     }

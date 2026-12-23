@@ -2529,7 +2529,12 @@ fun SettingsScreen(
 
     if (showAboutDialog) {
         NuxAboutDialog(
-            onDismissRequest = { showAboutDialog = false }
+            onDismissRequest = { showAboutDialog = false },
+            // Tautan sekunder: Tentang menutup dialognya sendiri lalu membuka asisten.
+            onOpenAssistant = {
+                showAboutDialog = false
+                onOpenAssistant()
+            }
         )
     }
 }

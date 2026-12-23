@@ -13,12 +13,14 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -27,23 +29,31 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material.icons.outlined.Description
-import androidx.compose.material.icons.outlined.Extension
 import androidx.compose.material.icons.outlined.Favorite
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.outlined.NewReleases
+import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.OpenInBrowser
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.SmartToy
+import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -52,26 +62,50 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.israadev.nuxlauncher.AppLinks
 import com.israadev.nuxlauncher.R
+import com.israadev.nuxlauncher.core.crash.CrashUtils
+import com.israadev.nuxlauncher.core.crash.GameLogArchive
+import com.israadev.nuxlauncher.core.security.AssistantKeyVault
+import com.israadev.nuxlauncher.core.settings.SettingsManager
+import com.israadev.nuxlauncher.core.update.UpdateManager
+import com.israadev.nuxlauncher.core.update.UpdateState
 import com.israadev.nuxlauncher.core.update.WhatsNewStore
 import com.israadev.nuxlauncher.ui.components.AmberActionButton
 import com.israadev.nuxlauncher.ui.components.AmberChoicePill
 import com.israadev.nuxlauncher.ui.components.AmberPage
 import com.israadev.nuxlauncher.ui.components.AmberPageLabel
 import com.israadev.nuxlauncher.ui.components.AmberPanel
-import com.israadev.nuxlauncher.ui.components.AmberRailItem
 import com.israadev.nuxlauncher.ui.components.AmberTag
+import com.israadev.nuxlauncher.ui.components.SettingSwitchRow
 import com.israadev.nuxlauncher.ui.components.WhatsNewList
 import com.israadev.nuxlauncher.ui.components.amberTap
 import com.israadev.nuxlauncher.ui.i18n.Text
+import com.israadev.nuxlauncher.ui.i18n.Toast
+import com.israadev.nuxlauncher.ui.i18n.Tr
 import com.israadev.nuxlauncher.ui.screens.AmberPillButton
+import com.israadev.nuxlauncher.ui.screens.EditorialCutShape
+import com.israadev.nuxlauncher.ui.screens.EllenEditorialPanel
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.EllenType
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import com.israadev.nuxlauncher.ui.theme.NuxType
-import com.israadev.nuxlauncher.ui.theme.amberGlass
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private const val COPY = "Copyright \u00A9"
 private const val GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
+
+/**
+ * Titik masuk cepat dari panel asisten di Tentang. [feature] mengikuti urutan di layar Asisten
+ * (0 = jelaskan crash, 1 = saran performa, 2 = panduan) dan [guidance] mengisi kolom panduan.
+ */
+enum class AssistantAboutEntry(val feature: Int, val guidance: String) {
+    GENERAL(0, ""),
+    PERFORMANCE(1, ""),
+    CRASH(0, ""),
+    WIKI(2, "Bantu aku mencari info di Minecraft Wiki: cara memasang mod dan resource pack.")
+}
 
 private data class AboutProject(
     val title: String,
@@ -245,18 +279,20 @@ private fun appVersionName(context: Context): String {
 }
 
 /**
- * Halaman Tentang: ringkasan proyek, daftar pustaka open source, dan ketentuan GPL-3.0 (termasuk
- * syarat tambahan Zalith).
+ * Halaman Tentang: ringkasan proyek, daftar pustaka open source, ketentuan GPL-3.0 (termasuk
+ * syarat tambahan Zalith), dan panel Asisten Ellen yang opt-in.
  *
- * Bentuknya halaman kaca layar penuh seperti layar Mod/Akun/Pengaturan. Di layar lebar: rail kiri
- * (kartu merek + tiga tab berbentuk pil) dan isi di kanan yang digulir; kartu pustaka/proyek
- * disusun dua kolom bila ruangnya cukup. Di layar sempit: satu kolom yang digulir (merek, tiga
- * pil tab, lalu isi). Tombol Tutup diganti panah kembali di bar atas, jadi tidak ada tombol di
- * dasar layar. Tombol Buy Me a Coffee hanya muncul kalau AppLinks.DONATE_URL diisi.
+ * Bentuknya halaman kaca layar penuh seperti layar Mod/Akun/Pengaturan. Di layar lebar (lanskap/
+ * tablet) dua kolom: kiri berisi info build, lisensi/kredit, pemeriksaan pembaruan, log launcher,
+ * pil tab, dan isi tab; kanan berisi panel asisten yang ringkas. Di layar sempit kolom itu
+ * ditumpuk: merek, panel asisten, alat aplikasi, pil tab, lalu isi. Tombol Tutup diganti panah
+ * kembali di bar atas, jadi tidak ada tombol di dasar layar. Tombol Buy Me a Coffee hanya muncul
+ * kalau AppLinks.DONATE_URL diisi.
  */
 @Composable
 fun NuxAboutDialog(
-    onDismissRequest: () -> Unit
+    onDismissRequest: () -> Unit,
+    onOpenAssistant: (AssistantAboutEntry) -> Unit = {}
 ) {
     val context = LocalContext.current
     var tab by remember { mutableIntStateOf(0) }
@@ -268,7 +304,31 @@ fun NuxAboutDialog(
     val donateUrl = AppLinks.DONATE_URL.trim()
     val onDonate: (() -> Unit)? = if (donateUrl.isNotEmpty()) ({ onOpen(donateUrl) }) else null
     val tabs = remember { listOf("Ringkasan", "Yang baru", "Pustaka (${LIBRARIES.size})", "GPL-3.0") }
-    val tabIcons = listOf(Icons.Outlined.Info, Icons.Outlined.NewReleases, Icons.Outlined.Extension, Icons.Outlined.Description)
+
+    // Asisten tetap opt-in: saklar di panel hanya menulis setelan yang sudah ada, dan status
+    // "Siap" baru muncul bila kunci API tersimpan (dibaca dari Keystore di thread latar).
+    val settings by SettingsManager.settings.collectAsState()
+    val assistantEnabled = settings.assistantEnabled
+    var assistantKeyReady by remember { mutableStateOf(false) }
+    LaunchedEffect(assistantEnabled) {
+        assistantKeyReady = if (!assistantEnabled) {
+            false
+        } else {
+            withContext(Dispatchers.IO) {
+                try {
+                    AssistantKeyVault.read().isNotBlank()
+                } catch (_: Throwable) {
+                    false
+                }
+            }
+        }
+    }
+    val onToggleAssistant: (Boolean) -> Unit = { on ->
+        SettingsManager.updateSettings(
+            context,
+            SettingsManager.settings.value.copy(assistantEnabled = on)
+        )
+    }
 
     AmberPage(
         onDismiss = onDismissRequest,
@@ -306,6 +366,8 @@ fun NuxAboutDialog(
         }
     ) { info ->
         if (info.narrow) {
+            // Satu kolom: panel asisten tetap di atas supaya mudah ditemukan, lalu alat aplikasi,
+            // pil tab, dan isi Tentang seperti sebelumnya.
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -314,57 +376,426 @@ fun NuxAboutDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 BrandCard(version)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    tabs.forEachIndexed { index, label ->
-                        AmberChoicePill(
-                            text = label,
-                            selected = index == tab,
-                            onClick = { tab = index }
-                        )
-                    }
-                }
+                AssistantAboutPanel(
+                    enabled = assistantEnabled,
+                    keyReady = assistantKeyReady,
+                    onToggle = onToggleAssistant,
+                    onOpen = onOpenAssistant
+                )
+                AboutAppTools(version = version, onOpen = onOpen)
+                TabRail(tabs = tabs, selected = tab, onSelect = { tab = it })
                 AboutContent(tab = tab, onOpen = onOpen)
             }
         } else {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                Column(
+            // Lanskap/tablet: dua kolom. Kiri = info build, lisensi/kredit, pembaruan, log, dan isi
+            // tab; kanan = panel asisten Ellen yang ringkas dan interaktif.
+            BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val panelWidth = if (maxWidth >= 840.dp) 320.dp else 250.dp
+                Row(
                     modifier = Modifier
-                        .width(232.dp)
-                        .fillMaxHeight()
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                        .fillMaxSize()
+                        .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    BrandCard(version)
-                    tabs.forEachIndexed { index, label ->
-                        AmberRailItem(
-                            title = label,
-                            icon = tabIcons[index],
-                            selected = index == tab,
-                            onClick = { tab = index }
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(scroll),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        BrandCard(version)
+                        AboutAppTools(version = version, onOpen = onOpen)
+                        TabRail(tabs = tabs, selected = tab, onSelect = { tab = it })
+                        AboutContent(tab = tab, onOpen = onOpen)
+                    }
+                    Column(
+                        modifier = Modifier
+                            .width(panelWidth)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        AssistantAboutPanel(
+                            enabled = assistantEnabled,
+                            keyReady = assistantKeyReady,
+                            onToggle = onToggleAssistant,
+                            onOpen = onOpenAssistant
                         )
                     }
-                }
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .verticalScroll(scroll)
-                ) {
-                    AboutContent(tab = tab, onOpen = onOpen)
                 }
             }
         }
     }
+}
+
+/** Deretan pil tab yang bisa digeser; dipakai di kedua tata letak supaya perilakunya sama. */
+@Composable
+private fun TabRail(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        tabs.forEachIndexed { index, label ->
+            AmberChoicePill(
+                text = label,
+                selected = index == selected,
+                onClick = { onSelect(index) }
+            )
+        }
+    }
+}
+
+/**
+ * Panel asisten Ellen di Tentang: status (Mati/Aktif/Siap), saklar opt-in, tiga saran cepat, dan
+ * tombol menuju lembar asisten. Tidak ada model atau API di sini; semua aksi membuka
+ * [AssistantScreen] yang sudah ada.
+ */
+@Composable
+private fun AssistantAboutPanel(
+    enabled: Boolean,
+    keyReady: Boolean,
+    onToggle: (Boolean) -> Unit,
+    onOpen: (AssistantAboutEntry) -> Unit
+) {
+    val status = when {
+        !enabled -> "Mati"
+        keyReady -> "Siap"
+        else -> "Aktif"
+    }
+    val tone = when {
+        !enabled -> AmberUi.Silver
+        keyReady -> AmberUi.SecondarySoft
+        else -> AmberUi.Warning
+    }
+    EllenEditorialPanel(
+        modifier = Modifier.fillMaxWidth(),
+        accent = AmberUi.BrandAmber,
+        cutCorner = 1,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(AmberUi.BrandAmber.copy(alpha = 0.16f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.SmartToy,
+                    contentDescription = null,
+                    tint = AmberUi.SecondarySoft,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "ELLEN ASSISTANT",
+                    color = AmberUi.SecondarySoft,
+                    style = EllenType.Kicker,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "Asisten AI",
+                    color = AmberUi.Text,
+                    style = NuxType.Title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            AssistantStatusBadge(status = status, tone = tone)
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Text(
+            text = "Opt-in dan bawaan mati. Tanpa model, 3D, atau suara yang dibundel: asisten memakai kunci API milikmu sendiri.",
+            color = AmberUi.TextDim,
+            style = NuxType.Label
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        SettingSwitchRow(
+            title = "Aktifkan asisten",
+            desc = if (enabled) {
+                "Aktif. Data hanya dikirim saat kamu menekan Kirim."
+            } else {
+                "Mati: tidak ada permintaan jaringan yang dibuat."
+            },
+            checked = enabled,
+            onCheckedChange = onToggle
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            AboutSuggestionChip("Performa", Icons.Outlined.Speed) {
+                onOpen(AssistantAboutEntry.PERFORMANCE)
+            }
+            AboutSuggestionChip("Crash log", Icons.Outlined.BugReport) {
+                onOpen(AssistantAboutEntry.CRASH)
+            }
+            AboutSuggestionChip("Minecraft Wiki", Icons.Outlined.MenuBook) {
+                onOpen(AssistantAboutEntry.WIKI)
+            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        AmberActionButton(
+            text = "Buka asisten",
+            onClick = { onOpen(AssistantAboutEntry.GENERAL) },
+            icon = Icons.Outlined.SmartToy,
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+/** Label status kecil: titik warna + teks pendek, selalu satu baris. */
+@Composable
+private fun AssistantStatusBadge(status: String, tone: Color) {
+    Row(
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(tone.copy(alpha = 0.14f))
+            .border(1.dp, tone.copy(alpha = 0.35f), CircleShape)
+            .padding(horizontal = 9.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(6.dp)
+                .background(tone, CircleShape)
+        )
+        Text(
+            text = status,
+            color = tone,
+            style = NuxType.Caption,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** Chip saran cepat: ikon kecil + label, dipotong elipsis di layar sempit. */
+@Composable
+private fun AboutSuggestionChip(label: String, icon: ImageVector, onClick: () -> Unit) {
+    val shape = remember { EditorialCutShape(corner = 12.dp, chamfer = 10.dp, cutCorner = 3) }
+    Row(
+        modifier = Modifier
+            .height(34.dp)
+            .clip(shape)
+            .background(AmberUi.SurfaceHigh, shape)
+            .border(1.dp, AmberUi.Outline, shape)
+            .clickable { onClick() }
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AmberUi.SecondarySoft,
+            modifier = Modifier.size(15.dp)
+        )
+        Text(
+            text = label,
+            color = AmberUi.Text,
+            style = NuxType.Caption,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * Alat aplikasi di kolom kiri Tentang: info build + tanda tangan rilis, lalu empat pintasan
+ * (pembaruan, log launcher, GPL-3.0, NOTICE.md). Semua aksi memakai logika yang sudah ada di
+ * UpdateManager/GameLogArchive, jadi tidak ada pemeriksaan atau unduhan baru di sini.
+ */
+@Composable
+private fun AboutAppTools(version: String, onOpen: (String) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val updateState by UpdateManager.state.collectAsState()
+    var preparingLog by remember { mutableStateOf(false) }
+    val shape = remember { EditorialCutShape(corner = 18.dp, chamfer = 22.dp, cutCorner = 2) }
+    val noticeUrl = "https://github.com/${AppLinks.GITHUB_REPO}/blob/main/NOTICE.md"
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(AmberUi.Surface, shape)
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), shape)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "APLIKASI",
+                color = AmberUi.SecondarySoft,
+                style = EllenType.Kicker,
+                modifier = Modifier.weight(1f)
+            )
+            AmberTag(text = "ejConsistent", color = AmberUi.Silver)
+        }
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+            text = if (version.isNotBlank()) "Ellen Joe Launcher · versi $version" else "Ellen Joe Launcher",
+            color = AmberUi.Text,
+            style = NuxType.BodyStrong,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            AboutToolTile(
+                icon = Icons.Outlined.Refresh,
+                title = "Pembaruan",
+                status = updateStatusShort(updateState),
+                onClick = {
+                    if (updateShowsPrompt(updateState)) {
+                        UpdateManager.openPrompt()
+                    } else {
+                        UpdateManager.checkNow(context)
+                    }
+                },
+                modifier = Modifier.weight(1f)
+            )
+            AboutToolTile(
+                icon = Icons.Outlined.BugReport,
+                title = "Log launcher",
+                status = if (preparingLog) "Menyiapkan..." else "Bagikan",
+                onClick = {
+                    if (!preparingLog) {
+                        preparingLog = true
+                        scope.launch {
+                            val report = withContext(Dispatchers.IO) {
+                                GameLogArchive.saveLauncherReport(context)
+                            }
+                            preparingLog = false
+                            if (report != null) {
+                                CrashUtils.shareLogFile(
+                                    context,
+                                    report,
+                                    Tr.t("Log launcher Ellen Joe Launcher"),
+                                    Tr.t("Bagikan log launcher")
+                                )
+                            } else {
+                                Toast.makeText(context, "Gagal menyiapkan log launcher.", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+                },
+                modifier = Modifier.weight(1f)
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            AboutToolTile(
+                icon = Icons.Outlined.Description,
+                title = "GPL-3.0",
+                status = "Teks lisensi",
+                onClick = { onOpen(GPL_URL) },
+                modifier = Modifier.weight(1f)
+            )
+            AboutToolTile(
+                icon = Icons.Outlined.OpenInBrowser,
+                title = "NOTICE.md",
+                status = "Kredit & lisensi",
+                onClick = { onOpen(noticeUrl) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+/** Satu pintasan kecil di [AboutAppTools]: ikon, judul, dan status satu baris. */
+@Composable
+private fun AboutToolTile(
+    icon: ImageVector,
+    title: String,
+    status: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { EditorialCutShape(corner = 14.dp, chamfer = 14.dp, cutCorner = 0) }
+    Row(
+        modifier = modifier
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .background(AmberUi.SurfaceRaised, shape)
+            .clickable { onClick() }
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AmberUi.SecondarySoft,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                color = AmberUi.Text,
+                style = NuxType.Label,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = status,
+                color = AmberUi.TextDim,
+                style = NuxType.Caption,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/** Status pembaruan yang sangat pendek untuk petak kecil di Tentang. */
+private fun updateStatusShort(state: UpdateState): String = when (state) {
+    is UpdateState.Idle -> "Periksa versi"
+    is UpdateState.Checking -> "Memeriksa..."
+    is UpdateState.UpToDate -> "Versi terbaru"
+    is UpdateState.NoApk -> "APK belum tersedia"
+    is UpdateState.Failed -> "Gagal diperiksa"
+    is UpdateState.Available -> "Versi ${state.update.versionName}"
+    is UpdateState.Downloading -> "Mengunduh..."
+    is UpdateState.ReadyToInstall -> "Siap dipasang"
+    is UpdateState.NeedsInstallPermission -> "Butuh izin"
+    is UpdateState.Installing -> "Memasang..."
+    is UpdateState.ActionFailed -> "Gagal"
+}
+
+/** True bila petak pembaruan sebaiknya membuka pop-up yang sudah ada, bukan memeriksa ulang. */
+private fun updateShowsPrompt(state: UpdateState): Boolean = when (state) {
+    is UpdateState.Available,
+    is UpdateState.Downloading,
+    is UpdateState.ReadyToInstall,
+    is UpdateState.NeedsInstallPermission,
+    is UpdateState.Installing,
+    is UpdateState.ActionFailed -> true
+    else -> false
 }
 
 @Composable
@@ -527,10 +958,14 @@ private fun <T> CardGrid(
     }
 }
 
-/** Kartu merek: logo "A", nama, versi, dan keterangan versi modifikasi tidak resmi. */
+/** Kartu merek: logo, nama, versi, dan keterangan versi modifikasi tidak resmi. */
 @Composable
 private fun BrandCard(version: String) {
-    AmberPanel(padding = 14.dp) {
+    EllenEditorialPanel(
+        accent = AmberUi.BrandAmber,
+        cutCorner = 0,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 12.dp)
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             val logoShape = NuxSizes.ShapeSmall
             Image(
@@ -544,6 +979,13 @@ private fun BrandCard(version: String) {
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "ELLEN JOE LAUNCHER",
+                    color = AmberUi.SecondarySoft,
+                    style = EllenType.Kicker,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
                 Text(
                     text = "Ellen Joe Launcher",
                     color = AmberUi.Text,
@@ -563,11 +1005,23 @@ private fun BrandCard(version: String) {
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
-        // Pemberitahuan versi modifikasi tidak resmi (dulu tampil di Home, kini cukup di sini)
-        AmberTag(
-            text = "UNOFFICIAL MODIFIED VERSION",
-            color = AmberUi.Warning
-        )
+        // Pemberitahuan versi modifikasi tidak resmi (dulu tampil di Home, kini cukup di sini).
+        // Deretannya bisa digeser supaya label panjang tidak terpotong di layar sempit.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            AmberTag(
+                text = "UNOFFICIAL MODIFIED VERSION",
+                color = AmberUi.Warning
+            )
+            AmberTag(
+                text = "GPL-3.0",
+                color = AmberUi.Silver
+            )
+        }
     }
 }
 
@@ -630,7 +1084,8 @@ private fun SocialButton(iconRes: Int, label: String, onClick: () -> Unit) {
         modifier = Modifier
             .size(44.dp)
             .clip(CircleShape)
-            .amberGlass(CircleShape)
+            .background(AmberUi.SurfaceHigh, CircleShape)
+            .border(1.dp, NuxGradients.edge(AmberUi.OutlineStrong), CircleShape)
             .amberTap(onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -643,10 +1098,12 @@ private fun SocialButton(iconRes: Int, label: String, onClick: () -> Unit) {
     }
 }
 
-/** Kartu pemberitahuan. [highlight] = isian aksen (penting), selain itu kaca biasa. */
+/** Kartu pemberitahuan. [highlight] = isian crimson (penting), selain itu permukaan editorial. */
 @Composable
 private fun AboutNotice(title: String, body: String, highlight: Boolean) {
-    val shape = NuxSizes.ShapeLarge
+    val shape = remember {
+        EditorialCutShape(corner = 20.dp, chamfer = 24.dp, cutCorner = if (highlight) 0 else 2)
+    }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -654,11 +1111,19 @@ private fun AboutNotice(title: String, body: String, highlight: Boolean) {
             .then(
                 if (highlight) {
                     Modifier
-                        .background(AmberUi.Accent.copy(alpha = 0.30f), shape)
+                        .background(AmberUi.BrandAmber.copy(alpha = 0.22f), shape)
                         .drawBehind { drawRect(NuxGradients.Sheen) }
-                        .border(1.dp, NuxGradients.edge(AmberUi.AccentEdge), shape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.BrandAmberSoft), shape)
                 } else {
-                    Modifier.amberGlass(shape)
+                    Modifier
+                        .background(AmberUi.Surface, shape)
+                        .then(
+                            if (AmberUi.outlineOn) {
+                                Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), shape)
+                            } else {
+                                Modifier
+                            }
+                        )
                 }
             )
             .padding(16.dp)
@@ -688,18 +1153,25 @@ private fun AboutNotice(title: String, body: String, highlight: Boolean) {
     }
 }
 
-/** Kartu kaca yang bisa diketuk (membuka halaman proyek). */
+/** Kartu editorial yang bisa diketuk (membuka halaman proyek). */
 @Composable
 private fun AboutCard(
     onClick: () -> Unit,
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = NuxSizes.ShapeDefault
+    val shape = remember { EditorialCutShape(corner = 18.dp, chamfer = 16.dp, cutCorner = 0) }
     Column(
         modifier = modifier
             .clip(shape)
-            .amberGlass(shape)
+            .background(AmberUi.Surface, shape)
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), shape)
+                } else {
+                    Modifier
+                }
+            )
             .clickable { onClick() }
             .padding(14.dp),
         content = content

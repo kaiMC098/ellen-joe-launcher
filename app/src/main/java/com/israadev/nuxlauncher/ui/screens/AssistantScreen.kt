@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -119,7 +120,12 @@ private data class AssistantAnswer(val title: String, val text: String)
 @Composable
 fun AssistantScreen(
     onNavigateBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    // Titik masuk cepat dari panel Tentang: fitur yang langsung dipilih dan isi panduan awal.
+    // [sessionKey] berubah tiap lembar dibuka supaya pilihan lama tidak dipulihkan.
+    initialFeature: Int = 0,
+    initialGuidance: String = "",
+    sessionKey: Int = 0
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -143,9 +149,13 @@ fun AssistantScreen(
     }
     val hasKey = savedKeyMask.isNotEmpty()
 
-    var feature by rememberSaveable { mutableIntStateOf(0) }
+    // Pilihan fitur dan isi panduan dipulihkan saat layar diputar, tetapi direset tiap lembar
+    // dibuka dari titik masuk yang berbeda (sessionKey).
+    var feature by rememberSaveable(sessionKey) {
+        mutableIntStateOf(initialFeature.coerceIn(0, 2))
+    }
     var crashInput by rememberSaveable { mutableStateOf("") }
-    var guidanceInput by rememberSaveable { mutableStateOf("") }
+    var guidanceInput by rememberSaveable(sessionKey) { mutableStateOf(initialGuidance) }
     var busy by remember { mutableStateOf(false) }
     var notice by remember { mutableStateOf<AssistantNotice?>(null) }
     var answer by remember { mutableStateOf<AssistantAnswer?>(null) }
@@ -415,7 +425,7 @@ fun AssistantScreen(
                 subtitle = "Opsional \u00b7 bawaan mati",
                 backDescription = "Kembali ke Pengaturan",
                 onBack = onNavigateBack,
-                trailing = { AssistantStatusChip(enabled) }
+                trailing = { AssistantStatusChip(enabled = enabled, hasKey = hasKey) }
             )
 
             Spacer(Modifier.height(12.dp))
@@ -477,13 +487,15 @@ fun AssistantScreen(
     }
 }
 
-/** Ringkasan kecil: apakah asisten menyala. */
+/** Ringkasan kecil: mati, aktif (kunci belum ada), atau siap (kunci tersimpan). */
 @Composable
-private fun AssistantStatusChip(enabled: Boolean) {
-    EllenStatusChip(
-        label = if (enabled) "Aktif" else "Mati",
-        tone = if (enabled) AmberUi.AccentSoft else AmberUi.TextDim
-    )
+private fun AssistantStatusChip(enabled: Boolean, hasKey: Boolean) {
+    val (label, tone) = when {
+        !enabled -> "Mati" to AmberUi.Silver
+        !hasKey -> "Aktif" to AmberUi.Warning
+        else -> "Siap" to AmberUi.SecondarySoft
+    }
+    EllenStatusChip(label = label, tone = tone)
 }
 
 /** Kartu saklar utama. Bawaan mati; tidak ada yang berjalan sebelum dinyalakan. */
@@ -541,7 +553,13 @@ private fun ProviderCard(
                 overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Bisa digeser: nama penyedia tidak terpotong di layar sempit.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 AssistantProviderType.entries.forEach { p ->
                     SettingChip(text = p.label, selected = provider == p, onClick = { onProviderChange(p) })
                 }
@@ -743,7 +761,13 @@ private fun FeatureCard(
     AmberSectionLabel("Fitur")
     EllenEditorialPanel {
         Column(modifier = Modifier.padding(vertical = 10.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Bisa digeser: tiga label fitur tetap utuh di layar sempit.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 listOf("Jelaskan crash", "Saran performa", "Panduan").forEachIndexed { index, label ->
                     SettingChip(text = label, selected = feature == index, onClick = { onFeatureChange(index) })
                 }
