@@ -201,7 +201,9 @@ fun ModsScreen(
     onOpenSettings: () -> Unit = {},
     mode: ModsMode = ModsMode.BROWSE,
     initialType: String = "mods",
-    onOpenBrowse: (String) -> Unit = {}
+    onOpenBrowse: (String) -> Unit = {},
+    // Alat isi instance (schematic, model YSM, pembersih chunk) di layar terpisah; hanya tampil saat kelola isi.
+    onOpenContentTools: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1045,6 +1047,17 @@ fun ModsScreen(
                             activeTypeState = typeId
                             selectedCategory = "Semua"
                         }
+                    )
+                }
+                // Pintu ke alat isi instance (schematic, model YSM, pembersih chunk). Bukan jenis addon,
+                // jadi tidak mengubah activeType; layarnya dibuka terpisah supaya navigation tetap sama.
+                if (mainMode == "installed") {
+                    Spacer(Modifier.height(7.dp))
+                    AmberSideItem(
+                        icon = Icons.Outlined.Handyman,
+                        label = "Alat konten",
+                        selected = false,
+                        onClick = onOpenContentTools
                     )
                 }
             }

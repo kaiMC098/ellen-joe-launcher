@@ -94,9 +94,9 @@ object SchematicLibrary {
             source.inputStream().use { input ->
                 FileOutputStream(part).use { out -> input.copyTo(out) }
             }
-            if (!part.renameTo(target)) {
-                part.copyTo(target, overwrite = false)
+            if (!ContentFiles.moveNoReplace(part, target)) {
                 part.delete()
+                return SchematicResult.Failed(MSG_EXISTS)
             }
             SchematicResult.Imported(entryOf(target))
         } catch (_: Exception) {
@@ -133,7 +133,7 @@ object SchematicLibrary {
             temp.delete()
             return SchematicResult.Failed(MSG_UNSAFE)
         }
-        return if (temp.renameTo(target)) {
+        return if (ContentFiles.moveNoReplace(temp, target)) {
             SchematicResult.Imported(entryOf(target))
         } else {
             temp.delete()

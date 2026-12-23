@@ -61,6 +61,17 @@ class ChunkCleanupTest {
     }
 
     @Test
+    fun `unique backup file never overwrites an older backup`() {
+        val dir = tempDir()
+        val name = "World-chunks-backup-20261223-153000.zip"
+        assertEquals(name, ChunkCleanup.uniqueBackupFile(dir, name).name)
+        File(dir, name).writeText("lama")
+        assertEquals("World-chunks-backup-20261223-153000-2.zip", ChunkCleanup.uniqueBackupFile(dir, name).name)
+        File(dir, "World-chunks-backup-20261223-153000-2.zip").writeText("lama 2")
+        assertEquals("World-chunks-backup-20261223-153000-3.zip", ChunkCleanup.uniqueBackupFile(dir, name).name)
+    }
+
+    @Test
     fun `backup contains whole world except session lock`() {
         val dir = tempDir()
         val world = world(dir)

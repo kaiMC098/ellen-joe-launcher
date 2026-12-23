@@ -701,6 +701,13 @@ fun DashboardScreen() {
                                     modsBackTab = "instance_content"
                                     currentTab = "mods"
                                 },
+                                onOpenContentTools = { currentTab = "content_tools" },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            // Alat isi instance: schematic, model YSM, pembersih chunk. Dibuka dari
+                            // "Alat konten" di layar kelola isi instance; kembali ke sana.
+                            "content_tools" -> ContentToolsScreen(
+                                onNavigateBack = { currentTab = "instance_content" },
                                 modifier = Modifier.fillMaxSize()
                             )
                             "create_instance" -> CreateInstanceScreen(

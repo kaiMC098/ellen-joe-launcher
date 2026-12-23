@@ -40,6 +40,20 @@ class ContentFilesTest {
     }
 
     @Test
+    fun `move without replace never overwrites`() {
+        val dir = Files.createTempDirectory("content-move").toFile()
+        val source = File(dir, "source.bin").apply { writeText("baru") }
+        val target = File(dir, "target.bin").apply { writeText("lama") }
+        assertFalse(ContentFiles.moveNoReplace(source, target))
+        assertTrue(source.exists())
+        assertEquals("lama", target.readText())
+        val free = File(dir, "free.bin")
+        assertTrue(ContentFiles.moveNoReplace(source, free))
+        assertFalse(source.exists())
+        assertEquals("baru", free.readText())
+    }
+
+    @Test
     fun `dir size and file count walk subdirectories`() {
         val dir = Files.createTempDirectory("content-size").toFile()
         File(dir, "a/b").mkdirs()

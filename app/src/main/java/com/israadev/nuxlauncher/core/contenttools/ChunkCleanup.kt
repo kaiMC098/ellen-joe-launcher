@@ -106,6 +106,23 @@ object ChunkCleanup {
     fun selected(scan: WorldScan, names: Set<String>): List<RegionEntry> =
         scan.regions.filter { it.name in names }
 
+    /**
+     * Berkas cadangan yang belum dipakai: [preferredName], atau `...-2.zip`, `...-3.zip`, ...
+     * Dua cadangan pada detik yang sama tidak pernah saling menimpa.
+     */
+    fun uniqueBackupFile(parent: File, preferredName: String): File {
+        var candidate = File(parent, preferredName)
+        if (!candidate.exists()) return candidate
+        val stem = preferredName.substringBeforeLast('.', preferredName)
+        val ext = preferredName.substringAfterLast('.', "")
+        var n = 2
+        while (candidate.exists()) {
+            candidate = File(parent, if (ext.isEmpty()) "${stem}_$n" else "$stem-$n.$ext")
+            n++
+        }
+        return candidate
+    }
+
     /** Total ukuran region terpilih. */
     fun selectedBytes(scan: WorldScan, names: Set<String>): Long =
         selected(scan, names).sumOf { it.sizeBytes }
@@ -140,9 +157,9 @@ object ChunkCleanup {
                 part.delete()
                 return WorldBackupResult.Failed(MSG_BACKUP_FAILED)
             }
-            if (!part.renameTo(targetZip)) {
-                part.copyTo(targetZip, overwrite = true)
+            if (!ContentFiles.moveNoReplace(part, targetZip)) {
                 part.delete()
+                return WorldBackupResult.Failed(MSG_BACKUP_FAILED)
             }
             if (targetZip.length() <= 0L) {
                 targetZip.delete()

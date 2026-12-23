@@ -71,6 +71,17 @@ object ContentFiles {
         }
     }
 
+    /**
+     * Memindahkan [source] ke [target] tanpa pernah menimpa: beda dengan `File.renameTo`, yang
+     * di Linux menimpa berkas tujuan yang sudah ada. False bila tujuan sudah ada atau gagal.
+     */
+    fun moveNoReplace(source: File, target: File): Boolean = try {
+        java.nio.file.Files.move(source.toPath(), target.toPath())
+        true
+    } catch (_: Exception) {
+        false
+    }
+
     /** Ukuran semua berkas di bawah [dir] (rekursif). Folder kosong dihitung 0. */
     fun dirSize(dir: File): Long {
         if (!dir.exists()) return 0L

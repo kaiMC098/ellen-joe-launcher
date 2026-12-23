@@ -73,6 +73,7 @@ object YsmModelLibrary {
     const val MSG_NO_SPACE = "Penyimpanan penuh. Kosongkan ruang lalu coba lagi."
 
     private const val STAGING_PREFIX = ".ysm-staging-"
+    private const val STALE_MS = 24L * 60L * 60L * 1000L
     private const val FREE_SPACE_MARGIN = 32L * 1024L * 1024L
 
     /** Daftar model (folder berisi `ysm.json` atau tidak) di [customDir], urut nama. */
@@ -198,6 +199,14 @@ object YsmModelLibrary {
     // ---------------------------------------------------------------------
 
     private fun createStaging(customDir: File): File? {
+        // Sisa impor yang mati di tengah jalan (proses dibunuh) dibersihkan setelah sehari, supaya
+        // tidak menumpuk; impor yang sedang berjalan tidak pernah seumur itu.
+        val now = System.currentTimeMillis()
+        customDir.listFiles()?.forEach { old ->
+            if (old.name.startsWith(STAGING_PREFIX) && old.isDirectory && now - old.lastModified() > STALE_MS) {
+                runCatching { old.deleteRecursively() }
+            }
+        }
         val dir = File(customDir, STAGING_PREFIX + UUID.randomUUID())
         return if (dir.mkdirs()) dir else null
     }
