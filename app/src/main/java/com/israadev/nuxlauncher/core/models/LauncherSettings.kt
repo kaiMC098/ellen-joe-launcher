@@ -152,6 +152,14 @@ data class LauncherSettings(
     // Pembaruan aplikasi
     val autoCheckUpdates: Boolean = true, // cek rilis baru di GitHub setiap launcher dibuka
 
+    // Asisten AI (opsional). Bawaan MATI: tidak ada model AI di APK dan tidak ada data yang dikirim
+    // tanpa tekanan tombol Kirim. Kunci API TIDAK disimpan di sini; SecretStore (Android Keystore)
+    // yang menyimpannya, jadi kunci tidak ikut cadangan pengaturan.
+    val assistantEnabled: Boolean = false,
+    val assistantProvider: String = "gemini", // "gemini" atau "openai" (endpoint kompatibel OpenAI)
+    val assistantBaseUrl: String = "", // hanya untuk provider kompatibel OpenAI; kosong = bawaan provider
+    val assistantModel: String = "", // kosong = model bawaan provider
+
     // Tampilan: warna aksen (id pilihan seperti "navy", atau warna sendiri "c:RRGGBB" / "g:RRGGBB:RRGGBB"),
     // gaya ("default" atau "liquid"; "simple" dari versi lama dipindah ke Default oleh SettingsManager),
     // dan seberapa gelap latar di layar selain Home (0 - 100)

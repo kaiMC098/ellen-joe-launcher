@@ -24,6 +24,7 @@ object SecretStore {
     private const val KEY_ALIAS = "amber_secrets_v1"
     private const val ANDROID_KEYSTORE = "AndroidKeyStore"
     private const val CURSEFORGE = "curseforge_api_key"
+    private const val ASSISTANT = "assistant_api_key"
     private const val GCM_IV_BYTES = 12
 
     @Volatile
@@ -41,6 +42,25 @@ object SecretStore {
         true
     } catch (_: Throwable) {
         false
+    }
+
+    /**
+     * Kunci API asisten AI (opsional). Disimpan terenkripsi seperti kunci CurseForge: tidak pernah
+     * masuk ke settings.json, cadangan pengaturan, log, atau Crash Analyzer.
+     */
+    fun assistantKey(): String = get(ASSISTANT)
+
+    /** Menyimpan kunci asisten; string kosong menghapusnya. False = Keystore gagal, kunci tidak tersimpan. */
+    fun setAssistantKey(value: String): Boolean = try {
+        val clean = com.israadev.nuxlauncher.core.assistant.AssistantKey.sanitize(value)
+        if (clean.isEmpty()) remove(ASSISTANT) else put(ASSISTANT, clean)
+        true
+    } catch (_: Throwable) {
+        false
+    }
+
+    fun removeAssistantKey() {
+        remove(ASSISTANT)
     }
 
     private fun prefs() = appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -99,4 +119,17 @@ object SecretStore {
     private fun remove(name: String) {
         prefs()?.edit()?.remove(name)?.commit()
     }
+}
+
+/**
+ * [com.israadev.nuxlauncher.core.assistant.AssistantKeyStore] yang memakai [SecretStore]
+ * (Android Keystore AES/GCM). Dipisah sebagai antarmuka supaya alur simpan/baca/hapus bisa diuji
+ * di JVM dengan penyimpanan memori.
+ */
+object AssistantKeyVault : com.israadev.nuxlauncher.core.assistant.AssistantKeyStore {
+    override fun read(): String = SecretStore.assistantKey()
+
+    override fun write(value: String): Boolean = SecretStore.setAssistantKey(value)
+
+    override fun remove() = SecretStore.removeAssistantKey()
 }
