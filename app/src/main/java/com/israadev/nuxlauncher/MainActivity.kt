@@ -102,6 +102,7 @@ class MainActivity : ComponentActivity() {
         // menampilkan layar hitam selama berkas instance/pengaturan/akun dibaca.
         // Waktu tiap langkah dicatat ke log launcher untuk mencari yang lambat di HP kelas bawah.
         val appCtx = applicationContext
+        var launcherModsPlan: com.israadev.nuxlauncher.core.ejmod.EjmodPlan? = null
         bgExecutor.execute {
             val initStart = System.nanoTime()
             var tAccounts = initStart
@@ -122,6 +123,10 @@ class MainActivity : ComponentActivity() {
                 try {
                     com.israadev.nuxlauncher.core.download.DownloadQueue.init(appCtx)
                 } catch (_: Throwable) {}
+                // Mod launcher (.ejmod): baca dan validasi di thread latar, terapkan di thread UI di bawah.
+                try {
+                    launcherModsPlan = com.israadev.nuxlauncher.ui.theme.EjmodHost.prepare(appCtx)
+                } catch (_: Throwable) {}
             } catch (t: Throwable) {
                 com.israadev.nuxlauncher.core.crash.LauncherLog.w("Mulai", "Inisialisasi inti gagal: ${t.message}")
             }
@@ -131,6 +136,9 @@ class MainActivity : ComponentActivity() {
                 // Terapkan warna aksen dan gaya tampilan tersimpan sebelum layar pertama digambar
                 try {
                     com.israadev.nuxlauncher.ui.theme.AmberUi.applySettings(SettingsManager.settings.value)
+                } catch (_: Throwable) {}
+                try {
+                    launcherModsPlan?.let { com.israadev.nuxlauncher.ui.theme.EjmodHost.apply(appCtx, it) }
                 } catch (_: Throwable) {}
                 try {
                     com.israadev.nuxlauncher.core.device.PhysicalMouseChecker.initChecker(this)

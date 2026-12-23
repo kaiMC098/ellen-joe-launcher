@@ -96,6 +96,7 @@ fun SettingsScreen(
     onOpenGuiEditor: () -> Unit = {},
     onOpenHudEditor: () -> Unit = {},
     onOpenMultiplayer: () -> Unit = {},
+    onOpenLauncherMods: () -> Unit = {},
     onChangeBackground: () -> Unit = {},
     // Dipakai jendela Pengaturan di Mode Desktop: tanpa baris navigasi layar penuh (jendelanya punya bilah judul
     // sendiri) dan sedikit lebih rapat. Isi dan perilaku pengaturannya persis sama.
@@ -1974,6 +1975,14 @@ fun SettingsScreen(
                                 SettingsGroup("Penyimpanan data") {
                                     StorageSettingsSection()
                                 }
+                            }
+                            SettingsGroup("Ekstensi") {
+                                SettingActionRow(
+                                    title = "Launcher Mods",
+                                    desc = "Pasang, aktifkan, atau hapus mod launcher (.ejmod): tema warna dan widget HUD.",
+                                    actionLabel = "Buka",
+                                    onClick = onOpenLauncherMods
+                                )
                             }
                             SettingsGroup("Aplikasi") {
                                 SettingActionRow(

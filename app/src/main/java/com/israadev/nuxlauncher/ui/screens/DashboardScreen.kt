@@ -759,6 +759,11 @@ fun DashboardScreen() {
                                 onNavigateBack = { currentTab = "settings" },
                                 modifier = Modifier.fillMaxSize()
                             )
+                            // Mod launcher (.ejmod): tema dan widget HUD. Dibuka dari Pengaturan.
+                            "launcher_mods" -> LauncherModsScreen(
+                                onNavigateBack = { currentTab = "settings" },
+                                modifier = Modifier.fillMaxSize()
+                            )
                             else -> SettingsScreen(
                                 onNavigateBack = { currentTab = "home" },
                                 onOpenMods = openMods,
@@ -766,6 +771,7 @@ fun DashboardScreen() {
                                 onOpenGuiEditor = { currentTab = "gui_editor" },
                                 onOpenHudEditor = { currentTab = "hud_editor" },
                                 onOpenMultiplayer = { currentTab = "multiplayer" },
+                                onOpenLauncherMods = { currentTab = "launcher_mods" },
                                 onChangeBackground = { showBgDialog = true },
                                 modifier = Modifier.fillMaxSize()
                             )
