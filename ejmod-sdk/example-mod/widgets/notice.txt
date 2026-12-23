@@ -1,0 +1,2 @@
+Aset contoh untuk folder widgets/.
+Berkas apa pun di sini hanya disimpan, tidak pernah dijalankan.

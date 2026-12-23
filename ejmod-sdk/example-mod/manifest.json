@@ -1,0 +1,10 @@
+{
+  "apiVersion": 1,
+  "id": "com.example.ellen-glass",
+  "name": "Ellen Glass",
+  "version": "1.0.0",
+  "minLauncherVersion": "1.0.0",
+  "author": "Ellen Joe Launcher",
+  "description": "Contoh mod: aksen ungu dan tiga widget HUD.",
+  "permissions": ["theme", "hud.widgets"]
+}

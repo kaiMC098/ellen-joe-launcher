@@ -1,0 +1,30 @@
+{
+  "widgets": [
+    {
+      "id": "fps_badge",
+      "label": "FPS",
+      "kind": "fps",
+      "description": "Angka FPS bawaan.",
+      "xPercent": 4,
+      "yPercent": 4
+    },
+    {
+      "id": "hello_text",
+      "label": "Teks halo",
+      "kind": "text",
+      "description": "Teks bebas dari mod.",
+      "xPercent": 50,
+      "yPercent": 88,
+      "properties": { "text": "Halo dari mod!" }
+    },
+    {
+      "id": "home_cmd",
+      "label": "Tombol /home",
+      "kind": "action:command",
+      "description": "Tombol perintah cepat.",
+      "xPercent": 88,
+      "yPercent": 12,
+      "properties": { "command": "/home", "action": "toggle" }
+    }
+  ]
+}
