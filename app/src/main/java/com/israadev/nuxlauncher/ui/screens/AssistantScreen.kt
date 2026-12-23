@@ -269,6 +269,139 @@ fun AssistantScreen(
         startRequest("Panduan launcher", AssistantPrompts.usageGuidance(question))
     }
 
+    // Blok yang sama dipakai tata letak lebar (dua kolom) dan sempit (satu kolom), jadi isinya
+    // hanya ditulis sekali.
+    val enableBlock: @Composable () -> Unit = {
+        EnableCard(enabled = enabled, onToggle = { on -> updateSettings { it.copy(assistantEnabled = on) } })
+    }
+    val providerBlock: @Composable () -> Unit = {
+        ProviderCard(
+            provider = provider,
+            enabled = enabled,
+            baseUrl = settings.assistantBaseUrl,
+            model = settings.assistantModel,
+            savedKeyMask = savedKeyMask,
+            keyChecked = keyChecked,
+            keyEditing = keyEditing,
+            keyDraft = keyDraft,
+            keyBusy = keyBusy,
+            hasKey = hasKey,
+            testResult = testResult,
+            busy = busy,
+            onProviderChange = { p -> updateSettings { it.copy(assistantProvider = p.id) } },
+            onBaseUrlChange = { v -> updateSettings { it.copy(assistantBaseUrl = v) } },
+            onModelChange = { v -> updateSettings { it.copy(assistantModel = v) } },
+            onKeyDraftChange = { keyDraft = it },
+            onStartKeyEdit = {
+                keyEditing = true
+                keyDraft = ""
+            },
+            onCancelKeyEdit = {
+                keyEditing = false
+                keyDraft = ""
+            },
+            onSaveKey = {
+                keyBusy = true
+                scope.launch {
+                    val clean = AssistantKey.sanitize(keyDraft)
+                    val ok = withContext(Dispatchers.IO) {
+                        if (clean.isEmpty()) false else AssistantKeyVault.write(clean)
+                    }
+                    keyBusy = false
+                    if (ok) {
+                        keyDraft = ""
+                        keyEditing = false
+                        savedKeyMask = AssistantKey.mask(clean)
+                        keyVersion++
+                        testResult = AssistantNotice(
+                            "Kunci tersimpan",
+                            "Kunci disimpan terenkripsi di HP (Android Keystore)."
+                        )
+                    } else {
+                        testResult = AssistantNotice(
+                            "Kunci tidak tersimpan",
+                            "Android Keystore menolak. Coba lagi atau isi kunci yang valid.",
+                            AssistantErrorKind.NOT_CONFIGURED
+                        )
+                    }
+                }
+            },
+            onRemoveKey = {
+                keyBusy = true
+                scope.launch {
+                    withContext(Dispatchers.IO) { AssistantKeyVault.remove() }
+                    keyBusy = false
+                    keyEditing = false
+                    keyDraft = ""
+                    savedKeyMask = ""
+                    keyVersion++
+                    testResult = AssistantNotice("Kunci dihapus", "Tidak ada kunci asisten yang tersimpan.")
+                }
+            },
+            onTest = test@{
+                if (busy) return@test
+                testResult = null
+                busy = true
+                scope.launch {
+                    val result = withContext(Dispatchers.IO) {
+                        AssistantService.testConnection(currentConfig())
+                    }
+                    busy = false
+                    testResult = when (result) {
+                        is AssistantResult.Success -> AssistantNotice(
+                            "Sambungan berhasil",
+                            "Kunci dan model diterima penyedia."
+                        )
+                        is AssistantResult.Failure -> noticeFor(result)
+                    }
+                }
+            }
+        )
+    }
+    val privacyBlock: @Composable () -> Unit = { PrivacyCard() }
+    val featureBlock: @Composable () -> Unit = {
+        FeatureCard(
+            feature = feature,
+            onFeatureChange = { feature = it },
+            enabled = enabled,
+            hasKey = hasKey,
+            busy = busy,
+            crashInput = crashInput,
+            onCrashChange = { crashInput = it },
+            onUseLastCrash = {
+                scope.launch {
+                    val info = withContext(Dispatchers.IO) { CrashManager.readSavedCrash(context) }
+                    if (info == null) {
+                        notice = AssistantNotice(
+                            "Belum ada crash tersimpan",
+                            "Crash terakhir tidak ditemukan. Tempel log-nya sendiri.",
+                            AssistantErrorKind.NOT_CONFIGURED
+                        )
+                    } else {
+                        crashInput = withContext(Dispatchers.IO) { readCrashText(info) }
+                        notice = null
+                    }
+                }
+            },
+            onSendCrash = ::sendCrash,
+            perfSuggestions = perfSuggestions,
+            deviceSummary = deviceLine,
+            onSendPerformance = ::sendPerformance,
+            guidanceInput = guidanceInput,
+            onGuidanceChange = { guidanceInput = it },
+            onSendGuidance = ::sendGuidance
+        )
+    }
+    val answerBlock: @Composable () -> Unit = {
+        answer?.let { a ->
+            AnswerCard(
+                answer = a,
+                onCopy = { copyToClipboard(context, a.text, "Jawaban asisten") },
+                onDismiss = { answer = null }
+            )
+        }
+    }
+
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= 720.dp
         Column(
@@ -349,257 +482,31 @@ fun AssistantScreen(
                 if (wide) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(modifier = Modifier.weight(1f)) {
-                            EnableCard(
-                                enabled = enabled,
-                                onToggle = { on -> updateSettings { it.copy(assistantEnabled = on) } }
-                            )
+                            enableBlock()
                             Spacer(Modifier.height(12.dp))
-                            ProviderCard(
-                                provider = provider,
-                                enabled = enabled,
-                                baseUrl = settings.assistantBaseUrl,
-                                model = settings.assistantModel,
-                                savedKeyMask = savedKeyMask,
-                                keyChecked = keyChecked,
-                                keyEditing = keyEditing,
-                                keyDraft = keyDraft,
-                                keyBusy = keyBusy,
-                                hasKey = hasKey,
-                                testResult = testResult,
-                                busy = busy,
-                                onProviderChange = { p -> updateSettings { it.copy(assistantProvider = p.id) } },
-                                onBaseUrlChange = { v -> updateSettings { it.copy(assistantBaseUrl = v) } },
-                                onModelChange = { v -> updateSettings { it.copy(assistantModel = v) } },
-                                onKeyDraftChange = { keyDraft = it },
-                                onStartKeyEdit = {
-                                    keyEditing = true
-                                    keyDraft = ""
-                                },
-                                onCancelKeyEdit = {
-                                    keyEditing = false
-                                    keyDraft = ""
-                                },
-                                onSaveKey = {
-                                    keyBusy = true
-                                    scope.launch {
-                                        val clean = AssistantKey.sanitize(keyDraft)
-                                        val ok = withContext(Dispatchers.IO) {
-                                            if (clean.isEmpty()) false else AssistantKeyVault.write(clean)
-                                        }
-                                        keyBusy = false
-                                        if (ok) {
-                                            keyDraft = ""
-                                            keyEditing = false
-                                            keyVersion++
-                                            testResult = AssistantNotice("Kunci tersimpan", "Kunci disimpan terenkripsi di HP (Android Keystore).")
-                                        } else {
-                                            testResult = AssistantNotice(
-                                                "Kunci tidak tersimpan",
-                                                "Android Keystore menolak. Coba lagi atau isi kunci yang valid.",
-                                                AssistantErrorKind.NOT_CONFIGURED
-                                            )
-                                        }
-                                    }
-                                },
-                                onRemoveKey = {
-                                    keyBusy = true
-                                    scope.launch {
-                                        withContext(Dispatchers.IO) { AssistantKeyVault.remove() }
-                                        keyBusy = false
-                                        keyEditing = false
-                                        keyDraft = ""
-                                        keyVersion++
-                                        testResult = AssistantNotice("Kunci dihapus", "Tidak ada kunci asisten yang tersimpan.")
-                                    }
-                                },
-                                onTest = test@{
-                                    if (busy) return@test
-                                    testResult = null
-                                    busy = true
-                                    scope.launch {
-                                        val result = withContext(Dispatchers.IO) {
-                                            AssistantService.testConnection(currentConfig())
-                                        }
-                                        busy = false
-                                        testResult = when (result) {
-                                            is AssistantResult.Success -> AssistantNotice(
-                                                "Sambungan berhasil",
-                                                "Kunci dan model diterima penyedia."
-                                            )
-                                            is AssistantResult.Failure -> noticeFor(result)
-                                        }
-                                    }
-                                }
-                            )
+                            providerBlock()
                         }
                         Column(modifier = Modifier.weight(1f)) {
-                            PrivacyCard()
+                            privacyBlock()
                             Spacer(Modifier.height(12.dp))
-                            FeatureCard(
-                                feature = feature,
-                                onFeatureChange = { feature = it },
-                                enabled = enabled,
-                                hasKey = hasKey,
-                                busy = busy,
-                                crashInput = crashInput,
-                                onCrashChange = { crashInput = it },
-                                onUseLastCrash = {
-                                    scope.launch {
-                                        val info = withContext(Dispatchers.IO) { CrashManager.readSavedCrash(context) }
-                                        if (info == null) {
-                                            notice = AssistantNotice(
-                                                "Belum ada crash tersimpan",
-                                                "Crash terakhir tidak ditemukan. Tempel log-nya sendiri.",
-                                                AssistantErrorKind.NOT_CONFIGURED
-                                            )
-                                        } else {
-                                            crashInput = withContext(Dispatchers.IO) { readCrashText(info) }
-                                            notice = null
-                                        }
-                                    }
-                                },
-                                onSendCrash = ::sendCrash,
-                                perfSuggestions = perfSuggestions,
-                                deviceSummary = deviceLine,
-                                onSendPerformance = ::sendPerformance,
-                                guidanceInput = guidanceInput,
-                                onGuidanceChange = { guidanceInput = it },
-                                onSendGuidance = ::sendGuidance
-                            )
-                            answer?.let { a ->
+                            featureBlock()
+                            if (answer != null) {
                                 Spacer(Modifier.height(12.dp))
-                                AnswerCard(
-                                    answer = a,
-                                    onCopy = { copyToClipboard(context, a.text, "Jawaban asisten") },
-                                    onDismiss = { answer = null }
-                                )
+                                answerBlock()
                             }
                         }
                     }
                 } else {
-                    EnableCard(
-                        enabled = enabled,
-                        onToggle = { on -> updateSettings { it.copy(assistantEnabled = on) } }
-                    )
+                    enableBlock()
                     Spacer(Modifier.height(12.dp))
-                    ProviderCard(
-                        provider = provider,
-                        enabled = enabled,
-                        baseUrl = settings.assistantBaseUrl,
-                        model = settings.assistantModel,
-                        savedKeyMask = savedKeyMask,
-                        keyChecked = keyChecked,
-                        keyEditing = keyEditing,
-                        keyDraft = keyDraft,
-                        keyBusy = keyBusy,
-                        hasKey = hasKey,
-                        testResult = testResult,
-                        busy = busy,
-                        onProviderChange = { p -> updateSettings { it.copy(assistantProvider = p.id) } },
-                        onBaseUrlChange = { v -> updateSettings { it.copy(assistantBaseUrl = v) } },
-                        onModelChange = { v -> updateSettings { it.copy(assistantModel = v) } },
-                        onKeyDraftChange = { keyDraft = it },
-                        onStartKeyEdit = {
-                            keyEditing = true
-                            keyDraft = ""
-                        },
-                        onCancelKeyEdit = {
-                            keyEditing = false
-                            keyDraft = ""
-                        },
-                        onSaveKey = {
-                            keyBusy = true
-                            scope.launch {
-                                val clean = AssistantKey.sanitize(keyDraft)
-                                val ok = withContext(Dispatchers.IO) {
-                                    if (clean.isEmpty()) false else AssistantKeyVault.write(clean)
-                                }
-                                keyBusy = false
-                                if (ok) {
-                                    keyDraft = ""
-                                    keyEditing = false
-                                    keyVersion++
-                                    testResult = AssistantNotice("Kunci tersimpan", "Kunci disimpan terenkripsi di HP (Android Keystore).")
-                                } else {
-                                    testResult = AssistantNotice(
-                                        "Kunci tidak tersimpan",
-                                        "Android Keystore menolak. Coba lagi atau isi kunci yang valid.",
-                                        AssistantErrorKind.NOT_CONFIGURED
-                                    )
-                                }
-                            }
-                        },
-                        onRemoveKey = {
-                            keyBusy = true
-                            scope.launch {
-                                withContext(Dispatchers.IO) { AssistantKeyVault.remove() }
-                                keyBusy = false
-                                keyEditing = false
-                                keyDraft = ""
-                                keyVersion++
-                                testResult = AssistantNotice("Kunci dihapus", "Tidak ada kunci asisten yang tersimpan.")
-                            }
-                        },
-                        onTest = test@{
-                            if (busy) return@test
-                            testResult = null
-                            busy = true
-                            scope.launch {
-                                val result = withContext(Dispatchers.IO) {
-                                    AssistantService.testConnection(currentConfig())
-                                }
-                                busy = false
-                                testResult = when (result) {
-                                    is AssistantResult.Success -> AssistantNotice(
-                                        "Sambungan berhasil",
-                                        "Kunci dan model diterima penyedia."
-                                    )
-                                    is AssistantResult.Failure -> noticeFor(result)
-                                }
-                            }
-                        }
-                    )
+                    providerBlock()
                     Spacer(Modifier.height(12.dp))
-                    PrivacyCard()
+                    privacyBlock()
                     Spacer(Modifier.height(12.dp))
-                    FeatureCard(
-                        feature = feature,
-                        onFeatureChange = { feature = it },
-                        enabled = enabled,
-                        hasKey = hasKey,
-                        busy = busy,
-                        crashInput = crashInput,
-                        onCrashChange = { crashInput = it },
-                        onUseLastCrash = {
-                            scope.launch {
-                                val info = withContext(Dispatchers.IO) { CrashManager.readSavedCrash(context) }
-                                if (info == null) {
-                                    notice = AssistantNotice(
-                                        "Belum ada crash tersimpan",
-                                        "Crash terakhir tidak ditemukan. Tempel log-nya sendiri.",
-                                        AssistantErrorKind.NOT_CONFIGURED
-                                    )
-                                } else {
-                                    crashInput = withContext(Dispatchers.IO) { readCrashText(info) }
-                                    notice = null
-                                }
-                            }
-                        },
-                        onSendCrash = ::sendCrash,
-                        perfSuggestions = perfSuggestions,
-                        deviceSummary = deviceLine,
-                        onSendPerformance = ::sendPerformance,
-                        guidanceInput = guidanceInput,
-                        onGuidanceChange = { guidanceInput = it },
-                        onSendGuidance = ::sendGuidance
-                    )
-                    answer?.let { a ->
+                    featureBlock()
+                    if (answer != null) {
                         Spacer(Modifier.height(12.dp))
-                        AnswerCard(
-                            answer = a,
-                            onCopy = { copyToClipboard(context, a.text, "Jawaban asisten") },
-                            onDismiss = { answer = null }
-                        )
+                        answerBlock()
                     }
                 }
                 Spacer(Modifier.height(16.dp))
