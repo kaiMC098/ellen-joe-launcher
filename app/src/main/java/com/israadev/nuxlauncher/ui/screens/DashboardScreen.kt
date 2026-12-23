@@ -2011,6 +2011,13 @@ private fun HomeStillBackground(
 
             // Cahaya ambient dari GIF: ambil warna bingkai yang sedang tampil beberapa kali per detik.
             val resumed = rememberIsResumed()
+            // Animasi GIF berhenti saat aplikasi tidak di depan (mis. game berjalan): tidak ada bingkai
+            // yang didekode di latar. Mulai lagi saat kembali.
+            LaunchedEffect(drawable, animate, resumed) {
+                if (Build.VERSION.SDK_INT >= 28 && drawable is AnimatedImageDrawable) {
+                    if (animate && resumed) drawable.start() else drawable.stop()
+                }
+            }
             if (ambient != null && animate && resumed && Build.VERSION.SDK_INT >= 28 && drawable is AnimatedImageDrawable) {
                 val sampleBitmap = remember(drawable) { AmbientSampler.newBitmap() }
                 val samplePixels = remember(drawable) { AmbientSampler.newPixels() }
@@ -2033,7 +2040,7 @@ private fun HomeStillBackground(
                     iv.setImageDrawable(drawable)
                     if (Build.VERSION.SDK_INT >= 28 && drawable is AnimatedImageDrawable) {
                         drawable.repeatCount = AnimatedImageDrawable.REPEAT_INFINITE
-                        if (animate) drawable.start() else drawable.stop()
+                        if (animate && resumed) drawable.start() else drawable.stop()
                     }
                 },
                 modifier = modifier

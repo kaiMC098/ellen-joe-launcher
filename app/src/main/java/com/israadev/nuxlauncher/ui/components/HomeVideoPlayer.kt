@@ -53,10 +53,11 @@ private class HomeVideoController(private val file: File) {
     private var failed = false
     private var wantPlay = false
     private var volume = 0f
+    private var resumed = true
     private var videoW = 0
     private var videoH = 0
-    private val sampleBitmap: Bitmap by lazy { AmbientSampler.newBitmap() }
-    private val samplePixels = AmbientSampler.newPixels()
+    private var sampleBitmap: Bitmap? = null
+    private var samplePixels: IntArray? = null
 
     fun createView(ctx: Context): View {
         val frame = FrameLayout(ctx)
@@ -72,7 +73,8 @@ private class HomeVideoController(private val file: File) {
         frame.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitCover() }
         tv.surfaceTextureListener = object : TextureView.SurfaceTextureListener {
             override fun onSurfaceTextureAvailable(st: SurfaceTexture, width: Int, height: Int) {
-                startPlayer(st)
+                // Di latar permukaan baru tidak dipakai dulu; setResumed(true) yang menyalakannya.
+                if (resumed) startPlayer(st)
             }
 
             override fun onSurfaceTextureSizeChanged(st: SurfaceTexture, width: Int, height: Int) {}
@@ -112,7 +114,7 @@ private class HomeVideoController(private val file: File) {
     }
 
     private fun startPlayer(st: SurfaceTexture) {
-        if (released || failed) return
+        if (released || failed || !resumed) return
         stopPlayer()
         val s = Surface(st)
         surface = s
@@ -218,16 +220,47 @@ private class HomeVideoController(private val file: File) {
         val tv = texture ?: return null
         if (player == null || !prepared || !rendered || !tv.isAvailable) return null
         return try {
-            tv.getBitmap(sampleBitmap)
-            AmbientSampler.fromBitmap(sampleBitmap, samplePixels)
+            val bmp = sampleBitmap ?: AmbientSampler.newBitmap().also { sampleBitmap = it }
+            val pixels = samplePixels ?: AmbientSampler.newPixels().also { samplePixels = it }
+            tv.getBitmap(bmp)
+            AmbientSampler.fromBitmap(bmp, pixels)
         } catch (e: Throwable) {
             null
+        }
+    }
+
+    /**
+     * Melepas atau menyalakan lagi pemutar video mengikuti siklus hidup layar.
+     *
+     * Saat aplikasi tidak di depan (mis. game berjalan di layar lain), MediaPlayer, Surface, dan
+     * decoder video perangkat dilepas: tidak ada lagi buffer video yang tertahan selama bermain.
+     * TextureView tetap ada; saat kembali, pemutar dibuat ulang di atas SurfaceTexture yang sama
+     * dan poster menutupi layar sampai bingkai pertama tampil lagi.
+     */
+    fun setResumed(resumed: Boolean) {
+        if (released) return
+        this.resumed = resumed
+        if (resumed) {
+            if (player == null && !failed) {
+                texture?.surfaceTexture?.let { startPlayer(it) }
+            }
+        } else {
+            stopPlayer()
+            if (rendered) {
+                rendered = false
+                onFrame(false)
+            }
         }
     }
 
     fun release() {
         released = true
         stopPlayer()
+        onFrame = {}
+        onError = {}
+        sampleBitmap?.recycle()
+        sampleBitmap = null
+        samplePixels = null
         container = null
         texture = null
     }
@@ -264,6 +297,11 @@ fun HomeVideoLayer(
     LaunchedEffect(controller, shouldPlay, volume) {
         val audio = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
         controller.setState(shouldPlay, volume) { audio?.isMusicActive == true }
+    }
+
+    // Di latar (game berjalan) decoder video dilepas; dibuat ulang saat kembali ke depan.
+    LaunchedEffect(controller, resumed) {
+        controller.setResumed(resumed)
     }
 
     if (ambient != null && shouldPlay) {
