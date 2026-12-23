@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Placeholder vektor Ellen Joe (dada dan kepala) untuk panel asisten 2D di Tentang.
+  Wajah (mata, mulut, penanda emosi) digambar terpisah oleh EllenFace() di Compose,
+  jadi gambar ini tetap netral untuk semua emosi.
+
+  Ingin memakai gambar sendiri? Taruh PNG/WebP di:
+    res/drawable-nodpi/ellen_<seragam>_<emosi>.webp   (lihat docs/assistant-2d.md)
+  atau
+    filesDir/assistant_2d/<seragam>/<emosi>.webp
+  Tanpa mengubah kode Kotlin.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="140dp"
+    android:viewportWidth="120"
+    android:viewportHeight="140">
+
+    <!-- Rambut belakang -->
+    <path
+        android:fillColor="#FF9F1239"
+        android:pathData="M32,26 C27,44 26,70 34,92 L86,92 C94,70 93,44 88,26 C82,11 38,11 32,26 Z" />
+
+    <!-- Ekor hiu kecil di kanan bawah -->
+    <path
+        android:fillColor="#FFBE123C"
+        android:pathData="M90,118 C104,116 112,124 110,136 C103,128 97,127 90,132 Z" />
+
+    <!-- Sirip hiu di atas kepala -->
+    <path
+        android:fillColor="#FFE11D48"
+        android:pathData="M76,24 L91,5 L90,27 Z" />
+
+    <!-- Wajah -->
+    <path
+        android:fillColor="#FFFCE7E6"
+        android:pathData="M44,49 a16,23 0 1 0 32,0 a16,23 0 1 0 -32,0" />
+
+    <!-- Poninya -->
+    <path
+        android:fillColor="#FFE11D48"
+        android:pathData="M41,42 C45,26 75,26 79,42 C73,35 68,33 60,33 C52,33 47,35 41,42 Z" />
+
+    <!-- Sisi rambut menjuntai -->
+    <path
+        android:fillColor="#FFBE123C"
+        android:pathData="M36,44 C33,56 33,72 38,86 L44,86 C40,72 40,56 42,46 Z" />
+    <path
+        android:fillColor="#FFBE123C"
+        android:pathData="M84,44 C87,56 87,72 82,86 L76,86 C80,72 80,56 78,46 Z" />
+
+    <!-- Bando maid -->
+    <path
+        android:fillColor="#FFFDA4AF"
+        android:pathData="M37,27 C48,20 72,20 83,27 L81,32 C70,26 50,26 39,32 Z" />
+
+    <!-- Jaket / hoodie -->
+    <path
+        android:fillColor="#FF12151A"
+        android:pathData="M28,140 L30,102 C34,88 46,83 60,83 C74,83 86,88 90,102 L92,140 Z" />
+
+    <!-- Kerah crimson -->
+    <path
+        android:fillColor="#FFE11D48"
+        android:pathData="M48,85 L60,98 L72,85 C68,91 52,91 48,85 Z" />
+
+    <!-- Mulut hiu di hoodie -->
+    <path
+        android:fillColor="#FF1A1F27"
+        android:pathData="M44,114 C52,107 68,107 76,114 C68,123 52,123 44,114 Z" />
+    <path
+        android:fillColor="#FFF8FAFC"
+        android:pathData="M47,112 L51,118 L54,111 L58,118 L61,111 L65,118 L68,111 L73,115 L69,119 C60,122 52,120 47,116 Z" />
+</vector>
