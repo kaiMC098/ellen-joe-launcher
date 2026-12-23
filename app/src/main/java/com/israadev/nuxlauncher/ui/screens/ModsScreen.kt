@@ -29,7 +29,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -42,16 +41,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.israadev.nuxlauncher.core.utils.FriendlyError
 import com.israadev.nuxlauncher.core.horizon.HorizonContent
 import com.israadev.nuxlauncher.core.horizon.StarlingEngine
@@ -68,8 +66,11 @@ import com.israadev.nuxlauncher.core.mods.WorldExporter
 import com.israadev.nuxlauncher.core.settings.SettingsManager
 import com.israadev.nuxlauncher.ui.components.*
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.LocalNuxScale
 import com.israadev.nuxlauncher.ui.theme.NuxColors
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -192,6 +193,12 @@ private val CATEGORIES_MAP = mapOf(
  * MANAGE = kelola isi instance yang terpasang (dibuka dari Ubah instance).
  */
 enum class ModsMode { BROWSE, MANAGE }
+
+// Bentuk bersama layar Mod: panel besar (catatan, keadaan kosong), baris daftar, dan kotak di dalamnya.
+// Semua dari token tema supaya sudutnya sama dengan kartu di layar lain.
+private val ModsPanelShape = NuxSizes.ShapeLarge
+private val ModsRowShape = NuxSizes.ShapeDefault
+private val ModsInnerShape = NuxSizes.ShapeSmall
 
 @Composable
 fun ModsScreen(
@@ -932,27 +939,13 @@ fun ModsScreen(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp)
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp)
     ) {
-        // =========================================================================
-        // BARIS ATAS: navigasi (kembali, jenis, akun, pengaturan) | sumber | pencarian
-        // =========================================================================
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AmberNavPill(
-                active = "mods",
-                activeLabel = modsTypeShortLabel(activeType),
-                activeIcon = if (mainMode == "installed") Icons.Outlined.Inventory2 else Icons.Outlined.FileDownload,
-                onBack = onNavigateBack,
-                onMods = {},
-                onAccounts = onOpenAccounts,
-                onSettings = onOpenSettings
-            )
+        // Layar sempit (HP landscape kecil): pil sumber/aksi pindah ke baris filter yang bisa digeser,
+        // supaya kolom pencarian tidak terjepit di baris atas.
+        val compactTopBar = LocalNuxScale.current.screenWidthDp < 680.dp
+
+        val sourceOrActionPill: @Composable () -> Unit = {
             if (mainMode == "browse") {
                 if (!rustInstance && !worldsTab) ModsSourcePill(
                     selectedSource = browseSource,
@@ -993,6 +986,28 @@ fun ModsScreen(
                     }
                 )
             }
+        }
+
+        // =========================================================================
+        // BARIS ATAS: navigasi (kembali, jenis, akun, pengaturan) | sumber | pencarian
+        // =========================================================================
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            AmberNavPill(
+                active = "mods",
+                activeLabel = modsTypeShortLabel(activeType),
+                activeIcon = if (mainMode == "installed") Icons.Outlined.Inventory2 else Icons.Outlined.FileDownload,
+                onBack = onNavigateBack,
+                onMods = {},
+                onAccounts = onOpenAccounts,
+                onSettings = onOpenSettings
+            )
+            if (!compactTopBar) sourceOrActionPill()
             AmberSearchPill(
                 value = if (mainMode == "browse") browseQuery else installedSearch,
                 onValueChange = { if (mainMode == "browse") onQueryChanged(it) else installedSearch = it },
@@ -1106,6 +1121,7 @@ fun ModsScreen(
                             },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            if (compactTopBar) sourceOrActionPill()
                             if (updateInline) {
                                 if (barFills) {
                                     updateBar(Modifier.weight(1f))
@@ -1362,12 +1378,23 @@ fun ModsScreen(
                                         onClick = { performSearch(currentPage - 1) }
                                     )
                                     Spacer(modifier = Modifier.width(12.dp))
-                                    Text(
-                                        text = "$currentPage / $totalPages",
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 13.sp,
-                                        color = AmberUi.TextDim
-                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .height(32.dp)
+                                            .clip(CircleShape)
+                                            .background(NuxColors.SurfaceWhite, CircleShape)
+                                            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                                            .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+                                            .padding(horizontal = 14.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = "$currentPage / $totalPages",
+                                            style = NuxType.Label,
+                                            color = AmberUi.TextDim,
+                                            maxLines = 1
+                                        )
+                                    }
                                     Spacer(modifier = Modifier.width(12.dp))
                                     AmberPillButton(
                                         text = "Selanjutnya",
@@ -1533,7 +1560,8 @@ fun ModsScreen(
         NuxDialog(
             onDismissRequest = { itemToDelete = null },
             modifier = Modifier
-                .fillMaxWidth(0.6f)
+                .widthIn(max = 440.dp)
+                .fillMaxWidth(0.9f)
                 .wrapContentHeight(),
             compact = true
         ) {
@@ -1545,23 +1573,25 @@ fun ModsScreen(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
-                        .background(NuxColors.ErrorRed.copy(alpha = 0.18f), CircleShape),
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(AmberUi.Danger.copy(alpha = 0.14f), CircleShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.Danger.copy(alpha = 0.40f)), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.WarningAmber,
                         contentDescription = null,
-                        tint = NuxColors.ErrorRed,
-                        modifier = Modifier.size(20.dp)
+                        tint = AmberUi.Danger,
+                        modifier = Modifier.size(22.dp)
                     )
                 }
                 Spacer(modifier = Modifier.height(10.dp))
                 Text(
                     text = if (activeType == "modpacks") "Hapus modpack?" else if (activeType == WorldInstaller.ITEM_TYPE) "Hapus world?" else "Hapus ${item.category}?",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 16.sp,
-                    color = NuxColors.DarkGray
+                    style = NuxType.Title,
+                    color = AmberUi.Text,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
@@ -1572,9 +1602,8 @@ fun ModsScreen(
                     } else {
                         "Yakin ingin menghapus \"${item.name}\" dari instance ini?"
                     },
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                    color = NuxColors.GrayNeutral,
+                    style = NuxType.Label,
+                    color = AmberUi.TextDim,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(14.dp))
@@ -1588,7 +1617,7 @@ fun ModsScreen(
                         cornerRadius = 20.dp,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Batal", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Batal", style = NuxType.Label, color = AmberUi.Text, maxLines = 1)
                     }
                     NuxButton(
                         onClick = {
@@ -1609,12 +1638,12 @@ fun ModsScreen(
                                 }
                             }
                         },
-                        backgroundColor = NuxColors.ErrorRed,
-                        contentColor = NuxColors.DarkGray,
+                        backgroundColor = AmberUi.Danger,
+                        contentColor = Color.White,
                         cornerRadius = 20.dp,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Hapus", fontWeight = FontWeight.Black, fontSize = 13.sp)
+                        Text("Hapus", style = NuxType.Label, maxLines = 1)
                     }
                 }
             }
@@ -1627,7 +1656,8 @@ fun ModsScreen(
         NuxDialog(
             onDismissRequest = { /* Tidak bisa ditutup saat sedang mengunduh */ },
             modifier = Modifier
-                .fillMaxWidth(0.6f)
+                .widthIn(max = 460.dp)
+                .fillMaxWidth(0.9f)
                 .wrapContentHeight(),
             compact = true
         ) {
@@ -1641,13 +1671,13 @@ fun ModsScreen(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(CircleShape)
-                        .background(NuxColors.YellowPale)
-                        .border(NuxSizes.GlassBorder, NuxColors.Yellow.copy(alpha = 0.45f), CircleShape),
+                        .background(AmberUi.Accent.copy(alpha = 0.14f), CircleShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.Accent.copy(alpha = 0.45f)), CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     AmberSpinner(
                         modifier = Modifier.size(22.dp),
-                        color = NuxColors.Yellow,
+                        color = AmberUi.AccentSoft,
                         strokeWidth = 2.5.dp
                     )
                 }
@@ -1656,18 +1686,17 @@ fun ModsScreen(
 
                 Text(
                     text = if (importingWorld) "Mengimpor world" else "Mengimpor & memasang modpack",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 15.5.sp,
-                    color = NuxColors.DarkGray
+                    style = NuxType.Title,
+                    color = AmberUi.Text,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
 
                 if (modpackImportName.isNotBlank()) {
                     Spacer(modifier = Modifier.height(3.dp))
                     Text(
                         text = modpackImportName,
-                        fontSize = 12.sp,
-                        color = NuxColors.Yellow,
-                        fontWeight = FontWeight.SemiBold,
+                        style = NuxType.Label,
+                        color = AmberUi.AccentSoft,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -1683,8 +1712,8 @@ fun ModsScreen(
                     } else {
                         "Membaca daftar mod dan mengunduh file..."
                     },
-                    fontSize = 12.sp,
-                    color = NuxColors.GrayNeutral,
+                    style = NuxType.Caption,
+                    color = AmberUi.TextDim,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -1700,24 +1729,24 @@ fun ModsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp)),
-                        color = NuxColors.Yellow,
-                        trackColor = NuxColors.SurfaceElevated
+                            .clip(CircleShape),
+                        color = AmberUi.Accent,
+                        trackColor = AmberUi.SurfaceHigh
                     )
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = if (importingWorld) "$modpackImportCurrent / $modpackImportTotal file" else "$modpackImportCurrent / $modpackImportTotal file mod",
-                        fontSize = 11.sp,
-                        color = NuxColors.GrayNeutral
+                        style = NuxType.Caption,
+                        color = AmberUi.TextDim
                     )
                 } else {
                     AmberWaitBar(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp)),
-                        color = NuxColors.Yellow,
-                        trackColor = NuxColors.SurfaceElevated
+                            .clip(CircleShape),
+                        color = AmberUi.Accent,
+                        trackColor = AmberUi.SurfaceHigh
                     )
                 }
 
@@ -1729,9 +1758,8 @@ fun ModsScreen(
                     } else {
                         "Launcher sedang membaca daftar mod dan mengunduh modpack. Mohon tunggu."
                     },
-                    fontSize = 11.sp,
-                    lineHeight = 16.sp,
-                    color = NuxColors.GrayNeutral.copy(alpha = 0.75f),
+                    style = NuxType.Caption,
+                    color = AmberUi.TextFaint,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
 
@@ -1744,11 +1772,11 @@ fun ModsScreen(
                         modpackImportStatus = ""
                     },
                     backgroundColor = NuxColors.SurfaceWhite,
-                    contentColor = NuxColors.DarkGray,
+                    contentColor = AmberUi.Text,
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
                 ) {
-                    Text(text = "BATAL", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text(text = "BATAL", style = NuxType.Label, maxLines = 1)
                 }
             }
         }
@@ -1789,15 +1817,14 @@ fun ModsScreen(
 // BAHAN PENYUSUN LAYAR MOD
 // ============================================================================
 
-/** Tombol sakelar atas (Terpasang / Jelajah). Terpilih = isian kuning, teks Ink. */
-/** Tombol ikon bulat 38dp. */
+/** Tombol ikon bulat: kaca tipis dengan tepi gradien, sama dengan pil di layar lain. */
 @Composable
 private fun ModsIconButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    tint: Color = NuxColors.GrayNeutral,
+    tint: Color = AmberUi.TextDim,
     ring: Boolean = true,
     enabled: Boolean = true
 ) {
@@ -1808,8 +1835,9 @@ private fun ModsIconButton(
             .then(
                 if (ring) {
                     Modifier
-                        .background(NuxColors.SurfaceElevated, CircleShape)
-                        .border(NuxSizes.GlassBorder, NuxColors.CardBorder, CircleShape)
+                        .background(NuxColors.SurfaceHigh, CircleShape)
+                        .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
                 } else {
                     Modifier
                 }
@@ -2023,8 +2051,9 @@ private fun ModsSourceChip(
             .then(
                 if (selected) {
                     Modifier
-                        .background(AmberUi.SurfaceRaised, CircleShape)
-                        .border(1.dp, AmberUi.OutlineStrong, CircleShape)
+                        .background(AmberUi.SurfaceHigh, CircleShape)
+                        .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        .border(1.dp, NuxGradients.edge(AmberUi.AccentEdge), CircleShape)
                 } else {
                     Modifier
                 }
@@ -2037,7 +2066,7 @@ private fun ModsSourceChip(
             Icon(
                 painter = painterResource(id = iconRes),
                 contentDescription = null,
-                tint = AmberUi.Text,
+                tint = if (selected) AmberUi.AccentSoft else AmberUi.TextDim,
                 modifier = Modifier.size(iconSize)
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -2045,9 +2074,9 @@ private fun ModsSourceChip(
         Text(
             text = label,
             color = if (selected) AmberUi.Text else AmberUi.TextDim,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 15.sp,
-            maxLines = 1
+            style = NuxType.BodyStrong,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -2099,7 +2128,8 @@ private fun CurseForgeKeyDialog(
     NuxDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier
-            .fillMaxWidth(0.7f)
+            .widthIn(max = 460.dp)
+            .fillMaxWidth(0.9f)
             .wrapContentHeight(),
         compact = true
     ) {
@@ -2110,9 +2140,8 @@ private fun CurseForgeKeyDialog(
         ) {
             Text(
                 text = "Kunci API CurseForge",
-                fontWeight = FontWeight.Black,
-                fontSize = 16.sp,
-                color = NuxColors.DarkGray
+                style = NuxType.Title,
+                color = AmberUi.Text
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
@@ -2122,9 +2151,8 @@ private fun CurseForgeKeyDialog(
                     "CurseForge memakai kunci API gratis. Buat kunci di situs resmi CurseForge, lalu tempel di sini. " +
                         "Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke api.curseforge.com."
                 },
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
-                color = NuxColors.GrayNeutral
+                style = NuxType.Label,
+                color = AmberUi.TextDim
             )
             Spacer(modifier = Modifier.height(8.dp))
             NuxButton(
@@ -2133,7 +2161,7 @@ private fun CurseForgeKeyDialog(
                 cornerRadius = 20.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Buka halaman kunci CurseForge", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text("Buka halaman kunci CurseForge", style = NuxType.Label, color = AmberUi.SecondarySoft, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             Spacer(modifier = Modifier.height(8.dp))
             NuxTextField(
@@ -2149,7 +2177,7 @@ private fun CurseForgeKeyDialog(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = message,
-                    fontSize = 11.sp,
+                    style = NuxType.Caption,
                     color = AmberUi.Danger
                 )
             }
@@ -2164,7 +2192,7 @@ private fun CurseForgeKeyDialog(
                     cornerRadius = 20.dp,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text("Batal", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    Text("Batal", style = NuxType.Label, color = AmberUi.Text, maxLines = 1)
                 }
                 if (hasOwnKey) {
                     NuxButton(
@@ -2173,7 +2201,7 @@ private fun CurseForgeKeyDialog(
                         cornerRadius = 20.dp,
                         modifier = Modifier.weight(1f)
                     ) {
-                        Text("Hapus", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Hapus", style = NuxType.Label, color = AmberUi.Danger, maxLines = 1)
                     }
                 }
                 NuxButton(
@@ -2183,13 +2211,14 @@ private fun CurseForgeKeyDialog(
                     modifier = Modifier.weight(1f)
                 ) {
                     Text(
-                        when {
+                        text = when {
                             checking -> "Memeriksa..."
                             error != null -> "Coba lagi"
                             else -> "Periksa & Simpan"
                         },
-                        fontWeight = FontWeight.Black,
-                        fontSize = 13.sp
+                        style = NuxType.Label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
@@ -2219,19 +2248,45 @@ private fun ModsActionPill(
 
 /** Label kecil berbentuk pil di bawah deskripsi kartu (kategori, loader). */
 @Composable
-private fun ModsTagChip(text: String) {
+private fun ModsTagChip(text: String, modifier: Modifier = Modifier) {
     Box(
-        modifier = Modifier
+        modifier = modifier
             .height(22.dp)
-            .border(1.dp, AmberUi.Outline, CircleShape)
-            .padding(horizontal = 10.dp),
+            .clip(CircleShape)
+            .background(NuxColors.SurfaceWhite, CircleShape)
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+            .padding(horizontal = 9.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(
             text = text,
             color = AmberUi.TextDim,
-            fontSize = 12.sp,
-            maxLines = 1
+            style = NuxType.Caption,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** Lencana status kecil di baris item; ikut menyusut (elipsis) bila barisnya sempit. */
+@Composable
+private fun ModsStatusBadge(text: String, tint: Color, modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(tint.copy(alpha = 0.16f), CircleShape)
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .border(1.dp, NuxGradients.edge(tint.copy(alpha = 0.40f)), CircleShape)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = tint,
+            style = NuxType.Caption,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -2239,29 +2294,41 @@ private fun ModsTagChip(text: String) {
 /** Catatan singkat di atas daftar untuk instance mesin Rust (Horizon). */
 @Composable
 private fun RustNotice(type: String, horizon: Boolean, starling: Boolean = false) {
-    val shape = RoundedCornerShape(16.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(bottom = 10.dp)
-            .clip(shape)
-            .background(AmberUi.Surface, shape)
-            .border(1.dp, AmberUi.Outline, shape)
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .clip(ModsPanelShape)
+            .background(NuxColors.SurfaceWhite, ModsPanelShape)
+            .drawBehind { drawRect(NuxGradients.Sheen) }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsPanelShape)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
-        Text(
-            text = "Mesin Rust: hidupkan saklar di daftar Terpasang untuk memakainya. Berlaku saat game dibuka lagi.",
-            color = AmberUi.TextDim,
-            fontSize = 12.sp,
-            lineHeight = 17.sp
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(AmberUi.Secondary, CircleShape)
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Mesin Rust: hidupkan saklar di daftar Terpasang untuk memakainya. Berlaku saat game dibuka lagi.",
+                color = AmberUi.TextDim,
+                style = NuxType.Label
+            )
+        }
         if (type == HorizonContent.TYPE_SHADERS) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Shader di mesin Rust masih tahap uji dan bisa memberatkan HP.",
                 color = AmberUi.TextDim,
-                fontSize = 12.sp,
-                lineHeight = 17.sp
+                style = NuxType.Label
             )
         }
         if (type == HorizonContent.TYPE_SHADERS || type == HorizonContent.TYPE_RESOURCES) {
@@ -2276,8 +2343,7 @@ private fun RustNotice(type: String, horizon: Boolean, starling: Boolean = false
                 Text(
                     text = sourceNote,
                     color = AmberUi.TextDim,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp
+                    style = NuxType.Label
                 )
             }
         }
@@ -2290,16 +2356,14 @@ private fun RustNotice(type: String, horizon: Boolean, starling: Boolean = false
                     "Mod mesin Rust berformat .hmod (bukan .jar Fabric atau Forge). Mod berkode dipasang dalam keadaan mati; hidupkan setelah memeriksa izinnya di Options > Mods dalam game."
                 },
                 color = AmberUi.TextDim,
-                fontSize = 12.sp,
-                lineHeight = 17.sp
+                style = NuxType.Label
             )
             if (!android.os.Process.is64Bit()) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = HorizonMods.MSG_NEED_64,
                     color = AmberUi.TextDim,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp
+                    style = NuxType.Label
                 )
             }
         }
@@ -2324,33 +2388,54 @@ private fun ColumnScope.ModsMessage(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 340.dp)
-                .padding(horizontal = 16.dp),
+                .widthIn(max = 380.dp)
+                .padding(horizontal = 16.dp)
+                .clip(ModsPanelShape)
+                .background(NuxColors.SurfaceWhite, ModsPanelShape)
+                .drawBehind { drawRect(NuxGradients.Sheen) }
+                .then(
+                    if (AmberUi.outlineOn) {
+                        Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsPanelShape)
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(horizontal = 20.dp, vertical = 18.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = iconTint,
-                modifier = Modifier.size(34.dp)
-            )
-            Spacer(modifier = Modifier.height(8.dp))
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(CircleShape)
+                    .background(iconTint.copy(alpha = 0.14f), CircleShape)
+                    .border(1.dp, NuxGradients.edge(iconTint.copy(alpha = 0.40f)), CircleShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
+            Spacer(modifier = Modifier.height(10.dp))
             Text(
                 text = title,
                 color = AmberUi.Text,
-                fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
-                lineHeight = 19.sp,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                style = NuxType.Title,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
             )
             if (subtitle != null) {
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = subtitle,
                     color = AmberUi.TextDim,
-                    fontSize = 12.sp,
-                    lineHeight = 17.sp,
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    style = NuxType.Label,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
             if (actionLabel != null) {
@@ -2377,7 +2462,22 @@ private fun ColumnScope.ModsLoading(text: String? = null) {
             )
             if (text != null) {
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text, color = AmberUi.TextDim, fontSize = 12.sp)
+                Box(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(NuxColors.SurfaceWhite, CircleShape)
+                        .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = text,
+                        color = AmberUi.TextDim,
+                        style = NuxType.Label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
@@ -2396,19 +2496,29 @@ private fun InstalledItemRow(
     // Tombol ekspor (hanya untuk world); null = tidak ditampilkan
     onExport: (() -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape(24.dp)
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(if (item.isEnabled) AmberUi.Surface else AmberUi.Surface.copy(alpha = 0.3f), shape)
-            .border(1.dp, AmberUi.Outline, shape)
+            .clip(ModsRowShape)
+            .background(if (item.isEnabled) NuxColors.SurfaceWhite else NuxColors.SurfaceLow, ModsRowShape)
+            .drawBehind { drawRect(NuxGradients.Sheen) }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(
+                        1.dp,
+                        NuxGradients.edge(if (item.isEnabled) AmberUi.Outline else AmberUi.Border.copy(alpha = 0.6f)),
+                        ModsRowShape
+                    )
+                } else {
+                    Modifier
+                }
+            )
             .padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ModIcon(
             item = item,
-            size = 48.dp,
+            size = 46.dp,
             dimmed = !item.isEnabled
         )
 
@@ -2418,33 +2528,32 @@ private fun InstalledItemRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = item.name,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    style = NuxType.BodyStrong,
                     color = if (item.isEnabled) AmberUi.Text else AmberUi.TextDim,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.weight(2f)
                 )
                 if (!item.isEnabled) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    NuxBadge(
+                    Spacer(modifier = Modifier.width(6.dp))
+                    ModsStatusBadge(
                         text = "NONAKTIF",
-                        backgroundColor = NuxColors.SurfaceElevated,
-                        textColor = NuxColors.GrayNeutral
+                        tint = NuxColors.GrayNeutral,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
                 if (updateText != null) {
-                    Spacer(modifier = Modifier.width(8.dp))
-                    NuxBadge(
+                    Spacer(modifier = Modifier.width(6.dp))
+                    ModsStatusBadge(
                         text = "ADA UPDATE",
-                        backgroundColor = AmberUi.Accent.copy(alpha = 0.28f),
-                        textColor = AmberUi.AccentSoft
+                        tint = AmberUi.AccentSoft,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                 }
             }
             Text(
                 text = subtitle ?: updateText ?: "${item.filename} · ${formatBytes(item.sizeBytes)}",
-                fontSize = 12.sp,
+                style = NuxType.Caption,
                 color = AmberUi.TextDim,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -2500,14 +2609,12 @@ private fun ModrinthHitRow(
     onOpen: () -> Unit,
     onInstall: () -> Unit
 ) {
-    val shape = RoundedCornerShape(24.dp)
-    val iconShape = RoundedCornerShape(14.dp)
     val tags = remember(hit.projectId, hit.displayCategories, hit.categories) { modsTagsFor(hit) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(shape)
-            .amberGlass(shape)
+            .clip(ModsRowShape)
+            .amberGlass(ModsRowShape)
             .clickable { onOpen() }
             .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -2516,10 +2623,10 @@ private fun ModrinthHitRow(
             model = hit.iconUrl,
             contentDescription = hit.title,
             modifier = Modifier
-                .size(52.dp)
-                .border(1.dp, AmberUi.Outline, iconShape),
+                .size(48.dp)
+                .border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsInnerShape),
             fallbackInitials = hit.title.take(2).uppercase(),
-            shape = iconShape,
+            shape = ModsInnerShape,
             maxSidePx = 192
         )
 
@@ -2529,26 +2636,25 @@ private fun ModrinthHitRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = hit.title,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = NuxType.Title,
                     color = AmberUi.Text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f, fill = false)
+                    modifier = Modifier.weight(1f)
                 )
                 if (hit.projectType == "modpack") {
                     Spacer(modifier = Modifier.width(8.dp))
                     NuxBadge(
                         text = "PACK",
-                        backgroundColor = AmberUi.Accent,
-                        textColor = AmberUi.Text
+                        backgroundColor = AmberUi.Accent.copy(alpha = 0.28f),
+                        textColor = AmberUi.AccentSoft
                     )
                 }
             }
 
             Text(
                 text = hit.description ?: "Tidak ada deskripsi",
-                fontSize = 13.sp,
+                style = NuxType.Label,
                 color = AmberUi.TextDim,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -2559,7 +2665,7 @@ private fun ModrinthHitRow(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = "oleh ${hit.author ?: "Komunitas"}",
-                    fontSize = 12.sp,
+                    style = NuxType.Caption,
                     color = AmberUi.TextDim.copy(alpha = 0.8f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -2570,13 +2676,13 @@ private fun ModrinthHitRow(
                     Icon(
                         imageVector = Icons.Outlined.Download,
                         contentDescription = null,
-                        tint = AmberUi.TextDim.copy(alpha = 0.8f),
+                        tint = AmberUi.Secondary,
                         modifier = Modifier.size(13.dp)
                     )
                     Spacer(modifier = Modifier.width(3.dp))
                     Text(
                         text = formatCompactNumber(hit.downloads),
-                        fontSize = 12.sp,
+                        style = NuxType.Caption,
                         color = AmberUi.TextDim.copy(alpha = 0.8f),
                         maxLines = 1
                     )
@@ -2589,7 +2695,8 @@ private fun ModrinthHitRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    tags.forEach { tag -> ModsTagChip(tag) }
+                    // Berbagi sisa lebar: label panjang memendek dengan elipsis, tidak menabrak tombol.
+                    tags.forEach { tag -> ModsTagChip(tag, Modifier.weight(1f, fill = false)) }
                 }
             }
         }
@@ -2606,8 +2713,7 @@ private fun ModrinthHitRow(
                 Spacer(modifier = Modifier.height(3.dp))
                 Text(
                     text = downloadStatus.ifBlank { "Unduh..." },
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
+                    style = NuxType.Caption,
                     color = AmberUi.AccentSoft,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
