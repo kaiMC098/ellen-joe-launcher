@@ -181,20 +181,14 @@ import com.israadev.nuxlauncher.core.renderer.NuxRendererInfo
 import com.israadev.nuxlauncher.core.renderer.NuxRendererRegistry
 import com.israadev.nuxlauncher.core.runtime.JavaRuntimeManager
 import com.israadev.nuxlauncher.core.settings.SettingsManager
-import com.israadev.nuxlauncher.ui.components.AmbientGlow
 import com.israadev.nuxlauncher.ui.components.AmbientSampler
 import com.israadev.nuxlauncher.ui.components.AmbientState
 import com.israadev.nuxlauncher.ui.components.HomeInfo
 import com.israadev.nuxlauncher.ui.components.HomeVideoLayer
-import com.israadev.nuxlauncher.core.seasonal.ChristmasSeason
-import com.israadev.nuxlauncher.ui.components.ChristmasGarlandLayer
 import com.israadev.nuxlauncher.ui.components.LocalChristmasDecor
-import com.israadev.nuxlauncher.ui.components.ChristmasMiniTree
 import com.israadev.nuxlauncher.ui.components.snowCap
-import com.israadev.nuxlauncher.ui.components.HOME_EFFECT_SNOW
 import com.israadev.nuxlauncher.ui.components.HomeEffectBackLayer
 import com.israadev.nuxlauncher.ui.components.HomeEffectFrontLayer
-import com.israadev.nuxlauncher.ui.components.normalizeHomeEffect
 import com.israadev.nuxlauncher.ui.components.NuxButton
 import com.israadev.nuxlauncher.ui.components.NuxDialog
 import com.israadev.nuxlauncher.ui.components.NUX_NAV_ITEMS
@@ -1175,10 +1169,12 @@ private fun HomeScene(
     val textShadow = remember { Shadow(NuxColors.Ink.copy(alpha = 0.40f), Offset(0f, 2f), 12f) }
 
     // Geometri editorial: kartu asimetris dengan satu sudut terpotong diagonal (chamfer).
-    val cardShape = remember { EditorialCutShape(corner = 22.dp, chamfer = 32.dp, cutCorner = 0) }
-    val chipShape = remember { EditorialCutShape(corner = 20.dp, chamfer = 24.dp, cutCorner = 0) }
-    val miniShape = remember { EditorialCutShape(corner = 13.dp, chamfer = 15.dp, cutCorner = 2) }
-    val infoChipShape = remember { EditorialCutShape(corner = 14.dp, chamfer = 20.dp, cutCorner = 1) }
+    // Chamfer dijaga kecil pada permukaan kecil: potongan 24dp pada pil setinggi 40-44dp dulu
+    // memakan isi pil, sehingga teks dan chevron tampak terpotong di sudut kanan atas.
+    val cardShape = remember { EditorialCutShape(corner = 22.dp, chamfer = 20.dp, cutCorner = 0) }
+    val chipShape = remember { EditorialCutShape(corner = 16.dp, chamfer = 12.dp, cutCorner = 0) }
+    val miniShape = remember { EditorialCutShape(corner = 14.dp, chamfer = 10.dp, cutCorner = 2) }
+    val infoChipShape = remember { EditorialCutShape(corner = 16.dp, chamfer = 12.dp, cutCorner = 1) }
 
     // Menu akun cepat di bawah pil pemain: ganti, hapus, dan tambah akun tanpa membuka tab Akun
     val context = LocalContext.current
@@ -1191,22 +1187,31 @@ private fun HomeScene(
     BackHandler(enabled = accountMenuOpen) { accountMenuOpen = false }
 
     Box(modifier = modifier) {
-        // Gradien bawah dan kiri: teks putih terbaca di latar terang
+        // Tabir gelap di tepi layar: teks dan tombol putih tetap terbaca di atas wallpaper yang
+        // terang/detail. Bagian tengah tetap tipis supaya wallpaper terlihat, tetapi tidak lagi
+        // transparan penuh: detail terang di kanan dulu tampak seperti glow/spek liar di luar UI.
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        0f to NuxColors.Ink.copy(alpha = 0.18f),
-                        0.24f to Color.Transparent,
-                        0.58f to NuxColors.Ink.copy(alpha = 0.18f),
-                        1f to NuxColors.Ink.copy(alpha = 0.78f)
+                        0f to NuxColors.Ink.copy(alpha = 0.42f),
+                        0.26f to NuxColors.Ink.copy(alpha = 0.10f),
+                        0.55f to NuxColors.Ink.copy(alpha = 0.12f),
+                        0.80f to NuxColors.Ink.copy(alpha = 0.48f),
+                        1f to NuxColors.Ink.copy(alpha = 0.88f)
                     )
                 )
                 .background(
                     Brush.horizontalGradient(
-                        0f to NuxColors.Ink.copy(alpha = 0.40f),
-                        0.55f to Color.Transparent
+                        0f to NuxColors.Ink.copy(alpha = 0.50f),
+                        0.50f to Color.Transparent
+                    )
+                )
+                .background(
+                    Brush.horizontalGradient(
+                        0.60f to Color.Transparent,
+                        1f to NuxColors.Ink.copy(alpha = 0.26f)
                     )
                 )
         )
@@ -1257,130 +1262,147 @@ private fun HomeScene(
                 modifier = Modifier.fillMaxWidth().amberEnter(riseDp = (-10).dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                // Tulang crimson editorial di depan pil pemain (hanya saat ruangnya lapang).
-                if (wideLayout) {
-                    Box(
-                        modifier = Modifier
-                            .width(4.dp)
-                            .height(26.dp)
-                            .background(
-                                Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary))
-                            )
-                    )
-                    Spacer(modifier = Modifier.width(10.dp))
-                }
-                // Pil pemain (ketuk = menu akun cepat)
+                // Grup kiri mengambil sisa ruang setelah grup kanan diukur. Dengan begitu pil akun
+                // menyingkat dengan elipsis dan tidak pernah mendorong chip performa / Tentang keluar layar.
                 Row(
                     modifier = Modifier
-                        .height(44.dp)
-                        .amberPress()
-                        .clip(chipShape)
-                        .amberGlass(chipShape, AmberGlassKind.Home)
-                        .clickable {
-                            // Belum ada akun: langsung buka dialog tambah akun
-                            if (accounts.isEmpty()) showAddAccount = true
-                            else accountMenuOpen = !accountMenuOpen
-                        }
-                        .padding(start = 6.dp, end = 12.dp),
+                        .weight(1f)
+                        .padding(end = 8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    if (account != null) {
-                        NuxAccountAvatar(
-                            account = account,
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, NuxGradients.edge(AmberUi.BorderStrong), CircleShape)
-                        )
-                    } else {
+                    // Tulang crimson editorial di depan pil pemain (hanya saat ruangnya lapang).
+                    if (wideLayout) {
                         Box(
                             modifier = Modifier
-                                .size(32.dp)
-                                .background(AmberUi.AccentBrush, CircleShape),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Add,
-                                contentDescription = null,
-                                tint = AmberUi.Text,
-                                modifier = Modifier.size(18.dp)
+                                .width(4.dp)
+                                .height(26.dp)
+                                .background(
+                                    Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary))
+                                )
+                        )
+                        Spacer(modifier = Modifier.width(10.dp))
+                    }
+                    // Pil pemain (ketuk = menu akun cepat)
+                    Row(
+                        modifier = Modifier
+                            .height(44.dp)
+                            .amberPress()
+                            .clip(chipShape)
+                            .amberGlass(chipShape, AmberGlassKind.Home)
+                            .clickable {
+                                // Belum ada akun: langsung buka dialog tambah akun
+                                if (accounts.isEmpty()) showAddAccount = true
+                                else accountMenuOpen = !accountMenuOpen
+                            }
+                            .padding(start = 8.dp, end = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (account != null) {
+                            NuxAccountAvatar(
+                                account = account,
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .clip(CircleShape)
+                                    .border(1.dp, NuxGradients.edge(AmberUi.BorderStrong), CircleShape)
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .size(32.dp)
+                                    .background(AmberUi.AccentBrush, CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Add,
+                                    contentDescription = null,
+                                    tint = AmberUi.Text,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = account?.username ?: "Tambah akun",
+                            color = AmberUi.Text,
+                            style = NuxType.BodyStrong,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            // Nama menyingkat lebih dulu; avatar dan chevron tidak pernah terdorong keluar pil.
+                            modifier = Modifier
+                                .weight(1f, fill = false)
+                                .widthIn(max = if (compact) 96.dp else 150.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Icon(
+                            imageVector = if (accountMenuOpen) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                            contentDescription = Tr.t("Ganti akun"),
+                            tint = AmberUi.SecondarySoft,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+
+                // Grup kanan: ukurannya tetap dan diukur lebih dulu oleh Row, jadi selalu utuh.
+                // Tepi kanannya tetap di dalam endInset (safe area / poni kamera) dari induknya.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    // Chế độ hiệu năng nhanh: Pin / Cân bằng / Hiệu năng
+                    val (perfIcon, perfLabel) = when (performanceProfile) {
+                        "battery" -> Icons.Outlined.BatterySaver to "Pin"
+                        "performance" -> Icons.Outlined.Bolt to "Hiệu năng"
+                        else -> Icons.Outlined.Speed to "Cân bằng"
+                    }
+                    Row(
+                        modifier = Modifier
+                            .height(40.dp)
+                            .widthIn(max = if (compact) 40.dp else 136.dp)
+                            .amberPress()
+                            .clip(chipShape)
+                            .amberGlass(chipShape, AmberGlassKind.Home)
+                            .clickable { onCyclePerformance() }
+                            .padding(horizontal = if (compact) 10.dp else 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = perfIcon,
+                            contentDescription = perfLabel,
+                            tint = AmberUi.Secondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        // Label boleh menyingkat; ikon tetap 16dp dan tidak pernah ikut menyusut.
+                        if (!compact) {
+                            Text(
+                                text = perfLabel,
+                                color = AmberUi.Text,
+                                style = NuxType.Label,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.widthIn(max = 76.dp)
                             )
                         }
                     }
+
                     Spacer(modifier = Modifier.width(10.dp))
-                    Text(
-                        text = account?.username ?: "Tambah akun",
-                        color = AmberUi.Text,
-                        style = NuxType.BodyStrong,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        // Di layar sempit nama akun menyingkat, bukan mendorong chip dan tombol Tentang.
-                        modifier = Modifier.widthIn(max = if (compact) 96.dp else 150.dp)
-                    )
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Icon(
-                        imageVector = if (accountMenuOpen) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-                        contentDescription = Tr.t("Ganti akun"),
-                        tint = AmberUi.SecondarySoft,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
 
-                Spacer(modifier = Modifier.weight(1f))
-
-                // Chế độ hiệu năng nhanh: Pin / Cân bằng / Hiệu năng
-                val (perfIcon, perfLabel) = when (performanceProfile) {
-                    "battery" -> Icons.Outlined.BatterySaver to "Pin"
-                    "performance" -> Icons.Outlined.Bolt to "Hiệu năng"
-                    else -> Icons.Outlined.Speed to "Cân bằng"
-                }
-                Row(
-                    modifier = Modifier
-                        .height(40.dp)
-                        .amberPress()
-                        .clip(chipShape)
-                        .amberGlass(chipShape, AmberGlassKind.Home)
-                        .clickable { onCyclePerformance() }
-                        .padding(horizontal = if (compact) 10.dp else 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Icon(
-                        imageVector = perfIcon,
-                        contentDescription = perfLabel,
-                        tint = AmberUi.Secondary,
-                        modifier = Modifier.size(16.dp)
-                    )
-                    // Di layar sempit teks profil bisa mendorong pil akun dan tombol Tentang saling menimpa.
-                    if (!compact) {
-                        Text(
-                            text = perfLabel,
-                            color = AmberUi.Text,
-                            style = NuxType.Label,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                    // Tentang & Lisensi (memuat pemberitahuan versi modifikasi tidak resmi dan lisensi GPL-3.0)
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .amberPress()
+                            .clip(miniShape)
+                            .amberGlass(miniShape, AmberGlassKind.Home)
+                            .clickable { onOpenAbout() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = Tr.t("Tentang & Lisensi"),
+                            tint = AmberUi.Silver,
+                            modifier = Modifier.size(22.dp)
                         )
                     }
-                }
-
-                Spacer(modifier = Modifier.width(10.dp))
-
-                // Tentang & Lisensi (memuat pemberitahuan versi modifikasi tidak resmi dan lisensi GPL-3.0)
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .amberPress()
-                        .clip(miniShape)
-                        .amberGlass(miniShape, AmberGlassKind.Home)
-                        .clickable { onOpenAbout() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Info,
-                        contentDescription = Tr.t("Tentang & Lisensi"),
-                        tint = AmberUi.Silver,
-                        modifier = Modifier.size(22.dp)
-                    )
                 }
             }
 
@@ -1400,7 +1422,9 @@ private fun HomeScene(
                                 detectTapGestures(onDoubleTap = { onToggleInfo() })
                             }
                             .clip(cardShape)
-                            .background(NuxColors.Ink.copy(alpha = 0.42f), cardShape)
+                            // Kontras dinaikkan, terutama saat belum ada instance: wallpaper detail
+                            // tidak lagi menembus kartu sampai teks sulit dibaca.
+                            .background(NuxColors.Ink.copy(alpha = if (instance == null) 0.64f else 0.48f), cardShape)
                             .drawBehind {
                                 drawRect(NuxGradients.Sheen)
                                 drawRect(
@@ -1451,6 +1475,7 @@ private fun HomeScene(
                                 fontSize = 10.sp,
                                 letterSpacing = 2.2.sp,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                                 style = textStyle
                             )
@@ -1485,6 +1510,7 @@ private fun HomeScene(
                                 lineHeight = nameSize * 1.06f,
                                 letterSpacing = (-1.2).sp,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                                 style = textStyle,
                                 // Mengetuk nama instance langsung membuka "Pilih instance" (sama seperti tombol panah di sebelahnya).
@@ -1522,6 +1548,7 @@ private fun HomeScene(
                                 color = Color.White.copy(alpha = 0.90f),
                                 style = NuxType.Label,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
@@ -1532,6 +1559,7 @@ private fun HomeScene(
                                 fontWeight = FontWeight.Bold,
                                 style = NuxType.Label,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
@@ -1541,6 +1569,7 @@ private fun HomeScene(
                                 color = Color.White.copy(alpha = 0.90f),
                                 style = NuxType.Label,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
@@ -1567,6 +1596,7 @@ private fun HomeScene(
                                 color = Color.White.copy(alpha = 0.82f),
                                 style = NuxType.Caption,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
@@ -1577,30 +1607,35 @@ private fun HomeScene(
                                     color = Color.White.copy(alpha = 0.82f),
                                     style = NuxType.Caption,
                                     maxLines = 1,
+                                    softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f, fill = false)
                                 )
                             }
                         }
                     } else {
-                        // Belum ada instance
+                        // Belum ada instance: judul mengecil di layar pendek/sempit dan tetap
+                        // memakai elipsis, bukan terpotong di tengah huruf.
                         val textStyle = LocalTextStyle.current.copy(shadow = textShadow)
+                        val emptyTitleSize = if (designWidthDp < 500f || designHeightDp < 372f) 24.sp else 30.sp
                         Text(
                             text = "Belum ada instance",
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 30.sp,
-                            lineHeight = 34.sp,
+                            fontSize = emptyTitleSize,
+                            lineHeight = emptyTitleSize * 1.14f,
                             letterSpacing = (-0.5).sp,
-                            maxLines = 1,
+                            maxLines = 2,
+                            softWrap = true,
                             overflow = TextOverflow.Ellipsis,
                             style = textStyle
                         )
                         Text(
                             text = "Buat instance Minecraft pertamamu untuk mulai bermain.",
-                            color = Color.White.copy(alpha = 0.88f),
+                            color = Color.White.copy(alpha = 0.92f),
                             style = NuxType.Body,
                             maxLines = 2,
+                            softWrap = true,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(top = 6.dp)
                         )
@@ -1632,6 +1667,7 @@ private fun HomeScene(
                             color = AmberUi.Text,
                             style = NuxType.Label,
                             maxLines = 1,
+                            softWrap = false,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.widthIn(max = 180.dp)
                         )
@@ -1798,10 +1834,11 @@ private fun HomeScene(
  */
 @Composable
 private fun AssistantChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = remember { EditorialCutShape(corner = 16.dp, chamfer = 18.dp, cutCorner = 2) }
+    val shape = remember { EditorialCutShape(corner = 16.dp, chamfer = 10.dp, cutCorner = 2) }
     Row(
         modifier = modifier
             .height(40.dp)
+            .widthIn(max = 132.dp)
             .amberPress()
             .clip(shape)
             .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.FloatingCard)
@@ -1832,7 +1869,9 @@ private fun AssistantChip(onClick: () -> Unit, modifier: Modifier = Modifier) {
             color = AmberUi.Text,
             style = NuxType.Label,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
         )
     }
 }
@@ -1899,8 +1938,7 @@ private const val HOME_RAIL_GAP_DP = 20
 
 /**
  * Rel navigasi tegak (layar lebar): ikon Home, Mod, Akun, Pengaturan tersusun ke bawah dengan
- * indikator crimson yang meluncur mulus di belakang item terpilih. Tipis dan mengambang di atas
- * wallpaper, bukan panel penuh.
+ * satu latar aktif crimson per item. Tipis dan mengambang di atas wallpaper, bukan panel penuh.
  */
 @Composable
 private fun HomeNavRail(
@@ -1908,53 +1946,48 @@ private fun HomeNavRail(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val railShape = remember { EditorialCutShape(corner = 20.dp, chamfer = 24.dp, cutCorner = 1) }
-    val itemShape = remember { EditorialCutShape(corner = 14.dp, chamfer = 18.dp, cutCorner = 0) }
-    val itemHeight = 46.dp
+    // Satu keluarga bentuk: rel dan item memakai potongan sudut yang sama (kiri atas),
+    // dengan chamfer kecil supaya tepi kaca rel tidak bertumpuk dengan latar aktif.
+    val railShape = remember { EditorialCutShape(corner = 18.dp, chamfer = 14.dp, cutCorner = 1) }
+    val itemShape = remember { EditorialCutShape(corner = 14.dp, chamfer = 10.dp, cutCorner = 1) }
+    val itemSize = 44.dp
     val gap = 6.dp
-    val index = HOME_NAV_ITEMS.indexOfFirst { it.first == selected }.coerceAtLeast(0)
-    val indicatorY by animateDpAsState(
-        targetValue = (itemHeight + gap) * index,
-        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
-        label = "homeRailIndicator"
-    )
     Column(
         modifier = modifier
             .width(HOME_RAIL_WIDTH_DP.dp)
             .clip(railShape)
             .amberGlass(railShape, AmberGlassKind.Home, role = EllenGlassRole.TopBar)
-            .padding(vertical = 10.dp, horizontal = 6.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .padding(vertical = 8.dp, horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(gap)
     ) {
-        Box {
-            // Indikator terpilih: satu kotak crimson yang bergeser, bukan kilau di tiap ikon.
+        HOME_NAV_ITEMS.forEach { (id, label, icon) ->
+            val isSelected = id == selected
+            // Latar aktif digambar per item, bukan lapisan indikator terpisah yang meluncur di
+            // belakang ikon: tidak ada dua gradien/tepi yang saling menumpuk saat berpindah.
             Box(
                 modifier = Modifier
-                    .offset(y = indicatorY)
-                    .size(width = 48.dp, height = itemHeight)
+                    .size(itemSize)
                     .clip(itemShape)
-                    .background(
-                        Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
-                        itemShape
+                    .then(
+                        if (isSelected) {
+                            Modifier.background(
+                                Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                                itemShape
+                            )
+                        } else {
+                            Modifier
+                        }
                     )
-            )
-            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-                HOME_NAV_ITEMS.forEach { (id, label, icon) ->
-                    val isSelected = id == selected
-                    Box(
-                        modifier = Modifier
-                            .size(width = 48.dp, height = itemHeight)
-                            .clickable { if (!isSelected) onSelect(id) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = icon,
-                            contentDescription = label,
-                            tint = if (isSelected) Color.White else AmberUi.Silver.copy(alpha = 0.72f),
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-                }
+                    .clickable { if (!isSelected) onSelect(id) },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = label,
+                    tint = if (isSelected) Color.White else AmberUi.Silver.copy(alpha = 0.88f),
+                    modifier = Modifier.size(22.dp)
+                )
             }
         }
     }
@@ -1971,12 +2004,12 @@ private fun HomeNavBar(
     itemWidth: Dp,
     modifier: Modifier = Modifier
 ) {
-    val barShape = remember { EditorialCutShape(corner = 26.dp, chamfer = 30.dp, cutCorner = 0) }
-    val itemShape = remember { EditorialCutShape(corner = 16.dp, chamfer = 18.dp, cutCorner = 2) }
+    val barShape = remember { EditorialCutShape(corner = 22.dp, chamfer = 16.dp, cutCorner = 0) }
+    val itemShape = remember { EditorialCutShape(corner = 14.dp, chamfer = 10.dp, cutCorner = 2) }
     Row(
         modifier = modifier
             .height(HOME_MAIN_BUTTON_HEIGHT_DP.dp)
-            .snowCap(cornerRadius = 32.dp, depth = 7.dp, seed = 1)
+            .snowCap(cornerRadius = 24.dp, depth = 7.dp, seed = 1)
             .clip(barShape)
             .amberGlass(barShape, AmberGlassKind.Home)
             .padding(5.dp),
@@ -2017,6 +2050,7 @@ private fun HomeNavBar(
                     color = contentColor,
                     style = NuxType.Caption,
                     maxLines = 1,
+                    softWrap = false,
                     // Bilah menyusut di layar sempit: potong dengan elipsis, jangan terpotong di tengah kata.
                     overflow = TextOverflow.Ellipsis
                 )
@@ -2036,7 +2070,7 @@ private fun HomeMainButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val shape = remember { EditorialCutShape(corner = 26.dp, chamfer = 22.dp, cutCorner = 0) }
+    val shape = remember { EditorialCutShape(corner = 22.dp, chamfer = 16.dp, cutCorner = 0) }
     val lift by animateDpAsState(if (pressed && enabled) 1.dp else 0.dp, label = "homeMainLift")
     val shadowDp by animateDpAsState(if (pressed && enabled) 6.dp else 16.dp, label = "homeMainShadow")
     BoxWithConstraints(
@@ -2085,6 +2119,7 @@ private fun HomeMainButton(
                 fontSize = if (tight) 14.sp else 20.sp,
                 letterSpacing = if (tight) 1.2.sp else 2.6.sp,
                 maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis
             )
         }
@@ -2232,6 +2267,7 @@ internal fun EllenToolHeader(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp,
                     maxLines = 1,
+                    softWrap = false,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (!subtitle.isNullOrBlank()) {
@@ -2240,6 +2276,7 @@ internal fun EllenToolHeader(
                         color = AmberUi.TextDim,
                         fontSize = 11.sp,
                         maxLines = 1,
+                        softWrap = false,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -2319,6 +2356,7 @@ internal fun EllenStatusChip(
             fontSize = 12.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
+            softWrap = false,
             overflow = TextOverflow.Ellipsis
         )
     }
@@ -2700,6 +2738,9 @@ private fun BackgroundDialog(
                     fontWeight = FontWeight.Black,
                     fontSize = 17.sp,
                     letterSpacing = 0.5.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f)
                 )
                 PickerIconButton(
@@ -2716,7 +2757,10 @@ private fun BackgroundDialog(
                 text = "Bộ sưu tập có sẵn",
                 color = NuxColors.DarkGray,
                 fontWeight = FontWeight.Bold,
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(6.dp))
             presets.chunked(4).forEach { rowItems ->
@@ -2771,7 +2815,10 @@ private fun BackgroundDialog(
                 text = "Màu chủ đề nhanh",
                 color = NuxColors.DarkGray,
                 fontWeight = FontWeight.Bold,
-                fontSize = 12.sp
+                fontSize = 12.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(6.dp))
             Row(
@@ -2794,7 +2841,9 @@ private fun BackgroundDialog(
                             color = if (selected) Color.White else NuxColors.DarkGray,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
-                            maxLines = 1
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -2819,7 +2868,10 @@ private fun BackgroundDialog(
                     text = "PILIH FOTO / GIF / VIDEO",
                     fontWeight = FontWeight.Black,
                     fontSize = 14.sp,
-                    letterSpacing = 0.5.sp
+                    letterSpacing = 0.5.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
@@ -2836,7 +2888,10 @@ private fun BackgroundDialog(
                         text = "KEMBALI KE BAWAAN",
                         fontWeight = FontWeight.Black,
                         fontSize = 13.sp,
-                        letterSpacing = 0.5.sp
+                        letterSpacing = 0.5.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
