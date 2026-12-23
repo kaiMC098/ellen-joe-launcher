@@ -49,6 +49,13 @@ Trình khởi chạy **Minecraft: Java Edition** dành cho Android, tối ưu ch
 - **Tài khoản & Cập nhật**: Đăng nhập **Microsoft bản quyền**, **Ely.by** hoặc chơi **Offline**; tự động kiểm tra và cập nhật phiên bản mới trực tiếp qua **GitHub Releases** với chữ ký APK đồng nhất.
 - **Phân tích Crash thông minh**: Tự động lưu log game (che thông tin nhạy cảm/token) và hỗ trợ chia sẻ qua `mclo.gs`.
 
+### 🧩 Hệ sinh thái launcher & Asisten AI
+- **Asisten AI (tùy chọn, mặc định TẮT)**: giải thích log crash đã được lọc, gợi ý RAM/renderer/FPS theo cấu hình máy và hướng dẫn nhanh cách dùng launcher. Không có model AI, model 3D hay TTS trong APK: ứng dụng chỉ gọi API đám mây do bạn chọn (Google Gemini hoặc endpoint tương thích OpenAI) bằng khóa API của chính bạn, được lưu mã hóa qua Android Keystore (AES/GCM). Bật tại **Pengaturan → Asisten AI**; dữ liệu chỉ được gửi khi bạn bấm **Kirim**. Chi tiết: [docs/assistant.md](docs/assistant.md).
+- **Mod launcher `.ejmod`**: gói mod có phiên bản cho giao diện màu và widget HUD, cài tại **Pengaturan → Launcher Mods** (bộ đọc archive an toàn, SDK có tài liệu tại `ejmod-sdk/`).
+- **Công cụ nội dung**: thư viện schematic, nhập model YSM và dọn chunk (luôn sao lưu thế giới trước khi xóa) tại **Quản lý nội dung instance → Công cụ nội dung**.
+- **Hồ sơ HUD**: hồ sơ HUD riêng từng instance với tọa độ phần trăm màn hình, xuất/nhập JSON tại **Pengaturan → Kontrol → Editor HUD**.
+- **Phòng nhiều người chơi**: mã phòng 6 ký tự và giao diện đã sẵn sàng qua `MultiplayerService`; khi chưa có transport phòng, màn hình giải thích phần còn thiếu và không bao giờ hiển thị kết nối giả.
+
 ---
 
 ## 📸 Hình ảnh giao diện
@@ -97,6 +104,7 @@ GitHub Actions (`.github/workflows/build-apk.yml`) tự động build APK và đ
 3. Nhấn **UNDUH** và đợi hoàn tất (cần Internet); sau đó nhấn **PLAY**. Instance đang tải sẽ không thể khởi chạy.
 4. Tab **Mod** dùng để cài mod, resource pack, shader và datapack từ Modrinth/CurseForge hoặc từ tệp local. Cài modpack từ đây cũng tạo instance mới.
 5. Tùy chỉnh giao diện, hình nền (ảnh/GIF/MP4), màu chủ đề, điều khiển cảm ứng và hiệu năng tại **Pengaturan**.
+6. (Tùy chọn) Mở **Pengaturan → Asisten AI** để bật asisten, chọn nhà cung cấp (Gemini hoặc tương thích OpenAI) và lưu khóa API của chính bạn. Asisten mặc định TẮT và chỉ gửi dữ liệu khi bạn bấm **Kirim**.
 
 ## 🐞 Báo lỗi
 

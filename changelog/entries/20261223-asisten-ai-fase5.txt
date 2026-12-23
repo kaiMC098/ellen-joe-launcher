@@ -1,0 +1,11 @@
+# judul: Asisten AI opsional (Fase 5) + tinjauan memori latar Beranda
+[id]
++ Asisten AI opsional, bawaan MATI: penjelasan crash (log dibersihkan dulu: token, email, path, kunci), saran RAM/renderer/FPS dari spek HP, dan panduan singkat launcher. Penyedia Gemini atau endpoint kompatibel OpenAI; kunci API milik pengguna disimpan terenkripsi (Android Keystore) dan hanya tampil tersamarkan. Buka di Pengaturan > Asisten AI.
++ Mod launcher .ejmod (tema dan widget HUD), alat konten (schematic, model YSM, pembersih chunk dengan cadangan wajib), profil HUD per instance, dan layar room multipemain (transport belum tersedia; tidak pernah menampilkan koneksi palsu).
+~ Tinjauan memori latar Beranda saat masuk game: pemutar video (MediaPlayer/Surface/decoder) dilepas saat aplikasi tidak di depan dan dibuat lagi saat kembali; animasi GIF berhenti di latar; bitmap sampling ambient didaur ulang.
+~ README dan NOTICE diperbarui.
+[en]
++ Optional AI assistant, off by default: crash explanation (log sanitized first: tokens, emails, paths, keys), RAM/renderer/FPS suggestions from phone hardware, and short launcher guidance. Gemini or OpenAI-compatible providers; the user's own API key is stored encrypted (Android Keystore) and only shown masked. Open it in Settings > Asisten AI.
++ .ejmod launcher mods (themes and HUD widgets), content tools (schematics, YSM models, chunk cleanup with a mandatory backup), per-instance HUD profiles, and the multiplayer room screen (transport not available yet; never shows a fake connection).
+~ Home background memory review when entering the game: the video player (MediaPlayer/Surface/decoder) is released while the app is in the background and recreated on return; GIF animation stops in the background; the ambient sampling bitmap is recycled.
+~ README and NOTICE updated.

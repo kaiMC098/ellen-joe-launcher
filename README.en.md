@@ -29,6 +29,11 @@ Ellen Joe Launcher builds on AmberLauncher, NUX Launcher, Zalith Launcher 2 and 
 - **Customizable home**: static presets, user photos, animated GIF/WebP and MP4 video wallpapers with a poster fallback, on/off switch, sound, ambient colors, and automatic pause when the app is in the background or Power Saving is active.
 - **Touch controls**: editable layouts, macros, gyro, gamepad and physical keyboard support.
 - **Performance tools**: one-tap Battery/Balanced/Performance profiles, FPS mod packs, crash log analyzer, screen recorder.
+- **Optional AI assistant (off by default)**: explains a sanitized crash log, suggests RAM/renderer/FPS settings from your phone's hardware and gives short launcher guidance. No AI model, 3D model or TTS binary ships in the APK: it calls the cloud API you choose (Google Gemini or an OpenAI-compatible endpoint) with your own API key, stored encrypted with the Android Keystore. Enable it in **Settings → Asisten AI**, and data is only sent when you press **Kirim**. Details: [docs/assistant.md](docs/assistant.md).
+- **`.ejmod` launcher mods**: versioned packages for color themes and HUD widgets (**Settings → Launcher Mods**; SDK docs in `ejmod-sdk/`).
+- **Content tools**: schematic library, YSM model import and chunk cleanup with a mandatory world backup (**Manage instance content → Content tools**).
+- **HUD profiles**: per-instance HUD element profiles with percent-of-screen coordinates and JSON export/import (**Settings → Controls → HUD editor**).
+- **Multiplayer rooms (UI ready, transport pending)**: 6-character room codes behind a `MultiplayerService` abstraction; without a room transport the screen explains what is missing and never fakes a connection.
 - **Languages**: Vietnamese (default), English, Spanish, Filipino, Portuguese, Thai, Indonesian and Simplified Chinese.
 
 ## Screenshots
@@ -68,6 +73,7 @@ GitHub Actions (`.github/workflows/build-apk.yml`) builds APKs and attaches them
 3. Tap **DOWNLOAD** and wait for it to finish, then tap **PLAY**. An unfinished instance cannot be launched.
 4. Use the **Mods** tab for mods, resource packs, shaders and datapacks. Installing a modpack here also creates a new dedicated instance.
 5. Customize wallpaper, theme, controls and performance in **Settings**.
+6. Optional: open **Settings → Asisten AI** to enable the assistant, choose a provider (Gemini or OpenAI-compatible) and save your own API key. It is off by default and only sends data when you press **Kirim**.
 
 ## Report a bug
 

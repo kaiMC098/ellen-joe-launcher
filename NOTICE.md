@@ -24,3 +24,17 @@ Ellen Joe Launcher is an unofficial modified distribution licensed under **GNU G
 - **OkHttp & Okio** (Apache-2.0)
 - **sora-editor** (LGPL-2.1)
 - **skinview3d** (MIT)
+
+## Ideas & Interfaces (no third-party code copied)
+- **Optional AI assistant (Phase 5)**: talks to the public HTTP APIs of Google Gemini
+  (`generateContent`) and OpenAI-compatible chat completions endpoints. Only the documented
+  request/response shape is implemented with the project's existing Gson and OkHttp; no provider
+  SDK, AI model, 3D model or TTS binary is bundled. API keys belong to the user and are stored with
+  Android Keystore AES/GCM.
+- **HUD profiles and multiplayer rooms (Phase 4)**: inspired by the general ideas of Terracotta
+  (room codes) and launcher HUD customization. The implementation is an original Kotlin
+  abstraction; no Terracotta (AGPL-3.0) or other third-party source was copied.
+- **`.ejmod` launcher mod SDK**: an original versioned schema and safe archive reader written for
+  this project.
+- **Content tools (schematics, YSM models, chunk cleanup)**: original implementations on top of
+  the project's existing Commons Compress/XZ dependencies; no third-party tool code was copied.
