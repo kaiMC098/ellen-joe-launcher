@@ -3,6 +3,7 @@ package com.israadev.nuxlauncher.ui.dialogs
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -62,6 +63,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.israadev.nuxlauncher.AppLinks
 import com.israadev.nuxlauncher.R
+import com.israadev.nuxlauncher.core.assistant2d.AssistantAction
+import com.israadev.nuxlauncher.core.assistant2d.AssistantActionKind
+import com.israadev.nuxlauncher.core.assistant2d.AssistantIdleController
+import com.israadev.nuxlauncher.core.assistant2d.AssistantIdleMood
+import com.israadev.nuxlauncher.core.assistant2d.AssistantOutfitPersistence
+import com.israadev.nuxlauncher.core.assistant2d.AssistantSpeechLines
+import com.israadev.nuxlauncher.core.assistant2d.AssistantState
+import com.israadev.nuxlauncher.core.assistant2d.AssistantVfxPolicy
+import com.israadev.nuxlauncher.core.assistant2d.EllenOutfit
+import com.israadev.nuxlauncher.core.assistant2d.SharedPreferencesAssistantStore
 import com.israadev.nuxlauncher.core.crash.CrashUtils
 import com.israadev.nuxlauncher.core.crash.GameLogArchive
 import com.israadev.nuxlauncher.core.security.AssistantKeyVault
@@ -69,6 +80,7 @@ import com.israadev.nuxlauncher.core.settings.SettingsManager
 import com.israadev.nuxlauncher.core.update.UpdateManager
 import com.israadev.nuxlauncher.core.update.UpdateState
 import com.israadev.nuxlauncher.core.update.WhatsNewStore
+import com.israadev.nuxlauncher.ui.assistant2d.AssistantCharacterPanel
 import com.israadev.nuxlauncher.ui.components.AmberActionButton
 import com.israadev.nuxlauncher.ui.components.AmberChoicePill
 import com.israadev.nuxlauncher.ui.components.AmberPage
@@ -78,6 +90,8 @@ import com.israadev.nuxlauncher.ui.components.AmberTag
 import com.israadev.nuxlauncher.ui.components.SettingSwitchRow
 import com.israadev.nuxlauncher.ui.components.WhatsNewList
 import com.israadev.nuxlauncher.ui.components.amberTap
+import com.israadev.nuxlauncher.ui.components.rememberIsResumed
+import com.israadev.nuxlauncher.ui.components.rememberPowerSaveMode
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.i18n.Toast
 import com.israadev.nuxlauncher.ui.i18n.Tr
@@ -85,11 +99,14 @@ import com.israadev.nuxlauncher.ui.screens.AmberPillButton
 import com.israadev.nuxlauncher.ui.screens.EditorialCutShape
 import com.israadev.nuxlauncher.ui.screens.EllenEditorialPanel
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.EllenGlassLevel
+import com.israadev.nuxlauncher.ui.theme.EllenGlassUi
 import com.israadev.nuxlauncher.ui.theme.EllenType
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import com.israadev.nuxlauncher.ui.theme.NuxType
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -310,18 +327,23 @@ fun NuxAboutDialog(
     val settings by SettingsManager.settings.collectAsState()
     val assistantEnabled = settings.assistantEnabled
     var assistantKeyReady by remember { mutableStateOf(false) }
+    // true selama pemeriksaan kunci belum selesai: panel 2D menampilkan emosi THINKING.
+    var assistantKeyChecked by remember { mutableStateOf(!assistantEnabled) }
     LaunchedEffect(assistantEnabled) {
-        assistantKeyReady = if (!assistantEnabled) {
-            false
-        } else {
-            withContext(Dispatchers.IO) {
-                try {
-                    AssistantKeyVault.read().isNotBlank()
-                } catch (_: Throwable) {
-                    false
-                }
+        if (!assistantEnabled) {
+            assistantKeyReady = false
+            assistantKeyChecked = true
+            return@LaunchedEffect
+        }
+        assistantKeyChecked = false
+        assistantKeyReady = withContext(Dispatchers.IO) {
+            try {
+                AssistantKeyVault.read().isNotBlank()
+            } catch (_: Throwable) {
+                false
             }
         }
+        assistantKeyChecked = true
     }
     val onToggleAssistant: (Boolean) -> Unit = { on ->
         SettingsManager.updateSettings(
@@ -379,6 +401,7 @@ fun NuxAboutDialog(
                 AssistantAboutPanel(
                     enabled = assistantEnabled,
                     keyReady = assistantKeyReady,
+                    keyChecked = assistantKeyChecked,
                     onToggle = onToggleAssistant,
                     onOpen = onOpenAssistant
                 )
@@ -419,6 +442,7 @@ fun NuxAboutDialog(
                         AssistantAboutPanel(
                             enabled = assistantEnabled,
                             keyReady = assistantKeyReady,
+                            keyChecked = assistantKeyChecked,
                             onToggle = onToggleAssistant,
                             onOpen = onOpenAssistant
                         )
@@ -449,27 +473,117 @@ private fun TabRail(tabs: List<String>, selected: Int, onSelect: (Int) -> Unit) 
 }
 
 /**
- * Panel asisten Ellen di Tentang: status (Mati/Aktif/Siap), saklar opt-in, tiga saran cepat, dan
- * tombol menuju lembar asisten. Tidak ada model atau API di sini; semua aksi membuka
- * [AssistantScreen] yang sudah ada.
+ * Panel asisten Ellen di Tentang: karakter 2D di bingkai kaca, deretan pil seragam, status
+ * (Mati/Memeriksa/Aktif/Siap), saklar opt-in, tiga saran cepat, dan tombol menuju lembar asisten.
+ *
+ * Semua animasi berhenti saat Tentang ditutup atau aplikasi dijeda ([rememberIsResumed]) dan
+ * tidak pernah berjalan di latar, jadi tidak berebut dengan JVM Minecraft. VFX dimatikan saat
+ * preset kaca OFF, dikurangi saat Hemat Baterai.
  */
 @Composable
 private fun AssistantAboutPanel(
     enabled: Boolean,
     keyReady: Boolean,
+    keyChecked: Boolean,
     onToggle: (Boolean) -> Unit,
     onOpen: (AssistantAboutEntry) -> Unit
 ) {
+    val context = LocalContext.current
+    val settings by SettingsManager.settings.collectAsState()
+    val resumed = rememberIsResumed()
+    val systemPowerSave = rememberPowerSaveMode()
+    val powerSave = systemPowerSave || settings.powerSaverMode
+    val animationsOn = resumed && settings.uiAnimations
+    val glassOff = EllenGlassUi.effective == EllenGlassLevel.OFF
+    val vfxEnabled = AssistantVfxPolicy.enabled(glassOff, animationsOn)
+    val densityScale = AssistantVfxPolicy.densityScale(powerSave)
+
+    // Pilihan seragam disimpan di SharedPreferences privat, bukan di settings.json.
+    val store = remember(context) {
+        AssistantOutfitPersistence(SharedPreferencesAssistantStore(context))
+    }
+    var outfit by remember(store) { mutableStateOf(store.load()) }
+
+    val idle = remember { AssistantIdleController(startMs = SystemClock.elapsedRealtime()) }
+    var mood by remember { mutableStateOf<AssistantIdleMood?>(null) }
+    var idleBubble by remember { mutableStateOf<String?>(null) }
+    var speaking by remember { mutableStateOf(false) }
+    var speech by remember { mutableStateOf<String?>(null) }
+    var speakToken by remember { mutableIntStateOf(0) }
+
+    val baseState = when {
+        !enabled -> AssistantState.IDLE
+        !keyChecked -> AssistantState.THINKING
+        keyReady -> AssistantState.READY
+        else -> AssistantState.ALERT
+    }
+    val state = if (speaking) AssistantState.SPEAKING else baseState
+    val shownSpeech = when {
+        speaking -> speech
+        mood != null -> idleBubble
+        state == AssistantState.ALERT -> AssistantSpeechLines.alert()
+        else -> null
+    }
+
+    LaunchedEffect(state) { idle.onState(state, SystemClock.elapsedRealtime()) }
+
+    // Jam menganggur: 500 ms sekali, hanya selama panel aktif.
+    LaunchedEffect(animationsOn, state) {
+        if (!animationsOn) return@LaunchedEffect
+        while (true) {
+            delay(500)
+            val next = idle.tick(SystemClock.elapsedRealtime())
+            if (next != mood) mood = next
+            if (idle.bubble != idleBubble) idleBubble = idle.bubble
+        }
+    }
+
+    // Kalimat sementara (sapaan/ganti seragam) kembali ke keadaan dasar setelah 2,6 detik.
+    LaunchedEffect(speakToken) {
+        if (speakToken == 0) return@LaunchedEffect
+        delay(2600)
+        speaking = false
+        speech = null
+    }
+
+    val say: (String) -> Unit = { line ->
+        speaking = true
+        speech = line
+        speakToken++
+    }
+    val resetIdle: () -> Unit = {
+        val t = SystemClock.elapsedRealtime()
+        idle.onAction(AssistantAction(AssistantActionKind.TAP, t), t)
+        mood = null
+        idleBubble = null
+    }
+    val onInteract: () -> Unit = {
+        resetIdle()
+        if (!speaking) say(AssistantSpeechLines.greeting())
+    }
+    val onOutfitSelected: (EllenOutfit) -> Unit = { selected ->
+        outfit = selected
+        store.save(selected)
+        val t = SystemClock.elapsedRealtime()
+        idle.onAction(AssistantAction(AssistantActionKind.OUTFIT_SELECTED, t, selected), t)
+        mood = null
+        idleBubble = null
+        say(AssistantSpeechLines.outfit(selected))
+    }
+
     val status = when {
         !enabled -> "Mati"
+        !keyChecked -> "Memeriksa"
         keyReady -> "Siap"
         else -> "Aktif"
     }
     val tone = when {
         !enabled -> AmberUi.Silver
+        !keyChecked -> AmberUi.SecondarySoft
         keyReady -> AmberUi.SecondarySoft
         else -> AmberUi.Warning
     }
+
     EllenEditorialPanel(
         modifier = Modifier.fillMaxWidth(),
         accent = AmberUi.BrandAmber,
@@ -501,7 +615,7 @@ private fun AssistantAboutPanel(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "Asisten AI",
+                    text = "Asisten AI · 2D",
                     color = AmberUi.Text,
                     style = NuxType.Title,
                     maxLines = 1,
@@ -512,8 +626,24 @@ private fun AssistantAboutPanel(
             AssistantStatusBadge(status = status, tone = tone)
         }
         Spacer(modifier = Modifier.height(10.dp))
+        AssistantCharacterPanel(
+            state = state,
+            outfit = outfit,
+            mood = mood,
+            speech = shownSpeech,
+            active = animationsOn,
+            // Belum ada TTS yang dibundel: gelombang audio hanya muncul bila suara diaktifkan nanti.
+            voiceEnabled = false,
+            vfxEnabled = vfxEnabled,
+            densityScale = densityScale,
+            onInteract = onInteract,
+            onOutfitSelected = onOutfitSelected,
+            onAlertLog = { onOpen(AssistantAboutEntry.CRASH) },
+            onAlertSuggestion = { onOpen(AssistantAboutEntry.PERFORMANCE) }
+        )
+        Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Opt-in dan bawaan mati. Tanpa model, 3D, atau suara yang dibundel: asisten memakai kunci API milikmu sendiri.",
+            text = "Opt-in dan bawaan mati. Tanpa model atau suara yang dibundel: asisten memakai kunci API milikmu sendiri. Karakter 2D ini hanya lapisan Compose, tanpa mesin 3D.",
             color = AmberUi.TextDim,
             style = NuxType.Label
         )
