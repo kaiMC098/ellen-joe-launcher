@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,10 +20,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.Close
@@ -41,6 +41,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +58,6 @@ import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.ui.components.AmberAlert
 import com.israadev.nuxlauncher.ui.components.AmberButton
 import com.israadev.nuxlauncher.ui.components.AmberButtonStyle
-import com.israadev.nuxlauncher.ui.components.AmberChoicePill
 import com.israadev.nuxlauncher.ui.components.AmberField
 import com.israadev.nuxlauncher.ui.components.AmberSpinner
 import com.israadev.nuxlauncher.ui.components.amberPress
@@ -63,6 +66,11 @@ import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.i18n.Tr
 import com.israadev.nuxlauncher.ui.theme.Amber
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.EllenGlassRole
+import com.israadev.nuxlauncher.ui.theme.NuxColors
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
+import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import com.israadev.nuxlauncher.ui.theme.amberGlass
 import java.io.File
 import java.text.SimpleDateFormat
@@ -150,48 +158,49 @@ private fun ToolBody(tab: String, instance: Instance) {
 @Composable
 private fun ContentToolsTopBar(onNavigateBack: () -> Unit, instanceName: String?) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ToolPanelShape)
+            .amberGlass(ToolPanelShape, role = EllenGlassRole.TopBar)
+            .drawBehind {
+                drawRect(NuxGradients.Sheen)
+                drawRect(
+                    brush = Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)),
+                    topLeft = Offset(0f, size.height * 0.16f),
+                    size = Size(3.dp.toPx(), size.height * 0.68f)
+                )
+            }
+            .padding(start = 8.dp, end = 14.dp, top = 7.dp, bottom = 7.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(
-            modifier = Modifier
-                .height(48.dp)
-                .clip(CircleShape)
-                .amberGlass(CircleShape)
-                .padding(horizontal = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            ToolIconButton(
-                icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                description = "Kembali ke konten instance",
-                onClick = onNavigateBack
+        ToolIconButton(
+            icon = Icons.AutoMirrored.Outlined.ArrowBack,
+            description = "Kembali ke konten instance",
+            onClick = onNavigateBack
+        )
+        Icon(
+            imageVector = Icons.Outlined.Handyman,
+            contentDescription = null,
+            tint = AmberUi.SecondarySoft,
+            modifier = Modifier.size(18.dp)
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Alat konten",
+                color = AmberUi.Text,
+                style = NuxType.Title,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
-            Spacer(Modifier.width(4.dp))
-            Icon(
-                imageVector = Icons.Outlined.Handyman,
-                contentDescription = null,
-                tint = AmberUi.AccentSoft,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(Modifier.width(8.dp))
-            Column(modifier = Modifier.padding(end = 10.dp)) {
+            if (!instanceName.isNullOrBlank()) {
                 Text(
-                    text = "Alat konten",
-                    color = AmberUi.Text,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 14.sp,
-                    maxLines = 1
+                    text = instanceName,
+                    color = AmberUi.TextDim,
+                    style = NuxType.Caption,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                if (!instanceName.isNullOrBlank()) {
-                    Text(
-                        text = instanceName,
-                        color = AmberUi.TextDim,
-                        fontSize = 11.sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
             }
         }
     }
@@ -201,7 +210,7 @@ private fun ContentToolsTopBar(onNavigateBack: () -> Unit, instanceName: String?
 private fun ToolTabRail(current: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(7.dp)) {
         ContentTool.entries.forEach { tool ->
-            AmberSideItem(
+            ToolRailItem(
                 icon = tool.icon,
                 label = tool.label,
                 selected = current == tool.id,
@@ -220,10 +229,11 @@ private fun ToolTabRow(current: String, onSelect: (String) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         ContentTool.entries.forEach { tool ->
-            AmberChoicePill(
+            ToolChoiceChip(
                 text = tool.label,
                 selected = current == tool.id,
-                onClick = { onSelect(tool.id) }
+                onClick = { onSelect(tool.id) },
+                leading = tool.icon
             )
         }
     }
@@ -233,7 +243,196 @@ private fun ToolTabRow(current: String, onSelect: (String) -> Unit) {
 // Bagian bersama
 // -----------------------------------------------------------------------------
 
-/** Pesan keadaan kosong/galat dengan ikon kaca. */
+// Bentuk editorial bersama layar alat konten: panel besar, baris, dan chip kecil.
+internal val ToolPanelShape = NuxSizes.ShapeEditorial
+internal val ToolRowShape = NuxSizes.ShapeEditorialAlt
+internal val ToolChipShape = NuxSizes.ShapeSmall
+
+/** Tulang crimson ke koral di tepi kiri kartu editorial. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.toolSpine(
+    color: Color = AmberUi.BrandAmber,
+    heightFraction: Float = 0.68f
+) {
+    drawRect(
+        brush = Brush.verticalGradient(listOf(color, AmberUi.Secondary)),
+        topLeft = Offset(0f, size.height * ((1f - heightFraction) / 2f)),
+        size = Size(3.dp.toPx(), size.height * heightFraction)
+    )
+}
+
+/**
+ * Judul bagian yang sama di kelima layar konten: tulang crimson, ikon dalam kotak chip,
+ * judul besar dan keterangan kecil yang memendek dengan elipsis di layar sempit.
+ */
+@Composable
+internal fun ToolSectionHeader(
+    icon: ImageVector,
+    title: String,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    actions: @Composable RowScope.() -> Unit = {}
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(30.dp)
+                .background(Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)))
+        )
+        Spacer(Modifier.width(9.dp))
+        Box(
+            modifier = Modifier
+                .size(34.dp)
+                .clip(ToolChipShape)
+                .background(AmberUi.BrandAmber.copy(alpha = 0.14f), ToolChipShape)
+                .border(1.dp, NuxGradients.edge(AmberUi.BrandAmber.copy(alpha = 0.40f)), ToolChipShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = AmberUi.SecondarySoft,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = NuxType.Title,
+                color = AmberUi.Text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (subtitle != null) {
+                Spacer(Modifier.height(1.dp))
+                Text(
+                    text = subtitle,
+                    style = NuxType.Caption,
+                    color = AmberUi.TextDim,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = actions
+        )
+    }
+}
+
+/** Chip pilihan editorial: terpilih = crimson, selain itu permukaan tipis bertepi. */
+@Composable
+internal fun ToolChoiceChip(
+    text: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leading: ImageVector? = null
+) {
+    Row(
+        modifier = modifier
+            .height(34.dp)
+            .clip(ToolChipShape)
+            .then(
+                if (selected) {
+                    Modifier
+                        .background(
+                            Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                            ToolChipShape
+                        )
+                        .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        .border(1.dp, NuxGradients.edge(AmberUi.Secondary), ToolChipShape)
+                } else {
+                    Modifier
+                        .background(NuxColors.SurfaceLow, ToolChipShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.Outline), ToolChipShape)
+                }
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (leading != null) {
+            Icon(
+                imageVector = leading,
+                contentDescription = null,
+                tint = if (selected) Color.White else AmberUi.Secondary,
+                modifier = Modifier.size(15.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        Text(
+            text = text,
+            style = NuxType.Label,
+            color = if (selected) Color.White else AmberUi.Text,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** Satu tujuan di rel tab (layar lebar): chip editorial bertulang saat terpilih. */
+@Composable
+internal fun ToolRailItem(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(44.dp)
+            .clip(ToolRowShape)
+            .then(
+                if (selected) {
+                    Modifier
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(
+                                    AmberUi.BrandAmber.copy(alpha = 0.30f),
+                                    AmberUi.Secondary.copy(alpha = 0.14f)
+                                )
+                            ),
+                            ToolRowShape
+                        )
+                        .drawBehind { toolSpine() }
+                        .border(1.dp, NuxGradients.edge(AmberUi.Secondary.copy(alpha = 0.55f)), ToolRowShape)
+                } else {
+                    Modifier
+                        .background(NuxColors.SurfaceLow, ToolRowShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.Outline), ToolRowShape)
+                }
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (selected) AmberUi.SecondarySoft else AmberUi.Secondary,
+            modifier = Modifier.size(18.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = label,
+            style = NuxType.Label,
+            color = if (selected) AmberUi.Text else AmberUi.TextDim,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** Pesan keadaan kosong/galat dengan ikon editorial. */
 @Composable
 internal fun ToolMessage(
     icon: ImageVector,
@@ -247,39 +446,63 @@ internal fun ToolMessage(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Box(
+        Column(
             modifier = Modifier
-                .size(54.dp)
-                .clip(CircleShape)
-                .amberGlass(CircleShape),
-            contentAlignment = Alignment.Center
+                .widthIn(max = 360.dp)
+                .clip(ToolPanelShape)
+                .background(NuxColors.SurfaceLow, ToolPanelShape)
+                .drawBehind {
+                    drawRect(NuxGradients.Sheen)
+                    toolSpine()
+                }
+                .then(
+                    if (AmberUi.outlineOn) {
+                        Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), ToolPanelShape)
+                    } else {
+                        Modifier
+                    }
+                )
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = AmberUi.AccentSoft,
-                modifier = Modifier.size(25.dp)
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .clip(ToolChipShape)
+                    .background(AmberUi.BrandAmber.copy(alpha = 0.14f), ToolChipShape)
+                    .border(1.dp, NuxGradients.edge(AmberUi.BrandAmber.copy(alpha = 0.40f)), ToolChipShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = AmberUi.SecondarySoft,
+                    modifier = Modifier.size(26.dp)
+                )
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = title,
+                color = AmberUi.Text,
+                style = NuxType.Title,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
-        }
-        Spacer(Modifier.height(14.dp))
-        Text(
-            text = title,
-            color = AmberUi.Text,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = 17.sp,
-            textAlign = TextAlign.Center
-        )
-        Spacer(Modifier.height(5.dp))
-        Text(
-            text = subtitle,
-            color = AmberUi.TextDim,
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
-            textAlign = TextAlign.Center
-        )
-        if (action != null) {
-            Spacer(Modifier.height(14.dp))
-            action()
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = subtitle,
+                color = AmberUi.TextDim,
+                style = NuxType.Label,
+                lineHeight = 19.sp,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (action != null) {
+                Spacer(Modifier.height(14.dp))
+                action()
+            }
         }
     }
 }
@@ -290,14 +513,31 @@ internal fun ToolBusy(text: String, modifier: Modifier = Modifier) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .amberGlass(RoundedCornerShape(16.dp))
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .clip(ToolRowShape)
+            .background(NuxColors.SurfaceLow, ToolRowShape)
+            .drawBehind {
+                drawRect(NuxGradients.SheenSoft)
+                toolSpine(heightFraction = 0.60f)
+            }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), ToolRowShape)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AmberSpinner(modifier = Modifier.size(20.dp), color = AmberUi.AccentSoft)
+        AmberSpinner(modifier = Modifier.size(20.dp), color = AmberUi.SecondarySoft)
         Spacer(Modifier.width(10.dp))
-        Text(text = text, color = AmberUi.TextDim, fontSize = 13.sp, maxLines = 1)
+        Text(
+            text = text,
+            color = AmberUi.TextDim,
+            style = NuxType.Label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
     }
 }
 
@@ -309,9 +549,25 @@ internal fun ToolLoading(text: String = "Memuat...", modifier: Modifier = Modifi
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        AmberSpinner(color = AmberUi.AccentSoft)
+        Box(
+            modifier = Modifier
+                .size(46.dp)
+                .clip(ToolChipShape)
+                .background(AmberUi.BrandAmber.copy(alpha = 0.12f), ToolChipShape)
+                .border(1.dp, NuxGradients.edge(AmberUi.BrandAmber.copy(alpha = 0.35f)), ToolChipShape),
+            contentAlignment = Alignment.Center
+        ) {
+            AmberSpinner(color = AmberUi.SecondarySoft, modifier = Modifier.size(22.dp))
+        }
         Spacer(Modifier.height(10.dp))
-        Text(text = text, color = AmberUi.TextDim, fontSize = 13.sp)
+        Text(
+            text = text,
+            color = AmberUi.TextDim,
+            style = NuxType.Label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 220.dp)
+        )
     }
 }
 
@@ -325,16 +581,26 @@ internal fun ToolBanner(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
-    accent: Color = AmberUi.AccentSoft,
+    accent: Color = AmberUi.SecondarySoft,
     onDismiss: (() -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape(16.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .amberGlass(shape)
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .clip(ToolRowShape)
+            .background(NuxColors.SurfaceLow, ToolRowShape)
+            .drawBehind {
+                drawRect(NuxGradients.SheenSoft)
+                toolSpine(color = accent, heightFraction = 0.60f)
+            }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(accent.copy(alpha = 0.45f)), ToolRowShape)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(start = 14.dp, end = 10.dp, top = 9.dp, bottom = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
@@ -348,16 +614,19 @@ internal fun ToolBanner(
             Text(
                 text = title,
                 color = AmberUi.Text,
+                style = NuxType.Label,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 12.5.sp,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(Modifier.height(1.dp))
             Text(
                 text = message,
                 color = AmberUi.TextDim,
-                fontSize = 11.5.sp,
-                lineHeight = 16.sp
+                style = NuxType.Caption,
+                lineHeight = 16.sp,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis
             )
         }
         if (onDismiss != null) {
@@ -381,29 +650,55 @@ internal fun ToolListRow(
     warn: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .amberGlass(shape)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .clip(ToolRowShape)
+            .background(NuxColors.SurfaceLow, ToolRowShape)
+            .drawBehind {
+                drawRect(NuxGradients.SheenSoft)
+                toolSpine(
+                    color = if (warn) AmberUi.Danger else AmberUi.BrandAmber,
+                    heightFraction = 0.58f
+                )
+            }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(
+                        1.dp,
+                        NuxGradients.edge(if (warn) AmberUi.Danger.copy(alpha = 0.45f) else AmberUi.Outline),
+                        ToolRowShape
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
                 .size(38.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(ToolChipShape)
                 .background(
                     if (warn) AmberUi.Danger.copy(alpha = 0.14f)
-                    else AmberUi.AccentSoft.copy(alpha = 0.10f)
+                    else AmberUi.BrandAmber.copy(alpha = 0.12f),
+                    ToolChipShape
+                )
+                .border(
+                    1.dp,
+                    NuxGradients.edge(
+                        if (warn) AmberUi.Danger.copy(alpha = 0.35f)
+                        else AmberUi.BrandAmber.copy(alpha = 0.30f)
+                    ),
+                    ToolChipShape
                 ),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = if (warn) AmberUi.Danger else AmberUi.AccentSoft,
+                tint = if (warn) AmberUi.Danger else AmberUi.SecondarySoft,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -412,8 +707,7 @@ internal fun ToolListRow(
             Text(
                 text = title,
                 color = AmberUi.Text,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = 14.sp,
+                style = NuxType.BodyStrong,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -421,7 +715,7 @@ internal fun ToolListRow(
             Text(
                 text = subtitle,
                 color = if (warn) AmberUi.Danger else AmberUi.TextDim,
-                fontSize = 11.5.sp,
+                style = NuxType.Caption,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -430,7 +724,7 @@ internal fun ToolListRow(
     }
 }
 
-/** Tombol ikon bulat berkaca untuk aksi baris/atas. */
+/** Tombol ikon kecil bergaya chip editorial untuk aksi baris/atas. */
 @Composable
 internal fun ToolIconButton(
     icon: ImageVector,
@@ -443,8 +737,8 @@ internal fun ToolIconButton(
         modifier = Modifier
             .size(36.dp)
             .amberPress(enabled = enabled)
-            .clip(CircleShape)
-            .amberGlass(CircleShape)
+            .clip(ToolChipShape)
+            .amberGlass(ToolChipShape)
             .clickable(enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center
     ) {

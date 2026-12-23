@@ -4,7 +4,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -19,6 +18,7 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Schema
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,13 +28,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.israadev.nuxlauncher.core.contenttools.ContentFiles
 import com.israadev.nuxlauncher.core.contenttools.SchematicEntry
 import com.israadev.nuxlauncher.core.contenttools.SchematicLibrary
@@ -42,7 +38,6 @@ import com.israadev.nuxlauncher.core.contenttools.SchematicResult
 import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.ui.components.AmberButton
-import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.i18n.Toast
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import kotlinx.coroutines.Dispatchers
@@ -116,25 +111,14 @@ internal fun SchematicsTool(instance: Instance, modifier: Modifier = Modifier) {
     val launchImport: () -> Unit = { importer.launch(arrayOf("*/*")) }
 
     Column(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = "Schematic",
-                color = AmberUi.Text,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
+        ToolSectionHeader(
+            icon = Icons.Outlined.Schema,
+            title = "Schematic",
+            subtitle = dir.absolutePath
+        ) {
             ToolIconButton(Icons.Outlined.Refresh, "Muat ulang", { refresh++ }, enabled = busyText == null)
             ToolIconButton(Icons.Outlined.Add, "Impor schematic", launchImport, enabled = busyText == null)
         }
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = dir.absolutePath,
-            color = AmberUi.TextDim,
-            fontSize = 11.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
         Spacer(Modifier.height(10.dp))
         if (busyText != null) {
             ToolBusy(busyText!!)

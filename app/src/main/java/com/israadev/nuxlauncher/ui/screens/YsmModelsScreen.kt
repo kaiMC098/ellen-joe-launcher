@@ -8,7 +8,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -34,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,7 +45,6 @@ import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.core.utils.SafePaths
 import com.israadev.nuxlauncher.ui.components.AmberButton
-import com.israadev.nuxlauncher.ui.components.AmberChoicePill
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.i18n.Toast
 import com.israadev.nuxlauncher.ui.theme.AmberUi
@@ -165,14 +162,11 @@ internal fun YsmModelsTool(instance: Instance, modifier: Modifier = Modifier) {
     }
 
     Column(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = "Model YSM",
-                color = AmberUi.Text,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
+        ToolSectionHeader(
+            icon = Icons.Outlined.Person,
+            title = "Model YSM",
+            subtitle = customDir.absolutePath
+        ) {
             ToolIconButton(Icons.Outlined.Refresh, "Muat ulang", { refresh++ }, enabled = busyText == null)
             ToolIconButton(
                 Icons.Outlined.Archive,
@@ -187,27 +181,19 @@ internal fun YsmModelsTool(instance: Instance, modifier: Modifier = Modifier) {
                 enabled = busyText == null
             )
         }
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = customDir.absolutePath,
-            color = AmberUi.TextDim,
-            fontSize = 11.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
         Spacer(Modifier.height(8.dp))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             itemVerticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = "Bila nama sama:", color = AmberUi.TextDim, fontSize = 12.sp)
-            AmberChoicePill(
+            Text(text = "Bila nama sama:", color = AmberUi.TextDim, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            ToolChoiceChip(
                 text = "Ganti nama",
                 selected = policy == YsmDuplicatePolicy.RENAME,
                 onClick = { policyName = YsmDuplicatePolicy.RENAME.name }
             )
-            AmberChoicePill(
+            ToolChoiceChip(
                 text = "Pakai yang ada",
                 selected = policy == YsmDuplicatePolicy.REUSE,
                 onClick = { policyName = YsmDuplicatePolicy.REUSE.name }

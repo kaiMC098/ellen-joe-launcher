@@ -1,12 +1,16 @@
 package com.israadev.nuxlauncher.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,8 +36,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -46,9 +51,10 @@ import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.ui.components.AmberButton
 import com.israadev.nuxlauncher.ui.components.AmberButtonStyle
-import com.israadev.nuxlauncher.ui.components.AmberChoicePill
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -136,24 +142,13 @@ internal fun ChunkCleanupTool(instance: Instance, modifier: Modifier = Modifier)
     }
 
     Column(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                text = "Bersihkan chunk",
-                color = AmberUi.Text,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
+        ToolSectionHeader(
+            icon = Icons.Outlined.GridOn,
+            title = "Bersihkan chunk",
+            subtitle = savesDir.absolutePath
+        ) {
             ToolIconButton(Icons.Outlined.Refresh, "Muat ulang", { refresh++ }, enabled = busyText == null)
         }
-        Spacer(Modifier.height(3.dp))
-        Text(
-            text = savesDir.absolutePath,
-            color = AmberUi.TextDim,
-            fontSize = 11.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
         Spacer(Modifier.height(8.dp))
 
         val worldList = worlds
@@ -173,7 +168,7 @@ internal fun ChunkCleanupTool(instance: Instance, modifier: Modifier = Modifier)
                     horizontalArrangement = Arrangement.spacedBy(7.dp)
                 ) {
                     worldList.forEach { world ->
-                        AmberChoicePill(
+                        ToolChoiceChip(
                             text = world.name,
                             selected = selectedWorld?.absolutePath == world.absolutePath,
                             onClick = {
@@ -229,19 +224,30 @@ internal fun ChunkCleanupTool(instance: Instance, modifier: Modifier = Modifier)
                                 .horizontalScroll(rememberScrollState()),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "${current.regions.size} region · ${ContentFiles.formatSize(current.totalBytes)}",
-                                color = AmberUi.TextDim,
-                                fontSize = 12.sp
-                            )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    modifier = Modifier
+                                        .width(2.dp)
+                                        .height(14.dp)
+                                        .background(Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)))
+                                )
+                                Spacer(Modifier.width(7.dp))
+                                Text(
+                                    text = "${current.regions.size} region · ${ContentFiles.formatSize(current.totalBytes)}",
+                                    color = AmberUi.TextDim,
+                                    style = NuxType.Caption,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
                             Spacer(Modifier.width(10.dp))
-                            AmberChoicePill(
+                            ToolChoiceChip(
                                 text = "Pilih semua",
                                 selected = selected.containsAll(current.regionNames),
                                 onClick = { selected = current.regionNames }
                             )
                             Spacer(Modifier.width(7.dp))
-                            AmberChoicePill(
+                            ToolChoiceChip(
                                 text = "Kosongkan",
                                 selected = selected.isEmpty(),
                                 onClick = { selected = emptySet() }
@@ -271,14 +277,31 @@ internal fun ChunkCleanupTool(instance: Instance, modifier: Modifier = Modifier)
                             }
                         }
                         Spacer(Modifier.height(8.dp))
-                        Text(
-                            text = "Cadangan .zip world dibuat otomatis sebelum menghapus. " +
-                                "Bila cadangan gagal, tidak ada region yang dihapus.",
-                            color = AmberUi.TextDim,
-                            fontSize = 11.sp,
-                            lineHeight = 16.sp
-                        )
-                        Spacer(Modifier.height(6.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(ToolChipShape)
+                                .background(AmberUi.Danger.copy(alpha = 0.08f), ToolChipShape)
+                                .border(1.dp, NuxGradients.edge(AmberUi.Danger.copy(alpha = 0.35f)), ToolChipShape)
+                                .padding(horizontal = 10.dp, vertical = 8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .padding(top = 2.dp)
+                                    .width(2.dp)
+                                    .height(18.dp)
+                                    .background(Brush.verticalGradient(listOf(AmberUi.Danger, AmberUi.Secondary)))
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = "Cadangan .zip world dibuat otomatis sebelum menghapus. " +
+                                    "Bila cadangan gagal, tidak ada region yang dihapus.",
+                                color = AmberUi.TextDim,
+                                style = NuxType.Caption,
+                                lineHeight = 16.sp
+                            )
+                        }
+                        Spacer(Modifier.height(8.dp))
                         AmberButton(
                             text = "Cadangkan & hapus (${selected.size})",
                             onClick = { confirmOpen = true },

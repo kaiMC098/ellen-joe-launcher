@@ -30,7 +30,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
@@ -43,11 +42,15 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.israadev.nuxlauncher.core.utils.FriendlyError
@@ -66,7 +69,6 @@ import com.israadev.nuxlauncher.core.mods.WorldExporter
 import com.israadev.nuxlauncher.core.settings.SettingsManager
 import com.israadev.nuxlauncher.ui.components.*
 import com.israadev.nuxlauncher.ui.theme.AmberUi
-import com.israadev.nuxlauncher.ui.theme.LocalNuxScale
 import com.israadev.nuxlauncher.ui.theme.NuxColors
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
@@ -195,10 +197,11 @@ private val CATEGORIES_MAP = mapOf(
 enum class ModsMode { BROWSE, MANAGE }
 
 // Bentuk bersama layar Mod: panel besar (catatan, keadaan kosong), baris daftar, dan kotak di dalamnya.
-// Semua dari token tema supaya sudutnya sama dengan kartu di layar lain.
-private val ModsPanelShape = NuxSizes.ShapeLarge
-private val ModsRowShape = NuxSizes.ShapeDefault
+// Semua dari token tema editorial Ellen: sudut asimetris dengan satu sisi terpotong (chamfer).
+private val ModsPanelShape = NuxSizes.ShapeEditorial
+private val ModsRowShape = NuxSizes.ShapeEditorialAlt
 private val ModsInnerShape = NuxSizes.ShapeSmall
+private val ModsChipShape = NuxSizes.ShapeSmall
 
 @Composable
 fun ModsScreen(
@@ -943,10 +946,6 @@ fun ModsScreen(
             .fillMaxSize()
             .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 10.dp)
     ) {
-        // Layar sempit (HP landscape kecil): pil sumber/aksi pindah ke baris filter yang bisa digeser,
-        // supaya kolom pencarian tidak terjepit di baris atas.
-        val compactTopBar = LocalNuxScale.current.screenWidthDp < 680.dp
-
         val sourceOrActionPill: @Composable () -> Unit = {
             if (mainMode == "browse") {
                 if (!rustInstance && !worldsTab) ModsSourcePill(
@@ -991,7 +990,7 @@ fun ModsScreen(
         }
 
         // =========================================================================
-        // BARIS ATAS: navigasi (kembali, jenis, akun, pengaturan) | sumber | pencarian
+        // BARIS ATAS: navigasi (kembali, jenis, akun, pengaturan) | pencarian
         // =========================================================================
         Row(
             modifier = Modifier
@@ -1009,7 +1008,6 @@ fun ModsScreen(
                 onAccounts = onOpenAccounts,
                 onSettings = onOpenSettings
             )
-            if (!compactTopBar) sourceOrActionPill()
             AmberSearchPill(
                 value = if (mainMode == "browse") browseQuery else installedSearch,
                 onValueChange = { if (mainMode == "browse") onQueryChanged(it) else installedSearch = it },
@@ -1036,47 +1034,30 @@ fun ModsScreen(
         val selectedSortLabel = sortOptions.firstOrNull { it.first == selectedSort }?.second ?: "Relevansi"
 
         // =========================================================================
-        // ISI: rel jenis addon di kiri, filter + daftar di kanan
+        // PITA FILTER: sumber (Modrinth/CurseForge/Horizon) + jenis addon dalam satu baris
+        // yang bisa digeser. Logika pilihan tetap sama seperti rel jenis sebelumnya.
         // =========================================================================
-        Row(
+        ModsFilterBand(
+            source = sourceOrActionPill,
+            showSourceDivider = mainMode != "browse" || (!rustInstance && !worldsTab) || (rustInstance && !rustMods),
+            types = MODS_TYPE_ITEMS.filter {
+                !rustEngine || HorizonContent.supports(it.first) || it.first == WorldInstaller.ITEM_TYPE
+            },
+            activeType = activeType,
+            onTypeSelect = { typeId ->
+                activeTypeState = typeId
+                selectedCategory = "Semua"
+            }
+        )
+
+        // =========================================================================
+        // ISI: filter + daftar memakai lebar penuh (pita jenis ada di atas)
+        // =========================================================================
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                .weight(1f)
         ) {
-            Column(
-                modifier = Modifier
-                    .width(148.dp)
-                    .fillMaxHeight()
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                MODS_TYPE_ITEMS.filter {
-                    !rustEngine || HorizonContent.supports(it.first) || it.first == WorldInstaller.ITEM_TYPE
-                }.forEach { (typeId, typeLabel, typeIcon) ->
-                    AmberSideItem(
-                        icon = typeIcon,
-                        label = typeLabel,
-                        selected = activeType == typeId,
-                        onClick = {
-                            activeTypeState = typeId
-                            selectedCategory = "Semua"
-                        }
-                    )
-                }
-                // Pintu ke alat isi instance (schematic, model YSM, pembersih chunk). Bukan jenis addon,
-                // jadi tidak mengubah activeType; layarnya dibuka terpisah supaya navigation tetap sama.
-                if (mainMode == "installed") {
-                    Spacer(Modifier.height(7.dp))
-                    AmberSideItem(
-                        icon = Icons.Outlined.Handyman,
-                        label = "Alat konten",
-                        selected = false,
-                        onClick = onOpenContentTools
-                    )
-                }
-            }
-
             Column(
                 modifier = Modifier
                     .weight(1f)
@@ -1134,7 +1115,6 @@ fun ModsScreen(
                             },
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (compactTopBar) sourceOrActionPill()
                             if (updateInline) {
                                 if (barFills) {
                                     updateBar(Modifier.weight(1f))
@@ -1206,6 +1186,12 @@ fun ModsScreen(
                             )
                         }
                     }
+                }
+
+                // Pintu ke alat isi instance (schematic, model YSM, pembersih chunk): bukan jenis addon,
+                // jadi tidak mengubah activeType; layarnya dibuka lewat callback navigasi yang sudah ada.
+                if (mainMode == "installed") {
+                    ModsContentToolsCard(onClick = onOpenContentTools)
                 }
 
                 if (rustInstance) {
@@ -1394,10 +1380,10 @@ fun ModsScreen(
                                     Box(
                                         modifier = Modifier
                                             .height(32.dp)
-                                            .clip(CircleShape)
-                                            .background(NuxColors.SurfaceWhite, CircleShape)
+                                            .clip(ModsChipShape)
+                                            .background(NuxColors.SurfaceWhite, ModsChipShape)
                                             .drawBehind { drawRect(NuxGradients.SheenSoft) }
-                                            .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+                                            .border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsChipShape)
                                             .padding(horizontal = 14.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
@@ -1587,9 +1573,9 @@ fun ModsScreen(
                 Box(
                     modifier = Modifier
                         .size(44.dp)
-                        .clip(CircleShape)
-                        .background(AmberUi.Danger.copy(alpha = 0.14f), CircleShape)
-                        .border(1.dp, NuxGradients.edge(AmberUi.Danger.copy(alpha = 0.40f)), CircleShape),
+                        .clip(ModsInnerShape)
+                        .background(AmberUi.Danger.copy(alpha = 0.14f), ModsInnerShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.Danger.copy(alpha = 0.40f)), ModsInnerShape),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
@@ -1683,9 +1669,9 @@ fun ModsScreen(
                 Box(
                     modifier = Modifier
                         .size(44.dp)
-                        .clip(CircleShape)
-                        .background(AmberUi.Accent.copy(alpha = 0.14f), CircleShape)
-                        .border(1.dp, NuxGradients.edge(AmberUi.Accent.copy(alpha = 0.45f)), CircleShape),
+                        .clip(ModsInnerShape)
+                        .background(AmberUi.Accent.copy(alpha = 0.14f), ModsInnerShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.Accent.copy(alpha = 0.45f)), ModsInnerShape),
                     contentAlignment = Alignment.Center
                 ) {
                     AmberSpinner(
@@ -1844,13 +1830,13 @@ private fun ModsIconButton(
     Box(
         modifier = modifier
             .size(38.dp)
-            .clip(CircleShape)
+            .clip(ModsChipShape)
             .then(
                 if (ring) {
                     Modifier
-                        .background(NuxColors.SurfaceHigh, CircleShape)
+                        .background(NuxColors.SurfaceHigh, ModsChipShape)
                         .drawBehind { drawRect(NuxGradients.SheenSoft) }
-                        .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsChipShape)
                 } else {
                     Modifier
                 }
@@ -1870,6 +1856,175 @@ private fun ModsIconButton(
 // =============================================================================
 // TAMPILAN BARU LAYAR MOD (kaca gelap dengan aksen biru, semua bentuk pil)
 // =============================================================================
+
+/**
+ * Pita filter tunggal: pil sumber/aksi (Modrinth/CurseForge/Horizon atau Tambah/Impor),
+ * garis pemisah editorial, lalu jenis addon (Mod, Modpack, Resource Pack, Shader, Datapack, World).
+ * Semua bisa digeser mendatar; pilihan tetap ditangani pemanggil.
+ */
+@Composable
+private fun ModsFilterBand(
+    source: @Composable () -> Unit,
+    showSourceDivider: Boolean,
+    types: List<Triple<String, String, ImageVector>>,
+    activeType: String,
+    onTypeSelect: (String) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp)
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        source()
+        if (showSourceDivider) ModsBandDivider()
+        types.forEach { (typeId, typeLabel, typeIcon) ->
+            ModsTypeChip(
+                icon = typeIcon,
+                label = typeLabel,
+                selected = activeType == typeId,
+                onClick = { onTypeSelect(typeId) }
+            )
+        }
+    }
+}
+
+/** Garis pemisah crimson ke koral di antara sumber dan jenis addon. */
+@Composable
+private fun ModsBandDivider() {
+    Box(
+        modifier = Modifier
+            .padding(horizontal = 2.dp)
+            .width(2.dp)
+            .height(26.dp)
+            .background(Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)))
+    )
+}
+
+/** Chip jenis addon di pita filter: terpilih = isian crimson, selain itu permukaan tipis. */
+@Composable
+private fun ModsTypeChip(
+    icon: ImageVector,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .height(40.dp)
+            .clip(ModsChipShape)
+            .then(
+                if (selected) {
+                    Modifier
+                        .background(
+                            Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                            ModsChipShape
+                        )
+                        .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        .border(1.dp, NuxGradients.edge(AmberUi.Secondary), ModsChipShape)
+                } else {
+                    Modifier
+                        .background(NuxColors.SurfaceLow, ModsChipShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsChipShape)
+                }
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (selected) Color.White else AmberUi.Secondary,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(7.dp))
+        Text(
+            text = label,
+            color = if (selected) Color.White else AmberUi.Text,
+            style = NuxType.Label,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * Kartu editorial ke Alat konten: tulang crimson di tepi kiri, ikon Handyman, dan tiga nama alat.
+ * Membuka layar yang sama dengan pintu lama di rel jenis (lewat [onOpenContentTools]).
+ */
+@Composable
+private fun ModsContentToolsCard(onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 10.dp)
+            .clip(ModsPanelShape)
+            .background(NuxColors.SurfaceLow, ModsPanelShape)
+            .drawBehind {
+                drawRect(NuxGradients.SheenSoft)
+                drawRect(
+                    brush = Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)),
+                    topLeft = Offset(0f, size.height * 0.18f),
+                    size = Size(3.dp.toPx(), size.height * 0.64f)
+                )
+            }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsPanelShape)
+                } else {
+                    Modifier
+                }
+            )
+            .clickable { onClick() }
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(ModsInnerShape)
+                .background(AmberUi.BrandAmber.copy(alpha = 0.16f), ModsInnerShape)
+                .border(1.dp, NuxGradients.edge(AmberUi.BrandAmber.copy(alpha = 0.45f)), ModsInnerShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Handyman,
+                contentDescription = null,
+                tint = AmberUi.SecondarySoft,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = "Alat konten",
+                style = NuxType.Title,
+                color = AmberUi.Text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(1.dp))
+            Text(
+                text = "Schematic · Model YSM · Bersihkan chunk",
+                style = NuxType.Caption,
+                color = AmberUi.TextDim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        Icon(
+            imageVector = Icons.Outlined.ChevronRight,
+            contentDescription = null,
+            tint = AmberUi.Secondary,
+            modifier = Modifier.size(20.dp)
+        )
+    }
+}
 
 private val MODS_TYPE_ITEMS = listOf(
     Triple("modpacks", "Modpack", Icons.Outlined.Layers),
@@ -1994,8 +2149,8 @@ private fun ModsSourcePill(
     Row(
         modifier = Modifier
             .height(48.dp)
-            .clip(CircleShape)
-            .amberGlass(CircleShape)
+            .clip(ModsChipShape)
+            .amberGlass(ModsChipShape)
             .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -2026,8 +2181,8 @@ private fun RustSourcePill(
     Row(
         modifier = Modifier
             .height(48.dp)
-            .clip(CircleShape)
-            .amberGlass(CircleShape)
+            .clip(ModsChipShape)
+            .amberGlass(ModsChipShape)
             .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -2060,13 +2215,13 @@ private fun ModsSourceChip(
     Row(
         modifier = Modifier
             .height(40.dp)
-            .clip(CircleShape)
+            .clip(ModsChipShape)
             .then(
                 if (selected) {
                     Modifier
-                        .background(AmberUi.SurfaceHigh, CircleShape)
+                        .background(AmberUi.SurfaceHigh, ModsChipShape)
                         .drawBehind { drawRect(NuxGradients.SheenSoft) }
-                        .border(1.dp, NuxGradients.edge(AmberUi.AccentEdge), CircleShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.AccentEdge), ModsChipShape)
                 } else {
                     Modifier
                 }
@@ -2248,8 +2403,8 @@ private fun ModsActionPill(
     Row(
         modifier = Modifier
             .height(48.dp)
-            .clip(CircleShape)
-            .amberGlass(CircleShape)
+            .clip(ModsChipShape)
+            .amberGlass(ModsChipShape)
             .padding(horizontal = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -2265,10 +2420,10 @@ private fun ModsTagChip(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .height(22.dp)
-            .clip(CircleShape)
-            .background(NuxColors.SurfaceWhite, CircleShape)
+            .clip(ModsChipShape)
+            .background(NuxColors.SurfaceWhite, ModsChipShape)
             .drawBehind { drawRect(NuxGradients.SheenSoft) }
-            .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+            .border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsChipShape)
             .padding(horizontal = 9.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -2287,10 +2442,10 @@ private fun ModsTagChip(text: String, modifier: Modifier = Modifier) {
 private fun ModsStatusBadge(text: String, tint: Color, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
-            .clip(CircleShape)
-            .background(tint.copy(alpha = 0.16f), CircleShape)
+            .clip(ModsChipShape)
+            .background(tint.copy(alpha = 0.16f), ModsChipShape)
             .drawBehind { drawRect(NuxGradients.SheenSoft) }
-            .border(1.dp, NuxGradients.edge(tint.copy(alpha = 0.40f)), CircleShape)
+            .border(1.dp, NuxGradients.edge(tint.copy(alpha = 0.40f)), ModsChipShape)
             .padding(horizontal = 8.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -2326,8 +2481,9 @@ private fun RustNotice(type: String, horizon: Boolean, starling: Boolean = false
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(6.dp)
-                    .background(AmberUi.Secondary, CircleShape)
+                    .width(2.dp)
+                    .height(14.dp)
+                    .background(Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)))
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
@@ -2405,7 +2561,14 @@ private fun ColumnScope.ModsMessage(
                 .padding(horizontal = 16.dp)
                 .clip(ModsPanelShape)
                 .background(NuxColors.SurfaceWhite, ModsPanelShape)
-                .drawBehind { drawRect(NuxGradients.Sheen) }
+                .drawBehind {
+                    drawRect(NuxGradients.Sheen)
+                    drawRect(
+                        brush = Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)),
+                        topLeft = Offset(0f, size.height * 0.16f),
+                        size = Size(3.dp.toPx(), size.height * 0.68f)
+                    )
+                }
                 .then(
                     if (AmberUi.outlineOn) {
                         Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsPanelShape)
@@ -2419,9 +2582,9 @@ private fun ColumnScope.ModsMessage(
             Box(
                 modifier = Modifier
                     .size(52.dp)
-                    .clip(CircleShape)
-                    .background(iconTint.copy(alpha = 0.14f), CircleShape)
-                    .border(1.dp, NuxGradients.edge(iconTint.copy(alpha = 0.40f)), CircleShape),
+                    .clip(ModsInnerShape)
+                    .background(iconTint.copy(alpha = 0.14f), ModsInnerShape)
+                    .border(1.dp, NuxGradients.edge(iconTint.copy(alpha = 0.40f)), ModsInnerShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
@@ -2477,10 +2640,10 @@ private fun ColumnScope.ModsLoading(text: String? = null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Box(
                     modifier = Modifier
-                        .clip(CircleShape)
-                        .background(NuxColors.SurfaceWhite, CircleShape)
+                        .clip(ModsChipShape)
+                        .background(NuxColors.SurfaceWhite, ModsChipShape)
                         .drawBehind { drawRect(NuxGradients.SheenSoft) }
-                        .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsChipShape)
                         .padding(horizontal = 14.dp, vertical = 6.dp)
                 ) {
                     Text(
@@ -2514,7 +2677,20 @@ private fun InstalledItemRow(
             .fillMaxWidth()
             .clip(ModsRowShape)
             .background(if (item.isEnabled) NuxColors.SurfaceWhite else NuxColors.SurfaceLow, ModsRowShape)
-            .drawBehind { drawRect(NuxGradients.Sheen) }
+            .drawBehind {
+                drawRect(NuxGradients.Sheen)
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        if (item.isEnabled) {
+                            listOf(AmberUi.BrandAmber, AmberUi.Secondary)
+                        } else {
+                            listOf(AmberUi.TextDim, AmberUi.Silver)
+                        }
+                    ),
+                    topLeft = Offset(0f, size.height * 0.20f),
+                    size = Size(2.5.dp.toPx(), size.height * 0.60f)
+                )
+            }
             .then(
                 if (AmberUi.outlineOn) {
                     Modifier.border(
@@ -2526,7 +2702,7 @@ private fun InstalledItemRow(
                     Modifier
                 }
             )
-            .padding(start = 12.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+            .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         ModIcon(
