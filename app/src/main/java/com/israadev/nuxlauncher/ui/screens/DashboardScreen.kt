@@ -32,6 +32,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.automirrored.outlined.VolumeOff
+import androidx.compose.material.icons.automirrored.outlined.VolumeUp
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Home
@@ -231,6 +233,31 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Slider
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.FileUpload
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.outlined.TouchApp
+import androidx.compose.ui.text.font.FontFamily
+import com.israadev.nuxlauncher.core.hud.FileHudDefaultProfileStore
+import com.israadev.nuxlauncher.core.hud.FileHudProfileRepository
+import com.israadev.nuxlauncher.core.hud.HudProfileManager
+import com.israadev.nuxlauncher.core.hud.HudProfileResult
+import com.israadev.nuxlauncher.core.models.LauncherSettings
+import com.israadev.nuxlauncher.core.storage.DataLocation
+import com.israadev.nuxlauncher.core.themes.PresetComponent
+import com.israadev.nuxlauncher.core.themes.PresetFormat
+import com.israadev.nuxlauncher.core.themes.PresetKind
+import com.israadev.nuxlauncher.core.themes.PresetPackage
+import com.israadev.nuxlauncher.core.themes.PresetReadResult
+import com.israadev.nuxlauncher.core.themes.PresetSettings
+import com.israadev.nuxlauncher.core.themes.PresetWriteResult
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import kotlin.math.roundToInt
 
 @Composable
 fun DashboardScreen() {
@@ -316,6 +343,8 @@ fun DashboardScreen() {
     var hasVideoBg by remember { mutableStateOf(bgFile.exists() && bgVideoFile.exists()) }
     var bgVersion by remember { mutableIntStateOf(0) }
     var showBgDialog by remember { mutableStateOf(false) }
+    // Dialog paket preset (.ejtheme / .ejconf): jenis paket + aksi awal (ekspor/impor).
+    var presetRequest by remember { mutableStateOf<Pair<PresetKind, PresetAction>?>(null) }
 
     // Animasi latar (GIF/video) boleh jalan atau tidak, plus suara video dan cahaya ambient.
     val powerSave = rememberPowerSaveMode()
@@ -729,6 +758,8 @@ fun DashboardScreen() {
                         }
                         HomeScene(
                             instance = selectedInstance,
+                            instances = instances,
+                            settings = launcherSettings,
                             isReady = isInstanceReady,
                             account = currentAccount,
                             showSkin = launcherSettings.homeSkinPreview,
@@ -739,6 +770,7 @@ fun DashboardScreen() {
                             lowEndMode = launcherSettings.lowEndMode,
                             rendererLabel = rendererLabel,
                             performanceProfile = launcherSettings.performanceProfile,
+                            hasVideoBackground = hasVideoBg,
                             onCyclePerformance = {
                                 val next = when (launcherSettings.performanceProfile) {
                                     "balanced" -> "performance"
@@ -747,9 +779,9 @@ fun DashboardScreen() {
                                 }
                                 val updated = SettingsManager.applyPerformanceProfile(context, next)
                                 val label = when (next) {
-                                    "battery" -> "Tiết kiệm pin"
-                                    "performance" -> "Hiệu năng tối đa"
-                                    else -> "Cân bằng"
+                                    "battery" -> "Hemat baterai"
+                                    "performance" -> "Performa maksimal"
+                                    else -> "Seimbang"
                                 }
                                 Toast.makeText(
                                     context,
@@ -759,6 +791,13 @@ fun DashboardScreen() {
                             },
                             onOpenAbout = { showAboutDialog = true },
                             onPickInstance = { showInstancePicker = true },
+                            onSelectInstance = { inst -> InstanceManager.selectInstance(inst) },
+                            onPlayInstance = { inst ->
+                                // Main dari kartu instance: jadikan instance itu yang aktif dulu,
+                                // supaya Beranda dan dialog berikutnya menunjuk instance yang sama.
+                                InstanceManager.selectInstance(inst)
+                                startInstance(inst)
+                            },
                             onPlay = { selectedInstance?.let { startInstance(it) } },
                             onRepair = { selectedInstance?.let { repairInstance(it) } },
                             installing = isDownloading,
@@ -766,6 +805,8 @@ fun DashboardScreen() {
                             onToggleInfo = { homeInfoExpanded = !homeInfoExpanded },
                             onCreateInstance = { currentTab = "create_instance" },
                             onEditInstance = { showEditInstanceDialog = true },
+                            onChangeWallpaper = { showBgDialog = true },
+                            onOpenPreset = { kind, action -> presetRequest = kind to action },
                             assistantEnabled = launcherSettings.assistantEnabled,
                             onOpenAssistant = { openAssistant(AssistantAboutEntry.GENERAL) },
                             onNavigate = { tab ->
@@ -987,6 +1028,25 @@ fun DashboardScreen() {
             )
         }
 
+        // Dialog paket preset: pilih komponen lalu ekspor/impor .ejtheme atau .ejconf.
+        presetRequest?.let { request ->
+            PresetDialogHost(
+                kind = request.first,
+                initialAction = request.second,
+                instanceId = selectedInstance?.id.orEmpty(),
+                onApplyWallpaper = {
+                    // Tema membawa wallpaper: latar kustom lama diganti preset dari paket,
+                    // sama seperti memilih preset di dialog latar.
+                    bgFile.delete()
+                    bgVideoFile.delete()
+                    hasCustomBg = false
+                    hasVideoBg = false
+                    bgVersion++
+                },
+                onDismiss = { presetRequest = null }
+            )
+        }
+
         // Pemilih instance (ganti, tambah, ubah, hapus, buka folder)
         if (showInstancePicker) {
             NuxInstancePickerDialog(
@@ -1199,17 +1259,22 @@ fun DashboardScreen() {
 }
 
 /**
- * Layar Home. Latar (foto/GIF/video) digambar DashboardScreen di belakang semua layar.
- * Kiri atas pil pemain (ketuk = menu akun cepat), kanan atas satu tombol bulat Tentang & Lisensi.
- * Di kiri bawah nama instance aktif beserta info versi, lalu bar navigasi (Home, Mod, Akun,
- * Pengaturan) dan tombol PLAY di kanan bawah. Semua tombol berkaca hitam tembus pandang seperti
- * layar Pengaturan. Tanpa animasi masuk, supaya ringan di HP kelas bawah.
- * Bila [showSkin] menyala, figur skin akun aktif berdiri diam di kanan, di atas tombol PLAY. Figurnya hanya
- * diputar jari (geser kiri-kanan), tidak pernah berputar sendiri, dan digambar di kanvas biasa tanpa WebView.
+ * Layar Home gaya editorial Ellen: banner Minecraft Java, peluncuran cepat instance aktif,
+ * pengaturan cepat, deretan instance pengguna, kartu akun & skin, dan dua kartu preset
+ * (.ejtheme / .ejconf). Latar (foto/GIF/video) digambar DashboardScreen di belakang semua layar,
+ * jadi kartu di sini memakai kaca tipis di atasnya.
+ *
+ * Semua aksi lama tetap ada: pil pemain (menu akun cepat), ganti/ubah/kelola instance, perbaiki,
+ * main/unduh, buat instance, bar navigasi di layar sempit, dan asisten AI bila dinyalakan.
+ * Bila [showSkin] menyala, pratinjau skin akun aktif tampil kecil di kartu akun; figurnya hanya
+ * diputar jari (geser kiri-kanan), tidak pernah berputar sendiri, dan digambar di kanvas biasa
+ * tanpa WebView.
  */
 @Composable
 private fun HomeScene(
     instance: Instance?,
+    instances: List<Instance>,
+    settings: LauncherSettings,
     isReady: Boolean,
     installing: Boolean,
     account: UserAccount?,
@@ -1221,13 +1286,18 @@ private fun HomeScene(
     lowEndMode: Boolean,
     rendererLabel: String,
     performanceProfile: String,
+    hasVideoBackground: Boolean,
     onCyclePerformance: () -> Unit,
     onOpenAbout: () -> Unit,
     onPickInstance: () -> Unit,
+    onSelectInstance: (Instance) -> Unit,
+    onPlayInstance: (Instance) -> Unit,
     onPlay: () -> Unit,
     onRepair: () -> Unit,
     onCreateInstance: () -> Unit,
     onEditInstance: () -> Unit,
+    onChangeWallpaper: () -> Unit,
+    onOpenPreset: (PresetKind, PresetAction) -> Unit,
     onNavigate: (String) -> Unit,
     startInset: Dp,
     endInset: Dp,
@@ -1241,35 +1311,24 @@ private fun HomeScene(
     // PLAY sedang diproses (persiapan berkas di thread latar): tombol menampilkan status dan tidak menerima ketukan lagi
     val launching by GameLauncher.busy.collectAsState()
     val config = LocalConfiguration.current
-    // Ambang dihitung dari ukuran rancangan (ukuran layar dibagi skala UI), bukan dp mentah. Skala UI sudah menyamakan
-    // tinggi rancangan di semua HP, jadi judul dan tata letak punya proporsi yang sama di HP 360 dp maupun 392 dp.
+    // Ambang dihitung dari ukuran rancangan (ukuran layar dibagi skala UI), bukan dp mentah.
     val uiScale = LocalNuxScale.current.scaleFactor
     val designWidthDp = config.screenWidthDp / uiScale
     val designHeightDp = config.screenHeightDp / uiScale
     val compact = designWidthDp < 760f
-    // Layar lebar (landscape/tablet): navigasi pindah ke rel tegak di kiri supaya wallpaper Ellen
-    // memenuhi sebagian besar layar. Layar sempit tetap memakai bar navigasi mendatar di bawah.
+    // Layar lebar (landscape/tablet): navigasi pindah ke rel tegak di kiri; layar sempit memakai bar bawah.
     val wideLayout = !compact
     val railSpace = if (wideLayout) (HOME_RAIL_WIDTH_DP + HOME_RAIL_GAP_DP).dp else 0.dp
     val contentStart = startInset + 16.dp + railSpace
-    // Nama besar: mengecil di layar sempit (portrait) supaya tidak langsung habis oleh elipsis,
-    // dan di layar pendek (landscape tipis) supaya baris bawah tetap muat.
-    val nameSize = when {
-        designWidthDp < 500f -> 36.sp
-        designWidthDp < 640f -> 42.sp
-        designHeightDp < 372f -> 40.sp
-        else -> 48.sp
+    val heroHeight = when {
+        designHeightDp < 400f -> 124.dp
+        compact -> 150.dp
+        else -> 172.dp
     }
-    val skinShown = showSkin && account != null
-    val textShadow = remember { Shadow(NuxColors.Ink.copy(alpha = 0.40f), Offset(0f, 2f), 12f) }
 
     // Geometri editorial: kartu asimetris dengan satu sudut terpotong diagonal (chamfer).
-    // Chamfer dijaga kecil pada permukaan kecil: potongan 24dp pada pil setinggi 40-44dp dulu
-    // memakan isi pil, sehingga teks dan chevron tampak terpotong di sudut kanan atas.
-    val cardShape = remember { EditorialCutShape(corner = 22.dp, chamfer = 20.dp, cutCorner = 0) }
     val chipShape = remember { EditorialCutShape(corner = 16.dp, chamfer = 12.dp, cutCorner = 0) }
     val miniShape = remember { EditorialCutShape(corner = 14.dp, chamfer = 10.dp, cutCorner = 2) }
-    val infoChipShape = remember { EditorialCutShape(corner = 16.dp, chamfer = 12.dp, cutCorner = 1) }
 
     // Menu akun cepat di bawah pil pemain: ganti, hapus, dan tambah akun tanpa membuka tab Akun
     val context = LocalContext.current
@@ -1278,13 +1337,17 @@ private fun HomeScene(
     var showAddAccount by remember { mutableStateOf(false) }
     var accountToDelete by remember { mutableStateOf<UserAccount?>(null) }
 
-    // Back saat menu akun terbuka: tutup menunya saja. Tanpa ini Back di Home langsung keluar dari launcher.
+    // Back saat menu akun terbuka: tutup menunya saja.
     BackHandler(enabled = accountMenuOpen) { accountMenuOpen = false }
 
+    // Instance "terbaru" = yang paling akhir dibuat. Lencana hanya muncul bila memang ada
+    // pembanding lain, jadi tidak ada data palsu dan tidak ada lencana saat instance hanya satu.
+    val latestInstanceId = remember(instances) {
+        if (instances.size < 2) null else instances.maxByOrNull { it.createdTime }?.id
+    }
+
     Box(modifier = modifier) {
-        // Tabir gelap di tepi layar: teks dan tombol putih tetap terbaca di atas wallpaper yang
-        // terang/detail. Bagian tengah tetap tipis supaya wallpaper terlihat, tetapi tidak lagi
-        // transparan penuh: detail terang di kanan dulu tampak seperti glow/spek liar di luar UI.
+        // Tabir gelap di tepi layar: teks dan tombol putih tetap terbaca di atas wallpaper.
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -1310,37 +1373,6 @@ private fun HomeScene(
                     )
                 )
         )
-
-        // Figur skin: di kolom yang sama dengan tombol PLAY (lebarnya mengikuti tombol itu), mengisi ruang dari bawah
-        // tombol (i) sampai tepat di atas PLAY. Digambar di belakang kolom UI, jadi tidak menghalangi ketukan.
-        if (skinShown && account != null) {
-            val rowWidthDp = designWidthDp - startInset.value - endInset.value - 32f - railSpace.value
-            val repairSlot = if (instance != null && !StarlingEngine.isEngine(instance.loader)) {
-                HOME_REPAIR_BUTTON_DP + HOME_REPAIR_GAP_DP
-            } else {
-                0f
-            }
-            val skinFit = ((rowWidthDp - HOME_MIN_GAP_DP - repairSlot) /
-                (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP + HOME_MAIN_BUTTON_DP).toFloat()).coerceIn(0.42f, 1f)
-            AccountSkinPreview(
-                account = account,
-                forHome = true,
-                scale = skinScale,
-                animationEnabled = skinAnimationEnabled,
-                animationPose = skinAnimationPose,
-                uiAnimations = uiAnimations,
-                lowEndMode = lowEndMode,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(
-                        end = endInset + 16.dp,
-                        top = 16.dp + 43.dp + 8.dp,
-                        bottom = 16.dp + HOME_MAIN_BUTTON_HEIGHT_DP.dp + 10.dp
-                    )
-                    .fillMaxHeight()
-                    .width((HOME_MAIN_BUTTON_DP * skinFit).dp)
-            )
-        }
 
         Column(
             modifier = Modifier
@@ -1439,13 +1471,11 @@ private fun HomeScene(
                 }
 
                 // Grup kanan: ukurannya tetap dan diukur lebih dulu oleh Row, jadi selalu utuh.
-                // Tepi kanannya tetap di dalam endInset (safe area / poni kamera) dari induknya.
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    // Chế độ hiệu năng nhanh: Pin / Cân bằng / Hiệu năng
                     val (perfIcon, perfLabel) = when (performanceProfile) {
-                        "battery" -> Icons.Outlined.BatterySaver to "Pin"
-                        "performance" -> Icons.Outlined.Bolt to "Hiệu năng"
-                        else -> Icons.Outlined.Speed to "Cân bằng"
+                        "battery" -> Icons.Outlined.BatterySaver to "Hemat"
+                        "performance" -> Icons.Outlined.Bolt to "Performa"
+                        else -> Icons.Outlined.Speed to "Seimbang"
                     }
                     Row(
                         modifier = Modifier
@@ -1501,366 +1531,207 @@ private fun HomeScene(
                 }
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            Spacer(modifier = Modifier.height(12.dp))
 
-            // ---- KIRI BAWAH: instance aktif, lalu navigasi + PLAY ----
-            Column(modifier = Modifier.fillMaxWidth().amberEnter(delayMs = 60, riseDp = 14.dp)) {
-                // Kartu editorial: kaca arang tipis, satu sudut terpotong diagonal, dan tulang
-                // crimson di tepi kiri. Ketuk dua kali = sembunyikan/tampilkan info supaya wallpaper terlihat penuh.
-                if (infoExpanded) {
-                    Column(
-                        modifier = Modifier
-                            .then(if (wideLayout) Modifier.widthIn(max = 760.dp) else Modifier)
-                            // Figur skin di kanan: kartu menyisakan ruangnya supaya keduanya tidak bertumpuk.
-                            .fillMaxWidth(if (skinShown) 0.68f else 1f)
-                            .pointerInput(Unit) {
-                                detectTapGestures(onDoubleTap = { onToggleInfo() })
-                            }
-                            .clip(cardShape)
-                            // Kontras dinaikkan, terutama saat belum ada instance: wallpaper detail
-                            // tidak lagi menembus kartu sampai teks sulit dibaca.
-                            .background(NuxColors.Ink.copy(alpha = if (instance == null) 0.64f else 0.48f), cardShape)
-                            .drawBehind {
-                                drawRect(NuxGradients.Sheen)
-                                drawRect(
-                                    brush = Brush.verticalGradient(
-                                        listOf(AmberUi.BrandAmber, AmberUi.Secondary)
-                                    ),
-                                    topLeft = Offset(0f, size.height * 0.16f),
-                                    size = Size(3.dp.toPx(), size.height * 0.68f)
-                                )
-                            }
-                            .then(
-                                if (AmberUi.outlineOn) {
-                                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Border), cardShape)
-                                } else {
-                                    Modifier
-                                }
-                            )
-                            .padding(horizontal = 18.dp, vertical = 14.dp)
-                    ) {
-                    if (instance != null) {
-                        val javaLabel = remember(instance.id, instance.mcVersion, instance.javaRuntime, instance.loader) {
-                            if (StarlingEngine.isEngine(instance.loader)) {
-                                "Tanpa Java"
-                            } else {
-                                val rt = if (instance.javaRuntime != "auto") instance.javaRuntime
-                                else JavaRuntimeManager.getRecommendedRuntime(instance.mcVersion)
-                                rt.replace("jre-", "Java ")
-                            }
-                        }
-                        val textStyle = LocalTextStyle.current.copy(shadow = textShadow)
-
-                        // Baris label: bilah crimson, kicker renggang, garis rambut perak, lalu petunjuk sembunyikan.
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(width = 14.dp, height = 3.dp)
-                                    .background(
-                                        Brush.horizontalGradient(
-                                            listOf(AmberUi.BrandAmber, AmberUi.Highlight)
-                                        )
+            // ---- ISI BERANDA: bergulir, kartu editorial di atas wallpaper ----
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+            ) {
+                // Hero + peluncuran cepat: dua kolom saat layar lebar, bertumpuk saat sempit.
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val twoColumn = maxWidth >= 700.dp
+                    if (twoColumn) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(14.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            HomeHeroCard(
+                                instance = instance,
+                                bgDim = settings.bgDim,
+                                videoMuted = !settings.homeBgSound,
+                                hasVideo = hasVideoBackground,
+                                animateBackground = settings.homeBgAnimate,
+                                assistantEnabled = assistantEnabled,
+                                heroHeight = heroHeight,
+                                onChangeWallpaper = onChangeWallpaper,
+                                onDimChange = { value ->
+                                    SettingsManager.updateSettings(
+                                        context,
+                                        SettingsManager.settings.value.copy(bgDim = value)
                                     )
+                                },
+                                onMuteChange = { muted ->
+                                    SettingsManager.updateSettings(
+                                        context,
+                                        SettingsManager.settings.value.copy(homeBgSound = !muted)
+                                    )
+                                },
+                                onToggleAnimate = {
+                                    val latest = SettingsManager.settings.value
+                                    SettingsManager.updateSettings(
+                                        context,
+                                        latest.copy(homeBgAnimate = !latest.homeBgAnimate)
+                                    )
+                                },
+                                onOpenAssistant = onOpenAssistant,
+                                compact = compact,
+                                modifier = Modifier.weight(1.3f)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "INSTANCE AKTIF",
-                                color = AmberUi.Silver.copy(alpha = 0.86f),
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 10.sp,
-                                letterSpacing = 2.2.sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                style = textStyle
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Box(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(1.dp)
-                                    .background(AmberUi.Border)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Icon(
-                                imageVector = Icons.Outlined.VisibilityOff,
-                                contentDescription = "Ketuk dua kali untuk menyembunyikan info",
-                                tint = AmberUi.Silver.copy(alpha = 0.55f),
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-
-                        // Nama besar + dropdown (ganti instance) + pensil (ubah instance) + folder
-                        Row(
-                            modifier = Modifier
-                                .padding(top = 6.dp)
-                                .fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = instance.name,
-                                color = Color.White,
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = nameSize,
-                                lineHeight = nameSize * 1.06f,
-                                letterSpacing = (-1.2).sp,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                style = textStyle,
-                                // Mengetuk nama instance langsung membuka "Pilih instance" (sama seperti tombol panah di sebelahnya).
-                                modifier = Modifier
-                                    .weight(1f, fill = false)
-                                    .clickable(onClick = onPickInstance)
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            HomeInstanceButton(
-                                icon = Icons.Default.KeyboardArrowDown,
-                                description = "Ganti instance",
-                                onClick = onPickInstance
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            HomeInstanceButton(
-                                icon = Icons.Outlined.Edit,
-                                description = "Ubah instance",
-                                onClick = onEditInstance
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            HomeInstanceButton(
-                                icon = Icons.Outlined.Folder,
-                                description = Tr.t("Kelola file"),
-                                onClick = { onNavigate("file_manager") }
-                            )
-                        }
-
-                        // Versi | loader (es-biru) | Java
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = instance.mcVersion,
-                                color = Color.White.copy(alpha = 0.90f),
-                                style = NuxType.Label,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            HomeMetaDivider()
-                            Text(
-                                text = com.israadev.nuxlauncher.core.forge.ForgeFlavor.label(instance.loader),
-                                color = AmberUi.SecondarySoft,
-                                fontWeight = FontWeight.Bold,
-                                style = NuxType.Label,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            HomeMetaDivider()
-                            Text(
-                                text = javaLabel,
-                                color = Color.White.copy(alpha = 0.90f),
-                                style = NuxType.Label,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                        }
-
-                        // Status RAM dan renderer
-                        val ramColor = when (HomeInfo.ramLevel(freeRamMb)) {
-                            2 -> AmberUi.Secondary
-                            1 -> NuxColors.Amber
-                            else -> NuxColors.ErrorRed
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(7.dp)
-                                    .background(ramColor, CircleShape)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = HomeInfo.ramText(freeRamMb),
-                                color = Color.White.copy(alpha = 0.82f),
-                                style = NuxType.Caption,
-                                maxLines = 1,
-                                softWrap = false,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
-                            )
-                            if (!compact) {
-                                Spacer(modifier = Modifier.width(16.dp))
-                                Text(
-                                    text = "Renderer $rendererLabel",
-                                    color = Color.White.copy(alpha = 0.82f),
-                                    style = NuxType.Caption,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false)
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                HomeQuickLaunchCard(
+                                    instance = instance,
+                                    isLatest = instance != null && instance.id == latestInstanceId,
+                                    isReady = isReady,
+                                    installing = installing,
+                                    launching = launching,
+                                    rendererLabel = rendererLabel,
+                                    freeRamMb = freeRamMb,
+                                    infoExpanded = infoExpanded,
+                                    onToggleInfo = onToggleInfo,
+                                    onPickInstance = onPickInstance,
+                                    onEditInstance = onEditInstance,
+                                    onOpenFiles = { onNavigate("file_manager") },
+                                    onRepair = onRepair,
+                                    onPlay = onPlay,
+                                    onOpenSettings = { onNavigate("settings") },
+                                    onCreateInstance = onCreateInstance
                                 )
+                                HomeQuickSettings(onOpenSettings = { onNavigate("settings") })
                             }
                         }
                     } else {
-                        // Belum ada instance: judul mengecil di layar pendek/sempit dan tetap
-                        // memakai elipsis, bukan terpotong di tengah huruf.
-                        val textStyle = LocalTextStyle.current.copy(shadow = textShadow)
-                        val emptyTitleSize = if (designWidthDp < 500f || designHeightDp < 372f) 24.sp else 30.sp
-                        Text(
-                            text = "Belum ada instance",
-                            color = Color.White,
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = emptyTitleSize,
-                            lineHeight = emptyTitleSize * 1.14f,
-                            letterSpacing = (-0.5).sp,
-                            maxLines = 2,
-                            softWrap = true,
-                            overflow = TextOverflow.Ellipsis,
-                            style = textStyle
-                        )
-                        Text(
-                            text = "Buat instance Minecraft pertamamu untuk mulai bermain.",
-                            color = Color.White.copy(alpha = 0.92f),
-                            style = NuxType.Body,
-                            maxLines = 2,
-                            softWrap = true,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 6.dp)
-                        )
-                    }
-                    }
-                } else {
-                    // Info disembunyikan: chip kecil tetap terlihat supaya bisa dibuka lagi.
-                    Row(
-                        modifier = Modifier
-                            .pointerInput(Unit) {
-                                detectTapGestures(
-                                    onTap = { onToggleInfo() },
-                                    onDoubleTap = { onToggleInfo() }
-                                )
-                            }
-                            .clip(infoChipShape)
-                            .amberGlass(infoChipShape, AmberGlassKind.Home)
-                            .padding(horizontal = 12.dp, vertical = 9.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(6.dp)
-                                .background(AmberUi.BrandAmber, CircleShape)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = instance?.name ?: "Info instance",
-                            color = AmberUi.Text,
-                            style = NuxType.Label,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.widthIn(max = 180.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Icon(
-                            imageVector = Icons.Outlined.Visibility,
-                            contentDescription = "Tampilkan info",
-                            tint = AmberUi.Secondary,
-                            modifier = Modifier.size(16.dp)
-                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            HomeHeroCard(
+                                instance = instance,
+                                bgDim = settings.bgDim,
+                                videoMuted = !settings.homeBgSound,
+                                hasVideo = hasVideoBackground,
+                                animateBackground = settings.homeBgAnimate,
+                                assistantEnabled = assistantEnabled,
+                                heroHeight = heroHeight,
+                                onChangeWallpaper = onChangeWallpaper,
+                                onDimChange = { value ->
+                                    SettingsManager.updateSettings(
+                                        context,
+                                        SettingsManager.settings.value.copy(bgDim = value)
+                                    )
+                                },
+                                onMuteChange = { muted ->
+                                    SettingsManager.updateSettings(
+                                        context,
+                                        SettingsManager.settings.value.copy(homeBgSound = !muted)
+                                    )
+                                },
+                                onToggleAnimate = {
+                                    val latest = SettingsManager.settings.value
+                                    SettingsManager.updateSettings(
+                                        context,
+                                        latest.copy(homeBgAnimate = !latest.homeBgAnimate)
+                                    )
+                                },
+                                onOpenAssistant = onOpenAssistant,
+                                compact = compact
+                            )
+                            HomeQuickLaunchCard(
+                                instance = instance,
+                                isLatest = instance != null && instance.id == latestInstanceId,
+                                isReady = isReady,
+                                installing = installing,
+                                launching = launching,
+                                rendererLabel = rendererLabel,
+                                freeRamMb = freeRamMb,
+                                infoExpanded = infoExpanded,
+                                onToggleInfo = onToggleInfo,
+                                onPickInstance = onPickInstance,
+                                onEditInstance = onEditInstance,
+                                onOpenFiles = { onNavigate("file_manager") },
+                                onRepair = onRepair,
+                                onPlay = onPlay,
+                                onOpenSettings = { onNavigate("settings") },
+                                onCreateInstance = onCreateInstance
+                            )
+                            HomeQuickSettings(onOpenSettings = { onNavigate("settings") })
+                        }
                     }
                 }
 
-                // Bar navigasi + tombol utama. Ukuran keduanya tetap: bar pil pendek di kiri, tombol utama di kanan, dan
-                // ruang kosong di antaranya (bukan bar yang melebar mengisi sisa ruang). Bila ruangnya kurang, keduanya
-                // mengecil bersama dengan perbandingan yang sama, sehingga tidak pernah saling menimpa.
+                Spacer(modifier = Modifier.height(16.dp))
+
+                HomeInstancesSection(
+                    instances = instances,
+                    selectedId = instance?.id,
+                    latestId = latestInstanceId,
+                    onSelect = onSelectInstance,
+                    onPlay = onPlayInstance,
+                    onAdd = onCreateInstance,
+                    onManage = onPickInstance
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                HomeAccountSkinCard(
+                    account = account,
+                    showSkin = showSkin,
+                    skinScale = skinScale,
+                    skinAnimationEnabled = skinAnimationEnabled,
+                    skinAnimationPose = skinAnimationPose,
+                    uiAnimations = uiAnimations,
+                    lowEndMode = lowEndMode,
+                    onOpenAccounts = { onNavigate("accounts") },
+                    onOpenAccountMenu = { accountMenuOpen = true }
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+                    val sideBySide = maxWidth >= 420.dp
+                    if (sideBySide) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            HomePresetCard(
+                                kind = PresetKind.THEME,
+                                onOpen = onOpenPreset,
+                                modifier = Modifier.weight(1f)
+                            )
+                            HomePresetCard(
+                                kind = PresetKind.CONFIG,
+                                onOpen = onOpenPreset,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    } else {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            HomePresetCard(kind = PresetKind.THEME, onOpen = onOpenPreset)
+                            HomePresetCard(kind = PresetKind.CONFIG, onOpen = onOpenPreset)
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+            }
+
+            // Navigasi bawah hanya di layar sempit; layar lebar memakai rel kiri milik shell.
+            if (compact) {
                 BoxWithConstraints(
                     modifier = Modifier
-                        .padding(top = 14.dp)
                         .fillMaxWidth()
+                        .padding(top = 10.dp)
                 ) {
-                    val ideal = (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP + HOME_MAIN_BUTTON_DP).toFloat()
-                    // Tombol Perbaiki ikut dihitung supaya bar navigasi dan PLAY tidak saling menimpa.
-                    val repairSlot = if (instance != null && !StarlingEngine.isEngine(instance.loader)) {
-                        HOME_REPAIR_BUTTON_DP + HOME_REPAIR_GAP_DP
-                    } else {
-                        0f
-                    }
-                    // Tanpa batas bawah yang tinggi: dulu 42% dipaksakan, jadi di layar portrait tersempit bar
-                    // navigasi tetap menimpa PLAY. Sekarang ukuran mengikuti ruang yang benar-benar ada
-                    // (teks di dalamnya memakai elipsis), dengan jarak minimum tetap terjaga.
-                    val fit = ((maxWidth.value - HOME_MIN_GAP_DP - repairSlot) / ideal).coerceIn(0.2f, 1f)
-                    val navItemWidth = (HOME_NAV_ITEM_DP * fit).dp
-                    val mainWidth = (HOME_MAIN_BUTTON_DP * fit).dp
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (compact) {
-                            // Layar sempit: navigasi tetap bar mendatar di bawah kartu.
-                            HomeNavBar(
-                                selected = "home",
-                                onSelect = onNavigate,
-                                itemWidth = navItemWidth
-                            )
-                        } else {
-                            // Layar lebar: navigasi sudah ada di rel kiri, jadi baris ini hanya untuk PLAY.
-                            Spacer(modifier = Modifier.weight(1f))
-                        }
-                        if (instance != null) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(HOME_REPAIR_GAP_DP.dp)
-                            ) {
-                                // Perbaiki: verifikasi ulang berkas versi/client lalu unduh ulang yang rusak.
-                                // Bukan untuk mesin Rust (berkas game-nya dikelola Starling).
-                                if (!StarlingEngine.isEngine(instance.loader)) {
-                                    HomeInstanceButton(
-                                        icon = Icons.Outlined.Refresh,
-                                        description = "Perbaiki instance",
-                                        enabled = !installing && !launching,
-                                        onClick = onRepair
-                                    )
-                                }
-                                HomeMainButton(
-                                    text = if (launching) "MEMUAT" else if (isReady) "PLAY" else "UNDUH",
-                                    icon = if (isReady) Icons.Default.PlayArrow else Icons.Default.Download,
-                                    onClick = onPlay,
-                                    enabled = !launching,
-                                    modifier = Modifier.width(mainWidth)
-                                )
-                            }
-                        } else {
-                            HomeMainButton(
-                                text = "TAMBAH",
-                                icon = Icons.Default.Add,
-                                onClick = onCreateInstance,
-                                modifier = Modifier.width(mainWidth)
-                            )
-                        }
-                    }
+                    val ideal = (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP).toFloat()
+                    val fit = (maxWidth.value / ideal).coerceIn(0.2f, 1f)
+                    HomeNavBar(
+                        selected = "home",
+                        onSelect = onNavigate,
+                        itemWidth = (HOME_NAV_ITEM_DP * fit).dp
+                    )
                 }
             }
-        }
-
-        // Rel navigasi tegak sekarang digambar shell (DashboardScreen) supaya juga tersedia di
-        // layar selain Home; Home hanya menyisakan ruangnya di atas.
-
-        // Chip asisten AI: hanya muncul bila asisten dinyalakan di Pengaturan (bawaan mati).
-        // Ketuk = buka lembar asisten yang sudah ada; tidak ada model 3D atau sofa di Home.
-        if (assistantEnabled) {
-            AssistantChip(
-                onClick = onOpenAssistant,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(end = endInset + 16.dp, top = 16.dp + 44.dp + 10.dp)
-            )
         }
 
         // Ketuk di luar menu = tutup
@@ -1868,7 +1739,6 @@ private fun HomeScene(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    // Tabir penutup seluruh layar: tanpa penunjuk tangan (clickable biasa dari foundation).
                     .scrimClickable(
                         interactionSource = remember { MutableInteractionSource() },
                         indication = null
@@ -1908,6 +1778,1469 @@ private fun HomeScene(
         DeleteAccountDialog(
             target = target,
             onDismiss = { accountToDelete = null }
+        )
+    }
+}
+
+/** Judul bagian editorial: tulang crimson, kicker renggang, garis rambut, dan tautan kanan opsional. */
+@Composable
+private fun HomeSectionHeader(
+    kicker: String,
+    trailing: Pair<String, () -> Unit>? = null,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 14.dp, height = 3.dp)
+                .background(Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)))
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = kicker,
+            color = AmberUi.Silver.copy(alpha = 0.86f),
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 2.2.sp,
+            maxLines = 1,
+            softWrap = false
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .height(1.dp)
+                .background(AmberUi.Border)
+        )
+        if (trailing != null) {
+            Spacer(modifier = Modifier.width(10.dp))
+            Text(
+                text = trailing.first,
+                color = AmberUi.SecondarySoft,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.clickable { trailing.second() }
+            )
+        }
+    }
+}
+
+/** Lencana "TERBARU" untuk instance yang paling akhir dibuat. */
+@Composable
+private fun TerbaruBadge(compact: Boolean = false, modifier: Modifier = Modifier) {
+    val shape = remember { RoundedCornerShape(percent = 50) }
+    Row(
+        modifier = modifier
+            .height(if (compact) 16.dp else 18.dp)
+            .clip(shape)
+            .background(EllenColors.CrimsonMist)
+            .border(1.dp, EllenColors.Crimson.copy(alpha = 0.40f), shape)
+            .padding(horizontal = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(4.dp)
+                .background(AmberUi.Secondary, CircleShape)
+        )
+        Text(
+            text = "TERBARU",
+            color = AmberUi.Text,
+            fontSize = if (compact) 7.sp else 8.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.6.sp,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/** Chip kaca kecil di atas banner hero (Asisten, Wallpaper). */
+@Composable
+private fun HomeHeroAction(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit
+) {
+    val shape = remember { RoundedCornerShape(percent = 50) }
+    Row(
+        modifier = Modifier
+            .height(32.dp)
+            .amberPress()
+            .clip(shape)
+            .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.FloatingCard)
+            .clickable { onClick() }
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = AmberUi.Text,
+            modifier = Modifier.size(14.dp)
+        )
+        Text(
+            text = label,
+            color = AmberUi.Text,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/** Tombol kecil bergaya chip untuk pengaturan cepat di hero. */
+@Composable
+private fun HomeHeroToggle(
+    icon: ImageVector,
+    label: String,
+    active: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    val shape = remember { RoundedCornerShape(10.dp) }
+    Row(
+        modifier = Modifier
+            .height(32.dp)
+            .alpha(if (enabled) 1f else 0.45f)
+            .clip(shape)
+            .background(if (active) EllenColors.CrimsonMist else NuxColors.SurfaceWhite)
+            .border(1.dp, if (active) AmberUi.BrandAmber.copy(alpha = 0.45f) else AmberUi.Border, shape)
+            .clickable(enabled = enabled) { onClick() }
+            .padding(horizontal = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (active) AmberUi.Secondary else AmberUi.TextDim,
+            modifier = Modifier.size(14.dp)
+        )
+        Text(
+            text = label,
+            color = if (active) AmberUi.Text else AmberUi.TextDim,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/**
+ * Kartu hero Beranda: banner Minecraft Java, tombol wallpaper (pemilih latar yang sudah ada),
+ * slider keredupan latar, dan sakelar bisu/animasi video.
+ */
+@Composable
+private fun HomeHeroCard(
+    instance: Instance?,
+    bgDim: Int,
+    videoMuted: Boolean,
+    hasVideo: Boolean,
+    animateBackground: Boolean,
+    assistantEnabled: Boolean,
+    heroHeight: Dp,
+    onChangeWallpaper: () -> Unit,
+    onDimChange: (Int) -> Unit,
+    onMuteChange: (Boolean) -> Unit,
+    onToggleAnimate: () -> Unit,
+    onOpenAssistant: () -> Unit,
+    compact: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { EditorialCutShape(corner = 24.dp, chamfer = 28.dp, cutCorner = 0) }
+    val textShadow = remember { Shadow(NuxColors.Ink.copy(alpha = 0.55f), Offset(0f, 2f), 10f) }
+    // Nilai slider ditahan lokal selama digeser, lalu disimpan sekali saat jari diangkat.
+    var dimDraft by remember(bgDim) { mutableIntStateOf(bgDim) }
+    Column(
+        modifier = modifier
+            .clip(shape)
+            .background(NuxColors.Ink.copy(alpha = 0.58f), shape)
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Border), shape)
+                } else {
+                    Modifier
+                }
+            )
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(heroHeight)
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.mc_hero_bg),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            0.42f to NuxColors.Ink.copy(alpha = 0.30f),
+                            1f to NuxColors.Ink.copy(alpha = 0.94f)
+                        )
+                    )
+            )
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (assistantEnabled) {
+                    AssistantChip(onClick = onOpenAssistant)
+                }
+                HomeHeroAction(
+                    icon = Icons.Outlined.Image,
+                    label = "Wallpaper",
+                    onClick = onChangeWallpaper
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(width = 14.dp, height = 3.dp)
+                            .background(
+                                Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight))
+                            )
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = "MINECRAFT JAVA",
+                        color = AmberUi.Silver.copy(alpha = 0.90f),
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 2.4.sp,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+                Text(
+                    text = "MINECRAFT",
+                    color = Color.White,
+                    fontWeight = FontWeight.Black,
+                    fontSize = if (compact) 30.sp else 38.sp,
+                    lineHeight = if (compact) 30.sp else 38.sp,
+                    letterSpacing = (-0.5).sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    style = LocalTextStyle.current.copy(shadow = textShadow)
+                )
+                Text(
+                    text = "JAVA EDITION",
+                    color = AmberUi.Secondary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    letterSpacing = 3.sp,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = instance?.name ?: "Belum ada instance",
+                    color = AmberUi.TextDim,
+                    style = NuxType.Caption,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Column(modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 6.dp, bottom = 12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Outlined.Tune,
+                    contentDescription = null,
+                    tint = AmberUi.SecondarySoft,
+                    modifier = Modifier.size(13.dp)
+                )
+                Spacer(modifier = Modifier.width(6.dp))
+                Text(
+                    text = "REDUP LATAR",
+                    color = AmberUi.Silver.copy(alpha = 0.86f),
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 1.8.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "$dimDraft%",
+                    color = AmberUi.Text,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            Slider(
+                value = dimDraft / 100f,
+                onValueChange = { dimDraft = (it * 100f).roundToInt() },
+                onValueChangeFinished = { onDimChange(dimDraft) },
+                modifier = Modifier.fillMaxWidth()
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HomeHeroToggle(
+                    icon = if (videoMuted) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp,
+                    label = if (videoMuted) "Video bisu" else "Suara video",
+                    active = videoMuted,
+                    enabled = hasVideo,
+                    onClick = { onMuteChange(!videoMuted) }
+                )
+                HomeHeroToggle(
+                    icon = Icons.Default.PlayArrow,
+                    label = if (animateBackground) "Animasi" else "Diam",
+                    active = animateBackground,
+                    onClick = onToggleAnimate
+                )
+            }
+        }
+    }
+}
+
+/** Pil kaca untuk pintasan di dalam kartu peluncuran cepat (mis. Pengaturan). */
+@Composable
+private fun HomeQuickPill(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { RoundedCornerShape(13.dp) }
+    Row(
+        modifier = modifier
+            .height(38.dp)
+            .amberPress()
+            .clip(shape)
+            .background(NuxColors.SurfaceWhite)
+            .border(1.dp, AmberUi.Border, shape)
+            .clickable { onClick() }
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AmberUi.SecondarySoft,
+            modifier = Modifier.size(16.dp)
+        )
+        Text(
+            text = label,
+            color = AmberUi.Text,
+            style = NuxType.Label,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * Kartu peluncuran cepat: instance aktif, lencana terbaru, tombol Main/Pengaturan, dan pintasan
+ * kelola instance (ganti, ubah, folder, perbaiki).
+ */
+@Composable
+private fun HomeQuickLaunchCard(
+    instance: Instance?,
+    isLatest: Boolean,
+    isReady: Boolean,
+    installing: Boolean,
+    launching: Boolean,
+    rendererLabel: String,
+    freeRamMb: Int,
+    infoExpanded: Boolean,
+    onToggleInfo: () -> Unit,
+    onPickInstance: () -> Unit,
+    onEditInstance: () -> Unit,
+    onOpenFiles: () -> Unit,
+    onRepair: () -> Unit,
+    onPlay: () -> Unit,
+    onOpenSettings: () -> Unit,
+    onCreateInstance: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { EditorialCutShape(corner = 22.dp, chamfer = 22.dp, cutCorner = 2) }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            // Ketuk dua kali = sembunyikan/tampilkan info (perilaku lama kartu Home).
+            .pointerInput(Unit) { detectTapGestures(onDoubleTap = { onToggleInfo() }) }
+            .clip(shape)
+            .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.FloatingCard)
+            .padding(14.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(width = 12.dp, height = 3.dp)
+                    .background(Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)))
+            )
+            Spacer(modifier = Modifier.width(7.dp))
+            Text(
+                text = "PELUNCURAN CEPAT",
+                color = AmberUi.Silver.copy(alpha = 0.86f),
+                fontSize = 9.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 1.8.sp,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(1f)
+            )
+            Box(
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .clickable { onToggleInfo() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (infoExpanded) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                    contentDescription = if (infoExpanded) "Sembunyikan info" else "Tampilkan info",
+                    tint = AmberUi.Silver.copy(alpha = 0.60f),
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+
+        if (instance == null) {
+            Text(
+                text = "Belum ada instance",
+                color = Color.White,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 20.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "Buat instance Minecraft pertamamu untuk mulai bermain.",
+                color = AmberUi.TextDim,
+                style = NuxType.Body,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 4.dp)
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            HomeMainButton(
+                text = "TAMBAH",
+                icon = Icons.Default.Add,
+                onClick = onCreateInstance,
+                modifier = Modifier.fillMaxWidth()
+            )
+        } else {
+            val javaLabel = remember(instance.id, instance.mcVersion, instance.javaRuntime, instance.loader) {
+                if (StarlingEngine.isEngine(instance.loader)) {
+                    "Tanpa Java"
+                } else {
+                    val rt = if (instance.javaRuntime != "auto") instance.javaRuntime
+                    else JavaRuntimeManager.getRecommendedRuntime(instance.mcVersion)
+                    rt.replace("jre-", "Java ")
+                }
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = instance.name,
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 22.sp,
+                    letterSpacing = (-0.6).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+                if (isLatest) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    TerbaruBadge()
+                }
+            }
+            Row(
+                modifier = Modifier.padding(top = 4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = instance.mcVersion,
+                    color = AmberUi.TextDim,
+                    style = NuxType.Caption,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                HomeMetaDivider()
+                Text(
+                    text = com.israadev.nuxlauncher.core.forge.ForgeFlavor.label(instance.loader),
+                    color = AmberUi.SecondarySoft,
+                    fontWeight = FontWeight.Bold,
+                    style = NuxType.Caption,
+                    maxLines = 1,
+                    softWrap = false
+                )
+                HomeMetaDivider()
+                Text(
+                    text = javaLabel,
+                    color = AmberUi.TextDim,
+                    style = NuxType.Caption,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (infoExpanded) {
+                Row(
+                    modifier = Modifier.padding(top = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val ramColor = when (HomeInfo.ramLevel(freeRamMb)) {
+                        2 -> AmberUi.Secondary
+                        1 -> NuxColors.Amber
+                        else -> NuxColors.ErrorRed
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .background(ramColor, CircleShape)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = HomeInfo.ramText(freeRamMb),
+                        color = AmberUi.TextDim,
+                        style = NuxType.Caption,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Renderer $rendererLabel",
+                        color = AmberUi.TextDim,
+                        style = NuxType.Caption,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            HomeMainButton(
+                text = if (launching) "MEMUAT" else if (isReady) "MAIN" else "UNDUH",
+                icon = if (isReady) Icons.Default.PlayArrow else Icons.Default.Download,
+                onClick = onPlay,
+                enabled = !launching,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(8.dp))
+            // Baris 1: pengaturan + perbaiki. Baris 2: kelola instance. Dua baris supaya label
+            // tidak pernah terpotong di kolom sempit (layar lebar dua kolom).
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HomeQuickPill(
+                    icon = Icons.Outlined.Tune,
+                    label = "Pengaturan",
+                    onClick = onOpenSettings,
+                    modifier = Modifier.weight(1f)
+                )
+                if (!StarlingEngine.isEngine(instance.loader)) {
+                    HomeInstanceButton(
+                        icon = Icons.Outlined.Refresh,
+                        description = "Perbaiki instance",
+                        enabled = !installing && !launching,
+                        onClick = onRepair
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                HomeInstanceButton(
+                    icon = Icons.Default.KeyboardArrowDown,
+                    description = "Ganti instance",
+                    onClick = onPickInstance
+                )
+                HomeInstanceButton(
+                    icon = Icons.Outlined.Edit,
+                    description = "Ubah instance",
+                    onClick = onEditInstance
+                )
+                HomeInstanceButton(
+                    icon = Icons.Outlined.Folder,
+                    description = Tr.t("Kelola file"),
+                    onClick = onOpenFiles
+                )
+            }
+        }
+    }
+}
+
+/** Baris pengaturan cepat: Grafik, Game, Sentuh, Tampilan. Semuanya membuka layar Pengaturan yang ada. */
+@Composable
+private fun HomeQuickSettings(
+    onOpenSettings: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Text(
+            text = "PENGATURAN CEPAT",
+            color = AmberUi.Silver.copy(alpha = 0.80f),
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 1.8.sp,
+            maxLines = 1,
+            softWrap = false
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            HomeQuickSettingChip(
+                icon = Icons.Outlined.Tune,
+                label = "Grafik",
+                onClick = onOpenSettings,
+                modifier = Modifier.weight(1f)
+            )
+            HomeQuickSettingChip(
+                icon = Icons.Outlined.ViewInAr,
+                label = "Game",
+                onClick = onOpenSettings,
+                modifier = Modifier.weight(1f)
+            )
+            HomeQuickSettingChip(
+                icon = Icons.Outlined.TouchApp,
+                label = "Sentuh",
+                onClick = onOpenSettings,
+                modifier = Modifier.weight(1f)
+            )
+            HomeQuickSettingChip(
+                icon = Icons.Outlined.Image,
+                label = "Tampilan",
+                onClick = onOpenSettings,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomeQuickSettingChip(
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { EditorialCutShape(corner = 12.dp, chamfer = 9.dp, cutCorner = 2) }
+    Column(
+        modifier = modifier
+            .height(52.dp)
+            .amberPress()
+            .clip(shape)
+            .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.FloatingCard)
+            .clickable { onClick() },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AmberUi.SecondarySoft,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.height(3.dp))
+        Text(
+            text = label,
+            color = AmberUi.Text,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * Deretan kartu instance pengguna. Keadaan kosong memakai teks lama yang sama, dan kartu
+ * "+ TAMBAH" selalu tersedia di ujung daftar.
+ */
+@Composable
+private fun HomeInstancesSection(
+    instances: List<Instance>,
+    selectedId: String?,
+    latestId: String?,
+    onSelect: (Instance) -> Unit,
+    onPlay: (Instance) -> Unit,
+    onAdd: () -> Unit,
+    onManage: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { EditorialCutShape(corner = 20.dp, chamfer = 18.dp, cutCorner = 0) }
+    Column(modifier = modifier.fillMaxWidth()) {
+        HomeSectionHeader(
+            kicker = "INSTANCE",
+            trailing = if (instances.isNotEmpty()) "Kelola" to onManage else null
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        if (instances.isEmpty()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(NuxColors.Ink.copy(alpha = 0.55f), shape)
+                    .border(1.dp, AmberUi.Border, shape)
+                    .padding(16.dp)
+            ) {
+                Text(
+                    text = "Belum ada instance",
+                    color = Color.White,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 22.sp,
+                    letterSpacing = (-0.4).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = "Buat instance Minecraft pertamamu untuk mulai bermain.",
+                    color = AmberUi.TextDim,
+                    style = NuxType.Body,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier
+                        .height(34.dp)
+                        .amberPress()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(AmberUi.AccentBrush, RoundedCornerShape(10.dp))
+                        .clickable { onAdd() }
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Add,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Text(
+                        text = "+ TAMBAH",
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.8.sp,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+        } else {
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(end = 4.dp)
+            ) {
+                items(instances, key = { it.id }) { inst ->
+                    HomeInstanceCard(
+                        instance = inst,
+                        selected = inst.id == selectedId,
+                        isLatest = inst.id == latestId,
+                        onSelect = { onSelect(inst) },
+                        onPlay = { onPlay(inst) }
+                    )
+                }
+                item {
+                    HomeAddInstanceCard(onClick = onAdd)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeInstanceCard(
+    instance: Instance,
+    selected: Boolean,
+    isLatest: Boolean,
+    onSelect: () -> Unit,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember(selected) {
+        EditorialCutShape(corner = 16.dp, chamfer = 12.dp, cutCorner = if (selected) 0 else 2)
+    }
+    Column(
+        modifier = modifier
+            .width(156.dp)
+            .height(116.dp)
+            .clip(shape)
+            .background(
+                if (selected) EllenColors.CrimsonMist.copy(alpha = 0.55f) else NuxColors.Ink.copy(alpha = 0.50f),
+                shape
+            )
+            .border(
+                1.dp,
+                if (selected) AmberUi.BrandAmber.copy(alpha = 0.70f) else AmberUi.Border,
+                shape
+            )
+            .clickable { onSelect() }
+            .padding(11.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = instance.mcVersion,
+                color = AmberUi.SecondarySoft,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(1f)
+            )
+            if (isLatest) TerbaruBadge(compact = true)
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = instance.name,
+            color = Color.White,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 14.sp,
+            lineHeight = 16.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = com.israadev.nuxlauncher.core.forge.ForgeFlavor.label(instance.loader),
+                color = AmberUi.TextDim,
+                fontSize = 9.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Box(
+                modifier = Modifier
+                    .size(26.dp)
+                    .clip(CircleShape)
+                    .background(AmberUi.AccentBrush, CircleShape)
+                    .clickable { onPlay() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = "Mainkan ${instance.name}",
+                    tint = Color.White,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeAddInstanceCard(onClick: () -> Unit) {
+    val shape = remember { EditorialCutShape(corner = 16.dp, chamfer = 12.dp, cutCorner = 2) }
+    Column(
+        modifier = Modifier
+            .width(96.dp)
+            .height(116.dp)
+            .clip(shape)
+            .background(NuxColors.Ink.copy(alpha = 0.35f), shape)
+            .border(1.dp, AmberUi.Border, shape)
+            .clickable { onClick() }
+            .padding(10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .background(AmberUi.AccentBrush, CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Default.Add,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(18.dp)
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = "+ TAMBAH",
+            color = AmberUi.Text,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.8.sp,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/** Kartu akun & skin: avatar, UUID, pratinjau skin, dan pintasan kelola akun. */
+@Composable
+private fun HomeAccountSkinCard(
+    account: UserAccount?,
+    showSkin: Boolean,
+    skinScale: Float,
+    skinAnimationEnabled: Boolean,
+    skinAnimationPose: String,
+    uiAnimations: Boolean,
+    lowEndMode: Boolean,
+    onOpenAccounts: () -> Unit,
+    onOpenAccountMenu: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { EditorialCutShape(corner = 20.dp, chamfer = 18.dp, cutCorner = 2) }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.FloatingCard)
+            .padding(14.dp)
+    ) {
+        HomeSectionHeader(kicker = "AKUN & SKIN")
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (account != null) {
+                NuxAccountAvatar(
+                    account = account,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.BorderStrong), CircleShape)
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .background(AmberUi.AccentBrush, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Person,
+                        contentDescription = null,
+                        tint = AmberUi.Text,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = account?.username ?: "Belum ada akun",
+                    color = AmberUi.Text,
+                    style = NuxType.BodyStrong,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = if (account == null) {
+                        "Tambahkan akun untuk menyimpan skin."
+                    } else {
+                        "UUID ${account.uuid.ifBlank { "-" }}"
+                    },
+                    color = AmberUi.TextDim,
+                    fontSize = 10.sp,
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            if (showSkin && account != null) {
+                Spacer(modifier = Modifier.width(8.dp))
+                AccountSkinPreview(
+                    account = account,
+                    forHome = true,
+                    scale = skinScale,
+                    animationEnabled = skinAnimationEnabled,
+                    animationPose = skinAnimationPose,
+                    uiAnimations = uiAnimations,
+                    lowEndMode = lowEndMode,
+                    modifier = Modifier
+                        .width(58.dp)
+                        .height(84.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(12.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HomeQuickPill(
+                icon = Icons.Outlined.Person,
+                label = "Kelola akun",
+                onClick = onOpenAccounts,
+                modifier = Modifier.weight(1f)
+            )
+            HomeQuickPill(
+                icon = Icons.Default.KeyboardArrowDown,
+                label = "Ganti",
+                onClick = onOpenAccountMenu,
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+/** Kartu preset: Tema siap pakai (.ejtheme) atau Simpan pengaturan (.ejconf). */
+@Composable
+private fun HomePresetCard(
+    kind: PresetKind,
+    onOpen: (PresetKind, PresetAction) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { EditorialCutShape(corner = 18.dp, chamfer = 14.dp, cutCorner = if (kind == PresetKind.THEME) 0 else 2) }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.FloatingCard)
+            .padding(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .background(
+                        Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                        CircleShape
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (kind == PresetKind.THEME) Icons.Outlined.Palette else Icons.Outlined.Tune,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(15.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = kind.label,
+                    color = AmberUi.Text,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = kind.description,
+                    color = AmberUi.TextDim,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Text(
+                text = ".${kind.extension}",
+                color = AmberUi.SecondarySoft,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            HomePresetAction(
+                label = "Ekspor",
+                icon = Icons.Outlined.FileDownload,
+                onClick = { onOpen(kind, PresetAction.EXPORT) },
+                modifier = Modifier.weight(1f)
+            )
+            HomePresetAction(
+                label = "Impor",
+                icon = Icons.Outlined.FileUpload,
+                onClick = { onOpen(kind, PresetAction.IMPORT) },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Composable
+private fun HomePresetAction(
+    label: String,
+    icon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { RoundedCornerShape(9.dp) }
+    Row(
+        modifier = modifier
+            .height(30.dp)
+            .clip(shape)
+            .background(NuxColors.SurfaceWhite)
+            .border(1.dp, AmberUi.Border, shape)
+            .clickable { onClick() }
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = AmberUi.SecondarySoft,
+            modifier = Modifier.size(13.dp)
+        )
+        Spacer(modifier = Modifier.width(5.dp))
+        Text(
+            text = label,
+            color = AmberUi.Text,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/** Aksi yang dibuka dari kartu preset: menyiapkan ekspor atau menunggu impor. */
+private enum class PresetAction { EXPORT, IMPORT }
+
+/** Membaca paling banyak [max] byte; null bila berkasnya lebih besar (tidak dibaca seluruhnya ke memori). */
+private fun readBytesCapped(input: InputStream, max: Long): ByteArray? {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    var total = 0L
+    while (true) {
+        val n = input.read(buffer)
+        if (n < 0) break
+        total += n
+        if (total > max) return null
+        out.write(buffer, 0, n)
+    }
+    return out.toByteArray()
+}
+
+/**
+ * Dialog paket preset: pilih komponen, lalu ekspor ke .ejtheme/.ejconf atau impor dari berkas.
+ * Semua aturan format ada di core/themes; dialog ini hanya menghubungkannya ke berkas,
+ * pengaturan, wallpaper, dan profil HUD yang sudah ada.
+ */
+@Composable
+private fun PresetDialogHost(
+    kind: PresetKind,
+    initialAction: PresetAction,
+    instanceId: String,
+    onApplyWallpaper: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val hudManager = remember(context) {
+        val root = File(DataLocation.root(context), "hud")
+        HudProfileManager(
+            repository = FileHudProfileRepository(File(root, "profiles")),
+            defaults = FileHudDefaultProfileStore(File(root, "defaults.json"))
+        )
+    }
+    var selected by remember(kind) { mutableStateOf(kind.defaultComponents.toSet()) }
+    var status by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+
+    fun toggle(component: PresetComponent) {
+        selected = if (component in selected) selected - component else selected + component
+    }
+
+    fun exportTo(uri: Uri) {
+        val chosen = selected
+        if (chosen.isEmpty()) {
+            status = "Pilih minimal satu komponen"
+            return
+        }
+        busy = true
+        scope.launch {
+            val message = withContext(Dispatchers.IO) {
+                val hud = if (PresetComponent.HUD in chosen && instanceId.isNotBlank()) {
+                    hudManager.defaultProfile(instanceId) ?: hudManager.list(instanceId).firstOrNull()
+                } else {
+                    null
+                }
+                val payloads = PresetSettings.capture(SettingsManager.settings.value, chosen, hud)
+                val skippedHud = PresetComponent.HUD in chosen && PresetComponent.HUD !in payloads
+                when (val encoded = PresetPackage.encode(kind, payloads)) {
+                    is PresetWriteResult.Failed -> "Gagal menyiapkan paket: ${encoded.error.message}"
+                    is PresetWriteResult.Ok -> {
+                        try {
+                            val out = context.contentResolver.openOutputStream(uri)
+                                ?: return@withContext "Tidak bisa membuka berkas tujuan"
+                            out.use { it.write(encoded.bytes) }
+                            val names = payloads.keys.joinToString(", ") { it.label }
+                            "Paket ${PresetFormat.fileName(kind)} disimpan ($names)" +
+                                if (skippedHud) " • HUD dilewati: belum ada profil HUD" else ""
+                        } catch (e: Exception) {
+                            "Gagal menulis paket: ${e.message.orEmpty()}"
+                        }
+                    }
+                }
+            }
+            busy = false
+            status = message
+        }
+    }
+
+    fun importFrom(uri: Uri) {
+        val chosen = selected
+        busy = true
+        scope.launch {
+            var applyWallpaper = false
+            val message = withContext(Dispatchers.IO) {
+                val bytes = context.contentResolver.openInputStream(uri)?.use {
+                    readBytesCapped(it, PresetFormat.MAX_PACKAGE_BYTES)
+                } ?: return@withContext "Tidak bisa membaca berkas"
+                when (val result = PresetPackage.decode(bytes, PresetSettings::isValidPayload)) {
+                    is PresetReadResult.Failed -> "Paket ditolak: ${result.error.message}"
+                    is PresetReadResult.Ok -> {
+                        val active = result.payloads.filterKeys { it in chosen }
+                        val skipped = result.payloads.keys - active.keys
+                        if (active.isEmpty()) {
+                            "Tidak ada komponen yang dipilih untuk diimpor"
+                        } else {
+                            val applied = mutableListOf<String>()
+                            val settingPayloads = active.filterKeys { it != PresetComponent.HUD }
+                            if (settingPayloads.isNotEmpty()) {
+                                SettingsManager.updateSettings(
+                                    context,
+                                    PresetSettings.applyToSettings(SettingsManager.settings.value, settingPayloads)
+                                )
+                                applied += settingPayloads.keys.map { it.label }
+                            }
+                            if (PresetComponent.WALLPAPER in active) applyWallpaper = true
+                            if (PresetComponent.HUD in active) {
+                                if (instanceId.isBlank()) {
+                                    applied += "HUD dilewati (belum ada instance)"
+                                } else {
+                                    when (val hud = hudManager.importJson(instanceId, active.getValue(PresetComponent.HUD).toString())) {
+                                        is HudProfileResult.Ok -> applied += "HUD"
+                                        is HudProfileResult.Error -> applied += "HUD gagal: ${hud.message}"
+                                    }
+                                }
+                            }
+                            "Diimpor: ${applied.joinToString(", ")}" +
+                                if (skipped.isNotEmpty()) " • Dilewati: ${skipped.joinToString(", ") { it.label }}" else ""
+                        }
+                    }
+                }
+            }
+            busy = false
+            status = message
+            if (applyWallpaper) onApplyWallpaper()
+        }
+    }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/zip")
+    ) { uri: Uri? ->
+        if (uri != null) exportTo(uri)
+    }
+    val importLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) importFrom(uri)
+    }
+
+    NuxDialog(
+        onDismissRequest = onDismiss,
+        modifier = Modifier.widthIn(max = 520.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = kind.label.uppercase(),
+                        color = NuxColors.DarkGray,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 16.sp,
+                        letterSpacing = 0.5.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "${kind.description} • .${kind.extension}",
+                        color = NuxColors.GrayNeutral,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                PickerIconButton(
+                    icon = Icons.Default.Close,
+                    description = "Tutup",
+                    tint = NuxColors.DarkGray,
+                    onClick = onDismiss
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(
+                text = "KOMPONEN",
+                color = NuxColors.DarkGray,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                letterSpacing = 1.sp,
+                maxLines = 1,
+                softWrap = false
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                PresetComponent.entries.chunked(3).forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        rowItems.forEach { component ->
+                            PresetComponentChip(
+                                component = component,
+                                selected = component in selected,
+                                modifier = Modifier.weight(1f),
+                                onToggle = { toggle(component) }
+                            )
+                        }
+                        repeat(3 - rowItems.size) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+            if (PresetComponent.HUD in selected && instanceId.isBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "HUD butuh instance aktif.",
+                    color = NuxColors.GrayNeutral,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NuxButton(
+                    onClick = { exportLauncher.launch(PresetFormat.fileName(kind)) },
+                    backgroundColor = if (initialAction == PresetAction.EXPORT) AmberUi.Accent else NuxColors.SurfaceWhite,
+                    contentColor = if (initialAction == PresetAction.EXPORT) Color.White else NuxColors.DarkGray,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.FileDownload,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text("Ekspor", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                }
+                NuxButton(
+                    onClick = { importLauncher.launch(arrayOf("*/*")) },
+                    backgroundColor = if (initialAction == PresetAction.IMPORT) AmberUi.Accent else NuxColors.SurfaceWhite,
+                    contentColor = if (initialAction == PresetAction.IMPORT) Color.White else NuxColors.DarkGray,
+                    enabled = !busy,
+                    modifier = Modifier.weight(1f),
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 9.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.FileUpload,
+                        contentDescription = null,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(5.dp))
+                    Text("Impor", fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                }
+            }
+            if (busy) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Memproses paket...",
+                    color = NuxColors.GrayNeutral,
+                    fontSize = 11.sp,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+            status?.let {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = it,
+                    color = NuxColors.DarkGray,
+                    fontSize = 11.sp,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** Satu chip komponen di dialog preset: terpilih = crimson + centang. */
+@Composable
+private fun PresetComponentChip(
+    component: PresetComponent,
+    selected: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { RoundedCornerShape(10.dp) }
+    Row(
+        modifier = modifier
+            .height(34.dp)
+            .clip(shape)
+            .background(if (selected) EllenColors.CrimsonMist else NuxColors.SurfaceWhite)
+            .border(
+                1.dp,
+                if (selected) AmberUi.BrandAmber.copy(alpha = 0.50f) else NuxColors.CardBorder,
+                shape
+            )
+            .clickable { onToggle() }
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Icon(
+            imageVector = if (selected) Icons.Default.Check else Icons.Default.Add,
+            contentDescription = null,
+            tint = if (selected) AmberUi.Secondary else NuxColors.GrayNeutral,
+            modifier = Modifier.size(13.dp)
+        )
+        Text(
+            text = component.label,
+            color = if (selected) NuxColors.DarkGray else NuxColors.GrayNeutral,
+            fontSize = 10.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -2008,14 +3341,10 @@ private val HOME_NAV_ITEMS = listOf(
     Triple("settings", "Pengaturan", Icons.Outlined.Tune)
 )
 
-// Ukuran tetap baris bawah Home (dp pada skala UI). Bar = 4 item + jarak dan isi pil; tombol utama di kanannya.
+// Ukuran tetap baris bawah Home (dp pada skala UI). Bar = 4 item + jarak dan isi pil.
 private const val HOME_NAV_ITEM_DP = 100
 private const val HOME_NAV_CHROME_DP = 16
-private const val HOME_MAIN_BUTTON_DP = 216
 private const val HOME_MAIN_BUTTON_HEIGHT_DP = 64
-private const val HOME_MIN_GAP_DP = 16f
-private const val HOME_REPAIR_BUTTON_DP = 38f
-private const val HOME_REPAIR_GAP_DP = 12f
 
 // Rel navigasi tegak di layar lebar: lebar rel dan celah ke isi di kanannya.
 private const val HOME_RAIL_WIDTH_DP = 104
@@ -3236,18 +4565,18 @@ private fun BackgroundDialog(
 ) {
     val presets = remember {
         listOf(
-            Triple("default", "Mặc định", R.drawable.mc_hero_bg),
-            Triple("ellen", "Ellen Chiến", R.drawable.art2_ellen),
-            Triple("ender", "Ellen Đêm", R.drawable.art2_ender),
+            Triple("default", "Bawaan", R.drawable.mc_hero_bg),
+            Triple("ellen", "Ellen Tempur", R.drawable.art2_ellen),
+            Triple("ender", "Ellen Malam", R.drawable.art2_ender),
             Triple("diamond", "Ellen Eridu", R.drawable.art2_diamond)
         )
     }
     val themeAccents = remember {
         listOf(
-            "red" to "Đỏ Ellen",
-            "pink" to "Hồng",
+            "red" to "Merah Ellen",
+            "pink" to "Merah muda",
             "amber" to "Amber",
-            "purple" to "Tím"
+            "purple" to "Ungu"
         )
     }
     NuxDialog(
@@ -3285,7 +4614,7 @@ private fun BackgroundDialog(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Bộ sưu tập có sẵn",
+                text = "Koleksi bawaan",
                 color = NuxColors.DarkGray,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
@@ -3343,7 +4672,7 @@ private fun BackgroundDialog(
 
             Spacer(modifier = Modifier.height(10.dp))
             Text(
-                text = "Màu chủ đề nhanh",
+                text = "Warna tema cepat",
                 color = NuxColors.DarkGray,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
