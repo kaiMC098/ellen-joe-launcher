@@ -77,8 +77,12 @@ class AssistantClient(
             )
         }
 
-        // Teks pengguna dibersihkan tepat sebelum dikirim, termasuk bila kuncinya sendiri ikut tertempel.
-        val safePrompt = prompt.copy(user = AssistantSanitizer.sanitize(prompt.user, key))
+        // Teks dibersihkan tepat sebelum dikirim (pengguna dan sistem), termasuk bila kuncinya sendiri
+        // ikut tertempel di suatu tempat.
+        val safePrompt = AssistantPrompt(
+            system = AssistantSanitizer.sanitize(prompt.system, key),
+            user = AssistantSanitizer.sanitize(prompt.user, key)
+        )
         val request = AssistantHttpRequest(
             url = endpoint,
             headers = provider.headers(key),
