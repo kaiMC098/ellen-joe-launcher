@@ -3,6 +3,7 @@ package com.israadev.nuxlauncher.ui.screens
 import com.israadev.nuxlauncher.ui.components.amberPress
 import com.israadev.nuxlauncher.ui.components.amberEnter
 import androidx.compose.runtime.key
+import androidx.compose.foundation.gestures.detectTapGestures
 import com.israadev.nuxlauncher.ui.theme.AmberGlassKind
 import com.israadev.nuxlauncher.ui.theme.amberGlass
 import android.content.Context
@@ -44,14 +45,20 @@ import com.israadev.nuxlauncher.ui.theme.rememberCameraSideInsets
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlurEffect
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import com.israadev.nuxlauncher.ui.theme.AmberStyle
 import com.israadev.nuxlauncher.ui.theme.EllenBlur
+import com.israadev.nuxlauncher.ui.theme.EllenColors
 import com.israadev.nuxlauncher.ui.theme.EllenGlassLevel
 import com.israadev.nuxlauncher.ui.theme.EllenGlassPresets
+import com.israadev.nuxlauncher.ui.theme.EllenGlassRole
 import com.israadev.nuxlauncher.ui.theme.EllenGlassUi
 import com.israadev.nuxlauncher.ui.theme.LocalGlassBackdrop
 import com.israadev.nuxlauncher.ui.theme.amberScrimBrush
@@ -115,15 +122,18 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.shadow
 import com.israadev.nuxlauncher.core.download.InstallSession
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
@@ -134,10 +144,13 @@ import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -210,6 +223,9 @@ fun DashboardScreen() {
     val scope = rememberCoroutineScope()
 
     var currentTab by remember { mutableStateOf("home") }
+    // Info instance di Home bisa disembunyikan dengan ketuk dua kali supaya wallpaper terlihat
+    // penuh. Diingat selama sesi (dan saat layar diputar), tidak ditulis ke pengaturan.
+    var homeInfoExpanded by rememberSaveable { mutableStateOf(true) }
     // Jenis addon yang dibuka di halaman Mod dan tab tujuan tombol kembali
     // (dari Home = Home, dari layar kelola konten = layar kelola konten).
     var modsInitialType by remember { mutableStateOf("mods") }
@@ -668,6 +684,8 @@ fun DashboardScreen() {
                             onPlay = { selectedInstance?.let { startInstance(it) } },
                             onRepair = { selectedInstance?.let { repairInstance(it) } },
                             installing = isDownloading,
+                            infoExpanded = homeInfoExpanded,
+                            onToggleInfo = { homeInfoExpanded = !homeInfoExpanded },
                             onCreateInstance = { currentTab = "create_instance" },
                             onEditInstance = { showEditInstanceDialog = true },
                             onNavigate = { tab ->
@@ -1100,6 +1118,8 @@ private fun HomeScene(
     onNavigate: (String) -> Unit,
     startInset: Dp,
     endInset: Dp,
+    infoExpanded: Boolean,
+    onToggleInfo: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val freeRamMb = rememberFreeRamMb()
@@ -1112,6 +1132,11 @@ private fun HomeScene(
     val designWidthDp = config.screenWidthDp / uiScale
     val designHeightDp = config.screenHeightDp / uiScale
     val compact = designWidthDp < 760f
+    // Layar lebar (landscape/tablet): navigasi pindah ke rel tegak di kiri supaya wallpaper Ellen
+    // memenuhi sebagian besar layar. Layar sempit tetap memakai bar navigasi mendatar di bawah.
+    val wideLayout = !compact
+    val railSpace = if (wideLayout) (HOME_RAIL_WIDTH_DP + HOME_RAIL_GAP_DP).dp else 0.dp
+    val contentStart = startInset + 16.dp + railSpace
     // Nama besar: mengecil di layar sempit (portrait) supaya tidak langsung habis oleh elipsis,
     // dan di layar pendek (landscape tipis) supaya baris bawah tetap muat.
     val nameSize = when {
@@ -1122,6 +1147,12 @@ private fun HomeScene(
     }
     val skinShown = showSkin && account != null
     val textShadow = remember { Shadow(NuxColors.Ink.copy(alpha = 0.40f), Offset(0f, 2f), 12f) }
+
+    // Geometri editorial: kartu asimetris dengan satu sudut terpotong diagonal (chamfer).
+    val cardShape = remember { EditorialCutShape(corner = 22.dp, chamfer = 32.dp, cutCorner = 0) }
+    val chipShape = remember { EditorialCutShape(corner = 20.dp, chamfer = 24.dp, cutCorner = 0) }
+    val miniShape = remember { EditorialCutShape(corner = 13.dp, chamfer = 15.dp, cutCorner = 2) }
+    val infoChipShape = remember { EditorialCutShape(corner = 14.dp, chamfer = 20.dp, cutCorner = 1) }
 
     // Menu akun cepat di bawah pil pemain: ganti, hapus, dan tambah akun tanpa membuka tab Akun
     val context = LocalContext.current
@@ -1157,7 +1188,7 @@ private fun HomeScene(
         // Figur skin: di kolom yang sama dengan tombol PLAY (lebarnya mengikuti tombol itu), mengisi ruang dari bawah
         // tombol (i) sampai tepat di atas PLAY. Digambar di belakang kolom UI, jadi tidak menghalangi ketukan.
         if (skinShown && account != null) {
-            val rowWidthDp = designWidthDp - startInset.value - endInset.value - 32f
+            val rowWidthDp = designWidthDp - startInset.value - endInset.value - 32f - railSpace.value
             val repairSlot = if (instance != null && !StarlingEngine.isEngine(instance.loader)) {
                 HOME_REPAIR_BUTTON_DP + HOME_REPAIR_GAP_DP
             } else {
@@ -1189,7 +1220,7 @@ private fun HomeScene(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(
-                    start = startInset + 16.dp,
+                    start = contentStart,
                     end = endInset + 16.dp,
                     top = 16.dp,
                     bottom = 16.dp
@@ -1200,13 +1231,25 @@ private fun HomeScene(
                 modifier = Modifier.fillMaxWidth().amberEnter(riseDp = (-10).dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Tulang crimson editorial di depan pil pemain (hanya saat ruangnya lapang).
+                if (wideLayout) {
+                    Box(
+                        modifier = Modifier
+                            .width(4.dp)
+                            .height(26.dp)
+                            .background(
+                                Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary))
+                            )
+                    )
+                    Spacer(modifier = Modifier.width(10.dp))
+                }
                 // Pil pemain (ketuk = menu akun cepat)
                 Row(
                     modifier = Modifier
                         .height(44.dp)
                         .amberPress()
-                        .clip(CircleShape)
-                        .amberGlass(CircleShape, AmberGlassKind.Home)
+                        .clip(chipShape)
+                        .amberGlass(chipShape, AmberGlassKind.Home)
                         .clickable {
                             // Belum ada akun: langsung buka dialog tambah akun
                             if (accounts.isEmpty()) showAddAccount = true
@@ -1269,8 +1312,8 @@ private fun HomeScene(
                     modifier = Modifier
                         .height(40.dp)
                         .amberPress()
-                        .clip(CircleShape)
-                        .amberGlass(CircleShape, AmberGlassKind.Home)
+                        .clip(chipShape)
+                        .amberGlass(chipShape, AmberGlassKind.Home)
                         .clickable { onCyclePerformance() }
                         .padding(horizontal = if (compact) 10.dp else 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -1279,7 +1322,7 @@ private fun HomeScene(
                     Icon(
                         imageVector = perfIcon,
                         contentDescription = perfLabel,
-                        tint = AmberUi.SecondarySoft,
+                        tint = AmberUi.Secondary,
                         modifier = Modifier.size(16.dp)
                     )
                     // Di layar sempit teks profil bisa mendorong pil akun dan tombol Tentang saling menimpa.
@@ -1301,15 +1344,15 @@ private fun HomeScene(
                     modifier = Modifier
                         .size(44.dp)
                         .amberPress()
-                        .clip(CircleShape)
-                        .amberGlass(CircleShape, AmberGlassKind.Home)
+                        .clip(miniShape)
+                        .amberGlass(miniShape, AmberGlassKind.Home)
                         .clickable { onOpenAbout() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Info,
                         contentDescription = Tr.t("Tentang & Lisensi"),
-                        tint = AmberUi.Text,
+                        tint = AmberUi.Silver,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -1319,25 +1362,38 @@ private fun HomeScene(
 
             // ---- KIRI BAWAH: instance aktif, lalu navigasi + PLAY ----
             Column(modifier = Modifier.fillMaxWidth().amberEnter(delayMs = 60, riseDp = 14.dp)) {
-                // Kartu utama: instance aktif beserta statusnya. Kaca gelap tipis dengan kilau atas
-                // dan tepi berangsur amber ke es-biru, jadi teks tetap terbaca tanpa menutupi wallpaper.
-                val infoShape = RoundedCornerShape(NuxSizes.CornerRadiusLarge)
-                Column(
-                    modifier = Modifier
-                        // Figur skin di kanan: kartu menyisakan ruangnya supaya keduanya tidak bertumpuk.
-                        .fillMaxWidth(if (skinShown) 0.68f else 1f)
-                        .clip(infoShape)
-                        .background(NuxColors.Ink.copy(alpha = 0.34f), infoShape)
-                        .drawBehind { drawRect(NuxGradients.Sheen) }
-                        .then(
-                            if (AmberUi.outlineOn) {
-                                Modifier.border(1.dp, NuxGradients.edge(AmberUi.Border), infoShape)
-                            } else {
-                                Modifier
+                // Kartu editorial: kaca arang tipis, satu sudut terpotong diagonal, dan tulang
+                // crimson di tepi kiri. Ketuk dua kali = sembunyikan/tampilkan info supaya wallpaper terlihat penuh.
+                if (infoExpanded) {
+                    Column(
+                        modifier = Modifier
+                            .then(if (wideLayout) Modifier.widthIn(max = 760.dp) else Modifier)
+                            // Figur skin di kanan: kartu menyisakan ruangnya supaya keduanya tidak bertumpuk.
+                            .fillMaxWidth(if (skinShown) 0.68f else 1f)
+                            .pointerInput(Unit) {
+                                detectTapGestures(onDoubleTap = { onToggleInfo() })
                             }
-                        )
-                        .padding(horizontal = 18.dp, vertical = 14.dp)
-                ) {
+                            .clip(cardShape)
+                            .background(NuxColors.Ink.copy(alpha = 0.42f), cardShape)
+                            .drawBehind {
+                                drawRect(NuxGradients.Sheen)
+                                drawRect(
+                                    brush = Brush.verticalGradient(
+                                        listOf(AmberUi.BrandAmber, AmberUi.Secondary)
+                                    ),
+                                    topLeft = Offset(0f, size.height * 0.16f),
+                                    size = Size(3.dp.toPx(), size.height * 0.68f)
+                                )
+                            }
+                            .then(
+                                if (AmberUi.outlineOn) {
+                                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Border), cardShape)
+                                } else {
+                                    Modifier
+                                }
+                            )
+                            .padding(horizontal = 18.dp, vertical = 14.dp)
+                    ) {
                     if (instance != null) {
                         val javaLabel = remember(instance.id, instance.mcVersion, instance.javaRuntime, instance.loader) {
                             if (StarlingEngine.isEngine(instance.loader)) {
@@ -1350,23 +1406,41 @@ private fun HomeScene(
                         }
                         val textStyle = LocalTextStyle.current.copy(shadow = textShadow)
 
-                        // Label kecil: titik es-biru menandai bagian informasi.
+                        // Baris label: bilah crimson, kicker renggang, garis rambut perak, lalu petunjuk sembunyikan.
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Box(
                                 modifier = Modifier
-                                    .size(6.dp)
-                                    .background(AmberUi.Secondary, CircleShape)
+                                    .size(width = 14.dp, height = 3.dp)
+                                    .background(
+                                        Brush.horizontalGradient(
+                                            listOf(AmberUi.BrandAmber, AmberUi.Highlight)
+                                        )
+                                    )
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "INSTANCE AKTIF",
-                                color = Color.White.copy(alpha = 0.86f),
+                                color = AmberUi.Silver.copy(alpha = 0.86f),
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 10.sp,
                                 letterSpacing = 2.2.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = textStyle
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(1.dp)
+                                    .background(AmberUi.Border)
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Icon(
+                                imageVector = Icons.Outlined.VisibilityOff,
+                                contentDescription = "Ketuk dua kali untuk menyembunyikan info",
+                                tint = AmberUi.Silver.copy(alpha = 0.55f),
+                                modifier = Modifier.size(16.dp)
                             )
                         }
 
@@ -1505,6 +1579,44 @@ private fun HomeScene(
                             modifier = Modifier.padding(top = 6.dp)
                         )
                     }
+                    }
+                } else {
+                    // Info disembunyikan: chip kecil tetap terlihat supaya bisa dibuka lagi.
+                    Row(
+                        modifier = Modifier
+                            .pointerInput(Unit) {
+                                detectTapGestures(
+                                    onTap = { onToggleInfo() },
+                                    onDoubleTap = { onToggleInfo() }
+                                )
+                            }
+                            .clip(infoChipShape)
+                            .amberGlass(infoChipShape, AmberGlassKind.Home)
+                            .padding(horizontal = 12.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .background(AmberUi.BrandAmber, CircleShape)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = instance?.name ?: "Info instance",
+                            color = AmberUi.Text,
+                            style = NuxType.Label,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.widthIn(max = 180.dp)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Icon(
+                            imageVector = Icons.Outlined.Visibility,
+                            contentDescription = "Tampilkan info",
+                            tint = AmberUi.Secondary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    }
                 }
 
                 // Bar navigasi + tombol utama. Ukuran keduanya tetap: bar pil pendek di kiri, tombol utama di kanan, dan
@@ -1533,11 +1645,17 @@ private fun HomeScene(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        HomeNavBar(
-                            selected = "home",
-                            onSelect = onNavigate,
-                            itemWidth = navItemWidth
-                        )
+                        if (compact) {
+                            // Layar sempit: navigasi tetap bar mendatar di bawah kartu.
+                            HomeNavBar(
+                                selected = "home",
+                                onSelect = onNavigate,
+                                itemWidth = navItemWidth
+                            )
+                        } else {
+                            // Layar lebar: navigasi sudah ada di rel kiri, jadi baris ini hanya untuk PLAY.
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                         if (instance != null) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -1574,6 +1692,19 @@ private fun HomeScene(
             }
         }
 
+        // Rel navigasi tegak di kiri (layar lebar): ikon saja, indikator crimson yang meluncur
+        // di belakang item terpilih. Wallpaper tetap memenuhi sebagian besar layar.
+        if (wideLayout) {
+            HomeNavRail(
+                selected = "home",
+                onSelect = onNavigate,
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = startInset + 8.dp)
+                    .amberEnter(delayMs = 40, riseDp = 0.dp)
+            )
+        }
+
         // Ketuk di luar menu = tutup
         if (accountMenuOpen) {
             Box(
@@ -1599,7 +1730,7 @@ private fun HomeScene(
                 },
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(start = startInset + 16.dp, top = 16.dp + 44.dp + 8.dp)
+                    .padding(start = contentStart, top = 16.dp + 44.dp + 8.dp)
                     .width(280.dp)
             )
         }
@@ -1623,7 +1754,7 @@ private fun HomeScene(
     }
 }
 
-/** Garis tegak tipis (es-biru) pemisah versi | loader | Java. */
+/** Garis tegak tipis (perak dingin) pemisah versi | loader | Java. */
 @Composable
 private fun HomeMetaDivider() {
     Box(
@@ -1631,11 +1762,11 @@ private fun HomeMetaDivider() {
             .padding(horizontal = 10.dp)
             .width(1.dp)
             .height(12.dp)
-            .background(AmberUi.Secondary.copy(alpha = 0.35f))
+            .background(AmberUi.Silver.copy(alpha = 0.35f))
     )
 }
 
-/** Tombol bulat kecil di samping nama instance (dropdown, pensil, folder). */
+/** Tombol kecil bersudut editorial di samping nama instance (dropdown, pensil, folder). */
 @Composable
 private fun HomeInstanceButton(
     icon: ImageVector,
@@ -1643,20 +1774,21 @@ private fun HomeInstanceButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    val shape = remember { EditorialCutShape(corner = 13.dp, chamfer = 15.dp, cutCorner = 2) }
     Box(
         modifier = Modifier
             .size(38.dp)
             .alpha(if (enabled) 1f else 0.5f)
             .amberPress(enabled = enabled)
-            .clip(CircleShape)
-            .amberGlass(CircleShape, AmberGlassKind.Home)
+            .clip(shape)
+            .amberGlass(shape, AmberGlassKind.Home)
             .clickable(enabled = enabled) { onClick() },
         contentAlignment = Alignment.Center
     ) {
         Icon(
             imageVector = icon,
             contentDescription = description,
-            tint = AmberUi.Text,
+            tint = AmberUi.Silver,
             modifier = Modifier.size(20.dp)
         )
     }
@@ -1678,6 +1810,73 @@ private const val HOME_MIN_GAP_DP = 16f
 private const val HOME_REPAIR_BUTTON_DP = 38f
 private const val HOME_REPAIR_GAP_DP = 12f
 
+// Rel navigasi tegak di layar lebar: lebar rel dan celah ke isi di kanannya.
+private const val HOME_RAIL_WIDTH_DP = 60
+private const val HOME_RAIL_GAP_DP = 20
+
+/**
+ * Rel navigasi tegak (layar lebar): ikon Home, Mod, Akun, Pengaturan tersusun ke bawah dengan
+ * indikator crimson yang meluncur mulus di belakang item terpilih. Tipis dan mengambang di atas
+ * wallpaper, bukan panel penuh.
+ */
+@Composable
+private fun HomeNavRail(
+    selected: String,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val railShape = remember { EditorialCutShape(corner = 20.dp, chamfer = 24.dp, cutCorner = 1) }
+    val itemShape = remember { EditorialCutShape(corner = 14.dp, chamfer = 18.dp, cutCorner = 0) }
+    val itemHeight = 46.dp
+    val gap = 6.dp
+    val index = HOME_NAV_ITEMS.indexOfFirst { it.first == selected }.coerceAtLeast(0)
+    val indicatorY by animateDpAsState(
+        targetValue = (itemHeight + gap) * index,
+        animationSpec = tween(durationMillis = 260, easing = FastOutSlowInEasing),
+        label = "homeRailIndicator"
+    )
+    Column(
+        modifier = modifier
+            .width(HOME_RAIL_WIDTH_DP.dp)
+            .clip(railShape)
+            .amberGlass(railShape, AmberGlassKind.Home, role = EllenGlassRole.TopBar)
+            .padding(vertical = 10.dp, horizontal = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Box {
+            // Indikator terpilih: satu kotak crimson yang bergeser, bukan kilau di tiap ikon.
+            Box(
+                modifier = Modifier
+                    .offset(y = indicatorY)
+                    .size(width = 48.dp, height = itemHeight)
+                    .clip(itemShape)
+                    .background(
+                        Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                        itemShape
+                    )
+            )
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                HOME_NAV_ITEMS.forEach { (id, label, icon) ->
+                    val isSelected = id == selected
+                    Box(
+                        modifier = Modifier
+                            .size(width = 48.dp, height = itemHeight)
+                            .clickable { if (!isSelected) onSelect(id) },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = icon,
+                            contentDescription = label,
+                            tint = if (isSelected) Color.White else AmberUi.Silver.copy(alpha = 0.72f),
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
 /**
  * Bar navigasi berbentuk pil di kiri bawah: Home, Mod, Akun, Pengaturan (ikon di atas label). Lebarnya mengikuti isi
  * ([itemWidth] per item), tidak melebar mengikuti ruang yang ada. Tingginya sama dengan tombol PLAY supaya satu baris.
@@ -1689,29 +1888,32 @@ private fun HomeNavBar(
     itemWidth: Dp,
     modifier: Modifier = Modifier
 ) {
+    val barShape = remember { EditorialCutShape(corner = 26.dp, chamfer = 30.dp, cutCorner = 0) }
+    val itemShape = remember { EditorialCutShape(corner = 16.dp, chamfer = 18.dp, cutCorner = 2) }
     Row(
         modifier = modifier
             .height(HOME_MAIN_BUTTON_HEIGHT_DP.dp)
             .snowCap(cornerRadius = 32.dp, depth = 7.dp, seed = 1)
-            .clip(CircleShape)
-            .amberGlass(CircleShape, AmberGlassKind.Home)
+            .clip(barShape)
+            .amberGlass(barShape, AmberGlassKind.Home)
             .padding(5.dp),
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
         HOME_NAV_ITEMS.forEach { (id, label, icon) ->
             val isSelected = id == selected
-            val itemShape = CircleShape
-            val contentColor = if (isSelected) Color.White else Color.White.copy(alpha = 0.72f)
+            val contentColor = if (isSelected) Color.White else AmberUi.Silver.copy(alpha = 0.72f)
             Column(
                 modifier = Modifier
                     .width(itemWidth)
                     .fillMaxHeight()
                     .amberPress()
                     .clip(itemShape)
-                    .background(if (isSelected) NuxElevation.fill(2) else Color.Transparent, itemShape)
                     .then(
                         if (isSelected) {
-                            Modifier.border(1.dp, NuxGradients.edge(NuxElevation.edge(2)), itemShape)
+                            Modifier.background(
+                                Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                                itemShape
+                            )
                         } else {
                             Modifier
                         }
@@ -1740,7 +1942,7 @@ private fun HomeNavBar(
     }
 }
 
-/** Tombol utama (PLAY / UNDUH / TAMBAH) dengan bayangan keras di bawah; menekan = turun. */
+/** Tombol utama (PLAY / UNDUH / TAMBAH): crimson pekat, bayangan lembut, dan sedikit turun saat ditekan. */
 @Composable
 private fun HomeMainButton(
     text: String,
@@ -1751,7 +1953,9 @@ private fun HomeMainButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val lift by animateDpAsState(if (pressed && enabled) 0.dp else 4.dp, label = "homeMainLift")
+    val shape = remember { EditorialCutShape(corner = 26.dp, chamfer = 22.dp, cutCorner = 0) }
+    val lift by animateDpAsState(if (pressed && enabled) 1.dp else 0.dp, label = "homeMainLift")
+    val shadowDp by animateDpAsState(if (pressed && enabled) 6.dp else 16.dp, label = "homeMainShadow")
     BoxWithConstraints(
         modifier = modifier
             .height(HOME_MAIN_BUTTON_HEIGHT_DP.dp)
@@ -1760,24 +1964,26 @@ private fun HomeMainButton(
     ) {
         // Saat baris bawah menyusut di layar sempit, isi tombol ikut mengecil supaya label tidak terpotong.
         val tight = maxWidth < 150.dp
-        val faceHeight = HOME_MAIN_BUTTON_HEIGHT_DP.dp - 4.dp
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(faceHeight)
-                .align(Alignment.BottomCenter)
-                .background(AmberUi.AccentDeep, CircleShape)
-        )
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(faceHeight)
-                .align(Alignment.TopCenter)
-                .offset(y = 4.dp - lift)
-                .clip(CircleShape)
-                .background(AmberUi.AccentBrush, CircleShape)
+                .height(HOME_MAIN_BUTTON_HEIGHT_DP.dp - 8.dp)
+                .align(Alignment.BottomCenter)
+                .offset(y = -lift)
+                // Bayangan jatuh yang lembut (bukan garis tepi neon): crimson dalam, memudar ke bawah.
+                .shadow(
+                    elevation = shadowDp,
+                    shape = shape,
+                    clip = false,
+                    ambientColor = EllenColors.CrimsonDeep.copy(alpha = 0.45f),
+                    spotColor = EllenColors.CrimsonDeep.copy(alpha = 0.55f)
+                )
+                .clip(shape)
+                .background(
+                    Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                    shape
+                )
                 .drawBehind { drawRect(NuxGradients.SheenSoft) }
-                .border(1.5.dp, NuxGradients.edge(AmberUi.AccentEdge), CircleShape)
                 .padding(horizontal = if (tight) 8.dp else 14.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
@@ -1792,9 +1998,9 @@ private fun HomeMainButton(
             Text(
                 text = text,
                 color = Color.White,
-                fontWeight = FontWeight.SemiBold,
-                fontSize = if (tight) 14.sp else 19.sp,
-                letterSpacing = if (tight) 1.2.sp else 2.4.sp,
+                fontWeight = FontWeight.Black,
+                fontSize = if (tight) 14.sp else 20.sp,
+                letterSpacing = if (tight) 1.2.sp else 2.6.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -1814,6 +2020,48 @@ private fun rememberFreeRamMb(): Int {
         }
     }
     return state.value
+}
+
+/**
+ * Bentuk editorial Ellen: persegi dengan tiga sudut membulat dan satu sudut terpotong
+ * diagonal (chamfer), seperti kartu majalah anime. [cutCorner]: 0 kanan atas, 1 kiri atas,
+ * 2 kanan bawah, 3 kiri bawah.
+ */
+private class EditorialCutShape(
+    private val corner: Dp = 22.dp,
+    private val chamfer: Dp = 16.dp,
+    private val cutCorner: Int = 0
+) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val w = size.width
+        val h = size.height
+        if (w <= 0f || h <= 0f) return Outline.Generic(Path())
+        val r = with(density) { corner.toPx() }.coerceAtMost(minOf(w, h) / 2f)
+        val c = with(density) { chamfer.toPx() }.coerceAtMost(minOf(w, h) / 2f)
+        // Tiga sudut membulat penuh, searah jarum jam dari kiri atas.
+        val base = Path().apply {
+            moveTo(r, 0f)
+            lineTo(w - r, 0f)
+            arcTo(Rect(w - 2 * r, 0f, w, 2 * r), -90f, 90f, false)
+            lineTo(w, h - r)
+            arcTo(Rect(w - 2 * r, h - 2 * r, w, h), 0f, 90f, false)
+            lineTo(r, h)
+            arcTo(Rect(0f, h - 2 * r, 2 * r, h), 90f, 90f, false)
+            lineTo(0f, r)
+            arcTo(Rect(0f, 0f, 2 * r, 2 * r), 180f, 90f, false)
+            close()
+        }
+        // Sudut keempat diganti potongan diagonal.
+        val cut = when (cutCorner) {
+            1 -> Path().apply { moveTo(0f, 0f); lineTo(c, 0f); lineTo(0f, c); close() }
+            2 -> Path().apply { moveTo(w, h); lineTo(w - c, h); lineTo(w, h - c); close() }
+            3 -> Path().apply { moveTo(0f, h); lineTo(c, h); lineTo(0f, h - c); close() }
+            else -> Path().apply { moveTo(w, 0f); lineTo(w - c, 0f); lineTo(w, c); close() }
+        }
+        val outline = Path()
+        outline.op(base, cut, PathOperation.Difference)
+        return Outline.Generic(outline)
+    }
 }
 
 private const val BG_FILE_NAME = "home_bg"
