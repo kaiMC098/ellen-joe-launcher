@@ -38,11 +38,18 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
+import androidx.compose.material.icons.outlined.Extension
+import androidx.compose.material.icons.outlined.Language
+import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Map
+import androidx.compose.material.icons.outlined.ViewInAr
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import com.israadev.nuxlauncher.ui.theme.LocalNuxScale
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import com.israadev.nuxlauncher.ui.theme.rememberCameraSideInsets
 import androidx.compose.ui.draw.drawBehind
@@ -152,14 +159,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
+import com.israadev.nuxlauncher.BuildConfig
 import com.israadev.nuxlauncher.R
 import com.israadev.nuxlauncher.core.account.AccountManager
 import com.israadev.nuxlauncher.core.background.BgImportResult
@@ -211,6 +222,9 @@ import com.israadev.nuxlauncher.ui.theme.NuxReadable
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import com.israadev.nuxlauncher.ui.theme.NuxType
 import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -533,6 +547,36 @@ fun DashboardScreen() {
         // Đã tắt hiệu ứng Noel mặc định để giao diện gọn gàng hơn.
         val christmasDecor = false
 
+        // Shell navigasi (rel kiri + bar atas) di layar utama. Ambang lebarnya sama dengan HomeScene:
+        // rel tegak baru masuk akal saat layar cukup lapang (landscape/tablet), di portrait tetap
+        // memakai bar navigasi mendatar yang sudah ada.
+        val shellWide = LocalConfiguration.current.screenWidthDp / LocalNuxScale.current.scaleFactor >= 760f
+        val shellRailSpace = if (shellWide) (HOME_RAIL_WIDTH_DP + HOME_RAIL_GAP_DP).dp else 0.dp
+        // Sorotan rel mengikuti rute yang benar-benar tampil, termasuk dialog yang sedang terbuka.
+        val activeRailId = when {
+            showInstancePicker -> "instances"
+            showAboutDialog -> "support"
+            else -> railActiveId(currentTab, sideSheet)
+        }
+        // Tiap entri rel memanggil rute yang sudah ada; tidak ada layar baru yang dibuat di sini.
+        val onRailSelect: (String) -> Unit = { id ->
+            when (id) {
+                "home" -> currentTab = "home"
+                "instances" -> showInstancePicker = true
+                "download" -> {
+                    modsInitialType = "mods"
+                    modsBackTab = "home"
+                    currentTab = "mods"
+                }
+                "accounts" -> currentTab = "accounts"
+                "settings" -> currentTab = "settings"
+                "assistant" -> openAssistant(AssistantAboutEntry.GENERAL)
+                "chunk_clean" -> currentTab = "content_tools"
+                "launcher_mods" -> currentTab = "launcher_mods"
+                "support" -> showAboutDialog = true
+            }
+        }
+
         // Latar pilihan pengguna (foto/GIF/video, atau gambar bawaan) dan lapisan gelap tipisnya dipakai
         // di semua layar. Untuk kaca terkendali (LIGHT/FULL) atau gaya Liquid Glass lama, latar direkam
         // lalu diburamkan sekali di sini dan dipakai semua permukaan kaca (Android 12 ke atas; di bawah
@@ -610,6 +654,25 @@ fun DashboardScreen() {
                 // Salju di tepi UI dan pohon mini: menyala bersama efek Salju di musim Natal, di semua tampilan.
                 LocalChristmasDecor provides christmasDecor
             ) {
+            Column(modifier = Modifier.fillMaxSize()) {
+                // Bar kaca atas milik shell: breadcrumb layar sekarang, pintasan kaca, lencana
+                // Beta/Dev, File, dan jam sistem. Tetap satu baris; tiap teks memakai elipsis.
+                EllenTopGlassBar(
+                    crumbs = shellBreadcrumbs(currentTab, sideSheet, modsInitialType, selectedInstance?.name),
+                    glassLevel = EllenGlassLevel.fromId(launcherSettings.glassLevel),
+                    onGlassLevelChange = { level ->
+                        // Pintasan ini menulis pengaturan yang sama dengan Pengaturan > Tampilan.
+                        SettingsManager.updateSettings(
+                            context,
+                            SettingsManager.settings.value.copy(glassLevel = level.id)
+                        )
+                        EllenGlassUi.applyLevel(level)
+                    },
+                    onOpenFiles = { currentTab = "file_manager" },
+                    startInset = leftInset,
+                    endInset = rightInset
+                )
+                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             when (currentTab) {
                 // Home: layar penuh tanpa sidebar dan kartu; navigasinya ada di bar bawah.
                 "home" -> NuxReadable {
@@ -725,7 +788,8 @@ fun DashboardScreen() {
                 else -> key(currentTab) { Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(start = leftInset, end = rightInset)
+                        // Isi diberi ruang selebar rel kiri supaya tidak tertimpa rel di layar lebar.
+                        .padding(start = leftInset + shellRailSpace, end = rightInset)
                         .amberEnter(riseDp = 12.dp)
                 ) {
                     NuxReadable {
@@ -820,6 +884,20 @@ fun DashboardScreen() {
                         }
                     }
                 } }
+            }
+                    // Rel kaca tegak di kiri (layar lebar): dua halaman, satu sorotan aktif per item.
+                    // Di Mode Desktop rel disembunyikan: desktop sudah punya taskbar sendiri.
+                    if (shellWide && !launcherSettings.desktopMode) {
+                        EllenShellRail(
+                            activeId = activeRailId,
+                            onSelect = onRailSelect,
+                            modifier = Modifier
+                                .align(Alignment.CenterStart)
+                                .padding(start = leftInset + 8.dp)
+                                .amberEnter(delayMs = 40, riseDp = 0.dp)
+                        )
+                    }
+                }
             }
             }
 
@@ -1771,18 +1849,8 @@ private fun HomeScene(
             }
         }
 
-        // Rel navigasi tegak di kiri (layar lebar): ikon saja, indikator crimson yang meluncur
-        // di belakang item terpilih. Wallpaper tetap memenuhi sebagian besar layar.
-        if (wideLayout) {
-            HomeNavRail(
-                selected = "home",
-                onSelect = onNavigate,
-                modifier = Modifier
-                    .align(Alignment.CenterStart)
-                    .padding(start = startInset + 8.dp)
-                    .amberEnter(delayMs = 40, riseDp = 0.dp)
-            )
-        }
+        // Rel navigasi tegak sekarang digambar shell (DashboardScreen) supaya juga tersedia di
+        // layar selain Home; Home hanya menyisakan ruangnya di atas.
 
         // Chip asisten AI: hanya muncul bila asisten dinyalakan di Pengaturan (bawaan mati).
         // Ketuk = buka lembar asisten yang sudah ada; tidak ada model 3D atau sofa di Home.
@@ -1950,65 +2018,8 @@ private const val HOME_REPAIR_BUTTON_DP = 38f
 private const val HOME_REPAIR_GAP_DP = 12f
 
 // Rel navigasi tegak di layar lebar: lebar rel dan celah ke isi di kanannya.
-private const val HOME_RAIL_WIDTH_DP = 60
-private const val HOME_RAIL_GAP_DP = 20
-
-/**
- * Rel navigasi tegak (layar lebar): ikon Home, Mod, Akun, Pengaturan tersusun ke bawah dengan
- * satu latar aktif crimson per item. Tipis dan mengambang di atas wallpaper, bukan panel penuh.
- */
-@Composable
-private fun HomeNavRail(
-    selected: String,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    // Satu keluarga bentuk: rel dan item memakai potongan sudut yang sama (kiri atas),
-    // dengan chamfer kecil supaya tepi kaca rel tidak bertumpuk dengan latar aktif.
-    val railShape = remember { EditorialCutShape(corner = 18.dp, chamfer = 14.dp, cutCorner = 1) }
-    val itemShape = remember { EditorialCutShape(corner = 14.dp, chamfer = 10.dp, cutCorner = 1) }
-    val itemSize = 44.dp
-    val gap = 6.dp
-    Column(
-        modifier = modifier
-            .width(HOME_RAIL_WIDTH_DP.dp)
-            .clip(railShape)
-            .amberGlass(railShape, AmberGlassKind.Home, role = EllenGlassRole.TopBar)
-            .padding(vertical = 8.dp, horizontal = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(gap)
-    ) {
-        HOME_NAV_ITEMS.forEach { (id, label, icon) ->
-            val isSelected = id == selected
-            // Latar aktif digambar per item, bukan lapisan indikator terpisah yang meluncur di
-            // belakang ikon: tidak ada dua gradien/tepi yang saling menumpuk saat berpindah.
-            Box(
-                modifier = Modifier
-                    .size(itemSize)
-                    .clip(itemShape)
-                    .then(
-                        if (isSelected) {
-                            Modifier.background(
-                                Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
-                                itemShape
-                            )
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .clickable { if (!isSelected) onSelect(id) },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = label,
-                    tint = if (isSelected) Color.White else AmberUi.Silver.copy(alpha = 0.88f),
-                    modifier = Modifier.size(22.dp)
-                )
-            }
-        }
-    }
-}
+private const val HOME_RAIL_WIDTH_DP = 104
+private const val HOME_RAIL_GAP_DP = 18
 
 /**
  * Bar navigasi berbentuk pil di kiri bawah: Home, Mod, Akun, Pengaturan (ikon di atas label). Lebarnya mengikuti isi
@@ -2420,6 +2431,509 @@ internal class EditorialCutShape(
         return Outline.Generic(outline)
     }
 }
+
+// =============================================================================
+// SHELL NAVIGASI: rel kaca tegak dua halaman + bar kaca atas
+// =============================================================================
+
+/**
+ * Satu entri rel navigasi. [id] stabil dan dipetakan ke rute yang sudah ada di DashboardScreen.
+ * [soon] = layarnya belum ada: entri tampil redup dan tidak bisa diketuk, bukan layar palsu.
+ */
+private class ShellRailEntry(
+    val id: String,
+    val label: String,
+    val icon: ImageVector,
+    val soon: Boolean = false
+)
+
+/**
+ * Dua halaman rel. Halaman 1 = tujuan utama launcher, halaman 2 = alat dan tautan pendukung.
+ * Semua rute yang dirujuk sudah ada; "Chunk Map" sengaja belum ada layarnya.
+ */
+private val SHELL_RAIL_PAGES: List<List<ShellRailEntry>> = listOf(
+    listOf(
+        ShellRailEntry("home", "Home", Icons.Outlined.Home),
+        ShellRailEntry("instances", "Versi", Icons.Outlined.ViewInAr),
+        ShellRailEntry("download", "Unduh", Icons.Outlined.FileDownload),
+        ShellRailEntry("accounts", "Akun", Icons.Outlined.Person),
+        ShellRailEntry("settings", "Pengaturan", Icons.Outlined.Tune)
+    ),
+    listOf(
+        ShellRailEntry("assistant", "Asisten Ellen", Icons.Outlined.SmartToy),
+        ShellRailEntry("chunk_clean", "Bersihkan Chunk", Icons.Outlined.Layers),
+        ShellRailEntry("chunk_map", "Chunk Map", Icons.Outlined.Map, soon = true),
+        ShellRailEntry("launcher_mods", "Launcher Mods", Icons.Outlined.Extension),
+        ShellRailEntry("support", "Website/Dukung", Icons.Outlined.Language)
+    )
+)
+
+/** Rute tab yang sedang tampil, dipetakan ke entri rel. Null = layar tanpa entri rel (mis. File). */
+private fun railActiveId(tab: String, sideSheet: String?): String? = when {
+    sideSheet == "assistant" -> "assistant"
+    tab == "home" -> "home"
+    tab == "mods" || tab == "instance_content" -> "download"
+    tab == "content_tools" -> "chunk_clean"
+    tab == "accounts" -> "accounts"
+    tab == "settings" -> "settings"
+    tab == "launcher_mods" -> "launcher_mods"
+    tab == "create_instance" -> "instances"
+    else -> null
+}
+
+/** Label pendek untuk tipe isi yang dibuka di layar Mod (dipakai breadcrumb). */
+private fun modsTypeLabel(type: String): String = when (type) {
+    "modpacks" -> "Modpack"
+    "resourcepacks" -> "Resource Pack"
+    "shaderpacks" -> "Shader"
+    "datapacks" -> "Data Pack"
+    "worlds" -> "World"
+    else -> "Mod"
+}
+
+/**
+ * Breadcrumb layar sekarang, mis. "Home › Nama instance", "Unduh › Mod", "Pengaturan › Launcher Mods".
+ * Sub-halaman di dalam Pengaturan/Mod tidak dilaporkan ke sini, jadi bagian terdalamnya adalah
+ * nama layar yang dibuka Dashboard.
+ */
+private fun shellBreadcrumbs(
+    tab: String,
+    sideSheet: String?,
+    modsType: String,
+    instanceName: String?
+): List<String> = when {
+    sideSheet == "assistant" -> listOf("Asisten", "Ellen")
+    sideSheet == "hud_editor" -> listOf("Pengaturan", "Editor HUD")
+    sideSheet == "multiplayer" -> listOf("Pengaturan", "Multipemain")
+    tab == "home" -> listOfNotNull("Home", instanceName?.takeIf { it.isNotBlank() })
+    tab == "mods" -> listOf("Unduh", modsTypeLabel(modsType))
+    tab == "accounts" -> listOf("Akun")
+    tab == "settings" -> listOf("Pengaturan")
+    tab == "launcher_mods" -> listOf("Pengaturan", "Launcher Mods")
+    tab == "file_manager" -> listOf("File")
+    tab == "create_instance" -> listOf("Versi", "Buat instance")
+    tab == "instance_content" -> listOf("Kelola konten")
+    tab == "content_tools" -> listOf("Kelola konten", "Alat konten")
+    tab == "gui_editor" -> listOf("Pengaturan", "Editor GUI")
+    else -> listOf("Ellen")
+}
+
+/**
+ * Rel navigasi kaca tegak di kiri (layar lebar), dua halaman dengan kontrol pager "1 / 2" di bawah.
+ * Satu sorotan aktif per item: latar crimson digambar per item, tanpa lapisan indikator kedua.
+ */
+@Composable
+private fun EllenShellRail(
+    activeId: String?,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val railShape = remember { RoundedCornerShape(26.dp) }
+    var page by rememberSaveable { mutableIntStateOf(0) }
+    // Halaman mengikuti rute aktif supaya sorotan tidak pernah tersembunyi di halaman lain.
+    LaunchedEffect(activeId) {
+        val target = SHELL_RAIL_PAGES.indexOfFirst { entries -> entries.any { it.id == activeId } }
+        if (target >= 0) page = target
+    }
+    val safePage = page.coerceIn(0, SHELL_RAIL_PAGES.lastIndex)
+    Column(
+        modifier = modifier
+            .width(HOME_RAIL_WIDTH_DP.dp)
+            .clip(railShape)
+            .amberGlass(railShape, AmberGlassKind.Home, role = EllenGlassRole.TopBar)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        SHELL_RAIL_PAGES[safePage].forEach { entry ->
+            ShellRailItem(
+                entry = entry,
+                selected = entry.id == activeId,
+                onClick = { onSelect(entry.id) }
+            )
+        }
+        Spacer(Modifier.height(2.dp))
+        // Pager dua halaman: panah + "1 / 2", satu baris tanpa pernah terpotong.
+        Row(
+            modifier = Modifier.fillMaxWidth().height(26.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            RailPagerArrow(
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                description = "Halaman sebelumnya",
+                enabled = safePage > 0
+            ) { page = safePage - 1 }
+            Text(
+                text = "${safePage + 1} / ${SHELL_RAIL_PAGES.size}",
+                color = AmberUi.TextDim,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                softWrap = false
+            )
+            RailPagerArrow(
+                icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                description = "Halaman berikutnya",
+                enabled = safePage < SHELL_RAIL_PAGES.lastIndex
+            ) { page = safePage + 1 }
+        }
+    }
+}
+
+/** Satu item rel: ikon + label satu baris (elipsis), satu latar aktif, tanpa efek bertumpuk. */
+@Composable
+private fun ShellRailItem(
+    entry: ShellRailEntry,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val shape = remember { RoundedCornerShape(14.dp) }
+    val contentColor = when {
+        entry.soon -> AmberUi.TextFaint.copy(alpha = 0.55f)
+        selected -> Color.White
+        else -> AmberUi.TextDim
+    }
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(42.dp)
+            .clip(shape)
+            .then(
+                if (selected && !entry.soon) {
+                    Modifier.background(
+                        Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                        shape
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .clickable(enabled = !entry.soon, onClick = onClick)
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = entry.icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(Modifier.width(6.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = entry.label,
+                color = contentColor,
+                fontSize = 10.sp,
+                lineHeight = 12.sp,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (entry.soon) {
+                Text(
+                    text = "Segera",
+                    color = AmberUi.SecondaryDeep.copy(alpha = 0.85f),
+                    fontSize = 8.sp,
+                    lineHeight = 9.sp,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** Panah kecil pager rel; redup dan mati di ujung halaman. */
+@Composable
+private fun RailPagerArrow(
+    icon: ImageVector,
+    description: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(24.dp)
+            .alpha(if (enabled) 1f else 0.28f)
+            .clip(CircleShape)
+            .clickable(enabled = enabled) { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = AmberUi.TextDim,
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+/**
+ * Bar kaca atas milik shell: breadcrumb, pintasan tingkat kaca, lencana Beta/Dev, tombol File,
+ * dan jam sistem. Satu baris tinggi tetap; semua teks memakai elipsis dan tidak pernah
+ * membungkus, jadi tepi kaca tidak pernah terpotong isi.
+ */
+@Composable
+private fun EllenTopGlassBar(
+    crumbs: List<String>,
+    glassLevel: EllenGlassLevel,
+    onGlassLevelChange: (EllenGlassLevel) -> Unit,
+    onOpenFiles: () -> Unit,
+    startInset: Dp,
+    endInset: Dp,
+    modifier: Modifier = Modifier
+) {
+    val shape = remember { RoundedCornerShape(22.dp) }
+    val clock = rememberClockText()
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxWidth()
+            // Aman dari poni/lubang kamera di kiri-kanan, sama seperti isi layar lain.
+            .padding(start = startInset + 16.dp, end = endInset + 16.dp, top = 8.dp, bottom = 6.dp)
+    ) {
+        val compact = maxWidth < 520.dp
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(46.dp)
+                .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.TopBar)
+                .padding(start = 12.dp, end = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            // Tulang crimson: penanda identitas Ellen di depan breadcrumb.
+            Box(
+                modifier = Modifier
+                    .width(3.dp)
+                    .height(16.dp)
+                    .background(Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)))
+            )
+            Spacer(Modifier.width(8.dp))
+            // Teks breadcrumb berformat per bagian, jadi memakai Text Material biasa
+            // (Text i18n launcher hanya menerima String polos).
+            androidx.compose.material3.Text(
+                text = breadcrumbText(crumbs),
+                color = AmberUi.Text,
+                style = NuxType.Label,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Spacer(Modifier.width(6.dp))
+            // HP sempit: satu tombol yang bergilir Off → Light → Full. Layar lebar: tiga segmen.
+            if (compact) {
+                GlassLevelCycle(level = glassLevel, onChange = onGlassLevelChange)
+            } else {
+                GlassLevelToggle(level = glassLevel, onChange = onGlassLevelChange)
+            }
+            Spacer(Modifier.width(6.dp))
+            BetaBadge()
+            Spacer(Modifier.width(4.dp))
+            TopBarIconButton(
+                icon = Icons.Outlined.Folder,
+                description = "Buka file",
+                onClick = onOpenFiles
+            )
+            Spacer(Modifier.width(2.dp))
+            Text(
+                text = clock,
+                color = AmberUi.TextDim,
+                style = NuxType.Caption.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum"
+                ),
+                maxLines = 1,
+                softWrap = false
+            )
+        }
+    }
+}
+
+/** Breadcrumb satu Text: bagian lama redup, bagian terakhir terang; dipisah "›". */
+private fun breadcrumbText(crumbs: List<String>) = buildAnnotatedString {
+    crumbs.forEachIndexed { index, part ->
+        if (index > 0) {
+            withStyle(SpanStyle(color = AmberUi.TextFaint)) { append("  ›  ") }
+        }
+        withStyle(
+            SpanStyle(
+                color = if (index == crumbs.lastIndex) AmberUi.Text else AmberUi.TextDim,
+                fontWeight = if (index == crumbs.lastIndex) FontWeight.SemiBold else FontWeight.Medium
+            )
+        ) {
+            append(part)
+        }
+    }
+}
+
+/** Tiga segmen Off / Light / Full (label dari [EllenGlassLevel]) untuk layar lebar. */
+@Composable
+private fun GlassLevelToggle(
+    level: EllenGlassLevel,
+    onChange: (EllenGlassLevel) -> Unit
+) {
+    val trackShape = remember { RoundedCornerShape(percent = 50) }
+    Row(
+        modifier = Modifier
+            .height(28.dp)
+            .clip(trackShape)
+            .background(EllenColors.CharcoalDeep.copy(alpha = 0.45f))
+            .border(1.dp, AmberUi.Outline, trackShape)
+            .padding(2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        EllenGlassLevel.entries.forEach { item ->
+            val active = item == level
+            Box(
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .clip(trackShape)
+                    .then(
+                        if (active) {
+                            Modifier.background(
+                                Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
+                                trackShape
+                            )
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .clickable(enabled = !active) { onChange(item) }
+                    .padding(horizontal = 7.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = item.label,
+                    color = if (active) Color.White else AmberUi.Silver.copy(alpha = 0.85f),
+                    fontSize = 9.sp,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** Satu tombol kaca yang bergilir Off → Light → Full (HP sempit, hemat lebar). */
+@Composable
+private fun GlassLevelCycle(
+    level: EllenGlassLevel,
+    onChange: (EllenGlassLevel) -> Unit
+) {
+    val shape = remember { RoundedCornerShape(percent = 50) }
+    val next = EllenGlassLevel.entries[(level.ordinal + 1) % EllenGlassLevel.entries.size]
+    Row(
+        modifier = Modifier
+            .height(28.dp)
+            .clip(shape)
+            .background(EllenColors.CharcoalDeep.copy(alpha = 0.45f))
+            .border(1.dp, AmberUi.Outline, shape)
+            .clickable { onChange(next) }
+            .padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        // Butir kaca kecil: crimson ke koral, sama dengan bahasa warna Ellen.
+        Box(
+            modifier = Modifier
+                .size(8.dp)
+                .background(
+                    Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)),
+                    CircleShape
+                )
+        )
+        Text(
+            text = level.label,
+            color = AmberUi.Text,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/** Lencana kecil versi: DEV saat build debug, BETA untuk rilis. */
+@Composable
+private fun BetaBadge() {
+    val dev = BuildConfig.DEBUG
+    val shape = remember { RoundedCornerShape(percent = 50) }
+    Row(
+        modifier = Modifier
+            .height(20.dp)
+            .clip(shape)
+            .background(EllenColors.CrimsonMist)
+            .border(1.dp, EllenColors.Crimson.copy(alpha = 0.35f), shape)
+            .padding(horizontal = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(4.dp)
+                .background(if (dev) AmberUi.Secondary else AmberUi.BrandAmber, CircleShape)
+        )
+        Text(
+            text = if (dev) "DEV" else "BETA",
+            color = AmberUi.Text,
+            fontSize = 8.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.8.sp,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+/** Tombol ikon kecil tanpa latar (File, jam): target sentuh 30dp, tetap di dalam bar kaca. */
+@Composable
+private fun TopBarIconButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(30.dp)
+            .clip(CircleShape)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = AmberUi.TextDim,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
+/**
+ * Jam sistem "HH:mm" yang diperbarui sekali per menit, tepat setelah pergantian menit.
+ * Berhenti sendiri saat layar tidak terlihat: efek dibatalkan ketika aplikasi tidak resumed
+ * atau composable keluar dari komposisi.
+ */
+@Composable
+private fun rememberClockText(): String {
+    val resumed = rememberIsResumed()
+    var text by remember { mutableStateOf(clockText()) }
+    LaunchedEffect(resumed) {
+        if (!resumed) return@LaunchedEffect
+        val format = SimpleDateFormat("HH:mm", Locale.getDefault())
+        while (true) {
+            text = format.format(Date())
+            delay(60_000L - System.currentTimeMillis() % 60_000L)
+        }
+    }
+    return text
+}
+
+private fun clockText(): String = SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date())
 
 private const val BG_FILE_NAME = "home_bg"
 private const val BG_MAX_BYTES = 30L * 1024 * 1024
