@@ -66,6 +66,12 @@ object EllenColors {
     val GlassSheenSoft = Color(0x0DFFFFFF)
     val GlassEdge = Color(0x66FFFFFF)
 
+    /** Kilau specular 1dp di tepi kaca: putih di kiri-atas, memudar ke kanan-bawah. */
+    val GlassSpecular = Color(0xFFFFFFFF)
+
+    /** Bayangan dalam di tepi bawah kaca, memberi kedalaman seperti kaca sungguhan. */
+    val GlassInnerShadow = Color(0xFF000000)
+
     // --- Status ---
     val Danger = Color(0xFFEF4444)
     val Warning = Color(0xFFF59E0B)
@@ -87,40 +93,63 @@ enum class EllenGlassLevel(val id: String, val label: String) {
     }
 }
 
-/** Tingkat blur (dp) dan kepekatan lapisan kaca. Nilai mentah; resepnya ada di [EllenGlassPresets]. */
+/**
+ * Kepekatan lapisan kaca per preset. Nilai mentah; resepnya ada di [EllenGlassPresets].
+ *
+ * Isian dan tabir sengaja dipisah: tabir gelap menjaga teks tetap terbaca di atas wallpaper
+ * terang/merah, sedangkan isian tipis memberi warna kaca. Makin tebal blur, makin tipis isian.
+ */
 object EllenGlassAlphas {
-    const val TintLight = 0.55f
-    const val TintFull = 0.38f
+    const val TintLight = 0.50f
+    const val TintFull = 0.34f
     const val TintOff = 0.90f
 
-    const val ScrimLight = 0.26f
-    const val ScrimFull = 0.20f
-    const val ScrimOff = 0.50f
+    const val ScrimLight = 0.30f
+    const val ScrimFull = 0.24f
+    const val ScrimOff = 0.52f
 
-    const val BorderLight = 0.22f
-    const val BorderFull = 0.30f
+    const val BorderLight = 0.36f
+    const val BorderFull = 0.44f
     const val BorderOff = 0.16f
 
-    const val SheenLight = 0.10f
-    const val SheenFull = 0.16f
-    const val SheenOff = 0.06f
+    const val SheenLight = 0.12f
+    const val SheenFull = 0.17f
+    const val SheenOff = 0.05f
 
-    const val FallbackLight = 0.84f
-    const val FallbackFull = 0.78f
+    const val FallbackLight = 0.82f
+    const val FallbackFull = 0.76f
     const val FallbackOff = 0.92f
+
+    /** Kilau tepi specular di kiri-atas (ujung terang gradien). */
+    const val SpecularLight = 0.42f
+    const val SpecularFull = 0.52f
+    const val SpecularOff = 0.14f
+
+    /** Sorot dalam tipis di bawah tepi atas, seperti pantulan langit-langit di kaca. */
+    const val InnerHighlightLight = 0.14f
+    const val InnerHighlightFull = 0.20f
+    const val InnerHighlightOff = 0.05f
+
+    /** Bayangan dalam di tepi bawah, memberi kesan tebal dan melayang. */
+    const val InnerShadowLight = 0.10f
+    const val InnerShadowFull = 0.13f
+    const val InnerShadowOff = 0.05f
 }
 
 /** Radius blur. [Backdrop] adalah nilai lama untuk latar yang direkam DashboardScreen. */
 object EllenBlur {
     val Off: Dp = 0.dp
-    val Light: Dp = 16.dp
-    val Full: Dp = 30.dp
+    val Light: Dp = 18.dp
+    val Full: Dp = 32.dp
     val Backdrop: Dp = 26.dp
 }
 
 /**
  * Sudut editorial: sedikit terpotong (chamfer) dan tidak simetris, seperti kartu majalah anime.
  * [Pill] tetap bulat penuh untuk pil navigasi.
+ *
+ * Token kaca bergaya iOS/iPadOS ada di bawahnya: lembar, dialog, kartu melayang, dan pil memakai
+ * sudut besar yang hampir seragam. Nama lama tetap ada dan tetap dipakai layar lain.
  */
 object EllenRadii {
     val Chamfer = 6.dp
@@ -130,6 +159,25 @@ object EllenRadii {
     val Sheet = 28.dp
     val Dialog = 24.dp
 
+    // --- Token kaca iOS/iPadOS ---
+    /** Sudut minimum untuk chip kaca persegi. */
+    val GlassChip = 18.dp
+
+    /** Kartu melayang kaca: besar dan lembut seperti kartu iPadOS. */
+    val GlassCard = 24.dp
+
+    /** Panel dan kartu besar melayang. */
+    val GlassCardLarge = 30.dp
+
+    /** Lembar bawah: sudut atas besar seperti sheet iPadOS. */
+    val GlassSheet = 34.dp
+
+    /** Dialog dan jendela kecil. */
+    val GlassDialog = 30.dp
+
+    /** Pil penuh (tinggi/2 otomatis lewat percent 50). */
+    val GlassPill = 100.dp
+
     /** Kartu editorial: sudut kiri-atas besar, kanan-atas terpotong kecil. */
     val CardAsymmetric = RoundedCornerShape(topStart = 22.dp, topEnd = Chamfer, bottomEnd = 22.dp, bottomStart = Chamfer)
 
@@ -137,12 +185,31 @@ object EllenRadii {
     val CardAsymmetricAlt = RoundedCornerShape(topStart = Chamfer, topEnd = 22.dp, bottomEnd = Chamfer, bottomStart = 22.dp)
 
     /** Lembar unduhan: sudut atas besar, bawah rata seperti lembar majalah. */
-    val SheetEditorial = RoundedCornerShape(topStart = Sheet, topEnd = 10.dp, bottomEnd = 0.dp, bottomStart = 0.dp)
+    val SheetEditorial = RoundedCornerShape(topStart = GlassSheet, topEnd = GlassSheet, bottomEnd = 0.dp, bottomStart = 0.dp)
 
-    /** Dialog konfirmasi: asimetris ringan, tidak kotak seragam. */
-    val DialogEditorial = RoundedCornerShape(topStart = Dialog + 4.dp, topEnd = Chamfer + 2.dp, bottomEnd = Dialog + 4.dp, bottomStart = Chamfer + 2.dp)
+    /** Dialog konfirmasi: sudut besar seragam, bahasa bentuk iOS. */
+    val DialogEditorial = RoundedCornerShape(GlassDialog)
 
     val Pill = RoundedCornerShape(percent = 50)
+
+    // --- Bentuk siap pakai untuk permukaan kaca ---
+    val GlassCardShape = RoundedCornerShape(GlassCard)
+    val GlassCardLargeShape = RoundedCornerShape(GlassCardLarge)
+    val GlassChipShape = RoundedCornerShape(GlassChip)
+    val GlassSheetShape = RoundedCornerShape(topStart = GlassSheet, topEnd = GlassSheet)
+    val GlassDialogShape = RoundedCornerShape(GlassDialog)
+    val GlassPillShape = RoundedCornerShape(percent = 50)
+}
+
+/**
+ * Ukuran geometri kaca. Tepi digambar di dalam bentuk supaya tidak terpotong oleh clip.
+ */
+object EllenGlassMetrics {
+    /** Tepi specular 1dp: satu-satunya tebal tepi kaca. */
+    val BorderWidth: Dp = 1.dp
+
+    /** Bentuk bulat seragam yang lebih kecil dari ini dinaikkan ke [EllenRadii.GlassCard]. */
+    val MinRadius: Dp = EllenRadii.GlassCard
 }
 
 /**

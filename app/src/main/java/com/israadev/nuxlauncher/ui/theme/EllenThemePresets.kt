@@ -19,7 +19,13 @@ data class EllenGlassSpec(
     val borderAlpha: Float,
     val sheenAlpha: Float,
     val fallbackAlpha: Float,
-    val elevation: Dp
+    val elevation: Dp,
+    /** Kilau tepi specular di kiri-atas; 0 = tepi mati. */
+    val specularAlpha: Float = borderAlpha,
+    /** Sorot dalam tipis di bawah tepi atas. */
+    val innerHighlightAlpha: Float = sheenAlpha,
+    /** Bayangan dalam di tepi bawah. */
+    val innerShadowAlpha: Float = 0.10f
 )
 
 object EllenGlassPresets {
@@ -31,7 +37,10 @@ object EllenGlassPresets {
         borderAlpha = EllenGlassAlphas.BorderOff,
         sheenAlpha = EllenGlassAlphas.SheenOff,
         fallbackAlpha = EllenGlassAlphas.FallbackOff,
-        elevation = EllenElevation.Level0
+        elevation = EllenElevation.Level0,
+        specularAlpha = EllenGlassAlphas.SpecularOff,
+        innerHighlightAlpha = EllenGlassAlphas.InnerHighlightOff,
+        innerShadowAlpha = EllenGlassAlphas.InnerShadowOff
     )
 
     val Light = EllenGlassSpec(
@@ -42,7 +51,10 @@ object EllenGlassPresets {
         borderAlpha = EllenGlassAlphas.BorderLight,
         sheenAlpha = EllenGlassAlphas.SheenLight,
         fallbackAlpha = EllenGlassAlphas.FallbackLight,
-        elevation = EllenElevation.Level2
+        elevation = EllenElevation.Level2,
+        specularAlpha = EllenGlassAlphas.SpecularLight,
+        innerHighlightAlpha = EllenGlassAlphas.InnerHighlightLight,
+        innerShadowAlpha = EllenGlassAlphas.InnerShadowLight
     )
 
     val Full = EllenGlassSpec(
@@ -53,7 +65,10 @@ object EllenGlassPresets {
         borderAlpha = EllenGlassAlphas.BorderFull,
         sheenAlpha = EllenGlassAlphas.SheenFull,
         fallbackAlpha = EllenGlassAlphas.FallbackFull,
-        elevation = EllenElevation.Level3
+        elevation = EllenElevation.Level3,
+        specularAlpha = EllenGlassAlphas.SpecularFull,
+        innerHighlightAlpha = EllenGlassAlphas.InnerHighlightFull,
+        innerShadowAlpha = EllenGlassAlphas.InnerShadowFull
     )
 
     fun spec(level: EllenGlassLevel): EllenGlassSpec = when (level) {
