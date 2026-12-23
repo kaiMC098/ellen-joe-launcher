@@ -37,6 +37,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -124,7 +125,7 @@ fun FpsReadout(fps: () -> Int) {
     }
 }
 
-/** Saklar tipis: kuning saat aktif. */
+/** Saklar tipis: amber saat aktif, kaca gelap bertepi saat mati. */
 @Composable
 fun AmberToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
     val callback by rememberUpdatedState(onChange)
@@ -136,7 +137,18 @@ fun AmberToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
             .drawBehind {
                 val r = size.height / 2f
                 if (checked) {
-                    drawRoundRect(color = Amber.Yellow, cornerRadius = CornerRadius(r))
+                    // Jalur aktif: gradient amber dengan tepi bercahaya tipis.
+                    drawRoundRect(
+                        brush = Brush.horizontalGradient(listOf(Amber.YellowSoft, Amber.Yellow)),
+                        cornerRadius = CornerRadius(r)
+                    )
+                    drawRoundRect(
+                        color = Amber.Yellow.copy(alpha = 0.35f),
+                        topLeft = Offset(-1.dp.toPx(), -1.dp.toPx()),
+                        size = Size(size.width + 2.dp.toPx(), size.height + 2.dp.toPx()),
+                        cornerRadius = CornerRadius(r + 1.dp.toPx()),
+                        style = Stroke(width = 1.dp.toPx())
+                    )
                 } else {
                     val sw = 1.dp.toPx()
                     drawRoundRect(color = Amber.Fill, cornerRadius = CornerRadius(r))
@@ -149,10 +161,21 @@ fun AmberToggle(checked: Boolean, onChange: (Boolean) -> Unit) {
                     )
                 }
                 val cx = if (checked) size.width - r else r
+                // Knob: bayangan tipis di bawah, isian utama, lalu kilau kecil di atas.
+                drawCircle(
+                    color = Color.Black.copy(alpha = 0.25f),
+                    radius = r - 4.dp.toPx(),
+                    center = Offset(cx, r + 1.dp.toPx())
+                )
                 drawCircle(
                     color = if (checked) Amber.Ink else Amber.TextDim,
                     radius = r - 5.dp.toPx(),
                     center = Offset(cx, r)
+                )
+                drawCircle(
+                    color = Color.White.copy(alpha = if (checked) 0.30f else 0.18f),
+                    radius = (r - 5.dp.toPx()) * 0.45f,
+                    center = Offset(cx, r - (r - 5.dp.toPx()) * 0.35f)
                 )
                 if (focused.value) drawGamepadFocusRing()
             }
@@ -209,11 +232,21 @@ fun AmberSlider(
                 val sw = 3.dp.toPx()
                 drawLine(Amber.LineStrong, Offset(pad, y), Offset(pad + span, y), sw, StrokeCap.Round)
                 if (frac > 0f) {
+                    // Garis aktif: halo lembut di bawah garis amber.
+                    drawLine(
+                        Amber.Yellow.copy(alpha = 0.22f),
+                        Offset(pad, y),
+                        Offset(pad + span * frac, y),
+                        sw * 2.4f,
+                        StrokeCap.Round
+                    )
                     drawLine(Amber.Yellow, Offset(pad, y), Offset(pad + span * frac, y), sw, StrokeCap.Round)
                 }
                 val c = Offset(pad + span * frac, y)
-                drawCircle(Amber.YellowTint, 10.dp.toPx(), c)
-                drawCircle(Amber.Yellow, 6.5.dp.toPx(), c)
+                drawCircle(Amber.Yellow.copy(alpha = 0.18f), 12.dp.toPx(), c)
+                drawCircle(Amber.YellowTint, 9.dp.toPx(), c)
+                drawCircle(Amber.Yellow, 6.dp.toPx(), c)
+                drawCircle(Color.White.copy(alpha = 0.55f), 2.dp.toPx(), Offset(c.x, c.y - 1.5.dp.toPx()))
                 if (focused.value) drawGamepadFocusRing()
             }
             .pointerInput(range, step) {
@@ -253,8 +286,8 @@ fun AmberSegmented(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val outer = RoundedCornerShape(10.dp)
-    val inner = RoundedCornerShape(8.dp)
+    val outer = RoundedCornerShape(12.dp)
+    val inner = RoundedCornerShape(10.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -272,7 +305,14 @@ fun AmberSegmented(
                     .weight(1f)
                     .fillMaxHeight()
                     .clip(inner)
-                    .background(if (on) Amber.Yellow else Color.Transparent)
+                    .then(
+                        if (on) {
+                            Modifier.background(Brush.horizontalGradient(listOf(Amber.YellowSoft, Amber.Yellow)))
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .border(1.dp, if (on) Amber.Yellow.copy(alpha = 0.55f) else Color.Transparent, inner)
                     .amberTap { onSelect(index) },
                 contentAlignment = Alignment.Center
             ) {

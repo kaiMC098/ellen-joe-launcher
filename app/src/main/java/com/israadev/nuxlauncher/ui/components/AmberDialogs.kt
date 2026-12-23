@@ -21,12 +21,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.israadev.nuxlauncher.ui.theme.Amber
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
 
 /** Gaya tombol AmberLauncher: utama (kuning), bahaya (merah), dan kaca (hanya garis tepi). */
 enum class AmberButtonStyle { Primary, Danger, Ghost }
@@ -45,11 +49,11 @@ fun AmberButton(
     enabled: Boolean = true,
     height: Dp = 44.dp
 ) {
-    val shape = RoundedCornerShape(12.dp)
-    val fill = when (style) {
-        AmberButtonStyle.Primary -> Amber.Yellow
-        AmberButtonStyle.Danger -> Amber.Danger
-        AmberButtonStyle.Ghost -> Color.Transparent
+    val shape = RoundedCornerShape(14.dp)
+    val fill: Brush = when (style) {
+        AmberButtonStyle.Primary -> NuxGradients.Accent
+        AmberButtonStyle.Danger -> Brush.horizontalGradient(listOf(Amber.DangerSoft, Amber.Danger))
+        AmberButtonStyle.Ghost -> SolidColor(Color.Transparent)
     }
     val ink = when {
         !enabled -> Amber.TextFaint
@@ -59,11 +63,15 @@ fun AmberButton(
     val base = modifier
         .height(height)
         .clip(shape)
-        .background(if (enabled) fill else Amber.Fill)
-    val framed = if (style == AmberButtonStyle.Ghost || !enabled) {
-        base.border(1.dp, Amber.LineStrong, shape)
-    } else {
-        base
+        .background(if (enabled) fill else SolidColor(Amber.Fill), shape)
+        .drawBehind {
+            if (enabled && style != AmberButtonStyle.Ghost) drawRect(NuxGradients.SheenSoft)
+        }
+    val framed = when {
+        !enabled -> base.border(1.dp, Amber.Line, shape)
+        style == AmberButtonStyle.Ghost -> base.border(1.dp, NuxGradients.edge(Amber.LineStrong), shape)
+        style == AmberButtonStyle.Primary -> base.border(1.dp, Amber.Yellow.copy(alpha = 0.65f), shape)
+        else -> base.border(1.dp, Amber.Danger.copy(alpha = 0.65f), shape)
     }
     val tappable = if (enabled) framed.amberTap(onClick) else framed
 
@@ -146,13 +154,14 @@ fun AmberAlert(
 /** Kotak info kecil di dalam dialog (nama instance, dsb.): isian kaca + tepi tipis. */
 @Composable
 fun AmberInfoBox(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(14.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
             .background(Amber.Fill)
-            .border(1.dp, Amber.Line, shape)
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .border(1.dp, NuxGradients.edge(Amber.Line), shape)
             .padding(12.dp),
         content = content
     )

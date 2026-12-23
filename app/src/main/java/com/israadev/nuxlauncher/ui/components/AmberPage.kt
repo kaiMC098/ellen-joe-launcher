@@ -45,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -65,6 +66,7 @@ import com.israadev.nuxlauncher.ui.screens.AmberRoundIcon
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import com.israadev.nuxlauncher.ui.theme.LocalGlassBackdrop
 import com.israadev.nuxlauncher.ui.theme.LocalNuxScaled
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxReadable
 import com.israadev.nuxlauncher.ui.theme.amberGlass
 
@@ -116,7 +118,7 @@ fun AmberOverlay(
                     modifier = modifier
                         .fillMaxSize()
                         .launcherPointer()
-                        .background(Color(0xFF121115).copy(alpha = scrimAlpha))
+                        .background(Color(0xFF0B0F0C).copy(alpha = scrimAlpha))
                         .then(
                             if (dismissOnScrimTap) {
                                 Modifier.pointerInput(Unit) { detectTapGestures { dismiss() } }
@@ -224,8 +226,8 @@ private fun AmberPageBar(
                     modifier = Modifier
                         .height(40.dp)
                         .clip(CircleShape)
-                        .background(AmberUi.SurfaceRaised, CircleShape)
-                        .border(1.dp, AmberUi.OutlineStrong, CircleShape)
+                        .background(AmberUi.SurfaceHigh, CircleShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.OutlineStrong), CircleShape)
                         .padding(horizontal = 14.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -361,7 +363,8 @@ fun AmberChoicePill(
                 if (selected) {
                     Modifier
                         .background(AmberUi.AccentBrush, CircleShape)
-                        .border(1.dp, AmberUi.AccentEdge, CircleShape)
+                        .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        .border(1.dp, NuxGradients.edge(AmberUi.AccentEdge), CircleShape)
                 } else {
                     Modifier.amberGlass(CircleShape)
                 }
@@ -404,8 +407,9 @@ fun AmberActionPill(
             .then(
                 if (danger) {
                     Modifier
-                        .background(AmberUi.Danger.copy(alpha = 0.08f), CircleShape)
-                        .border(1.dp, AmberUi.Danger.copy(alpha = 0.55f), CircleShape)
+                        .background(AmberUi.Danger.copy(alpha = 0.10f), CircleShape)
+                        .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        .border(1.dp, NuxGradients.edge(AmberUi.Danger.copy(alpha = 0.55f)), CircleShape)
                 } else {
                     Modifier.amberGlass(CircleShape)
                 }
@@ -472,7 +476,7 @@ fun AmberTile(
     status: String? = null,
     enabled: Boolean = true
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = RoundedCornerShape(24.dp)
     Column(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.45f)
@@ -542,7 +546,8 @@ fun AmberRailItem(
                 if (selected) {
                     Modifier
                         .background(AmberUi.AccentBrush, CircleShape)
-                        .border(1.dp, AmberUi.AccentEdge, CircleShape)
+                        .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        .border(1.dp, NuxGradients.edge(AmberUi.AccentEdge), CircleShape)
                 } else {
                     Modifier.amberGlass(CircleShape)
                 }
@@ -607,17 +612,19 @@ fun AmberActionButton(
     filled: Boolean = true,
     height: Dp = 44.dp
 ) {
+    val edgeBrush = when {
+        filled -> NuxGradients.edge(AmberUi.AccentEdge)
+        AmberUi.outlineOn -> NuxGradients.edge(AmberUi.OutlineStrong)
+        else -> SolidColor(Color.Transparent)
+    }
     Row(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.45f)
             .height(height)
             .clip(CircleShape)
             .background(if (filled) AmberUi.AccentBrush else SolidColor(AmberUi.GhostFill), CircleShape)
-            .border(
-                1.dp,
-                if (filled) AmberUi.AccentEdge else AmberUi.OutlineStrong,
-                CircleShape
-            )
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .border(1.dp, edgeBrush, CircleShape)
             .clickable(enabled = enabled && !loading) { onClick() }
             .padding(horizontal = 18.dp),
         horizontalArrangement = Arrangement.Center,
@@ -657,7 +664,7 @@ fun AmberPanel(
     padding: Dp = 16.dp,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(26.dp)
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -679,6 +686,7 @@ fun AmberTag(
         modifier = modifier
             .clip(CircleShape)
             .background(color.copy(alpha = 0.16f))
+            .border(1.dp, color.copy(alpha = 0.30f), CircleShape)
             .padding(horizontal = 9.dp, vertical = 3.dp)
     ) {
         Text(

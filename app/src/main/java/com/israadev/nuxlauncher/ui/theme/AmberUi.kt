@@ -255,14 +255,42 @@ object AmberUi {
     val AccentSoft: Color get() = accentPreset.soft
     val AccentDeep: Color get() = accentPreset.deep
 
+    // --- Identitas tetap: amber hangat, krem, hijau hutan, es-biru ---
+
+    /** Amber hangat khas Ellen: penanda merek yang tidak ikut aksen pilihan pengguna. */
+    val BrandAmber: Color get() = Color(0xFFF3B14B)
+    val BrandAmberSoft: Color get() = Color(0xFFFFD98E)
+    val BrandCream: Color get() = Color(0xFFF5EFE4)
+    val BrandForest: Color get() = Color(0xFF2F6B4F)
+
+    /**
+     * Aksen kedua es-biru (cryogenic): tepi bercahaya, penanda informasi, dan detail kaca.
+     * Selalu dingin, jadi terasa berbeda dari aksen utama yang hangat.
+     */
+    val Secondary: Color get() = if (isLight) Color(0xFF2E7F8C) else Color(0xFF8FD8E4)
+    val SecondarySoft: Color get() = if (isLight) Color(0xFF14606B) else Color(0xFFC6EFF5)
+    val SecondaryDeep: Color get() = if (isLight) Color(0xFF164E56) else Color(0xFF3E8B99)
+
+    /** Tint es-biru tipis untuk isian penanda informasi. */
+    val SecondaryTint: Color get() = Secondary.copy(alpha = 0.16f)
+
     // Permukaan: hỗ trợ Dark, AMOLED (#000000), Light và Custom tint.
+
+    /** Latar paling dalam (tinta) di balik semua permukaan kaca. */
+    val Background: Color
+        get() = when {
+            isAmoled -> Color(0xFF000000)
+            isLight -> Color(0xFFF3F2EE)
+            else -> Color(0xFF0B0F0C)
+        }
+
     val Surface: Color
         get() = panelAlpha(
             when {
                 tintOn -> tint.surface
                 isAmoled -> Color(0xEC000000)
                 isLight -> Color(0xE0F5F6FA)
-                else -> Color(0x85000000)
+                else -> Color(0x8A0B120E)
             }
         )
     val SurfaceRaised: Color
@@ -274,6 +302,18 @@ object AmberUi {
                 else -> Color(0x14FFFFFF)
             }
         )
+
+    /** Lapisan permukaan paling tipis: latar kartu dalam panel. */
+    val SurfaceLow: Color
+        get() = raised(if (isLight) Color(0x0D000000) else Color(0x0AFFFFFF))
+
+    /** Lapisan permukaan lebih terang: kontrol, pil, dan baris terpilih. */
+    val SurfaceHigh: Color
+        get() = raised(if (isLight) Color(0x24000000) else Color(0x1AFFFFFF))
+
+    /** Permukaan melayang hampir buram untuk menu dan lembar yang menutupi isi lain. */
+    val SurfaceOverlay: Color
+        get() = panelAlpha(if (isLight) Color(0xF7FFFFFF) else Color(0xF00F1512))
 
     /**
      * Isian untuk tombol dan chip yang tidak terpilih. Dengan tepi nyala cukup transparan; tanpa tepi mereka
@@ -301,8 +341,15 @@ object AmberUi {
     val Outline: Color get() = outlineOf(Border)
     val OutlineStrong: Color get() = outlineOf(BorderStrong)
 
-    val Text: Color get() = if (isLight) Color(0xFF14151A) else Color(0xFFF4F3EE)
-    val TextDim: Color get() = if (isLight) Color(0xFF535663) else Color(0xFFB9B5BC)
+    val Text: Color get() = if (isLight) Color(0xFF14151A) else Color(0xFFF5EFE4)
+    val TextDim: Color get() = if (isLight) Color(0xFF535663) else Color(0xFFB8B0A2)
+
+    /** Teks paling redup: keterangan kecil, nilai kosong, ikon nonaktif. */
+    val TextFaint: Color get() = if (isLight) Color(0xFF7A7D88) else Color(0xFF8B8375)
+
+    /** Teks/garis paling luar: label pada isian gelap, penanda batas. */
+    val TextOutline: Color get() = if (isLight) Color(0xFFB0AEA6) else Color(0xFF5C554A)
+
     val ModrinthGreen = Color(0xFF2FDC7A)
 
     /** Kaca cho nút/pill trên nền Home. */
@@ -312,7 +359,7 @@ object AmberUi {
                 tintOn -> tint.homeGlass
                 isAmoled -> Color(0xDF000000)
                 isLight -> Color(0xD8F2F3F7)
-                else -> Color(0xD11B1720)
+                else -> Color(0xD1121915)
             }
         )
     val HomeGlassEdge: Color
@@ -331,12 +378,18 @@ object AmberUi {
                 tintOn -> tint.menuCard
                 isAmoled -> Color(0xFA000000)
                 isLight -> Color(0xF5F6F7FB)
-                else -> Color(0xF2121217)
+                else -> Color(0xF20F1512)
             }
         )
 
     /** Merah untuk aksi hapus. */
     val Danger = Color(0xFFE5575A)
+
+    /** Hijau untuk status berhasil/online. */
+    val Success: Color get() = if (isLight) Color(0xFF1F8F5B) else Color(0xFF4ECB8D)
+
+    /** Oranye untuk peringatan yang bukan galat. */
+    val Warning: Color get() = if (isLight) Color(0xFF9A6410) else Color(0xFFF0B45A)
 
     /**
      * Tanpa tepi, batas panel hanya terlihat dari selisih warna dengan latar. Karena itu panel dibuat sedikit
@@ -375,8 +428,8 @@ fun amberScrimBrush(dim: Float): Brush {
     val bottom = (0.3f + d * 0.85f).coerceAtMost(0.92f)
     val base = when {
         AmberUi.isAmoled -> Color(0xFF000000)
-        AmberUi.isLight -> Color(0xFFF2F3F8)
-        else -> Color(0xFF121115)
+        AmberUi.isLight -> Color(0xFFF3F2EE)
+        else -> Color(0xFF0B0F0C)
     }
     return Brush.verticalGradient(
         listOf(

@@ -27,14 +27,22 @@ import com.israadev.nuxlauncher.core.device.SystemBars
 import com.israadev.nuxlauncher.core.controls.GamepadNav
 import kotlinx.coroutines.launch
 
-private val RingColor = Color(0xFFFFD23F)
+private val RingColor = Color(0xFFF3B14B)
+private val RingGlow = Color(0x40F3B14B)
 private val FocusTint = Color.White.copy(alpha = 0.07f)
 private val PressTint = Color.White.copy(alpha = 0.12f)
 
-/** Bingkai kuning tipis di sekeliling yang sedang disorot (untuk navigasi controller/D-pad/keyboard). */
+/** Bingkai amber tipis di sekeliling yang sedang disorot (untuk navigasi controller/D-pad/keyboard). */
 fun DrawScope.drawGamepadFocusRing() {
     val stroke = 2.dp.toPx()
     drawRect(FocusTint)
+    drawRoundRect(
+        color = RingGlow,
+        topLeft = Offset(1.dp.toPx(), 1.dp.toPx()),
+        size = Size(size.width - 2.dp.toPx(), size.height - 2.dp.toPx()),
+        cornerRadius = CornerRadius(12.dp.toPx()),
+        style = Stroke(width = stroke * 2.5f)
+    )
     drawRoundRect(
         color = RingColor,
         topLeft = Offset(stroke / 2f, stroke / 2f),

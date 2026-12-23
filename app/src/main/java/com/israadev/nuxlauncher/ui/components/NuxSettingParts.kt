@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.roundToInt
 import com.israadev.nuxlauncher.ui.theme.NuxColors
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 
 /**
@@ -134,7 +135,11 @@ fun SettingDivider() {
         modifier = Modifier
             .fillMaxWidth()
             .height(1.dp)
-            .background(AmberUi.Border)
+            .background(
+                Brush.horizontalGradient(
+                    listOf(Color.Transparent, AmberUi.Border, AmberUi.Border, Color.Transparent)
+                )
+            )
     )
 }
 
@@ -173,16 +178,18 @@ fun SettingChip(
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(17.dp)
+    val edgeBrush = when {
+        selected -> NuxGradients.edge(AmberUi.AccentEdge)
+        AmberUi.outlineOn -> NuxGradients.edge(AmberUi.OutlineStrong)
+        else -> SolidColor(Color.Transparent)
+    }
     Box(
         modifier = modifier
             .height(34.dp)
             .clip(shape)
             .background(if (selected) AmberUi.AccentBrush else SolidColor(AmberUi.GhostFill), shape)
-            .border(
-                1.dp,
-                if (selected) AmberUi.AccentEdge else AmberUi.OutlineStrong,
-                shape
-            )
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .border(1.dp, edgeBrush, shape)
             .clickable { onClick() }
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center
@@ -245,16 +252,18 @@ private fun SettingTabButton(
     modifier: Modifier = Modifier
 ) {
     val shape = RoundedCornerShape(21.dp)
+    val edgeBrush = when {
+        selected -> NuxGradients.edge(AmberUi.AccentEdge)
+        AmberUi.outlineOn -> NuxGradients.edge(AmberUi.OutlineStrong)
+        else -> SolidColor(Color.Transparent)
+    }
     Row(
         modifier = modifier
             .height(42.dp)
             .clip(shape)
             .background(if (selected) AmberUi.AccentBrush else SolidColor(AmberUi.GhostFill), shape)
-            .border(
-                1.dp,
-                if (selected) AmberUi.AccentEdge else AmberUi.OutlineStrong,
-                shape
-            )
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .border(1.dp, edgeBrush, shape)
             .clickable { onClick() }
             .padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.Center,
@@ -308,7 +317,7 @@ fun SettingSwitchRow(
                     checkedTrackColor = AmberUi.Accent,
                     checkedBorderColor = AmberUi.AccentEdge,
                     uncheckedThumbColor = AmberUi.TextDim,
-                    uncheckedTrackColor = AmberUi.SurfaceRaised,
+                    uncheckedTrackColor = AmberUi.SurfaceHigh,
                     uncheckedBorderColor = AmberUi.BorderStrong
                 )
             )
@@ -548,10 +557,17 @@ fun SettingTab(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(shape)
-            .background(if (selected) NuxColors.YellowPale else Color.Transparent, shape)
+            .background(
+                if (selected) {
+                    Brush.horizontalGradient(listOf(NuxColors.YellowMist, NuxColors.YellowPale))
+                } else {
+                    SolidColor(Color.Transparent)
+                },
+                shape
+            )
             .border(
                 NuxSizes.GlassBorder,
-                if (selected) NuxColors.Yellow.copy(alpha = 0.45f) else Color.Transparent,
+                if (selected) NuxGradients.edge(NuxColors.Yellow.copy(alpha = 0.45f)) else SolidColor(Color.Transparent),
                 shape
             )
             .clickable { onClick() }
@@ -593,8 +609,9 @@ fun NuxIconButton(
             .then(
                 if (ring) {
                     Modifier
-                        .background(NuxColors.SurfaceElevated, CircleShape)
-                        .border(NuxSizes.GlassBorder, NuxColors.CardBorder, CircleShape)
+                        .background(NuxColors.SurfaceMid, CircleShape)
+                        .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                        .border(NuxSizes.GlassBorder, NuxGradients.edge(NuxColors.CardBorder), CircleShape)
                 } else {
                     Modifier
                 }
@@ -620,16 +637,24 @@ fun NuxPickRow(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(18.dp)
     Row(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 42.dp)
             .clip(shape)
-            .background(if (selected) NuxColors.YellowPale else NuxColors.SurfaceWhite, shape)
+            .background(
+                if (selected) NuxColors.YellowPale else NuxColors.SurfaceLow,
+                shape
+            )
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
             .border(
                 NuxSizes.GlassBorder,
-                if (selected) NuxColors.Yellow.copy(alpha = 0.55f) else NuxColors.CardBorder,
+                if (selected) {
+                    NuxGradients.edge(NuxColors.Yellow.copy(alpha = 0.55f))
+                } else {
+                    NuxGradients.edge(NuxColors.CardBorder)
+                },
                 shape
             )
             .clickable { onClick() }

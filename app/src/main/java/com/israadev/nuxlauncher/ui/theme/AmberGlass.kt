@@ -82,8 +82,16 @@ fun Modifier.amberGlass(shape: Shape, kind: AmberGlassKind = AmberGlassKind.Pane
     } else {
         val fill = if (kind == AmberGlassKind.Home) AmberUi.HomeGlass else AmberUi.Surface
         val edge = if (kind == AmberGlassKind.Home) AmberUi.HomeGlassEdge else AmberUi.Outline
+        // Kilau atas tipis + tepi berkilau: kedalaman kaca tanpa blur dan tanpa bayangan.
         this
             .background(fill, shape)
-            .border(1.dp, edge, shape)
+            .drawBehind { drawRect(NuxGradients.Sheen) }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(edge), shape)
+                } else {
+                    Modifier
+                }
+            )
     }
 }
