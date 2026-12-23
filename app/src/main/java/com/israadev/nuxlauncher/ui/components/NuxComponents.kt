@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -35,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.israadev.nuxlauncher.ui.theme.NuxColors
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import com.israadev.nuxlauncher.ui.theme.LocalNuxScale
 import com.israadev.nuxlauncher.ui.theme.LocalNuxScaled
@@ -62,15 +64,17 @@ fun NuxCard(
 ) {
     val cardModifier = if (fillMaxHeight) modifier.fillMaxSize() else modifier.fillMaxWidth()
     val shape = RoundedCornerShape(cornerRadius)
-    val edge = if (borderBrush != null) {
-        Modifier.border(borderWidth, borderBrush, shape)
-    } else {
-        Modifier.border(borderWidth, borderColor, shape)
+    val edge = when {
+        borderBrush != null -> Modifier.border(borderWidth, borderBrush, shape)
+        borderColor.alpha > 0f -> Modifier.border(borderWidth, NuxGradients.edge(borderColor), shape)
+        else -> Modifier
     }
 
     Box(
         modifier = cardModifier
             .background(backgroundColor, shape)
+            // Kilau atas tipis di atas isian, di bawah isi: kartu terasa seperti kaca berlapis.
+            .drawBehind { drawRect(NuxGradients.Sheen) }
             .then(edge)
             .clip(shape)
     ) {
@@ -121,12 +125,23 @@ fun NuxButton(
     }
     val shape = RoundedCornerShape(cornerRadius)
     val pressTint = if (filled) Color.Black.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.10f)
-    val edge = if (filled && enabled) Modifier else Modifier.border(NuxSizes.GlassBorder, edgeColor, shape)
+    val fill = if (enabled) NuxGradients.fill(backgroundColor) else SolidColor(NuxColors.SurfaceWhite)
+    val edge = when {
+        !enabled -> Modifier.border(NuxSizes.GlassBorder, edgeColor, shape)
+        filled -> Modifier.border(
+            NuxSizes.GlassBorder,
+            NuxGradients.edge(lerp(backgroundColor, Color.White, 0.30f)),
+            shape
+        )
+        edgeColor.alpha > 0f -> Modifier.border(NuxSizes.GlassBorder, NuxGradients.edge(edgeColor), shape)
+        else -> Modifier
+    }
 
     Box(
         modifier = modifier
             .clip(shape)
-            .background(if (enabled) backgroundColor else NuxColors.SurfaceWhite, shape)
+            .background(fill, shape)
+            .drawBehind { if (!filled) drawRect(NuxGradients.SheenSoft) }
             .then(edge)
             .drawWithContent {
                 drawContent()
@@ -167,13 +182,20 @@ fun NuxBadge(
     borderColor: Color? = null,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape((8.dp).resp())
+    val shape = NuxSizes.ShapePill
     val effectiveBorderColor = borderColor ?: NuxColors.CardBorder
 
     Box(
         modifier = modifier
             .background(backgroundColor, shape)
-            .border(NuxSizes.GlassBorder, effectiveBorderColor, shape)
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .then(
+                if (effectiveBorderColor.alpha > 0f) {
+                    Modifier.border(NuxSizes.GlassBorder, NuxGradients.edge(effectiveBorderColor), shape)
+                } else {
+                    Modifier
+                }
+            )
             .padding(horizontal = (10.dp).resp(), vertical = (4.dp).resp())
     ) {
         Text(
@@ -203,7 +225,7 @@ fun NuxTextField(
     maxLines: Int = Int.MAX_VALUE,
     trailingContent: (@Composable () -> Unit)? = null
 ) {
-    val shape = RoundedCornerShape((14.dp).resp())
+    val shape = RoundedCornerShape((16.dp).resp())
     val resolvedTextStyle = textStyle ?: TextStyle(
         color = NuxColors.DarkGray,
         fontSize = (14.sp).resp(),
@@ -214,7 +236,8 @@ fun NuxTextField(
         modifier = modifier
             .fillMaxWidth()
             .background(NuxColors.SurfaceInput, shape)
-            .border(NuxSizes.GlassBorder, NuxColors.CardBorder, shape)
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .border(NuxSizes.GlassBorder, NuxGradients.edge(NuxColors.CardBorder), shape)
             .defaultMinSize(minHeight = (46.dp).resp())
             .padding(horizontal = (14.dp).resp(), vertical = (10.dp).resp()),
         verticalAlignment = Alignment.CenterVertically
@@ -223,7 +246,7 @@ fun NuxTextField(
             if (value.isEmpty()) {
                 Text(
                     text = placeholder,
-                    color = NuxColors.GrayNeutral.copy(alpha = 0.7f),
+                    color = NuxColors.TextFaint,
                     fontSize = (14.sp).resp(),
                     fontWeight = FontWeight.Normal
                 )
@@ -232,7 +255,7 @@ fun NuxTextField(
                 value = value,
                 onValueChange = onValueChange,
                 textStyle = resolvedTextStyle,
-                cursorBrush = SolidColor(NuxColors.Yellow),
+                cursorBrush = SolidColor(NuxColors.Ice),
                 singleLine = singleLine,
                 maxLines = if (singleLine) 1 else maxLines,
                 visualTransformation = visualTransformation,
@@ -284,15 +307,14 @@ fun NuxDialog(
     val inScaledScreen = LocalNuxScaled.current
     val isTablet = LocalNuxScale.current.isTablet
     val defaultWidthFraction = if (isTablet) 0.82f else 0.96f
-    val dialogEdge = remember {
-        Brush.linearGradient(
-            listOf(
-                Color.White.copy(alpha = 0.42f),
-                Color.White.copy(alpha = 0.08f),
-                Color.White.copy(alpha = 0.22f)
-            )
+    // Tepi dialog: amber hangat di kiri atas, netral di tengah, es-biru di kanan bawah.
+    val dialogEdge = Brush.linearGradient(
+        listOf(
+            NuxColors.AmberGlow.copy(alpha = 0.38f),
+            Color.White.copy(alpha = 0.10f),
+            NuxColors.Ice.copy(alpha = 0.30f)
         )
-    }
+    )
 
     Dialog(
         onDismissRequest = onDismissRequest,
@@ -346,7 +368,7 @@ fun NuxDialog(
                     modifier = shownModifier,
                     backgroundColor = NuxColors.Panel,
                     borderBrush = dialogEdge,
-                    cornerRadius = (24.dp).resp(),
+                    cornerRadius = (28.dp).resp(),
                     fillMaxHeight = fillMaxHeight
                 ) {
                     content()

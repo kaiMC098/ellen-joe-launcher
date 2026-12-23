@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material3.Icon
@@ -56,11 +55,15 @@ import com.israadev.nuxlauncher.ui.components.AmberActionButton
 import com.israadev.nuxlauncher.ui.components.AmberOverlay
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.NuxColors
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
+import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import kotlin.math.sin
 
-private val ProgressCardShape = RoundedCornerShape(30.dp)
-private val ProgressCardFill = Color(0xFF18171C)
-private val TankInnerFill = Color(0xFF101014)
+private val ProgressCardShape = NuxSizes.ShapeLarge
+private val ProgressCardFill = NuxColors.Panel
+private val TankInnerFill = AmberUi.Background
 private const val TWO_PI = 6.2831855f
 private const val PI_F = 3.1415927f
 
@@ -128,7 +131,8 @@ fun NuxDownloadProgressDialog(
                     }
                     .clip(ProgressCardShape)
                     .background(ProgressCardFill, ProgressCardShape)
-                    .border(1.dp, AmberUi.OutlineStrong, ProgressCardShape)
+                    .drawBehind { drawRect(NuxGradients.Sheen) }
+                    .border(1.dp, NuxGradients.edge(AmberUi.OutlineStrong), ProgressCardShape)
                     .padding(if (compact) 14.dp else 20.dp)
             ) {
                 if (stacked) {
@@ -180,7 +184,7 @@ private fun DownloadInfo(
     centered: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val insetShape = RoundedCornerShape(16.dp)
+    val insetShape = NuxSizes.ShapeSmall
     Column(
         modifier = modifier,
         horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start
@@ -196,19 +200,17 @@ private fun DownloadInfo(
             Text(
                 text = "Mengunduh game",
                 color = AmberUi.AccentSoft,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
+                style = NuxType.Label,
                 letterSpacing = 0.6.sp,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
 
         Text(
             text = instanceName,
             color = AmberUi.Text,
-            fontSize = 21.sp,
-            lineHeight = 26.sp,
-            fontWeight = FontWeight.Black,
+            style = NuxType.Headline,
             textAlign = if (centered) TextAlign.Center else TextAlign.Start,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
@@ -220,22 +222,22 @@ private fun DownloadInfo(
                 .padding(top = 12.dp)
                 .fillMaxWidth()
                 .clip(insetShape)
-                .background(Color.White.copy(alpha = 0.05f), insetShape)
-                .border(1.dp, AmberUi.Outline, insetShape)
+                .background(NuxColors.SurfaceWhite, insetShape)
+                .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                .border(1.dp, NuxGradients.edge(AmberUi.Outline), insetShape)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Box(
                 modifier = Modifier
                     .size(7.dp)
-                    .background(AmberUi.AccentSoft, CircleShape)
+                    .background(AmberUi.Secondary, CircleShape)
             )
             Spacer(modifier = Modifier.width(9.dp))
             Text(
                 text = message.ifBlank { "Menyiapkan file game..." },
                 color = AmberUi.TextDim,
-                fontSize = 12.5.sp,
-                lineHeight = 17.sp,
+                style = NuxType.Label,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -362,7 +364,7 @@ private fun LiquidTank(
         ) {
             Text(
                 text = "$percent%",
-                color = Color.White,
+                color = AmberUi.Text,
                 fontSize = if (diameter >= 120.dp) 30.sp else 24.sp,
                 fontWeight = FontWeight.Black,
                 maxLines = 1

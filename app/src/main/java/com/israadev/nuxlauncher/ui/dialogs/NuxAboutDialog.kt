@@ -22,9 +22,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Description
@@ -43,13 +43,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.israadev.nuxlauncher.AppLinks
 import com.israadev.nuxlauncher.R
 import com.israadev.nuxlauncher.core.update.WhatsNewStore
@@ -65,6 +65,9 @@ import com.israadev.nuxlauncher.ui.components.amberTap
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.screens.AmberPillButton
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
+import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import com.israadev.nuxlauncher.ui.theme.amberGlass
 
 private const val COPY = "Copyright \u00A9"
@@ -312,15 +315,16 @@ fun NuxAboutDialog(
             ) {
                 BrandCard(version)
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     tabs.forEachIndexed { index, label ->
                         AmberChoicePill(
                             text = label,
                             selected = index == tab,
-                            onClick = { tab = index },
-                            modifier = Modifier.weight(1f)
+                            onClick = { tab = index }
                         )
                     }
                 }
@@ -426,8 +430,7 @@ private fun WhatsNewTab() {
             Text(
                 text = "Belum ada catatan perubahan untuk versi ini.",
                 color = AmberUi.TextDim,
-                fontSize = 13.sp,
-                lineHeight = 20.sp
+                style = NuxType.Body
             )
         }
     }
@@ -454,8 +457,7 @@ private fun LicenseTab(onOpen: (String) -> Unit) {
         Text(
             text = "Proyek ini dilisensikan di bawah ketentuan GNU General Public License versi 3.0.",
             color = AmberUi.TextDim,
-            fontSize = 13.sp,
-            lineHeight = 20.sp
+            style = NuxType.Body
         )
     }
     Column {
@@ -530,22 +532,22 @@ private fun <T> CardGrid(
 private fun BrandCard(version: String) {
     AmberPanel(padding = 14.dp) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            val logoShape = NuxSizes.ShapeSmall
             Image(
                 painter = painterResource(id = R.drawable.nux_icon),
                 contentDescription = "Ellen Joe Launcher",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .size(46.dp)
-                    .clip(RoundedCornerShape(15.dp))
-                    .border(1.dp, AmberUi.AccentEdge, RoundedCornerShape(15.dp))
+                    .clip(logoShape)
+                    .border(1.dp, NuxGradients.edge(AmberUi.AccentEdge), logoShape)
             )
             Spacer(modifier = Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "Ellen Joe Launcher",
                     color = AmberUi.Text,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Black,
+                    style = NuxType.Title,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -553,21 +555,18 @@ private fun BrandCard(version: String) {
                     Text(
                         text = "Versi $version",
                         color = AmberUi.TextDim,
-                        fontSize = 12.sp,
-                        maxLines = 1
+                        style = NuxType.Caption,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
         // Pemberitahuan versi modifikasi tidak resmi (dulu tampil di Home, kini cukup di sini)
-        Text(
+        AmberTag(
             text = "UNOFFICIAL MODIFIED VERSION",
-            color = AmberUi.TextDim,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.8.sp,
-            maxLines = 2
+            color = AmberUi.Warning
         )
     }
 }
@@ -585,15 +584,15 @@ private fun AboutTitle(title: String, subtitle: String, trailing: (@Composable (
             Text(
                 text = title,
                 color = AmberUi.Text,
-                fontSize = 20.sp,
-                fontWeight = FontWeight.Black
+                style = NuxType.Headline,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 color = AmberUi.TextDim,
-                fontSize = 13.sp,
-                lineHeight = 19.sp
+                style = NuxType.Label
             )
         }
         if (trailing != null) {
@@ -647,7 +646,7 @@ private fun SocialButton(iconRes: Int, label: String, onClick: () -> Unit) {
 /** Kartu pemberitahuan. [highlight] = isian aksen (penting), selain itu kaca biasa. */
 @Composable
 private fun AboutNotice(title: String, body: String, highlight: Boolean) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = NuxSizes.ShapeLarge
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -656,7 +655,8 @@ private fun AboutNotice(title: String, body: String, highlight: Boolean) {
                 if (highlight) {
                     Modifier
                         .background(AmberUi.Accent.copy(alpha = 0.30f), shape)
-                        .border(1.dp, AmberUi.AccentEdge, shape)
+                        .drawBehind { drawRect(NuxGradients.Sheen) }
+                        .border(1.dp, NuxGradients.edge(AmberUi.AccentEdge), shape)
                 } else {
                     Modifier.amberGlass(shape)
                 }
@@ -676,16 +676,14 @@ private fun AboutNotice(title: String, body: String, highlight: Boolean) {
             Text(
                 text = title,
                 color = if (highlight) AmberUi.AccentSoft else AmberUi.Text,
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold
+                style = NuxType.BodyStrong
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = body,
             color = AmberUi.TextDim,
-            fontSize = 12.5.sp,
-            lineHeight = 18.sp
+            style = NuxType.Label
         )
     }
 }
@@ -697,7 +695,7 @@ private fun AboutCard(
     modifier: Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(22.dp)
+    val shape = NuxSizes.ShapeDefault
     Column(
         modifier = modifier
             .clip(shape)
@@ -715,8 +713,9 @@ private fun ProjectCard(project: AboutProject, onOpen: (String) -> Unit, modifie
             Text(
                 text = project.title,
                 color = AmberUi.Text,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                style = NuxType.BodyStrong,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -730,20 +729,19 @@ private fun ProjectCard(project: AboutProject, onOpen: (String) -> Unit, modifie
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = project.copyright,
-            color = AmberUi.TextDim.copy(alpha = 0.75f),
-            fontSize = 11.5.sp
+            color = AmberUi.TextFaint,
+            style = NuxType.Caption
         )
         Text(
             text = project.license,
-            color = AmberUi.TextDim.copy(alpha = 0.75f),
-            fontSize = 11.5.sp
+            color = AmberUi.TextFaint,
+            style = NuxType.Caption
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = project.description,
             color = AmberUi.TextDim,
-            fontSize = 12.5.sp,
-            lineHeight = 18.sp
+            style = NuxType.Label
         )
     }
 }
@@ -755,8 +753,9 @@ private fun LibraryCard(lib: OpenSourceLibrary, onOpen: (String) -> Unit, modifi
             Text(
                 text = lib.name,
                 color = AmberUi.Text,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.Bold,
+                style = NuxType.BodyStrong,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -765,15 +764,14 @@ private fun LibraryCard(lib: OpenSourceLibrary, onOpen: (String) -> Unit, modifi
         Spacer(modifier = Modifier.height(2.dp))
         Text(
             text = lib.copyright,
-            color = AmberUi.TextDim.copy(alpha = 0.75f),
-            fontSize = 11.5.sp
+            color = AmberUi.TextFaint,
+            style = NuxType.Caption
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
             text = lib.role,
             color = AmberUi.TextDim,
-            fontSize = 12.5.sp,
-            lineHeight = 18.sp
+            style = NuxType.Label
         )
     }
 }
@@ -790,7 +788,7 @@ private fun Numbered(number: Int, text: String) {
             Text(
                 text = number.toString(),
                 color = AmberUi.Text,
-                fontSize = 12.sp,
+                style = NuxType.Caption,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -798,8 +796,7 @@ private fun Numbered(number: Int, text: String) {
         Text(
             text = text,
             color = AmberUi.TextDim,
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
+            style = NuxType.Label,
             modifier = Modifier.weight(1f)
         )
     }
@@ -818,8 +815,7 @@ private fun Bullet(text: String) {
         Text(
             text = text,
             color = AmberUi.TextDim,
-            fontSize = 13.sp,
-            lineHeight = 19.sp,
+            style = NuxType.Label,
             modifier = Modifier.weight(1f)
         )
     }

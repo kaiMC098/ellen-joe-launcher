@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -15,14 +17,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Pause
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -30,18 +32,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.israadev.nuxlauncher.core.download.DownloadQueue
 import com.israadev.nuxlauncher.core.download.DownloadStatus
 import com.israadev.nuxlauncher.core.download.DownloadTask
 import com.israadev.nuxlauncher.ui.components.AmberActionButton
 import com.israadev.nuxlauncher.ui.components.AmberOverlay
+import com.israadev.nuxlauncher.ui.components.clickable
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.NuxColors
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
+import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import java.util.Locale
 
 /**
@@ -53,87 +61,152 @@ fun NuxDownloadQueueDialog(
     onDismissRequest: () -> Unit
 ) {
     val tasks by DownloadQueue.tasks.collectAsState()
-    val shape = RoundedCornerShape(24.dp)
 
     AmberOverlay(onDismiss = onDismissRequest, scrimAlpha = 0.68f) {
-        Box(
-            modifier = Modifier
-                .widthIn(max = 620.dp)
-                .fillMaxWidth(0.94f)
-                .clip(shape)
-                .background(Color(0xFF18171C), shape)
-                .border(1.dp, AmberUi.OutlineStrong, shape)
-                .padding(18.dp)
+        BoxWithConstraints(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
         ) {
-            Column(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = "Hàng đợi tải xuống",
-                    color = AmberUi.Text,
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Black
-                )
-                Text(
-                    text = "Tối đa ${DownloadQueue.maxConcurrent} tải cùng lúc. Có thể tạm dừng/tiếp tục/thử lại.",
-                    color = AmberUi.TextDim,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-                )
-
-                if (tasks.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(Color.White.copy(alpha = 0.04f), RoundedCornerShape(14.dp))
-                            .padding(18.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(text = "Không có tác vụ tải xuống.", color = AmberUi.TextDim, fontSize = 13.sp)
+            // Daftar menyesuaikan tinggi layar: di HP landscape pendek tetap muat tanpa terpotong.
+            val listHeight = (maxHeight * 0.36f).coerceIn(64.dp, 280.dp)
+            Box(
+                modifier = Modifier
+                    .widthIn(max = 620.dp)
+                    .fillMaxWidth(0.94f)
+                    .clip(NuxSizes.ShapeLarge)
+                    .background(NuxColors.Panel, NuxSizes.ShapeLarge)
+                    .drawBehind { drawRect(NuxGradients.Sheen) }
+                    .border(1.dp, NuxGradients.edge(AmberUi.OutlineStrong), NuxSizes.ShapeLarge)
+                    .padding(18.dp)
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .background(AmberUi.Secondary, CircleShape)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = "Hàng đợi tải xuống",
+                            color = AmberUi.Text,
+                            style = NuxType.Headline,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
                     }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(280.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(tasks, key = { it.id }) { task ->
-                            QueueTaskRow(task = task)
+                    Text(
+                        text = "Tối đa ${DownloadQueue.maxConcurrent} tải cùng lúc. Có thể tạm dừng/tiếp tục/thử lại.",
+                        color = AmberUi.TextDim,
+                        style = NuxType.Label,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+                    )
+
+                    if (tasks.isEmpty()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(NuxSizes.ShapeSmall)
+                                .background(NuxColors.SurfaceWhite, NuxSizes.ShapeSmall)
+                                .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                                .border(1.dp, NuxGradients.edge(AmberUi.Outline), NuxSizes.ShapeSmall)
+                                .padding(18.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Download,
+                                contentDescription = null,
+                                tint = AmberUi.Secondary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = "Không có tác vụ tải xuống.",
+                                color = AmberUi.TextDim,
+                                style = NuxType.Label,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(listHeight),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            items(tasks, key = { it.id }) { task ->
+                                QueueTaskRow(task = task)
+                            }
                         }
                     }
-                }
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AmberActionButton(
-                        text = "Coba lagi semua",
-                        onClick = { DownloadQueue.retryAllFailed() },
-                        enabled = tasks.any {
-                            it.status == DownloadStatus.ERROR || it.status == DownloadStatus.PAUSED
-                        },
-                        filled = false
-                    )
-                    AmberActionButton(text = "Đóng", onClick = onDismissRequest)
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        AmberActionButton(
+                            text = "Coba lagi semua",
+                            onClick = { DownloadQueue.retryAllFailed() },
+                            enabled = tasks.any {
+                                it.status == DownloadStatus.ERROR || it.status == DownloadStatus.PAUSED
+                            },
+                            filled = false
+                        )
+                        AmberActionButton(text = "Đóng", onClick = onDismissRequest)
+                    }
                 }
             }
         }
     }
 }
 
+/** Tombol ikon kecil berbentuk lingkaran kaca untuk kendali satu unduhan. */
+@Composable
+private fun QueueIconButton(
+    icon: ImageVector,
+    description: String,
+    onClick: () -> Unit,
+    tint: Color = AmberUi.Text
+) {
+    Box(
+        modifier = Modifier
+            .size(34.dp)
+            .clip(CircleShape)
+            .background(AmberUi.SurfaceRaised, CircleShape)
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = description,
+            tint = tint,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+
 @Composable
 private fun QueueTaskRow(task: DownloadTask) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = NuxSizes.ShapeSmall
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
-            .background(Color.White.copy(alpha = 0.05f), shape)
-            .border(1.dp, AmberUi.Outline, shape)
+            .background(NuxColors.SurfaceWhite, shape)
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), shape)
+                } else {
+                    Modifier
+                }
+            )
             .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -141,26 +214,25 @@ private fun QueueTaskRow(task: DownloadTask) {
                 Text(
                     text = task.name,
                     color = AmberUi.Text,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
+                    style = NuxType.BodyStrong,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = statusLabel(task.status),
                     color = when (task.status) {
-                        DownloadStatus.ERROR -> Color(0xFFFF8A80)
-                        DownloadStatus.COMPLETED -> Color(0xFF9BE59B)
+                        DownloadStatus.ERROR -> AmberUi.Danger
+                        DownloadStatus.COMPLETED -> AmberUi.Success
                         else -> AmberUi.TextDim
                     },
-                    fontSize = 11.sp,
+                    style = NuxType.Caption,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = progressSummary(task),
                     color = AmberUi.TextDim,
-                    fontSize = 11.sp,
+                    style = NuxType.Caption,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -168,8 +240,8 @@ private fun QueueTaskRow(task: DownloadTask) {
                     task.error?.takeIf { it.isNotBlank() }?.let { errorText ->
                         Text(
                             text = errorText,
-                            color = Color(0xFFFF8A80),
-                            fontSize = 11.sp,
+                            color = AmberUi.Danger,
+                            style = NuxType.Caption,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -177,36 +249,35 @@ private fun QueueTaskRow(task: DownloadTask) {
                 }
             }
 
+            Spacer(modifier = Modifier.width(6.dp))
+
             when (task.status) {
                 DownloadStatus.DOWNLOADING, DownloadStatus.QUEUED -> {
-                    IconButton(onClick = { DownloadQueue.pause(task.id) }, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Outlined.Pause, contentDescription = "Tạm dừng", tint = AmberUi.Text)
-                    }
+                    QueueIconButton(Icons.Outlined.Pause, "Tạm dừng", onClick = { DownloadQueue.pause(task.id) })
                 }
                 DownloadStatus.PAUSED -> {
-                    IconButton(onClick = { DownloadQueue.resume(task.id) }, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Outlined.PlayArrow, contentDescription = "Tiếp tục", tint = AmberUi.Text)
-                    }
+                    QueueIconButton(Icons.Outlined.PlayArrow, "Tiếp tục", onClick = { DownloadQueue.resume(task.id) })
                 }
                 DownloadStatus.ERROR, DownloadStatus.COMPLETED -> {
-                    IconButton(onClick = { DownloadQueue.retry(task.id) }, modifier = Modifier.size(34.dp)) {
-                        Icon(Icons.Outlined.Refresh, contentDescription = "Thử lại", tint = AmberUi.Text)
-                    }
+                    QueueIconButton(Icons.Outlined.Refresh, "Thử lại", onClick = { DownloadQueue.retry(task.id) })
                 }
             }
 
-            IconButton(onClick = { DownloadQueue.cancel(task.id) }, modifier = Modifier.size(34.dp)) {
-                Icon(Icons.Outlined.Delete, contentDescription = "Xóa", tint = AmberUi.TextDim)
-            }
+            Spacer(modifier = Modifier.width(4.dp))
+
+            QueueIconButton(Icons.Outlined.Delete, "Xóa", onClick = { DownloadQueue.cancel(task.id) }, tint = AmberUi.TextDim)
         }
 
         if (task.status == DownloadStatus.DOWNLOADING || task.status == DownloadStatus.PAUSED || (task.progress > 0f && task.status != DownloadStatus.ERROR)) {
             Spacer(modifier = Modifier.height(8.dp))
             LinearProgressIndicator(
                 progress = { task.progress.coerceIn(0f, 1f) },
-                modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
-                color = AmberUi.Accent,
-                trackColor = Color.White.copy(alpha = 0.08f)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(5.dp)
+                    .clip(CircleShape),
+                color = if (task.status == DownloadStatus.COMPLETED) AmberUi.Secondary else AmberUi.Accent,
+                trackColor = AmberUi.SurfaceHigh
             )
         }
     }

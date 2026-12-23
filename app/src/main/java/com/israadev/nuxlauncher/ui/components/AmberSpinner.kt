@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -52,6 +53,16 @@ fun AmberSpinner(
             .size(24.dp)
             .drawBehind {
                 val stroke = strokeWidth.toPx()
+                // Jalur samar penuh: pemutar terasa seperti cincin kaca, bukan busur lepas.
+                drawArc(
+                    color = color.copy(alpha = 0.14f),
+                    startAngle = 0f,
+                    sweepAngle = 360f,
+                    useCenter = false,
+                    topLeft = Offset(stroke / 2f, stroke / 2f),
+                    size = Size(size.width - stroke, size.height - stroke),
+                    style = Stroke(width = stroke, cap = StrokeCap.Round)
+                )
                 drawArc(
                     color = color,
                     startAngle = step * (360f / SPINNER_STEPS) - 90f,
@@ -92,8 +103,23 @@ fun AmberWaitBar(
                 val pos = if (step <= last) step else 2 * last - step
                 val segment = size.width * 0.3f
                 val x = (size.width - segment) * (pos.toFloat() / last)
+                // Halo tipis di belakang segmen: kedalaman tanpa animasi tambahan.
+                drawRect(
+                    color = color.copy(alpha = 0.28f),
+                    topLeft = Offset(x, 0f),
+                    size = Size(segment, size.height)
+                )
                 drawRect(
                     color = color,
+                    topLeft = Offset(x, 0f),
+                    size = Size(segment, size.height)
+                )
+                // Kilau atas tipis supaya bar terasa seperti kaca.
+                drawRect(
+                    brush = Brush.verticalGradient(
+                        0f to Color.White.copy(alpha = 0.35f),
+                        0.5f to Color.Transparent
+                    ),
                     topLeft = Offset(x, 0f),
                     size = Size(segment, size.height)
                 )
