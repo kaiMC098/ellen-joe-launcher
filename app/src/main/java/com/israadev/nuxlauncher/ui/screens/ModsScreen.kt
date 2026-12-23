@@ -23,6 +23,7 @@ import com.israadev.nuxlauncher.core.modpack.ModpackInstanceInstaller
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -32,6 +33,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import com.israadev.nuxlauncher.ui.i18n.Text
@@ -60,6 +62,7 @@ import com.israadev.nuxlauncher.core.horizon.HorizonMods
 import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.models.*
 import com.israadev.nuxlauncher.core.mods.CurseForgeApi
+import com.israadev.nuxlauncher.core.mods.ModFavorites
 import com.israadev.nuxlauncher.core.mods.ModUpdater
 import com.israadev.nuxlauncher.core.mods.NuxModManager
 import com.israadev.nuxlauncher.core.mods.SearchCache
@@ -68,6 +71,7 @@ import com.israadev.nuxlauncher.core.mods.WorldInstaller
 import com.israadev.nuxlauncher.core.mods.WorldExporter
 import com.israadev.nuxlauncher.core.settings.SettingsManager
 import com.israadev.nuxlauncher.ui.components.*
+import com.israadev.nuxlauncher.ui.dialogs.SmartModPacksPanel
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import com.israadev.nuxlauncher.ui.theme.NuxColors
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
@@ -213,7 +217,9 @@ fun ModsScreen(
     initialType: String = "mods",
     onOpenBrowse: (String) -> Unit = {},
     // Alat isi instance (schematic, model YSM, pembersih chunk) di layar terpisah; hanya tampil saat kelola isi.
-    onOpenContentTools: () -> Unit = {}
+    onOpenContentTools: () -> Unit = {},
+    // Tab 01 Minecraft: membuka layar versi/instance yang sudah ada (release & snapshot), bukan daftar tiruan.
+    onOpenMinecraftVersions: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -229,15 +235,32 @@ fun ModsScreen(
     val rustEngine = StarlingEngine.isRust(selectedInstance?.loader)
     val starlingInstance = StarlingEngine.isEngine(selectedInstance?.loader)
 
-    // Item Type: "mods" | "modpacks" | "resourcepacks" | "shaderpacks" | "datapacks" | "worlds"
-    var activeTypeState by remember { mutableStateOf(initialType) }
-    val activeType = if (rustEngine && !HorizonContent.supports(activeTypeState) && activeTypeState != WorldInstaller.ITEM_TYPE) {
-        HorizonContent.TYPE_SHADERS
-    } else {
-        activeTypeState
+    // Tab bernomor Downloads (01-09). Tab isi memakai activeType yang sama seperti rel jenis lama;
+    // tab khusus (Minecraft, Optimisasi, Schematic, Favorit) punya isinya sendiri.
+    // "Dunia" bisa berisi World atau Datapack: keduanya tetap bisa dipakai lewat pilihan kecil di tabnya.
+    var worldKind by remember {
+        mutableStateOf(if (initialType == "datapacks") "datapacks" else WorldInstaller.ITEM_TYPE)
     }
+    var activeTabName by remember { mutableStateOf(DownloadsTab.forType(initialType).name) }
+    val activeTab = DownloadsTab.entries.firstOrNull { it.name == activeTabName } ?: DownloadsTab.MOD
+    // Item Type: "mods" | "modpacks" | "resourcepacks" | "shaderpacks" | "datapacks" | "worlds"
+    val activeTypeState = if (activeTab == DownloadsTab.WORLD) worldKind else (activeTab.itemType ?: "mods")
+    // Mesin Rust belum punya katalog untuk sebagian jenis; tampilkan pesan, jangan menukar tab diam-diam.
+    val rustUnsupported = rustEngine && activeTab.isContent &&
+        activeTypeState != WorldInstaller.ITEM_TYPE && !HorizonContent.supports(activeTypeState)
+    val activeType = activeTypeState
     // Jalur khusus mesin Rust (katalog Horizon, folder mesin). Di tab World nilainya false: pakai alur Java.
     val rustInstance = rustEngine && activeType != WorldInstaller.ITEM_TYPE
+
+    // Favorit lokal (SharedPreferences) untuk semua jenis: hasil pencarian maupun item terpasang.
+    val favoritesStore = remember { ModFavorites.Store(FavoritesPrefsStorage(context)) }
+    var favorites by remember { mutableStateOf<List<ModFavorites.Entry>>(emptyList()) }
+    LaunchedEffect(Unit) { favorites = favoritesStore.load() }
+    fun toggleFavorite(entry: ModFavorites.Entry?) {
+        if (entry == null) return
+        favoritesStore.toggle(entry)
+        favorites = favoritesStore.all()
+    }
 
     // World state for Datapacks
     var worlds by remember { mutableStateOf<List<WorldInfo>>(emptyList()) }
@@ -256,7 +279,8 @@ fun ModsScreen(
     // Perbarui semua mod (hanya tab Mod di Manajemen Mod, bukan mesin Rust)
     val modUpdate = remember(selectedInstance?.id) { ModUpdateState() }
     val autoUpdateMods = SettingsManager.settings.collectAsState().value.autoUpdateMods
-    val modUpdateVisible = mainMode == "installed" && activeType == "mods" && !rustInstance && selectedInstance != null
+    val modUpdateVisible = mainMode == "installed" && activeTab.isContent &&
+        activeType == "mods" && !rustInstance && selectedInstance != null
 
     // Browse Modrinth state
     var browseQuery by remember { mutableStateOf("") }
@@ -339,11 +363,13 @@ fun ModsScreen(
     }
 
     val browseFallbackInstance = remember {
-        Instance(id = "", name = "Chưa có instance", mcVersion = "1.21.4", loader = "fabric")
+        Instance(id = "", name = "Belum ada instance", mcVersion = "1.21.4", loader = "fabric")
     }
 
     // Search Modrinth/CurseForge/Horizon
     fun performSearch(page: Int = 1) {
+        // Tab khusus (Minecraft, Optimisasi, Schematic, Favorit) tidak punya daftar pencarian.
+        if (!activeTab.isContent || rustUnsupported) return
         val inst = selectedInstance ?: browseFallbackInstance
         val hasRealInstance = selectedInstance != null
         val source = activeSource
@@ -425,15 +451,15 @@ fun ModsScreen(
     }
 
     // Trigger reload when tab, type, world or instance changes
-    LaunchedEffect(selectedInstance, activeType, mainMode, selectedWorld, filterByGameVersion, filterByLoader, selectedSort, browseSource, rustSource) {
+    LaunchedEffect(selectedInstance, activeType, mainMode, selectedWorld, filterByGameVersion, filterByLoader, selectedSort, browseSource, rustSource, activeTabName, rustUnsupported) {
         if (selectedInstance != null) {
             reloadWorlds()
             reloadInstalled()
         }
-        if (mainMode == "browse") {
+        if (mainMode == "browse" && activeTab.isContent && !rustUnsupported) {
             performSearch(1)
         } else {
-            // Pindah ke tab kelola: hentikan pencarian yang masih berjalan.
+            // Pindah ke tab khusus/kelola: hentikan pencarian yang masih berjalan.
             searchJob?.cancel()
         }
     }
@@ -602,7 +628,7 @@ fun ModsScreen(
                     if (freeBytes in 1 until minBytes) {
                         Toast.makeText(
                             context,
-                            "Dung lượng trống quá thấp (cần ít nhất 500 MB) để cài modpack. Còn trống: ${freeBytes / (1024L * 1024L)} MB.",
+                            "Ruang penyimpanan terlalu rendah (butuh minimal 500 MB) untuk memasang modpack. Sisa ruang: ${freeBytes / (1024L * 1024L)} MB.",
                             Toast.LENGTH_LONG
                         ).show()
                     } else {
@@ -712,6 +738,49 @@ fun ModsScreen(
         titleMatches || slugMatches || idMatches
     }
 
+    // Entri favorit dari hasil pencarian atau item terpasang; id-nya stabil per jenis.
+    fun favoriteForHit(hit: ModrinthSearchHit): ModFavorites.Entry? = ModFavorites.entry(
+        id = ModFavorites.hitId(activeType, hit.projectId),
+        type = activeType,
+        title = hit.title,
+        subtitle = hit.author ?: hit.description.orEmpty(),
+        iconUrl = hit.iconUrl.orEmpty()
+    )
+
+    fun favoriteForInstalled(item: InstalledModItem): ModFavorites.Entry? {
+        val inst = selectedInstance ?: return null
+        return ModFavorites.entry(
+            id = ModFavorites.installedId(inst.id, activeType, item.originalFilename),
+            type = activeType,
+            title = item.name,
+            subtitle = item.filename
+        )
+    }
+
+    fun selectTab(tab: DownloadsTab) {
+        activeTabName = tab.name
+        selectedCategory = "Semua"
+        currentPage = 1
+    }
+
+    // Membuka favorit: pindah ke tab jenisnya lalu cari judulnya (atau saring daftar terpasang).
+    fun openFavorite(entry: ModFavorites.Entry) {
+        val tab = DownloadsTab.forType(entry.type)
+        val sameTab = tab.name == activeTabName
+        if (entry.type == "datapacks") {
+            worldKind = "datapacks"
+        } else if (tab == DownloadsTab.WORLD) {
+            worldKind = WorldInstaller.ITEM_TYPE
+        }
+        activeTabName = tab.name
+        if (mainMode == "installed") {
+            installedSearch = entry.title
+        } else {
+            browseQuery = entry.title
+            if (sameTab) performSearch(1)
+        }
+    }
+
     // Buka jendela detail untuk satu proyek Modrinth
     fun openDetail(hit: ModrinthSearchHit) {
         val inst = selectedInstance ?: browseFallbackInstance
@@ -742,7 +811,7 @@ fun ModsScreen(
         }
         val appContext = context.applicationContext
         val taskId = "mod:${hit.projectId}:${System.currentTimeMillis()}"
-        downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Đang xếp hàng...")
+        downloadingProjectIds = downloadingProjectIds + (hit.projectId to "Menunggu antrean...")
         DownloadQueue.enqueue(
             DownloadTask(
                 id = taskId,
@@ -860,7 +929,7 @@ fun ModsScreen(
         val appContext = context.applicationContext
         val taskId = "mod-detail:${hit.projectId}:${System.currentTimeMillis()}"
         isDetailInstalling = true
-        detailProgressText = "Đang xếp hàng..."
+        detailProgressText = "Menunggu antrean..."
         DownloadQueue.enqueue(
             DownloadTask(
                 id = taskId,
@@ -951,7 +1020,7 @@ fun ModsScreen(
                 if (!rustInstance && !worldsTab) ModsSourcePill(
                     selectedSource = browseSource,
                     onSelect = { src ->
-                        // Thiếu key: luôn mở dialog nhập key thay vì chuyển nguồn (kể cả khi đã chọn CurseForge).
+                        // Tanpa kunci: selalu buka dialog kunci, bukan pindah sumber (walau CurseForge sudah dipilih).
                         if (src == NuxModManager.SOURCE_CURSEFORGE && !CurseForgeApi.isConfigured()) {
                             showKeyDialog = true
                         } else if (src != browseSource) {
@@ -1001,19 +1070,40 @@ fun ModsScreen(
         ) {
             AmberNavPill(
                 active = "mods",
-                activeLabel = modsTypeShortLabel(activeType),
-                activeIcon = if (mainMode == "installed") Icons.Outlined.Inventory2 else Icons.Outlined.FileDownload,
+                // Tab khusus memakai namanya sendiri; tab isi memakai label jenis yang sama seperti dulu.
+                activeLabel = if (activeTab.isContent) modsTypeShortLabel(activeType) else activeTab.label,
+                activeIcon = when {
+                    activeTab == DownloadsTab.FAVORITE -> Icons.Outlined.Star
+                    activeTab == DownloadsTab.MINECRAFT -> Icons.Outlined.Public
+                    activeTab == DownloadsTab.SCHEMATIC -> Icons.Outlined.Schema
+                    activeTab == DownloadsTab.OPTIMIZATION -> Icons.Outlined.Bolt
+                    mainMode == "installed" -> Icons.Outlined.Inventory2
+                    else -> Icons.Outlined.FileDownload
+                },
                 onBack = onNavigateBack,
                 onMods = {},
                 onAccounts = onOpenAccounts,
                 onSettings = onOpenSettings
             )
-            AmberSearchPill(
-                value = if (mainMode == "browse") browseQuery else installedSearch,
-                onValueChange = { if (mainMode == "browse") onQueryChanged(it) else installedSearch = it },
-                placeholder = if (mainMode == "browse") modsSearchPlaceholder(activeType) else "Cari di ${installedItems.size} item...",
-                modifier = Modifier.weight(1f)
-            )
+            // Tab khusus tanpa daftar tidak menampilkan kolom cari; Favorit memakainya untuk menyaring daftar.
+            if (activeTab.isContent || activeTab == DownloadsTab.FAVORITE) {
+                AmberSearchPill(
+                    value = if (activeTab == DownloadsTab.FAVORITE || mainMode == "browse") browseQuery else installedSearch,
+                    onValueChange = {
+                        when {
+                            activeTab == DownloadsTab.FAVORITE -> browseQuery = it
+                            mainMode == "browse" -> onQueryChanged(it)
+                            else -> installedSearch = it
+                        }
+                    },
+                    placeholder = when {
+                        activeTab == DownloadsTab.FAVORITE -> "Cari di ${favorites.size} favorit..."
+                        mainMode == "browse" -> modsSearchPlaceholder(activeType)
+                        else -> "Cari di ${installedItems.size} item..."
+                    },
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
 
         if (selectedInstance == null && mainMode != "browse") {
@@ -1034,20 +1124,14 @@ fun ModsScreen(
         val selectedSortLabel = sortOptions.firstOrNull { it.first == selectedSort }?.second ?: "Relevansi"
 
         // =========================================================================
-        // PITA FILTER: sumber (Modrinth/CurseForge/Horizon) + jenis addon dalam satu baris
-        // yang bisa digeser. Logika pilihan tetap sama seperti rel jenis sebelumnya.
+        // PITA FILTER: sumber (Modrinth/CurseForge/Horizon) + tab bernomor 01-09
+        // dalam satu baris yang bisa digeser. Logika pilihan jenis tetap sama.
         // =========================================================================
         ModsFilterBand(
             source = sourceOrActionPill,
-            showSourceDivider = mainMode != "browse" || (!rustInstance && !worldsTab) || (rustInstance && !rustMods),
-            types = MODS_TYPE_ITEMS.filter {
-                !rustEngine || HorizonContent.supports(it.first) || it.first == WorldInstaller.ITEM_TYPE
-            },
-            activeType = activeType,
-            onTypeSelect = { typeId ->
-                activeTypeState = typeId
-                selectedCategory = "Semua"
-            }
+            showSource = activeTab.isContent && !rustUnsupported,
+            activeTab = activeTab,
+            onTabSelect = { selectTab(it) }
         )
 
         // =========================================================================
@@ -1123,59 +1207,91 @@ fun ModsScreen(
                                     Spacer(modifier = Modifier.weight(1f))
                                 }
                             }
-                            if (mainMode == "installed" && !worldsTab) {
+                            if (activeTab.isContent) {
+                                if (mainMode == "installed" && !worldsTab) {
+                                    AmberFilterPill(
+                                        // Sama seperti pil Instance: label dibuang pada lebar sedang agar bar tidak terdesak.
+                                        label = if (updateInline && rowMinWidth < 760.dp) "" else "Urutkan",
+                                        value = installedSortShortLabel(installedSort),
+                                        onClick = { showInstalledSortMenu = true }
+                                    )
+                                }
                                 AmberFilterPill(
-                                    // Sama seperti pil Instance: label dibuang pada lebar sedang agar bar tidak terdesak.
-                                    label = if (updateInline && rowMinWidth < 760.dp) "" else "Urutkan",
-                                    value = installedSortShortLabel(installedSort),
-                                    onClick = { showInstalledSortMenu = true }
+                                    // Sebaris dengan bar, label dibuang pada lebar sedang agar judul bar tidak terpotong.
+                                    label = if (updateInline && rowMinWidth < 680.dp) "" else "Instance",
+                                    value = currentInst.name,
+                                    showChevron = mainMode == "browse" && instances.size > 1,
+                                    onClick = { if (mainMode == "browse" && instances.size > 1) showInstanceMenu = true }
+                                )
+
+                                if (activeType == "datapacks") {
+                                    AmberFilterPill(
+                                        label = "World",
+                                        value = if (worlds.isNotEmpty()) selectedWorld else "Tidak ada world",
+                                        showChevron = worlds.isNotEmpty(),
+                                        onClick = { if (worlds.isNotEmpty()) showWorldMenu = true }
+                                    )
+                                }
+
+                                if (activeTab == DownloadsTab.WORLD) {
+                                    // Satu tab Dunia untuk dua isi: world dan datapack (mis. dari impor atau menu lama).
+                                    AmberFilterPill(
+                                        label = "Isi",
+                                        value = if (worldKind == "datapacks") "Datapack" else "Dunia",
+                                        onClick = {
+                                            worldKind = if (worldKind == "datapacks") WorldInstaller.ITEM_TYPE else "datapacks"
+                                            selectedCategory = "Semua"
+                                            currentPage = 1
+                                        }
+                                    )
+                                }
+
+                                if (mainMode == "browse") {
+                                    // Kategori CurseForge berbeda dari Modrinth, jadi pilihan kategori hanya untuk Modrinth
+                                    if (!isCurseForge && !rustHorizon) {
+                                        AmberFilterPill(
+                                            label = "Kategori",
+                                            value = modsPlainLabel(selectedCategoryLabel),
+                                            onClick = { showCategoryMenu = true }
+                                        )
+                                    }
+                                    // Shader, resource pack, dan modpack tidak disaring per versi game/loader
+                                    if (!rustInstance && activeType != "modpacks") {
+                                        AmberFilterPill(
+                                            label = "Versi",
+                                            value = if (filterByGameVersion) "Auto" else "Semua",
+                                            onClick = { showVersionMenu = true }
+                                        )
+                                    }
+                                    if (!rustInstance && activeType == "mods") {
+                                        AmberFilterPill(
+                                            label = "Loader",
+                                            value = if (filterByLoader) "Auto" else "Semua",
+                                            onClick = { showLoaderMenu = true }
+                                        )
+                                    }
+                                    AmberFilterPill(
+                                        label = "Urutkan",
+                                        value = selectedSortLabel,
+                                        onClick = { showSortMenu = true }
+                                    )
+                                }
+                            } else if (activeTab == DownloadsTab.OPTIMIZATION) {
+                                // Saran optimasi memakai instance aktif; pilihannya tetap bisa diganti dari sini.
+                                AmberFilterPill(
+                                    label = "Instance",
+                                    value = currentInst.name,
+                                    showChevron = mainMode == "browse" && instances.size > 1,
+                                    onClick = { if (mainMode == "browse" && instances.size > 1) showInstanceMenu = true }
                                 )
                             }
-                            AmberFilterPill(
-                                // Sebaris dengan bar, label dibuang pada lebar sedang agar judul bar tidak terpotong.
-                                label = if (updateInline && rowMinWidth < 680.dp) "" else "Instance",
-                                value = currentInst.name,
-                                showChevron = mainMode == "browse" && instances.size > 1,
-                                onClick = { if (mainMode == "browse" && instances.size > 1) showInstanceMenu = true }
-                            )
-
-                            if (activeType == "datapacks") {
-                                AmberFilterPill(
-                                    label = "World",
-                                    value = if (worlds.isNotEmpty()) selectedWorld else "Tidak ada world",
-                                    showChevron = worlds.isNotEmpty(),
-                                    onClick = { if (worlds.isNotEmpty()) showWorldMenu = true }
-                                )
-                            }
-
-                            if (mainMode == "browse") {
-                                // Kategori CurseForge berbeda dari Modrinth, jadi pilihan kategori hanya untuk Modrinth
-                                if (!isCurseForge && !rustHorizon) {
-                                    AmberFilterPill(
-                                        label = "Kategori",
-                                        value = modsPlainLabel(selectedCategoryLabel),
-                                        onClick = { showCategoryMenu = true }
-                                    )
-                                }
-                                // Shader, resource pack, dan modpack tidak disaring per versi game/loader
-                                if (!rustInstance && activeType != "modpacks") {
-                                    AmberFilterPill(
-                                        label = "Versi",
-                                        value = if (filterByGameVersion) "Auto" else "Semua",
-                                        onClick = { showVersionMenu = true }
-                                    )
-                                }
-                                if (!rustInstance && activeType == "mods") {
-                                    AmberFilterPill(
-                                        label = "Loader",
-                                        value = if (filterByLoader) "Auto" else "Semua",
-                                        onClick = { showLoaderMenu = true }
-                                    )
-                                }
-                                AmberFilterPill(
-                                    label = "Urutkan",
-                                    value = selectedSortLabel,
-                                    onClick = { showSortMenu = true }
+                            // Kunci API CurseForge tetap bisa dibuka dari area atas Downloads (kolom isian disamarkan).
+                            if (!rustInstance) {
+                                ModsIconButton(
+                                    icon = Icons.Outlined.VpnKey,
+                                    description = "Kunci API CurseForge",
+                                    onClick = { showKeyDialog = true },
+                                    tint = if (CurseForgeApi.isConfigured()) AmberUi.SecondarySoft else AmberUi.TextDim
                                 )
                             }
                             ModsIconButton(
@@ -1188,15 +1304,40 @@ fun ModsScreen(
                     }
                 }
 
-                // Pintu ke alat isi instance (schematic, model YSM, pembersih chunk): bukan jenis addon,
-                // jadi tidak mengubah activeType; layarnya dibuka lewat callback navigasi yang sudah ada.
-                if (mainMode == "installed") {
-                    ModsContentToolsCard(onClick = onOpenContentTools)
-                }
-
-                if (rustInstance) {
-                    RustNotice(type = activeType, horizon = rustHorizon, starling = starlingInstance)
-                }
+                // Tab khusus punya isinya sendiri; tab isi memakai daftar di bawah.
+                if (activeTab == DownloadsTab.MINECRAFT) {
+                    DownloadsMinecraftTab(
+                        instances = instances,
+                        selected = selectedInstance,
+                        onOpenVersions = onOpenMinecraftVersions
+                    )
+                } else if (activeTab == DownloadsTab.OPTIMIZATION) {
+                    DownloadsOptimizationTab(
+                        instance = selectedInstance,
+                        onInstalled = { reloadInstalled() },
+                        onBackHome = onNavigateBack
+                    )
+                } else if (activeTab == DownloadsTab.SCHEMATIC) {
+                    DownloadsSchematicTab(onOpenContentTools = onOpenContentTools)
+                } else if (activeTab == DownloadsTab.FAVORITE) {
+                    DownloadsFavoritesTab(
+                        favorites = favorites,
+                        query = browseQuery,
+                        onOpen = { openFavorite(it) },
+                        onRemove = { toggleFavorite(it) }
+                    )
+                } else if (rustUnsupported) {
+                    ModsMessage(
+                        icon = Icons.Outlined.ExtensionOff,
+                        title = "Jenis ini belum didukung mesin Rust",
+                        subtitle = "Coba tab Mod, Shader pack, Resource pack, atau Dunia.",
+                        actionLabel = "Buka Shader pack",
+                        onAction = { selectTab(DownloadsTab.SHADER) }
+                    )
+                } else {
+                    if (rustInstance) {
+                        RustNotice(type = activeType, horizon = rustHorizon, starling = starlingInstance)
+                    }
                 // Impor mod dari link GitHub, lalu Compile mod native lewat layanan GitHub (kartu Compile hanya tampil bila
                 // alamat layanannya diisi di aplikasi).
                 if (rustMods && starlingInstance && mainMode == "installed") {
@@ -1243,8 +1384,15 @@ fun ModsScreen(
                             // LazyColumn melempar "Key ... was already used" lalu launcher menutup diri.
                             items(filteredInstalled, key = { it.originalFilename }) { item ->
                                 val rustModItem = rustInstance && activeType == HorizonContent.TYPE_MODS
+                                val favoriteEntry = favoriteForInstalled(item)
                                 InstalledItemRow(
                                     item = item,
+                                    isFavorite = favoriteEntry != null && favorites.any { it.id == favoriteEntry.id },
+                                    onFavorite = if (favoriteEntry != null) {
+                                        { toggleFavorite(favoriteEntry) }
+                                    } else {
+                                        null
+                                    },
                                     deletable = !rustModItem || HorizonMods.removable(item),
                                     subtitle = if (worldsTab && exportingWorld == item.originalFilename) {
                                         "Mengekspor..."
@@ -1350,11 +1498,18 @@ fun ModsScreen(
                             contentPadding = PaddingValues(bottom = 12.dp)
                         ) {
                             items(searchHits, key = { it.projectId }) { hit ->
+                                val favoriteEntry = favoriteForHit(hit)
                                 ModrinthHitRow(
                                     hit = hit,
                                     isInstalled = isHitInstalled(hit),
                                     isDownloading = downloadingProjectIds.containsKey(hit.projectId),
                                     downloadStatus = downloadingProjectIds[hit.projectId] ?: "",
+                                    isFavorite = favoriteEntry != null && favorites.any { it.id == favoriteEntry.id },
+                                    onFavorite = if (favoriteEntry != null) {
+                                        { toggleFavorite(favoriteEntry) }
+                                    } else {
+                                        null
+                                    },
                                     onOpen = { openDetail(hit) },
                                     onInstall = { quickInstall(hit) }
                                 )
@@ -1405,6 +1560,7 @@ fun ModsScreen(
                             }
                         }
                     }
+                }
                 }
             }
         }
@@ -1859,16 +2015,15 @@ private fun ModsIconButton(
 
 /**
  * Pita filter tunggal: pil sumber/aksi (Modrinth/CurseForge/Horizon atau Tambah/Impor),
- * garis pemisah editorial, lalu jenis addon (Mod, Modpack, Resource Pack, Shader, Datapack, World).
+ * garis pemisah editorial, lalu sembilan tab Downloads bernomor 01-09.
  * Semua bisa digeser mendatar; pilihan tetap ditangani pemanggil.
  */
 @Composable
 private fun ModsFilterBand(
     source: @Composable () -> Unit,
-    showSourceDivider: Boolean,
-    types: List<Triple<String, String, ImageVector>>,
-    activeType: String,
-    onTypeSelect: (String) -> Unit
+    showSource: Boolean,
+    activeTab: DownloadsTab,
+    onTabSelect: (DownloadsTab) -> Unit
 ) {
     Row(
         modifier = Modifier
@@ -1878,20 +2033,21 @@ private fun ModsFilterBand(
         horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        source()
-        if (showSourceDivider) ModsBandDivider()
-        types.forEach { (typeId, typeLabel, typeIcon) ->
-            ModsTypeChip(
-                icon = typeIcon,
-                label = typeLabel,
-                selected = activeType == typeId,
-                onClick = { onTypeSelect(typeId) }
+        if (showSource) {
+            source()
+            ModsBandDivider()
+        }
+        DownloadsTab.entries.forEach { tab ->
+            ModsNumberedTab(
+                tab = tab,
+                selected = activeTab == tab,
+                onClick = { onTabSelect(tab) }
             )
         }
     }
 }
 
-/** Garis pemisah crimson ke koral di antara sumber dan jenis addon. */
+/** Garis pemisah crimson ke koral di antara sumber dan tab bernomor. */
 @Composable
 private fun ModsBandDivider() {
     Box(
@@ -1903,11 +2059,13 @@ private fun ModsBandDivider() {
     )
 }
 
-/** Chip jenis addon di pita filter: terpilih = isian crimson, selain itu permukaan tipis. */
+/**
+ * Tab Downloads bernomor: nomor kecil di kotak, ikon, lalu label.
+ * Terpilih = isian crimson, selain itu permukaan tipis. Label memendek (elipsis) di layar sempit.
+ */
 @Composable
-private fun ModsTypeChip(
-    icon: ImageVector,
-    label: String,
+private fun ModsNumberedTab(
+    tab: DownloadsTab,
     selected: Boolean,
     onClick: () -> Unit
 ) {
@@ -1931,23 +2089,44 @@ private fun ModsTypeChip(
                 }
             )
             .clickable { onClick() }
-            .padding(horizontal = 12.dp),
+            .padding(horizontal = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Box(
+            modifier = Modifier
+                .height(22.dp)
+                .clip(ModsInnerShape)
+                .background(
+                    if (selected) Color.White.copy(alpha = 0.20f) else AmberUi.BrandAmber.copy(alpha = 0.14f),
+                    ModsInnerShape
+                )
+                .padding(horizontal = 6.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = tab.number,
+                color = if (selected) Color.White else AmberUi.SecondarySoft,
+                style = NuxType.Caption,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+        }
+        Spacer(modifier = Modifier.width(6.dp))
         Icon(
-            imageVector = icon,
+            imageVector = tab.icon,
             contentDescription = null,
             tint = if (selected) Color.White else AmberUi.Secondary,
-            modifier = Modifier.size(16.dp)
+            modifier = Modifier.size(15.dp)
         )
-        Spacer(modifier = Modifier.width(7.dp))
+        Spacer(modifier = Modifier.width(5.dp))
         Text(
-            text = label,
+            text = tab.label,
             color = if (selected) Color.White else AmberUi.Text,
             style = NuxType.Label,
             fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
             maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.widthIn(max = 116.dp)
         )
     }
 }
@@ -2026,14 +2205,369 @@ private fun ModsContentToolsCard(onClick: () -> Unit) {
     }
 }
 
-private val MODS_TYPE_ITEMS = listOf(
-    Triple("modpacks", "Modpack", Icons.Outlined.Layers),
-    Triple("mods", "Mod", Icons.Outlined.ViewInAr),
-    Triple("shaderpacks", "Shader", Icons.Outlined.LightMode),
-    Triple("resourcepacks", "Resource Pack", Icons.Outlined.Image),
-    Triple("datapacks", "Datapack", Icons.Outlined.Public),
-    Triple("worlds", "World", Icons.Outlined.Landscape)
-)
+// =============================================================================
+// ISI TAB KHUSUS DOWNLOADS (01 Minecraft, 02 Optimisasi, 07 Schematic, 09 Favorit)
+// =============================================================================
+
+/** Penyimpanan favorit di SharedPreferences; logika daftarnya tetap murni di [ModFavorites]. */
+private class FavoritesPrefsStorage(context: android.content.Context) : ModFavorites.Storage {
+    private val prefs = context.getSharedPreferences(ModFavorites.PREFS_NAME, android.content.Context.MODE_PRIVATE)
+
+    override fun load(): String? = prefs.getString(ModFavorites.PREFS_KEY, null)
+
+    override fun save(raw: String) {
+        prefs.edit().putString(ModFavorites.PREFS_KEY, raw).apply()
+    }
+}
+
+/** Panel editorial bersama tab khusus: kaca tipis dengan tulang crimson di tepi kiri. */
+@Composable
+private fun ModsEditorialPanel(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = modifier
+            .clip(ModsPanelShape)
+            .background(NuxColors.SurfaceLow, ModsPanelShape)
+            .drawBehind {
+                drawRect(NuxGradients.Sheen)
+                drawRect(
+                    brush = Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)),
+                    topLeft = Offset(0f, size.height * 0.16f),
+                    size = Size(3.dp.toPx(), size.height * 0.68f)
+                )
+            }
+            .then(
+                if (AmberUi.outlineOn) {
+                    Modifier.border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsPanelShape)
+                } else {
+                    Modifier
+                }
+            )
+            .padding(16.dp),
+        content = content
+    )
+}
+
+/**
+ * Tab 01: pintu ke alur versi/instance yang sudah ada (release & snapshot di layar Buat Instance).
+ * Tidak ada daftar versi tiruan di sini.
+ */
+@Composable
+private fun ColumnScope.DownloadsMinecraftTab(
+    instances: List<Instance>,
+    selected: Instance?,
+    onOpenVersions: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(top = 2.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        ModsEditorialPanel(modifier = Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(ModsInnerShape)
+                        .background(AmberUi.BrandAmber.copy(alpha = 0.16f), ModsInnerShape)
+                        .border(1.dp, NuxGradients.edge(AmberUi.BrandAmber.copy(alpha = 0.45f)), ModsInnerShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Public,
+                        contentDescription = null,
+                        tint = AmberUi.SecondarySoft,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Minecraft resmi",
+                        style = NuxType.Title,
+                        color = AmberUi.Text,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Text(
+                        text = "Release & snapshot",
+                        style = NuxType.Caption,
+                        color = AmberUi.TextDim,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = "Daftar versi resmi Mojang ada di layar Buat Instance: pilih Release atau Snapshot, " +
+                    "lalu pasang. Tab ini hanya membuka alur itu, tanpa daftar versi tiruan.",
+                style = NuxType.Label,
+                color = AmberUi.TextDim
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            AmberPillButton(
+                text = "Buka daftar versi",
+                icon = Icons.Outlined.Public,
+                onClick = onOpenVersions
+            )
+        }
+        if (instances.isNotEmpty()) {
+            ModsEditorialPanel(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Instance aktif",
+                    style = NuxType.Title,
+                    color = AmberUi.Text,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = selected?.let { "${it.name} · ${it.mcVersion} · ${it.loader.uppercase()}" }
+                        ?: "${instances.size} instance tersimpan. Pilih salah satu di Beranda.",
+                    style = NuxType.Label,
+                    color = AmberUi.TextDim,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** Tab 02: saran optimasi SmartModPacks untuk instance aktif, ditanam langsung (bukan dialog). */
+@Composable
+private fun ColumnScope.DownloadsOptimizationTab(
+    instance: Instance?,
+    onInstalled: () -> Unit,
+    onBackHome: () -> Unit
+) {
+    if (instance == null) {
+        ModsMessage(
+            icon = Icons.Outlined.Bolt,
+            title = "Belum ada instance",
+            subtitle = "Pilih atau buat instance di Beranda untuk memakai saran optimasi.",
+            actionLabel = "Kembali ke Beranda",
+            onAction = onBackHome
+        )
+    } else {
+        SmartModPacksPanel(
+            instance = instance,
+            onInstalled = onInstalled,
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        )
+    }
+}
+
+/** Tab 07: satu pintu ke alat isi instance (schematic, model YSM, pembersih chunk). */
+@Composable
+private fun ColumnScope.DownloadsSchematicTab(onOpenContentTools: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        ModsContentToolsCard(onClick = onOpenContentTools)
+        ModsEditorialPanel(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "Schematic & alat konten",
+                style = NuxType.Title,
+                color = AmberUi.Text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Impor, ganti nama, hapus, dan bagikan schematic; kelola model YSM dan bersihkan chunk " +
+                    "dari satu layar konten instance.",
+                style = NuxType.Label,
+                color = AmberUi.TextDim
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            AmberPillButton(
+                text = "Buka alat konten",
+                icon = Icons.Outlined.Handyman,
+                onClick = onOpenContentTools
+            )
+        }
+    }
+}
+
+/** Tab 09: daftar favorit lokal (hasil pencarian dan item terpasang), terbaru di atas. */
+@Composable
+private fun ColumnScope.DownloadsFavoritesTab(
+    favorites: List<ModFavorites.Entry>,
+    query: String,
+    onOpen: (ModFavorites.Entry) -> Unit,
+    onRemove: (ModFavorites.Entry) -> Unit
+) {
+    val ordered = remember(favorites) { favorites.asReversed() }
+    val shown = remember(ordered, query) {
+        val q = query.trim()
+        if (q.isEmpty()) {
+            ordered
+        } else {
+            ordered.filter {
+                it.title.contains(q, ignoreCase = true) ||
+                    it.subtitle.contains(q, ignoreCase = true) ||
+                    downloadsTypeLabel(it.type).contains(q, ignoreCase = true)
+            }
+        }
+    }
+
+    if (favorites.isEmpty()) {
+        ModsMessage(
+            icon = Icons.Outlined.Star,
+            title = "Belum ada favorit",
+            subtitle = "Tekan bintang pada hasil pencarian atau item terpasang untuk menyimpannya di sini."
+        )
+    } else if (shown.isEmpty()) {
+        ModsMessage(
+            icon = Icons.Outlined.SearchOff,
+            title = "Tidak ada favorit yang cocok",
+            subtitle = "Coba kata kunci lain."
+        )
+    } else {
+        LazyColumn(
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(bottom = 12.dp)
+        ) {
+            items(shown, key = { it.id }) { entry ->
+                FavoriteRow(
+                    entry = entry,
+                    onOpen = { onOpen(entry) },
+                    onRemove = { onRemove(entry) }
+                )
+            }
+        }
+    }
+}
+
+/** Satu baris favorit: ikon/judul, jenis, tombol buka (seluruh baris) dan bintang untuk menghapus. */
+@Composable
+private fun FavoriteRow(
+    entry: ModFavorites.Entry,
+    onOpen: () -> Unit,
+    onRemove: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ModsRowShape)
+            .amberGlass(ModsRowShape)
+            .clickable { onOpen() }
+            .padding(start = 14.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (entry.iconUrl.isNotBlank()) {
+            NuxNetworkImage(
+                model = entry.iconUrl,
+                contentDescription = entry.title,
+                modifier = Modifier
+                    .size(44.dp)
+                    .border(1.dp, NuxGradients.edge(AmberUi.Outline), ModsInnerShape),
+                fallbackInitials = entry.title.take(2).uppercase(),
+                shape = ModsInnerShape,
+                maxSidePx = 192
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(ModsInnerShape)
+                    .background(AmberUi.BrandAmber.copy(alpha = 0.14f), ModsInnerShape)
+                    .border(1.dp, NuxGradients.edge(AmberUi.BrandAmber.copy(alpha = 0.40f)), ModsInnerShape),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Star,
+                    contentDescription = null,
+                    tint = AmberUi.SecondarySoft,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = entry.title,
+                style = NuxType.BodyStrong,
+                color = AmberUi.Text,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = entry.subtitle.ifBlank { downloadsTypeLabel(entry.type) },
+                style = NuxType.Caption,
+                color = AmberUi.TextDim,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        Spacer(modifier = Modifier.width(8.dp))
+        ModsTagChip(text = downloadsTypeLabel(entry.type))
+        Spacer(modifier = Modifier.width(4.dp))
+        ModsIconButton(
+            icon = Icons.Filled.Star,
+            description = "Hapus dari favorit",
+            onClick = onRemove,
+            tint = AmberUi.Secondary,
+            ring = false
+        )
+    }
+}
+
+/** Nama pendek jenis addon untuk daftar favorit. */
+private fun downloadsTypeLabel(type: String): String = when (type) {
+    "mods" -> "Mod"
+    "shaderpacks" -> "Shader"
+    "modpacks" -> "Modpack"
+    "resourcepacks" -> "Resource"
+    "worlds" -> "Dunia"
+    "datapacks" -> "Datapack"
+    else -> type
+}
+
+
+private enum class DownloadsTab(
+    val number: String,
+    val label: String,
+    val itemType: String?,
+    val icon: ImageVector
+) {
+    MINECRAFT("01", "Minecraft", null, Icons.Outlined.Public),
+    OPTIMIZATION("02", "Optimisasi", null, Icons.Outlined.Bolt),
+    MOD("03", "Mod", "mods", Icons.Outlined.ViewInAr),
+    SHADER("04", "Shader pack", "shaderpacks", Icons.Outlined.LightMode),
+    MODPACK("05", "Modpack", "modpacks", Icons.Outlined.Layers),
+    RESOURCE("06", "Resource pack", "resourcepacks", Icons.Outlined.Image),
+    SCHEMATIC("07", "Schematic", null, Icons.Outlined.Schema),
+    WORLD("08", "Dunia", WorldInstaller.ITEM_TYPE, Icons.Outlined.Landscape),
+    FAVORITE("09", "Favorit", null, Icons.Outlined.Star);
+
+    /** Tab dengan daftar addon (punya jenis), bukan tab khusus. */
+    val isContent: Boolean get() = itemType != null
+
+    companion object {
+        fun forType(type: String): DownloadsTab = when (type) {
+            "shaderpacks" -> SHADER
+            "modpacks" -> MODPACK
+            "resourcepacks" -> RESOURCE
+            "worlds", "datapacks" -> WORLD
+            else -> MOD
+        }
+    }
+}
 
 private val MODS_SORT_OPTIONS = listOf(
     "relevance" to "Relevansi",
@@ -2670,7 +3204,10 @@ private fun InstalledItemRow(
     showToggle: Boolean = true,
     updateText: String? = null,
     // Tombol ekspor (hanya untuk world); null = tidak ditampilkan
-    onExport: (() -> Unit)? = null
+    onExport: (() -> Unit)? = null,
+    // Bintang favorit; null = tombol tidak ditampilkan
+    onFavorite: (() -> Unit)? = null,
+    isFavorite: Boolean = false
 ) {
     Row(
         modifier = Modifier
@@ -2776,6 +3313,16 @@ private fun InstalledItemRow(
             )
         }
 
+        if (onFavorite != null) {
+            ModsIconButton(
+                icon = if (isFavorite) Icons.Filled.Star else Icons.Outlined.Star,
+                description = if (isFavorite) "Hapus dari favorit" else "Simpan ke favorit",
+                onClick = onFavorite,
+                tint = if (isFavorite) AmberUi.Secondary else AmberUi.TextDim,
+                ring = false
+            )
+        }
+
         if (deletable) {
             ModsIconButton(
                 icon = Icons.Outlined.Delete,
@@ -2796,7 +3343,9 @@ private fun ModrinthHitRow(
     isDownloading: Boolean,
     downloadStatus: String,
     onOpen: () -> Unit,
-    onInstall: () -> Unit
+    onInstall: () -> Unit,
+    isFavorite: Boolean = false,
+    onFavorite: (() -> Unit)? = null
 ) {
     val tags = remember(hit.projectId, hit.displayCategories, hit.categories) { modsTagsFor(hit) }
     Row(
@@ -2891,6 +3440,17 @@ private fun ModrinthHitRow(
         }
 
         Spacer(modifier = Modifier.width(12.dp))
+
+        if (onFavorite != null) {
+            ModsIconButton(
+                icon = if (isFavorite) Icons.Filled.Star else Icons.Outlined.Star,
+                description = if (isFavorite) "Hapus dari favorit" else "Simpan ke favorit",
+                onClick = onFavorite,
+                tint = if (isFavorite) AmberUi.Secondary else AmberUi.TextDim,
+                ring = false
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+        }
 
         if (isDownloading) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {

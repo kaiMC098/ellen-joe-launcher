@@ -278,6 +278,10 @@ fun DashboardScreen() {
     // (dari Home = Home, dari layar kelola konten = layar kelola konten).
     var modsInitialType by remember { mutableStateOf("mods") }
     var modsBackTab by remember { mutableStateOf("home") }
+    // Kembali dari alat konten ke layar asalnya (kelola isi instance atau tab Downloads).
+    var contentToolsBackTab by remember { mutableStateOf("instance_content") }
+    // Kembali dari layar Buat Instance ke layar asalnya (Beranda atau tab 01 Downloads).
+    var createInstanceBackTab by remember { mutableStateOf("home") }
 
     // Tombol Back sistem, gestur Back, dan tombol B gamepad: dari layar mana pun kembali ke layar asalnya
     // (sama dengan panah kembali di tiap layar), bukan menutup launcher. Di Home Back tetap keluar seperti biasa.
@@ -285,6 +289,8 @@ fun DashboardScreen() {
         currentTab = when (currentTab) {
             "gui_editor" -> "settings"
             "mods" -> modsBackTab
+            "content_tools" -> contentToolsBackTab
+            "create_instance" -> createInstanceBackTab
             else -> "home"
         }
     }
@@ -600,7 +606,10 @@ fun DashboardScreen() {
                 "accounts" -> currentTab = "accounts"
                 "settings" -> currentTab = "settings"
                 "assistant" -> openAssistant(AssistantAboutEntry.GENERAL)
-                "chunk_clean" -> currentTab = "content_tools"
+                "chunk_clean" -> {
+                    contentToolsBackTab = "instance_content"
+                    currentTab = "content_tools"
+                }
                 "launcher_mods" -> currentTab = "launcher_mods"
                 "support" -> showAboutDialog = true
             }
@@ -727,7 +736,10 @@ fun DashboardScreen() {
                                 InstanceManager.openInstanceFolder(context, inst)
                             },
                             onDelete = { inst -> instanceToDelete = inst },
-                            onCreateInstance = { currentTab = "create_instance" },
+                            onCreateInstance = {
+                                createInstanceBackTab = "home"
+                                currentTab = "create_instance"
+                            },
                             onChangeWallpaper = { showBgDialog = true },
                             onNavigate = { tab ->
                                 if (tab == "mods") {
@@ -803,7 +815,10 @@ fun DashboardScreen() {
                             installing = isDownloading,
                             infoExpanded = homeInfoExpanded,
                             onToggleInfo = { homeInfoExpanded = !homeInfoExpanded },
-                            onCreateInstance = { currentTab = "create_instance" },
+                            onCreateInstance = {
+                                createInstanceBackTab = "home"
+                                currentTab = "create_instance"
+                            },
                             onEditInstance = { showEditInstanceDialog = true },
                             onChangeWallpaper = { showBgDialog = true },
                             onOpenPreset = { kind, action -> presetRequest = kind to action },
@@ -845,6 +860,16 @@ fun DashboardScreen() {
                                 onOpenAccounts = { currentTab = "accounts" },
                                 onOpenSettings = { currentTab = "settings" },
                                 initialType = modsInitialType,
+                                // Tab 01 Minecraft membuka alur versi/instance yang sudah ada.
+                                onOpenMinecraftVersions = {
+                                    createInstanceBackTab = "mods"
+                                    currentTab = "create_instance"
+                                },
+                                // Tab 07 Schematic membuka alat konten; kembali lagi ke Downloads.
+                                onOpenContentTools = {
+                                    contentToolsBackTab = "mods"
+                                    currentTab = "content_tools"
+                                },
                                 modifier = Modifier.fillMaxSize()
                             )
                             "instance_content" -> ModsScreen(
@@ -857,17 +882,24 @@ fun DashboardScreen() {
                                     modsBackTab = "instance_content"
                                     currentTab = "mods"
                                 },
-                                onOpenContentTools = { currentTab = "content_tools" },
+                                onOpenContentTools = {
+                                    contentToolsBackTab = "instance_content"
+                                    currentTab = "content_tools"
+                                },
+                                onOpenMinecraftVersions = {
+                                    createInstanceBackTab = "instance_content"
+                                    currentTab = "create_instance"
+                                },
                                 modifier = Modifier.fillMaxSize()
                             )
                             // Alat isi instance: schematic, model YSM, pembersih chunk. Dibuka dari
-                            // "Alat konten" di layar kelola isi instance; kembali ke sana.
+                            // "Alat konten" di layar kelola isi instance atau tab 07 Downloads; kembali ke asalnya.
                             "content_tools" -> ContentToolsScreen(
-                                onNavigateBack = { currentTab = "instance_content" },
+                                onNavigateBack = { currentTab = contentToolsBackTab },
                                 modifier = Modifier.fillMaxSize()
                             )
                             "create_instance" -> CreateInstanceScreen(
-                                onNavigateBack = { currentTab = "home" },
+                                onNavigateBack = { currentTab = createInstanceBackTab },
                                 onInstanceCreated = { newInst ->
                                     InstanceManager.createInstance(context, newInst)
                                     currentTab = "home"
@@ -1072,6 +1104,7 @@ fun DashboardScreen() {
                 },
                 onAdd = {
                     showInstancePicker = false
+                    createInstanceBackTab = "home"
                     currentTab = "create_instance"
                 },
                 onDismiss = { showInstancePicker = false },
