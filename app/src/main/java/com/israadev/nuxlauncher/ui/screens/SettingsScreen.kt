@@ -94,6 +94,8 @@ fun SettingsScreen(
     onOpenMods: () -> Unit = {},
     onOpenAccounts: () -> Unit = {},
     onOpenGuiEditor: () -> Unit = {},
+    onOpenHudEditor: () -> Unit = {},
+    onOpenMultiplayer: () -> Unit = {},
     onChangeBackground: () -> Unit = {},
     // Dipakai jendela Pengaturan di Mode Desktop: tanpa baris navigasi layar penuh (jendelanya punya bilah judul
     // sendiri) dan sedikit lebih rapat. Isi dan perilaku pengaturannya persis sama.
@@ -1061,6 +1063,73 @@ fun SettingsScreen(
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = "Buka editor",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                }
+                            }
+
+                                SettingDivider()
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                SettingRowText(
+                                    title = "Editor HUD",
+                                    desc = "Kelola profil HUD per instance: elemen, posisi persen layar, ekspor/impor JSON, dan profil bawaan.",
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                NuxButton(
+                                    onClick = onOpenHudEditor,
+                                    backgroundColor = AmberUi.Accent,
+                                    borderColor = AmberUi.AccentEdge,
+                                    cornerRadius = 20.dp,
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.DashboardCustomize,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Buka HUD",
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                }
+                            }
+
+                                SettingDivider()
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(vertical = 9.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                SettingRowText(
+                                    title = "Multipemain / Room",
+                                    desc = "Buat room atau gabung dengan kode. Tanpa transport room, aksinya menjelaskan apa yang belum tersedia.",
+                                    modifier = Modifier.weight(1f)
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                NuxButton(
+                                    onClick = onOpenMultiplayer,
+                                    backgroundColor = Color.Transparent,
+                                    cornerRadius = 20.dp,
+                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Outlined.Groups,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = "Buka room",
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Black
                                     )

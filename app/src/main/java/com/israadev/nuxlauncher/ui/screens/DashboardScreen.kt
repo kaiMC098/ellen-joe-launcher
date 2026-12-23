@@ -749,11 +749,23 @@ fun DashboardScreen() {
                                 onOpenSettings = { currentTab = "settings" },
                                 modifier = Modifier.fillMaxSize()
                             )
+                            // Profil HUD dan room multipemain dibuka dari Pengaturan > Kontrol,
+                            // kembali ke sana supaya navigasi tetap satu arah.
+                            "hud_editor" -> HudEditorScreen(
+                                onNavigateBack = { currentTab = "settings" },
+                                modifier = Modifier.fillMaxSize()
+                            )
+                            "multiplayer" -> MultiplayerScreen(
+                                onNavigateBack = { currentTab = "settings" },
+                                modifier = Modifier.fillMaxSize()
+                            )
                             else -> SettingsScreen(
                                 onNavigateBack = { currentTab = "home" },
                                 onOpenMods = openMods,
                                 onOpenAccounts = { currentTab = "accounts" },
                                 onOpenGuiEditor = { currentTab = "gui_editor" },
+                                onOpenHudEditor = { currentTab = "hud_editor" },
+                                onOpenMultiplayer = { currentTab = "multiplayer" },
                                 onChangeBackground = { showBgDialog = true },
                                 modifier = Modifier.fillMaxSize()
                             )
