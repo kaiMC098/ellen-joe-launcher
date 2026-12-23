@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.israadev.nuxlauncher.core.controls.ControlLayoutManager
 import com.israadev.nuxlauncher.core.controls.ControlPresetManager
 import com.israadev.nuxlauncher.core.horizon.StarlingEngine
@@ -34,6 +33,7 @@ import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.i18n.Toast
 import com.israadev.nuxlauncher.ui.screens.AmberPillButton
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -98,9 +98,8 @@ fun NuxInstanceControlsDialog(
         ) {
             Text(
                 text = "Pilih layout tombol layar yang selalu dipakai saat memainkan instance ini. \"Ikuti global\" memakai layout aktif di Pengaturan.",
+                style = NuxType.Label,
                 color = AmberUi.TextDim,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
 
@@ -131,26 +130,23 @@ fun NuxInstanceControlsDialog(
                         "Preset ini punya ${chosen.buttonCount} tombol. Hanya dipakai untuk instance ini; layout global tidak berubah. " +
                             "Tombol yang kamu atur di dalam game ikut tersimpan ke preset ini."
                     },
-                    color = AmberUi.TextDim,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp
+                    style = NuxType.Label,
+                    color = AmberUi.TextDim
                 )
                 if (StarlingEngine.isEngine(instance.loader)) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Mesin Rust memakai layout ini hanya bila \"Kontrol Amber\" menyala di Pengaturan.",
-                        color = AmberUi.TextDim,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp
+                        style = NuxType.Label,
+                        color = AmberUi.TextDim
                     )
                 }
             }
 
             Text(
                 text = "Buat atau kelola preset di Pengaturan > Kontrol > Preset.",
+                style = NuxType.Label,
                 color = AmberUi.TextDim,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
         }

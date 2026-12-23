@@ -42,12 +42,14 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.israadev.nuxlauncher.R
@@ -82,7 +84,9 @@ import com.israadev.nuxlauncher.ui.dialogs.StreamerManagerDialog
 import com.israadev.nuxlauncher.core.streamer.StreamerImages
 import com.israadev.nuxlauncher.core.streamer.StreamerLogic
 import com.israadev.nuxlauncher.ui.theme.NuxColors
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -459,7 +463,7 @@ fun SettingsScreen(
                     value = query,
                     onValueChange = { query = it },
                     placeholder = "Cari pengaturan...",
-                    modifier = Modifier.width(230.dp)
+                    modifier = Modifier.widthIn(max = 230.dp)
                 )
             }
         }
@@ -514,8 +518,9 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "${totalRamMb / 1024} GB RAM · $cpuCores inti CPU",
-                        color = AmberUi.TextDim,
-                        fontSize = 11.sp,
+                        color = AmberUi.TextFaint,
+                        style = NuxType.Caption,
+                        maxLines = 2,
                         modifier = Modifier.padding(horizontal = 6.dp)
                     )
                 }
@@ -1046,25 +1051,11 @@ fun SettingsScreen(
                                     modifier = Modifier.weight(1f)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
-                                NuxButton(
+                                AmberPillButton(
+                                    text = "Buka editor",
                                     onClick = onOpenGuiEditor,
-                                    backgroundColor = AmberUi.Accent,
-     borderColor = AmberUi.AccentEdge,
-                                    cornerRadius = 20.dp,
-                                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.Edit,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Text(
-                                        text = "Buka editor",
-                                        fontSize = 12.sp,
-                                        fontWeight = FontWeight.Black
-                                    )
-                                }
+                                    icon = Icons.Outlined.Edit
+                                )
                             }
 
                                 SettingDivider()
@@ -1079,65 +1070,32 @@ fun SettingsScreen(
                                     modifier = Modifier.fillMaxWidth()
                                 )
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    NuxButton(
+                                Row(
+                                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    AmberPillButton(
+                                        text = "Ekspor",
                                         onClick = {
                                             val stamp = java.text.SimpleDateFormat("yyyyMMdd", java.util.Locale.US)
                                                 .format(java.util.Date())
                                             exportLayoutLauncher.launch("amber-controls-$stamp.json")
                                         },
-                                        backgroundColor = Color.Transparent,
-                                        cornerRadius = 20.dp,
-                                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.FileUpload,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "Ekspor",
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Black
-                                        )
-                                    }
-                                    NuxButton(
+                                        icon = Icons.Outlined.FileUpload,
+                                        filled = false
+                                    )
+                                    AmberPillButton(
+                                        text = "Impor",
                                         onClick = { importLayoutLauncher.launch(arrayOf("*/*")) },
-                                        backgroundColor = Color.Transparent,
-                                        cornerRadius = 20.dp,
-                                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.FileDownload,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "Impor",
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Black
-                                        )
-                                    }
-                                    NuxButton(
+                                        icon = Icons.Outlined.FileDownload,
+                                        filled = false
+                                    )
+                                    AmberPillButton(
+                                        text = "Preset",
                                         onClick = { showControlPresets = true },
-                                        backgroundColor = Color.Transparent,
-                                        cornerRadius = 20.dp,
-                                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 2.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Outlined.Bookmarks,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = "Preset",
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.Black
-                                        )
-                                    }
+                                        icon = Icons.Outlined.Bookmarks,
+                                        filled = false
+                                    )
                                 }
                             }
 
@@ -1565,7 +1523,7 @@ fun SettingsScreen(
                                         Text(
                                             text = "Gradient halus",
                                             color = AmberUi.TextDim,
-                                            fontSize = 12.sp,
+                                            style = NuxType.Label,
                                             modifier = Modifier.padding(top = 4.dp, bottom = 10.dp)
                                         )
                                         AccentSwatchRow(
@@ -1581,7 +1539,7 @@ fun SettingsScreen(
                                         Text(
                                             text = amberAccentFromId(accentId).label,
                                             color = AmberUi.TextDim,
-                                            fontSize = 12.sp,
+                                            style = NuxType.Label,
                                             modifier = Modifier.padding(top = 6.dp)
                                         )
                                     }
@@ -1635,7 +1593,7 @@ fun SettingsScreen(
                                         Text(
                                             text = uiTintLabel(UI_TINT_PRESETS, uiTintOn, simpleHue, simpleTone),
                                             color = AmberUi.TextDim,
-                                            fontSize = 12.sp,
+                                            style = NuxType.Label,
                                             modifier = Modifier.padding(top = 6.dp)
                                         )
                                     }
@@ -2053,45 +2011,61 @@ fun SettingsScreen(
                     // Header
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(AmberUi.SecondaryTint, CircleShape)
+                                .border(1.dp, NuxGradients.edge(AmberUi.Secondary.copy(alpha = 0.45f)), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Icon(
                                 imageVector = Icons.Outlined.Layers,
                                 contentDescription = null,
-                                tint = NuxColors.SageGreen,
+                                tint = AmberUi.SecondarySoft,
                                 modifier = Modifier.size(18.dp)
                             )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column {
-                                Text(
-                                    text = "PILIH RENDERER GRAFIK",
-                                    fontWeight = FontWeight.Black,
-                                    fontSize = 13.sp,
-                                    color = NuxColors.DarkGray
-                                )
-                                Text(
-                                    text = "Sesuaikan backend grafis dengan Minecraft & GPU perangkat",
-                                    fontSize = 9.5.sp,
-                                    color = NuxColors.GrayNeutral
-                                )
-                            }
                         }
-                        IconButton(
-                            onClick = { showRendererDialog = false },
-                            modifier = Modifier.size(24.dp)
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "PILIH RENDERER GRAFIK",
+                                style = NuxType.Title,
+                                color = AmberUi.Text,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "Sesuaikan backend grafis dengan Minecraft & GPU perangkat",
+                                style = NuxType.Caption,
+                                color = AmberUi.TextDim,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(NuxColors.SurfaceWhite, CircleShape)
+                                .drawBehind { drawRect(NuxGradients.SheenSoft) }
+                                .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+                                .clickable { showRendererDialog = false },
+                            contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
                                 contentDescription = "Tutup",
-                                tint = NuxColors.DarkGray,
+                                tint = AmberUi.Text,
                                 modifier = Modifier.size(16.dp)
                             )
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     // Scrollable Renderer List
                     LazyColumn(
@@ -2102,17 +2076,26 @@ fun SettingsScreen(
                     ) {
                         items(rendererList) { rendererItem ->
                             val isSelected = selectedRenderer.equals(rendererItem.id, ignoreCase = true)
-                            Box(
+                            val rowShape = NuxSizes.ShapeDefault
+                            Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(rowShape)
                                     .background(
-                                        if (isSelected) NuxColors.YellowPale else NuxColors.SurfaceInput
+                                        if (isSelected) AmberUi.Accent.copy(alpha = 0.16f) else NuxColors.SurfaceWhite,
+                                        rowShape
                                     )
-                                    .border(
-                                        width = 1.dp,
-                                        color = if (isSelected) NuxColors.MintGreen else NuxColors.CardBorder,
-                                        shape = RoundedCornerShape(6.dp)
+                                    .drawBehind { drawRect(NuxGradients.Sheen) }
+                                    .then(
+                                        if (AmberUi.outlineOn) {
+                                            Modifier.border(
+                                                1.dp,
+                                                NuxGradients.edge(if (isSelected) AmberUi.AccentEdge else AmberUi.Outline),
+                                                rowShape
+                                            )
+                                        } else {
+                                            Modifier
+                                        }
                                     )
                                     .clickable {
                                         selectedRenderer = rendererItem.id
@@ -2120,128 +2103,125 @@ fun SettingsScreen(
                                         showRendererDialog = false
                                         Toast.makeText(context, "Renderer diubah ke: ${rendererItem.displayName}", Toast.LENGTH_SHORT).show()
                                     }
-                                    .padding(8.dp)
+                                    .padding(horizontal = 12.dp, vertical = 10.dp)
                             ) {
-                                Column {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Row(
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            modifier = Modifier.weight(1f)
-                                        ) {
-                                            RadioButton(
-                                                selected = isSelected,
-                                                onClick = {
-                                                    selectedRenderer = rendererItem.id
-                                                    commitSettings()
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    RadioButton(
+                                        selected = isSelected,
+                                        onClick = {
+                                            selectedRenderer = rendererItem.id
+                                            commitSettings()
+                                            showRendererDialog = false
+                                            Toast.makeText(context, "Renderer diubah ke: ${rendererItem.displayName}", Toast.LENGTH_SHORT).show()
+                                        },
+                                        colors = RadioButtonDefaults.colors(
+                                            selectedColor = AmberUi.AccentSoft,
+                                            unselectedColor = AmberUi.TextDim
+                                        ),
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text(
+                                        text = rendererItem.displayName,
+                                        style = NuxType.BodyStrong,
+                                        color = if (isSelected) AmberUi.AccentSoft else AmberUi.Text,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    if (rendererItem.isConfigurable) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(28.dp)
+                                                .clip(CircleShape)
+                                                .background(NuxColors.SurfaceElevated, CircleShape)
+                                                .border(1.dp, NuxGradients.edge(AmberUi.Outline), CircleShape)
+                                                .clickable {
+                                                    selectedConfigRenderer = rendererItem
                                                     showRendererDialog = false
-                                                    Toast.makeText(context, "Renderer diubah ke: ${rendererItem.displayName}", Toast.LENGTH_SHORT).show()
+                                                    showRendererConfigDialog = true
                                                 },
-                                                colors = RadioButtonDefaults.colors(
-                                                    selectedColor = NuxColors.ForestGreen,
-                                                    unselectedColor = NuxColors.GrayNeutral
-                                                ),
-                                                modifier = Modifier.size(18.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text = rendererItem.displayName,
-                                                fontWeight = FontWeight.Bold,
-                                                fontSize = 11.sp,
-                                                color = if (isSelected) NuxColors.SageGreen else NuxColors.DarkGray
+                                            contentAlignment = Alignment.Center
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Settings,
+                                                contentDescription = Tr.t("Konfigurasi ${rendererItem.displayName}"),
+                                                tint = AmberUi.AccentSoft,
+                                                modifier = Modifier.size(15.dp)
                                             )
                                         }
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
-                                            if (rendererItem.isConfigurable) {
-                                                Box(
-                                                    modifier = Modifier
-                                                        .size(22.dp)
-                                                        .clip(RoundedCornerShape(4.dp))
-                                                        .background(NuxColors.SurfaceElevated)
-                                                        .border(1.dp, NuxColors.CardBorder, RoundedCornerShape(4.dp))
-                                                        .clickable {
-                                                            selectedConfigRenderer = rendererItem
-                                                            showRendererDialog = false
-                                                            showRendererConfigDialog = true
-                                                        },
-                                                    contentAlignment = Alignment.Center
-                                                ) {
-                                                    Icon(
-                                                        imageVector = Icons.Default.Settings,
-                                                        contentDescription = Tr.t("Konfigurasi ${rendererItem.displayName}"),
-                                                        tint = NuxColors.SageGreen,
-                                                        modifier = Modifier.size(13.dp)
-                                                    )
-                                                }
-                                                Spacer(modifier = Modifier.width(6.dp))
-                                            }
-                                            Box(
-                                                modifier = Modifier
-                                                    .background(
-                                                        if (isSelected) NuxColors.ForestGreen else NuxColors.SurfaceElevated,
-                                                        RoundedCornerShape(4.dp)
-                                                    )
-                                                    .border(NuxSizes.BorderWidth, NuxColors.CardBorder, RoundedCornerShape(4.dp))
-                                                    .padding(horizontal = 6.dp, vertical = 2.dp)
-                                            ) {
-                                                Text(
-                                                    text = rendererItem.badge,
-                                                    fontSize = 8.5.sp,
-                                                    fontWeight = FontWeight.Bold,
-                                                    color = if (isSelected) NuxColors.Ink else NuxColors.GrayNeutral
-                                                )
-                                            }
-                                        }
+                                        Spacer(modifier = Modifier.width(6.dp))
                                     }
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = rendererItem.summary,
-                                        fontSize = 9.5.sp,
-                                        color = NuxColors.GrayNeutral,
-                                        lineHeight = 12.sp,
-                                        modifier = Modifier.padding(start = 24.dp)
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = "Kesesuaian: ${rendererItem.compatibility}",
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = NuxColors.SageGreen,
-                                        modifier = Modifier.padding(start = 24.dp)
-                                    )
-                                    if (rendererItem.deviceHint.isNotBlank()) {
-                                        Spacer(modifier = Modifier.height(2.dp))
+                                    Box(
+                                        modifier = Modifier
+                                            .then(
+                                                if (isSelected) {
+                                                    Modifier.background(AmberUi.AccentBrush, CircleShape)
+                                                } else {
+                                                    Modifier.background(NuxColors.SurfaceElevated, CircleShape)
+                                                }
+                                            )
+                                            .border(
+                                                1.dp,
+                                                NuxGradients.edge(if (isSelected) AmberUi.AccentEdge else AmberUi.Outline),
+                                                CircleShape
+                                            )
+                                            .padding(horizontal = 8.dp, vertical = 3.dp)
+                                    ) {
                                         Text(
-                                            text = "Thiết bị: ${rendererItem.deviceHint}",
-                                            fontSize = 9.sp,
-                                            color = NuxColors.GrayNeutral,
-                                            lineHeight = 12.sp,
-                                            modifier = Modifier.padding(start = 24.dp)
+                                            text = rendererItem.badge,
+                                            fontSize = 9.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            color = if (isSelected) AmberUi.Text else AmberUi.TextDim,
+                                            maxLines = 1
                                         )
                                     }
+                                }
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(
+                                    text = rendererItem.summary,
+                                    style = NuxType.Caption,
+                                    color = AmberUi.TextDim,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(start = 28.dp)
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "Kesesuaian: ${rendererItem.compatibility}",
+                                    style = NuxType.Caption,
+                                    color = AmberUi.SecondarySoft,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(start = 28.dp)
+                                )
+                                if (rendererItem.deviceHint.isNotBlank()) {
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = "Thiết bị: ${rendererItem.deviceHint}",
+                                        style = NuxType.Caption,
+                                        color = AmberUi.TextDim,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(start = 28.dp)
+                                    )
                                 }
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
 
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.End
                     ) {
-                        NuxButton(
+                        AmberPillButton(
+                            text = "TUTUP",
                             onClick = { showRendererDialog = false },
-                            modifier = Modifier.height(30.dp),
-                            backgroundColor = NuxColors.SurfaceInput,
-                            contentColor = NuxColors.DarkGray,
-                            cornerRadius = 6.dp
-                        ) {
-                            Text("TUTUP", fontWeight = FontWeight.Bold, fontSize = 10.sp)
-                        }
+                            filled = false
+                        )
                     }
                 }
             }
@@ -2250,87 +2230,68 @@ fun SettingsScreen(
 
     // Adreno GPU Warning Dialog (Persis seperti Zalith)
     if (showAdrenoWarningDialog) {
-        androidx.compose.ui.window.Dialog(onDismissRequest = { showAdrenoWarningDialog = false }) {
-            GamepadWindowHook()
-            Box(
+        NuxDialog(
+            onDismissRequest = { showAdrenoWarningDialog = false },
+            modifier = Modifier.widthIn(max = 460.dp),
+            compact = true
+        ) {
+            Column(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.75f))
-                    .padding(16.dp),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                NuxCard(
-                    modifier = Modifier
-                        .width(420.dp)
-                        .wrapContentHeight(),
-                    backgroundColor = NuxColors.SurfaceElevated,
-                    borderColor = NuxColors.DarkGray.copy(alpha = 0.40f),
-                    cornerRadius = NuxSizes.CornerRadiusLarge,
-                    fillMaxHeight = false
-                ) {
-                    Column(
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(AmberUi.Warning.copy(alpha = 0.16f), CircleShape)
+                            .border(1.dp, NuxGradients.edge(AmberUi.Warning.copy(alpha = 0.45f)), CircleShape),
+                        contentAlignment = Alignment.Center
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("⚠️", fontSize = 16.sp)
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "PERINGATAN DRIVER ADRENO",
-                                color = NuxColors.AmberDark,
-                                fontWeight = FontWeight.Black,
-                                fontSize = 13.sp
-                            )
-                        }
-                        Text(
-                            text = "Launcher mendeteksi perangkatmu menggunakan GPU Adreno. Mengaktifkan opsi ini dapat menyebabkan perender Zink tidak berfungsi atau crash. Apakah Anda yakin ingin mengaktifkannya?",
-                            color = NuxColors.GrayNeutral,
-                            fontSize = 11.sp,
-                            lineHeight = 16.sp
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            Box(modifier = Modifier.weight(1f)) {
-                                NuxButton(
-                                    onClick = {
-                                        zinkPreferSystemDriver = false
-                                        commitSettings()
-                                        showAdrenoWarningDialog = false
-                                    },
-                                    backgroundColor = NuxColors.SurfaceInput,
-                                    contentColor = NuxColors.DarkGray,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(
-                                        "BATAL",
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 12.sp
-                                    )
-                                }
-                            }
-                            Box(modifier = Modifier.weight(1f)) {
-                                NuxButton(
-                                    onClick = {
-                                        zinkPreferSystemDriver = true
-                                        commitSettings()
-                                        showAdrenoWarningDialog = false
-                                    },
-                                    backgroundColor = NuxColors.Amber,
-                                    contentColor = Color.Black,
-                                    modifier = Modifier.fillMaxWidth()
-                                ) {
-                                    Text(
-                                        "AKTIFKAN",
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = 12.sp
-                                    )
-                                }
-                            }
-                        }
+                        Text("⚠️", fontSize = 15.sp)
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "PERINGATAN DRIVER ADRENO",
+                        style = NuxType.Title,
+                        color = AmberUi.Warning,
+                        maxLines = 2,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Text(
+                    text = "Launcher mendeteksi perangkatmu menggunakan GPU Adreno. Mengaktifkan opsi ini dapat menyebabkan perender Zink tidak berfungsi atau crash. Apakah Anda yakin ingin mengaktifkannya?",
+                    style = NuxType.Label,
+                    color = AmberUi.TextDim
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    NuxButton(
+                        onClick = {
+                            zinkPreferSystemDriver = false
+                            commitSettings()
+                            showAdrenoWarningDialog = false
+                        },
+                        backgroundColor = Color.Transparent,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("BATAL", style = NuxType.Label, maxLines = 1)
+                    }
+                    NuxButton(
+                        onClick = {
+                            zinkPreferSystemDriver = true
+                            commitSettings()
+                            showAdrenoWarningDialog = false
+                        },
+                        backgroundColor = AmberUi.Warning,
+                        contentColor = NuxColors.Ink,
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("AKTIFKAN", style = NuxType.Label, maxLines = 1)
                     }
                 }
             }
@@ -2392,10 +2353,10 @@ fun SettingsScreen(
             }
         ) {
             if (messages.isEmpty()) {
-                Text("Không phát hiện vấn đề.", color = AmberUi.TextDim, fontSize = 13.sp)
+                Text("Không phát hiện vấn đề.", color = AmberUi.TextDim, style = NuxType.Label)
             } else {
                 messages.forEach { msg ->
-                    Text("• $msg", color = AmberUi.Text, fontSize = 13.sp)
+                    Text("• $msg", color = AmberUi.Text, style = NuxType.Label)
                     Spacer(modifier = Modifier.height(4.dp))
                 }
             }
@@ -2410,7 +2371,7 @@ fun SettingsScreen(
                         Text(
                             text = issue.title,
                             color = AmberUi.TextDim,
-                            fontSize = 12.sp,
+                            style = NuxType.Label,
                             modifier = Modifier.weight(1f)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -2564,13 +2525,12 @@ private fun SettingBackgroundRow(onChange: () -> Unit) {
                 Text(
                     text = "Latar",
                     color = AmberUi.Text,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
+                    style = NuxType.Title
                 )
                 Text(
                     text = "Foto, GIF, atau video",
                     color = AmberUi.TextDim,
-                    fontSize = 13.sp
+                    style = NuxType.Label
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 AmberPillButton(

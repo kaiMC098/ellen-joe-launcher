@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -26,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.core.renderer.NuxRendererRegistry
 import com.israadev.nuxlauncher.core.settings.PowerSaver
@@ -39,6 +37,8 @@ import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.i18n.Toast
 import com.israadev.nuxlauncher.ui.screens.AmberPillButton
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import com.israadev.nuxlauncher.ui.theme.amberGlass
 
 private fun ramLabel(mb: Int): String =
@@ -130,9 +130,8 @@ fun NuxInstanceSettingsDialog(
             Text(
                 text = "Nilai yang dipilih di sini hanya berlaku untuk instance ini. \"Ikuti global\" memakai Pengaturan umum, " +
                     "dan ikut berubah bila Pengaturan umum diubah.",
+                style = NuxType.Label,
                 color = AmberUi.TextDim,
-                fontSize = 12.sp,
-                lineHeight = 17.sp,
                 modifier = Modifier.padding(horizontal = 4.dp)
             )
 
@@ -156,9 +155,8 @@ fun NuxInstanceSettingsDialog(
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = "Lebih dari separuh RAM HP: game bisa ditutup sendiri oleh Android.",
-                        color = AmberUi.Danger,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp
+                        style = NuxType.Label,
+                        color = AmberUi.Danger
                     )
                 }
             }
@@ -181,18 +179,16 @@ fun NuxInstanceSettingsDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Lebih kecil = FPS lebih tinggi, gambar lebih buram.",
-                    color = AmberUi.TextDim,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp
+                    style = NuxType.Label,
+                    color = AmberUi.TextDim
                 )
                 val chosen = resolution
                 if (chosen != null && global.powerSaverMode && chosen > PowerSaver.MAX_RESOLUTION) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Mode Hemat sedang menyala: resolusi dibatasi ${PowerSaver.MAX_RESOLUTION}%.",
-                        color = AmberUi.TextDim,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp
+                        style = NuxType.Label,
+                        color = AmberUi.TextDim
                     )
                 }
             }
@@ -219,9 +215,8 @@ fun NuxInstanceSettingsDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Hanya renderer yang cocok dengan Minecraft ${instance.mcVersion} yang ditampilkan.",
-                    color = AmberUi.TextDim,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp
+                    style = NuxType.Label,
+                    color = AmberUi.TextDim
                 )
             }
 
@@ -259,9 +254,8 @@ fun NuxInstanceSettingsDialog(
                     } else {
                         "Memakai argumen dari Pengaturan umum: ${global.customJvmArgs}"
                     },
-                    color = AmberUi.TextDim,
-                    fontSize = 12.sp,
-                    lineHeight = 16.sp
+                    style = NuxType.Label,
+                    color = AmberUi.TextDim
                 )
             }
 
@@ -287,7 +281,7 @@ fun NuxInstanceSettingsDialog(
 /** Kartu kaca bersudut besar untuk satu kelompok pilihan. */
 @Composable
 internal fun SectionCard(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = NuxSizes.ShapeLarge
     Column(
         modifier = Modifier
             .fillMaxWidth()

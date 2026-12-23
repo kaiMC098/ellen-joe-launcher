@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.israadev.nuxlauncher.ui.components.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -15,9 +16,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Archive
@@ -33,6 +36,8 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.TouchApp
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +48,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -61,10 +67,14 @@ import com.israadev.nuxlauncher.ui.components.AmberField
 import com.israadev.nuxlauncher.ui.components.AmberPage
 import com.israadev.nuxlauncher.ui.components.AmberPageLabel
 import com.israadev.nuxlauncher.ui.components.AmberTile
+import com.israadev.nuxlauncher.ui.components.NuxDialog
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.i18n.Toast
 import com.israadev.nuxlauncher.ui.screens.AmberPillButton
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.NuxGradients
+import com.israadev.nuxlauncher.ui.theme.NuxSizes
+import com.israadev.nuxlauncher.ui.theme.NuxType
 import com.israadev.nuxlauncher.ui.theme.amberGlass
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -274,8 +284,7 @@ fun NuxEditInstanceDialog(
         Text(
             text = "Runtime yang dipakai: ${JavaRuntimeManager.getRuntimeDisplayName(effectiveRuntime)} • Renderer (global): $rendererLabel",
             color = com.israadev.nuxlauncher.ui.theme.Amber.TextFaint,
-            fontSize = 12.sp,
-            lineHeight = 17.sp
+            style = NuxType.Label
         )
     }
 
@@ -526,32 +535,89 @@ fun NuxEditInstanceDialog(
 
     val importUri = pendingImportUri
     if (importUri != null) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null },
-            title = { Text("Nama instance sama") },
-            text = { Text("Sudah ada instance dengan nama yang sama. Timpa instance lama atau impor sebagai salinan baru${pendingImportName?.let { " (\"$it\")" } ?: ""}?") },
-            confirmButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    val uri = pendingImportUri ?: return@TextButton
-                    pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null
-                    runImport(uri, com.israadev.nuxlauncher.core.instance.ImportConflictPolicy.RENAME)
-                }) { Text("Impor salinan") }
+        NuxDialog(
+            onDismissRequest = {
+                pendingImportUri = null
+                pendingImportName = null
+                pendingImportExistingId = null
             },
-            dismissButton = {
-                androidx.compose.material3.TextButton(onClick = {
-                    val uri = pendingImportUri ?: return@TextButton
-                    pendingImportUri = null; pendingImportName = null; pendingImportExistingId = null
-                    runImport(uri, com.israadev.nuxlauncher.core.instance.ImportConflictPolicy.OVERWRITE)
-                }) { Text("Timpa") }
+            modifier = Modifier.widthIn(max = 460.dp),
+            compact = true
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clip(CircleShape)
+                            .background(AmberUi.Warning.copy(alpha = 0.16f), CircleShape)
+                            .border(1.dp, NuxGradients.edge(AmberUi.Warning.copy(alpha = 0.45f)), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.WarningAmber,
+                            contentDescription = null,
+                            tint = AmberUi.Warning,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(10.dp))
+                    Text(
+                        text = "Nama instance sama",
+                        color = AmberUi.Text,
+                        style = NuxType.Title,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+                Text(
+                    text = "Sudah ada instance dengan nama yang sama. Timpa instance lama atau impor sebagai salinan baru${pendingImportName?.let { " (\"$it\")" } ?: ""}?",
+                    color = AmberUi.TextDim,
+                    style = NuxType.Label
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    AmberPillButton(
+                        text = "Timpa",
+                        filled = false,
+                        onClick = {
+                            val uri = pendingImportUri ?: return@AmberPillButton
+                            pendingImportUri = null
+                            pendingImportName = null
+                            pendingImportExistingId = null
+                            runImport(uri, com.israadev.nuxlauncher.core.instance.ImportConflictPolicy.OVERWRITE)
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                    AmberPillButton(
+                        text = "Impor salinan",
+                        onClick = {
+                            val uri = pendingImportUri ?: return@AmberPillButton
+                            pendingImportUri = null
+                            pendingImportName = null
+                            pendingImportExistingId = null
+                            runImport(uri, com.israadev.nuxlauncher.core.instance.ImportConflictPolicy.RENAME)
+                        },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
             }
-        )
+        }
     }
 }
 
 /** Kartu kaca bersudut besar untuk satu kelompok isian. */
 @Composable
 private fun EditCard(content: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(24.dp)
+    val shape = NuxSizes.ShapeLarge
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -570,28 +636,27 @@ private fun DeleteConfirmCard(
     onCancel: () -> Unit,
     onConfirm: () -> Unit
 ) {
-    val shape = RoundedCornerShape(26.dp)
+    val shape = NuxSizes.ShapeDefault
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
             .background(AmberUi.Danger.copy(alpha = 0.10f), shape)
-            .border(1.dp, AmberUi.Danger.copy(alpha = 0.55f), shape)
+            .drawBehind { drawRect(NuxGradients.SheenSoft) }
+            .border(1.dp, NuxGradients.edge(AmberUi.Danger.copy(alpha = 0.55f)), shape)
             .padding(14.dp)
     ) {
         Text(
             text = "Hapus '$name'?",
             color = AmberUi.Danger,
-            fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
+            style = NuxType.BodyStrong,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
         Text(
             text = "Semua world, mod, dan file instance dihapus permanen.",
             color = AmberUi.TextDim,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
+            style = NuxType.Label,
             modifier = Modifier.padding(top = 2.dp)
         )
         Spacer(modifier = Modifier.height(10.dp))
