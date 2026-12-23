@@ -764,6 +764,11 @@ fun DashboardScreen() {
                                 onNavigateBack = { currentTab = "settings" },
                                 modifier = Modifier.fillMaxSize()
                             )
+                            // Asisten AI opsional (bawaan mati). Dibuka dari Pengaturan, kembali ke sana.
+                            "assistant" -> AssistantScreen(
+                                onNavigateBack = { currentTab = "settings" },
+                                modifier = Modifier.fillMaxSize()
+                            )
                             else -> SettingsScreen(
                                 onNavigateBack = { currentTab = "home" },
                                 onOpenMods = openMods,
@@ -772,6 +777,7 @@ fun DashboardScreen() {
                                 onOpenHudEditor = { currentTab = "hud_editor" },
                                 onOpenMultiplayer = { currentTab = "multiplayer" },
                                 onOpenLauncherMods = { currentTab = "launcher_mods" },
+                                onOpenAssistant = { currentTab = "assistant" },
                                 onChangeBackground = { showBgDialog = true },
                                 modifier = Modifier.fillMaxSize()
                             )

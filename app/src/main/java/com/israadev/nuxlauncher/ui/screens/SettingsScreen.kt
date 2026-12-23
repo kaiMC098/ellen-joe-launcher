@@ -97,6 +97,7 @@ fun SettingsScreen(
     onOpenHudEditor: () -> Unit = {},
     onOpenMultiplayer: () -> Unit = {},
     onOpenLauncherMods: () -> Unit = {},
+    onOpenAssistant: () -> Unit = {},
     onChangeBackground: () -> Unit = {},
     // Dipakai jendela Pengaturan di Mode Desktop: tanpa baris navigasi layar penuh (jendelanya punya bilah judul
     // sendiri) dan sedikit lebih rapat. Isi dan perilaku pengaturannya persis sama.
@@ -1982,6 +1983,14 @@ fun SettingsScreen(
                                     desc = "Pasang, aktifkan, atau hapus mod launcher (.ejmod): tema warna dan widget HUD.",
                                     actionLabel = "Buka",
                                     onClick = onOpenLauncherMods
+                                )
+                            }
+                            SettingsGroup("Asisten AI (opsional)") {
+                                SettingActionRow(
+                                    title = "Asisten AI",
+                                    desc = "Penjelasan crash, saran RAM/renderer/FPS, dan panduan singkat. Bawaan mati; hanya memakai kunci API milikmu sendiri.",
+                                    actionLabel = "Buka",
+                                    onClick = onOpenAssistant
                                 )
                             }
                             SettingsGroup("Aplikasi") {
