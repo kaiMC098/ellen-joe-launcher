@@ -246,7 +246,7 @@ fun EllenAssistantView(
                         emotion = targetEmotion,
                         modifier = Modifier
                             .fillMaxHeight()
-                            .aspectRatio(SPRITE_ASPECT)
+                            .fillMaxWidth(0.94f)
                     )
                 }
             }
@@ -338,7 +338,7 @@ fun EllenAssistantView(
             label = "ellen-bubble",
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(horizontal = 10.dp, vertical = 8.dp)
+                .padding(horizontal = 10.dp, vertical = 6.dp)
         ) { text ->
             if (text != null) {
                 val bubbleShape = remember { RoundedCornerShape(14.dp) }
@@ -350,13 +350,13 @@ fun EllenAssistantView(
                             role = EllenGlassRole.FloatingCard,
                             edge = accent.copy(alpha = 0.55f)
                         )
-                        .padding(horizontal = 10.dp, vertical = 7.dp)
+                        .padding(horizontal = 10.dp, vertical = 6.dp)
                 ) {
                     Text(
                         text = visibleText,
                         color = AmberUi.Text,
                         style = EllenType.Caption,
-                        maxLines = 3,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
@@ -366,7 +366,6 @@ fun EllenAssistantView(
 }
 
 private const val TYPEWRITER_MS = 26L
-private const val SPRITE_ASPECT = 120f / 140f
 
 // -------------------------------------------------------------------------------------------
 // Sprite

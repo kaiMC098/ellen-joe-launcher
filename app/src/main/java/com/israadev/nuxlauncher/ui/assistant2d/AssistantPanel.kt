@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -41,7 +42,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.israadev.nuxlauncher.R
 import com.israadev.nuxlauncher.core.assistant2d.AssistantIdleMood
 import com.israadev.nuxlauncher.core.assistant2d.AssistantState
 import com.israadev.nuxlauncher.core.assistant2d.EllenOutfit
@@ -52,11 +63,12 @@ import com.israadev.nuxlauncher.ui.theme.EllenGlassRole
 import com.israadev.nuxlauncher.ui.theme.EllenRadii
 import com.israadev.nuxlauncher.ui.theme.EllenType
 import com.israadev.nuxlauncher.ui.theme.ellenGlass
+import kotlinx.coroutines.delay
 import kotlin.math.sin
 
 /**
- * Bingkai kaca Ellen: aura seragam, partikel 2D, sprirt Ellen, tepi kaca 1 dp, dan deretan pil
- * seragam yang bisa digeser.
+ * Bingkai kaca Ellen: aura seragam, partikel 2D, sprite Ellen, tepi kaca 1 dp, kartu pilihan
+ * seragam dengan pratinjau gambar asli, serta pratinjau 5 ekspresi interaktif.
  *
  * Kaca mengikuti sistem Liquid Glass yang sudah ada ([ellenGlass]):
  * - API 31+ : aura di belakang diburamkan dengan RenderEffect lewat [Modifier.blur];
@@ -77,22 +89,42 @@ fun AssistantCharacterPanel(
     onOutfitSelected: (EllenOutfit) -> Unit,
     onAlertLog: () -> Unit,
     onAlertSuggestion: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    stageHeight: Dp = DEFAULT_PANEL_HEIGHT,
+    showExpressionPreview: Boolean = true
 ) {
     val shape = EllenRadii.GlassCardShape
     val accent = Color(outfit.accentArgb)
     val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
+    // Pratinjau ekspresi opsional: kembali otomatis ke keadaan asli setelah 4,5 detik.
+    var preview by remember { mutableStateOf<ExpressionPreset?>(null) }
+    var previewToken by remember { mutableIntStateOf(0) }
+    LaunchedEffect(previewToken) {
+        if (previewToken == 0) return@LaunchedEffect
+        delay(4500)
+        preview = null
+    }
+    LaunchedEffect(state) {
+        if (state == AssistantState.THINKING || state == AssistantState.ALERT) {
+            preview = null
+        }
+    }
+
+    val shownState = preview?.state ?: state
+    val shownMood = if (preview != null) preview?.mood else mood
+    val shownSpeech = preview?.caption ?: speech
+
     var replySignal by remember { mutableIntStateOf(0) }
-    LaunchedEffect(speech) {
-        if (!speech.isNullOrBlank()) replySignal++
+    LaunchedEffect(shownSpeech) {
+        if (!shownSpeech.isNullOrBlank()) replySignal++
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(PANEL_HEIGHT)
+                .height(stageHeight)
                 .ellenGlass(shape = shape, role = EllenGlassRole.FloatingCard)
         ) {
             // Aura seragam: gradien lembut, diburamkan hanya di Android 12+.
@@ -104,19 +136,32 @@ fun AssistantCharacterPanel(
                 drawRect(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            accent.copy(alpha = 0.26f),
-                            accent.copy(alpha = 0.08f),
+                            accent.copy(alpha = 0.30f),
+                            accent.copy(alpha = 0.10f),
                             Color.Transparent
                         ),
-                        center = Offset(size.width * 0.5f, size.height * 0.58f),
-                        radius = size.maxDimension * 0.62f
+                        center = Offset(size.width * 0.5f, size.height * 0.56f),
+                        radius = size.maxDimension * 0.65f
                     )
                 )
             }
 
+            // Vinyet bawah tipis agar karakter berdiri jelas di atas bingkai kaca.
+            Box(
+                modifier = Modifier
+                    .matchParentSize()
+                    .background(
+                        Brush.verticalGradient(
+                            0f to Color.Transparent,
+                            0.65f to Color.Transparent,
+                            1f to Color.Black.copy(alpha = 0.28f)
+                        )
+                    )
+            )
+
             AssistantVfxLayer(
                 outfit = outfit,
-                state = state,
+                state = shownState,
                 enabled = vfxEnabled,
                 densityScale = densityScale,
                 replySignal = replySignal,
@@ -124,34 +169,43 @@ fun AssistantCharacterPanel(
             )
 
             EllenAssistantView(
-                state = state,
+                state = shownState,
                 outfit = outfit,
-                mood = mood,
-                speech = speech,
+                mood = shownMood,
+                speech = shownSpeech,
                 active = active,
                 voiceEnabled = voiceEnabled,
-                onInteract = onInteract,
+                onInteract = {
+                    preview = null
+                    onInteract()
+                },
                 modifier = Modifier.fillMaxSize()
             )
 
             // Tepi 1 dp: sapuan gradien berputar saat THINKING, kilatan lembut saat ALERT.
-            if (state == AssistantState.THINKING && active) {
+            if (shownState == AssistantState.THINKING && active) {
                 ThinkingSweepBorder(accent = accent, modifier = Modifier.matchParentSize())
             }
             AlertBorderFlash(
-                alert = state == AssistantState.ALERT,
+                alert = shownState == AssistantState.ALERT,
                 modifier = Modifier.matchParentSize()
             )
 
-            // Label kecil seragam di pojok, seperti tag editorial.
-            Text(
-                text = outfit.label.uppercase(),
-                color = AmberUi.SecondarySoft,
-                style = EllenType.Kicker,
+            // Tag kecil seragam + status ekspresi di sudut atas.
+            Row(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 10.dp, end = 12.dp)
-            )
+                    .padding(top = 8.dp, end = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(5.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = outfit.label.uppercase(),
+                    color = AmberUi.SecondarySoft,
+                    style = EllenType.Kicker,
+                    maxLines = 1
+                )
+            }
         }
 
         if (state == AssistantState.ALERT) {
@@ -176,11 +230,34 @@ fun AssistantCharacterPanel(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
-        OutfitPills(outfit = outfit, onOutfitSelected = onOutfitSelected)
+        OutfitThumbnails(
+            outfit = outfit,
+            onOutfitSelected = { selected ->
+                preview = null
+                onOutfitSelected(selected)
+            }
+        )
+
+        if (showExpressionPreview) {
+            Spacer(modifier = Modifier.height(6.dp))
+            ExpressionPreviewRow(
+                activePreset = preview,
+                accent = accent,
+                onSelect = { chosen ->
+                    if (preview == chosen) {
+                        preview = null
+                    } else {
+                        preview = chosen
+                        previewToken++
+                    }
+                }
+            )
+        }
+
         if (outfit.isCustom) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Taruh PNG/WebP di folder assistant_2d (lihat docs/assistant-2d.md).",
+                text = "Default memakai Paket S. Bisa diganti PNG/WebP di filesDir/assistant_2d/custom_pack/.",
                 color = AmberUi.TextFaint,
                 style = EllenType.Caption
             )
@@ -188,11 +265,32 @@ fun AssistantCharacterPanel(
     }
 }
 
-private val PANEL_HEIGHT = 188.dp
+private val DEFAULT_PANEL_HEIGHT = 248.dp
 
-/** Deretan pil seragam: bisa digeser mendatar, warna titik mengikuti aksen seragam. */
+private enum class ExpressionPreset(
+    val label: String,
+    val state: AssistantState,
+    val mood: AssistantIdleMood? = null,
+    val caption: String
+) {
+    IDLE("Biasa", AssistantState.IDLE, null, "Aku di sini. Siap bantu kapan saja."),
+    READY("Siap", AssistantState.READY, null, "Semua siap! Mau mulai main?"),
+    SLEEPY("Ngantuk", AssistantState.IDLE, AssistantIdleMood.SLEEPY, "Zzz... bangunkan aku kalau perlu."),
+    THINKING("Mikir", AssistantState.THINKING, null, "Hmm... sedang kubaca dulu."),
+    ALERT("Alert", AssistantState.ALERT, null, "Ada masalah! Cek log atau saran cepat.")
+}
+
+private fun outfitPreviewRes(outfit: EllenOutfit): Int = when (outfit) {
+    EllenOutfit.MAID_DEFAULT -> R.drawable.ellen_outfit_maid
+    EllenOutfit.SCHOOL_CASUAL -> R.drawable.ellen_school_casual_idle
+    EllenOutfit.SHARK_NIGHT -> R.drawable.ellen_shark_night_idle
+    EllenOutfit.CUSTOM_PACK -> R.drawable.ellen_custom_pack_idle
+}
+
+/** Kartu seragam mini dengan pratinjau karakter asli, mudah dipilih satu ketukan. */
 @Composable
-private fun OutfitPills(outfit: EllenOutfit, onOutfitSelected: (EllenOutfit) -> Unit) {
+private fun OutfitThumbnails(outfit: EllenOutfit, onOutfitSelected: (EllenOutfit) -> Unit) {
+    val cardShape = remember { RoundedCornerShape(14.dp) }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -202,32 +300,105 @@ private fun OutfitPills(outfit: EllenOutfit, onOutfitSelected: (EllenOutfit) -> 
         EllenOutfit.entries.forEach { option ->
             val selected = option == outfit
             val accent = Color(option.accentArgb)
+            val displayLabel = if (option == EllenOutfit.CUSTOM_PACK) "Paket S" else option.label
             Row(
                 modifier = Modifier
-                    .height(30.dp)
+                    .height(44.dp)
+                    .clip(cardShape)
                     .background(
-                        color = if (selected) accent.copy(alpha = 0.20f) else AmberUi.SurfaceHigh,
-                        shape = CircleShape
+                        color = if (selected) accent.copy(alpha = 0.22f) else AmberUi.SurfaceHigh,
+                        shape = cardShape
                     )
                     .border(
-                        width = 1.dp,
-                        color = if (selected) accent.copy(alpha = 0.75f) else AmberUi.Outline,
-                        shape = CircleShape
+                        width = if (selected) 1.5.dp else 1.dp,
+                        color = if (selected) accent.copy(alpha = 0.85f) else AmberUi.Outline,
+                        shape = cardShape
                     )
                     .clickable { onOutfitSelected(option) }
-                    .padding(horizontal = 10.dp),
+                    .padding(start = 5.dp, end = 10.dp, top = 3.dp, bottom = 3.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(
                     modifier = Modifier
-                        .size(6.dp)
-                        .background(accent, CircleShape)
-                )
-                Spacer(modifier = Modifier.width(5.dp))
+                        .size(width = 28.dp, height = 36.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(accent.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Image(
+                        painter = painterResource(id = outfitPreviewRes(option)),
+                        contentDescription = displayLabel,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                Spacer(modifier = Modifier.width(6.dp))
+                Column(verticalArrangement = Arrangement.Center) {
+                    Text(
+                        text = displayLabel,
+                        color = if (selected) AmberUi.Text else AmberUi.TextDim,
+                        style = EllenType.Caption.copy(
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (selected) {
+                        Box(
+                            modifier = Modifier
+                                .padding(top = 2.dp)
+                                .size(width = 14.dp, height = 2.dp)
+                                .background(accent, CircleShape)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Deretan tombol pratinjau 5 ekspresi utama (Biasa, Siap, Ngantuk, Mikir, Alert). */
+@Composable
+private fun ExpressionPreviewRow(
+    activePreset: ExpressionPreset?,
+    accent: Color,
+    onSelect: (ExpressionPreset) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        ExpressionPreset.entries.forEach { preset ->
+            val selected = preset == activePreset
+            val pillColor = if (preset == ExpressionPreset.ALERT) EllenColors.Warning else accent
+            Box(
+                modifier = Modifier
+                    .height(26.dp)
+                    .clip(CircleShape)
+                    .background(
+                        color = if (selected) pillColor.copy(alpha = 0.22f) else AmberUi.SurfaceHigh.copy(alpha = 0.7f),
+                        shape = CircleShape
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = if (selected) pillColor.copy(alpha = 0.8f) else AmberUi.Outline.copy(alpha = 0.7f),
+                        shape = CircleShape
+                    )
+                    .clickable { onSelect(preset) }
+                    .padding(horizontal = 9.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 Text(
-                    text = option.label,
-                    color = if (selected) AmberUi.Text else AmberUi.TextDim,
-                    style = EllenType.Caption,
+                    text = preset.label,
+                    color = if (selected) AmberUi.Text else AmberUi.TextFaint,
+                    style = EllenType.Caption.copy(
+                        fontSize = 10.sp,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                    ),
                     maxLines = 1
                 )
             }

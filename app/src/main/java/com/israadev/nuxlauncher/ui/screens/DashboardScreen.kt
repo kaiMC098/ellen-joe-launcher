@@ -707,6 +707,7 @@ fun DashboardScreen() {
                         EllenGlassUi.applyLevel(level)
                     },
                     onOpenFiles = { currentTab = "file_manager" },
+                    onOpenAssistant = { openAssistant(AssistantAboutEntry.GENERAL) },
                     startInset = leftInset,
                     endInset = rightInset
                 )
@@ -3806,28 +3807,27 @@ private class ShellRailEntry(
     val id: String,
     val label: String,
     val icon: ImageVector,
-    val soon: Boolean = false
+    val accentDot: Boolean = false
 )
 
 /**
- * Dua halaman rel. Halaman 1 = tujuan utama launcher, halaman 2 = alat dan tautan pendukung.
- * Semua rute yang dirujuk sudah ada; "Chunk Map" sengaja belum ada layarnya.
+ * Semua fitur utama ditampilkan langsung dalam satu rel kaca yang bisa digulir:
+ * kelompok atas = navigasi inti launcher; kelompok bawah = AI & alat tambahan.
+ * Tidak ada lagi halaman tersembunyi "1 / 2" atau item mati "Segera".
  */
-private val SHELL_RAIL_PAGES: List<List<ShellRailEntry>> = listOf(
-    listOf(
-        ShellRailEntry("home", "Home", Icons.Outlined.Home),
-        ShellRailEntry("instances", "Versi", Icons.Outlined.ViewInAr),
-        ShellRailEntry("download", "Unduh", Icons.Outlined.FileDownload),
-        ShellRailEntry("accounts", "Akun", Icons.Outlined.Person),
-        ShellRailEntry("settings", "Pengaturan", Icons.Outlined.Tune)
-    ),
-    listOf(
-        ShellRailEntry("assistant", "Asisten Ellen", Icons.Outlined.SmartToy),
-        ShellRailEntry("chunk_clean", "Bersihkan Chunk", Icons.Outlined.Layers),
-        ShellRailEntry("chunk_map", "Chunk Map", Icons.Outlined.Map, soon = true),
-        ShellRailEntry("launcher_mods", "Launcher Mods", Icons.Outlined.Extension),
-        ShellRailEntry("support", "Website/Dukung", Icons.Outlined.Language)
-    )
+private val SHELL_RAIL_PRIMARY: List<ShellRailEntry> = listOf(
+    ShellRailEntry("home", "Home", Icons.Outlined.Home),
+    ShellRailEntry("instances", "Versi", Icons.Outlined.ViewInAr),
+    ShellRailEntry("download", "Unduh", Icons.Outlined.FileDownload),
+    ShellRailEntry("accounts", "Akun", Icons.Outlined.Person),
+    ShellRailEntry("settings", "Pengaturan", Icons.Outlined.Tune)
+)
+
+private val SHELL_RAIL_TOOLS: List<ShellRailEntry> = listOf(
+    ShellRailEntry("assistant", "Asisten Ellen", Icons.Outlined.SmartToy, accentDot = true),
+    ShellRailEntry("chunk_clean", "Alat Konten", Icons.Outlined.Layers),
+    ShellRailEntry("launcher_mods", "Launcher Mods", Icons.Outlined.Extension),
+    ShellRailEntry("support", "Tentang", Icons.Outlined.Language)
 )
 
 /** Rute tab yang sedang tampil, dipetakan ke entri rel. Null = layar tanpa entri rel (mis. File). */
@@ -3855,8 +3855,6 @@ private fun modsTypeLabel(type: String): String = when (type) {
 
 /**
  * Breadcrumb layar sekarang, mis. "Home › Nama instance", "Unduh › Mod", "Pengaturan › Launcher Mods".
- * Sub-halaman di dalam Pengaturan/Mod tidak dilaporkan ke sini, jadi bagian terdalamnya adalah
- * nama layar yang dibuka Dashboard.
  */
 private fun shellBreadcrumbs(
     tab: String,
@@ -3875,14 +3873,14 @@ private fun shellBreadcrumbs(
     tab == "file_manager" -> listOf("File")
     tab == "create_instance" -> listOf("Versi", "Buat instance")
     tab == "instance_content" -> listOf("Kelola konten")
-    tab == "content_tools" -> listOf("Kelola konten", "Alat konten")
+    tab == "content_tools" -> listOf("Alat Konten")
     tab == "gui_editor" -> listOf("Pengaturan", "Editor GUI")
     else -> listOf("Ellen")
 }
 
 /**
- * Rel navigasi kaca tegak di kiri (layar lebar), dua halaman dengan kontrol pager "1 / 2" di bawah.
- * Satu sorotan aktif per item: latar crimson digambar per item, tanpa lapisan indikator kedua.
+ * Rel navigasi kaca tegak di kiri (layar lebar): satu kolom terkelompok (Inti + AI/Alat) yang
+ * dapat digulir sehingga semua fitur selalu mudah dijangkau dalam satu ketukan.
  */
 @Composable
 private fun EllenShellRail(
@@ -3890,79 +3888,57 @@ private fun EllenShellRail(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val railShape = remember { RoundedCornerShape(26.dp) }
-    var page by rememberSaveable { mutableIntStateOf(0) }
-    // Halaman mengikuti rute aktif supaya sorotan tidak pernah tersembunyi di halaman lain.
-    LaunchedEffect(activeId) {
-        val target = SHELL_RAIL_PAGES.indexOfFirst { entries -> entries.any { it.id == activeId } }
-        if (target >= 0) page = target
-    }
-    val safePage = page.coerceIn(0, SHELL_RAIL_PAGES.lastIndex)
+    val railShape = remember { RoundedCornerShape(24.dp) }
     Column(
         modifier = modifier
             .width(HOME_RAIL_WIDTH_DP.dp)
             .clip(railShape)
             .amberGlass(railShape, AmberGlassKind.Home, role = EllenGlassRole.TopBar)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 7.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        SHELL_RAIL_PAGES[safePage].forEach { entry ->
+        SHELL_RAIL_PRIMARY.forEach { entry ->
             ShellRailItem(
                 entry = entry,
                 selected = entry.id == activeId,
                 onClick = { onSelect(entry.id) }
             )
         }
-        Spacer(Modifier.height(2.dp))
-        // Pager dua halaman: panah + "1 / 2", satu baris tanpa pernah terpotong.
-        Row(
-            modifier = Modifier.fillMaxWidth().height(26.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            RailPagerArrow(
-                icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                description = "Halaman sebelumnya",
-                enabled = safePage > 0
-            ) { page = safePage - 1 }
-            Text(
-                text = "${safePage + 1} / ${SHELL_RAIL_PAGES.size}",
-                color = AmberUi.TextDim,
-                fontSize = 10.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 1,
-                softWrap = false
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 4.dp)
+                .height(1.dp)
+                .background(AmberUi.Outline.copy(alpha = 0.65f))
+        )
+        SHELL_RAIL_TOOLS.forEach { entry ->
+            ShellRailItem(
+                entry = entry,
+                selected = entry.id == activeId,
+                onClick = { onSelect(entry.id) }
             )
-            RailPagerArrow(
-                icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                description = "Halaman berikutnya",
-                enabled = safePage < SHELL_RAIL_PAGES.lastIndex
-            ) { page = safePage + 1 }
         }
     }
 }
 
-/** Satu item rel: ikon + label satu baris (elipsis), satu latar aktif, tanpa efek bertumpuk. */
+/** Satu item rel: ikon + label satu baris (elipsis), satu latar aktif, titik aksen opsional. */
 @Composable
 private fun ShellRailItem(
     entry: ShellRailEntry,
     selected: Boolean,
     onClick: () -> Unit
 ) {
-    val shape = remember { RoundedCornerShape(14.dp) }
-    val contentColor = when {
-        entry.soon -> AmberUi.TextFaint.copy(alpha = 0.55f)
-        selected -> Color.White
-        else -> AmberUi.TextDim
-    }
+    val shape = remember { RoundedCornerShape(12.dp) }
+    val contentColor = if (selected) Color.White else AmberUi.TextDim
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(42.dp)
+            .height(34.dp)
             .clip(shape)
             .then(
-                if (selected && !entry.soon) {
+                if (selected) {
                     Modifier.background(
                         Brush.horizontalGradient(listOf(AmberUi.BrandAmber, AmberUi.Highlight)),
                         shape
@@ -3971,72 +3947,41 @@ private fun ShellRailItem(
                     Modifier
                 }
             )
-            .clickable(enabled = !entry.soon, onClick = onClick)
+            .clickable(onClick = onClick)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = entry.icon,
             contentDescription = null,
-            tint = contentColor,
-            modifier = Modifier.size(16.dp)
+            tint = if (entry.accentDot && !selected) AmberUi.SecondarySoft else contentColor,
+            modifier = Modifier.size(15.dp)
         )
         Spacer(Modifier.width(6.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = entry.label,
-                color = contentColor,
-                fontSize = 10.sp,
-                lineHeight = 12.sp,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
+        Text(
+            text = entry.label,
+            color = contentColor,
+            fontSize = 10.sp,
+            lineHeight = 12.sp,
+            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        if (entry.accentDot && !selected) {
+            Box(
+                modifier = Modifier
+                    .size(5.dp)
+                    .background(AmberUi.BrandAmber, CircleShape)
             )
-            if (entry.soon) {
-                Text(
-                    text = "Segera",
-                    color = AmberUi.SecondaryDeep.copy(alpha = 0.85f),
-                    fontSize = 8.sp,
-                    lineHeight = 9.sp,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
         }
     }
 }
 
-/** Panah kecil pager rel; redup dan mati di ujung halaman. */
-@Composable
-private fun RailPagerArrow(
-    icon: ImageVector,
-    description: String,
-    enabled: Boolean,
-    onClick: () -> Unit
-) {
-    Box(
-        modifier = Modifier
-            .size(24.dp)
-            .alpha(if (enabled) 1f else 0.28f)
-            .clip(CircleShape)
-            .clickable(enabled = enabled) { onClick() },
-        contentAlignment = Alignment.Center
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = description,
-            tint = AmberUi.TextDim,
-            modifier = Modifier.size(16.dp)
-        )
-    }
-}
-
 /**
- * Bar kaca atas milik shell: breadcrumb, pintasan tingkat kaca, lencana Beta/Dev, tombol File,
- * dan jam sistem. Satu baris tinggi tetap; semua teks memakai elipsis dan tidak pernah
- * membungkus, jadi tepi kaca tidak pernah terpotong isi.
+ * Bar kaca atas milik shell: breadcrumb, pintasan kaca, lencana Beta/Dev, pintasan Asisten Ellen,
+ * tombol File, dan jam sistem. Satu baris tinggi tetap; semua teks memakai elipsis.
  */
 @Composable
 private fun EllenTopGlassBar(
@@ -4044,6 +3989,7 @@ private fun EllenTopGlassBar(
     glassLevel: EllenGlassLevel,
     onGlassLevelChange: (EllenGlassLevel) -> Unit,
     onOpenFiles: () -> Unit,
+    onOpenAssistant: () -> Unit,
     startInset: Dp,
     endInset: Dp,
     modifier: Modifier = Modifier
@@ -4094,6 +4040,24 @@ private fun EllenTopGlassBar(
             Spacer(Modifier.width(6.dp))
             BetaBadge()
             Spacer(Modifier.width(4.dp))
+            // Pintasan satu ketukan ke Asisten Ellen dari layar mana pun.
+            Box(
+                modifier = Modifier
+                    .size(32.dp)
+                    .clip(CircleShape)
+                    .background(AmberUi.BrandAmber.copy(alpha = 0.22f))
+                    .border(1.dp, AmberUi.SecondarySoft.copy(alpha = 0.55f), CircleShape)
+                    .clickable(onClick = onOpenAssistant),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.SmartToy,
+                    contentDescription = "Asisten Ellen",
+                    tint = AmberUi.SecondarySoft,
+                    modifier = Modifier.size(16.dp)
+                )
+            }
+            Spacer(Modifier.width(2.dp))
             TopBarIconButton(
                 icon = Icons.Outlined.Folder,
                 description = "Buka file",

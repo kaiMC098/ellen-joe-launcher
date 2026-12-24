@@ -87,14 +87,30 @@ import com.israadev.nuxlauncher.core.renderer.NuxRendererRegistry
 import com.israadev.nuxlauncher.core.security.AssistantKeyVault
 import com.israadev.nuxlauncher.core.settings.SettingsManager
 import com.israadev.nuxlauncher.core.utils.NuxVersionUtils
+import android.os.SystemClock
+import com.israadev.nuxlauncher.core.assistant2d.AssistantAction
+import com.israadev.nuxlauncher.core.assistant2d.AssistantActionKind
+import com.israadev.nuxlauncher.core.assistant2d.AssistantIdleController
+import com.israadev.nuxlauncher.core.assistant2d.AssistantIdleMood
+import com.israadev.nuxlauncher.core.assistant2d.AssistantOutfitPersistence
+import com.israadev.nuxlauncher.core.assistant2d.AssistantSpeechLines
+import com.israadev.nuxlauncher.core.assistant2d.AssistantState
+import com.israadev.nuxlauncher.core.assistant2d.AssistantVfxPolicy
+import com.israadev.nuxlauncher.core.assistant2d.SharedPreferencesAssistantStore
+import com.israadev.nuxlauncher.ui.assistant2d.AssistantCharacterPanel
 import com.israadev.nuxlauncher.ui.components.AmberButton
 import com.israadev.nuxlauncher.ui.components.AmberButtonStyle
 import com.israadev.nuxlauncher.ui.components.AmberField
 import com.israadev.nuxlauncher.ui.components.SettingChip
 import com.israadev.nuxlauncher.ui.components.SettingSwitchRow
+import com.israadev.nuxlauncher.ui.components.rememberIsResumed
+import com.israadev.nuxlauncher.ui.components.rememberPowerSaveMode
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
+import com.israadev.nuxlauncher.ui.theme.EllenGlassLevel
+import com.israadev.nuxlauncher.ui.theme.EllenGlassUi
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -411,6 +427,94 @@ fun AssistantScreen(
         }
     }
 
+    // Model 2D Ellen langsung sinkron ke status permintaan AI yang sesungguhnya.
+    val resumed = rememberIsResumed()
+    val systemPowerSave = rememberPowerSaveMode()
+    val powerSave = systemPowerSave || settings.powerSaverMode
+    val animationsOn = resumed && settings.uiAnimations
+    val glassOff = EllenGlassUi.effective == EllenGlassLevel.OFF
+    val vfxEnabled = AssistantVfxPolicy.enabled(glassOff, animationsOn)
+    val densityScale = AssistantVfxPolicy.densityScale(powerSave)
+    val outfitStore = remember(context) {
+        AssistantOutfitPersistence(SharedPreferencesAssistantStore(context))
+    }
+    var ellenOutfit by remember(outfitStore) { mutableStateOf(outfitStore.load()) }
+    val ellenIdle = remember { AssistantIdleController(startMs = SystemClock.elapsedRealtime()) }
+    var ellenMood by remember { mutableStateOf<AssistantIdleMood?>(null) }
+    var ellenIdleBubble by remember { mutableStateOf<String?>(null) }
+    var ellenSpeaking by remember { mutableStateOf(false) }
+    var ellenSpeech by remember { mutableStateOf<String?>(null) }
+    var ellenSpeakToken by remember { mutableIntStateOf(0) }
+
+    val ellenState = when {
+        busy -> AssistantState.THINKING
+        ellenSpeaking -> AssistantState.SPEAKING
+        answer != null -> AssistantState.SPEAKING
+        notice?.kind != null -> AssistantState.ALERT
+        enabled && hasKey -> AssistantState.READY
+        else -> AssistantState.IDLE
+    }
+    val ellenShownSpeech = when {
+        busy -> "Sedang berpikir..."
+        ellenSpeaking -> ellenSpeech
+        answer != null -> "Jawaban siap! Cek kartu di bawah."
+        notice?.kind != null -> notice?.title
+        ellenMood != null -> ellenIdleBubble
+        else -> null
+    }
+    LaunchedEffect(ellenState) { ellenIdle.onState(ellenState, SystemClock.elapsedRealtime()) }
+    LaunchedEffect(animationsOn, ellenState) {
+        if (!animationsOn) return@LaunchedEffect
+        while (true) {
+            delay(500)
+            val next = ellenIdle.tick(SystemClock.elapsedRealtime())
+            if (next != ellenMood) ellenMood = next
+            if (ellenIdle.bubble != ellenIdleBubble) ellenIdleBubble = ellenIdle.bubble
+        }
+    }
+    LaunchedEffect(ellenSpeakToken) {
+        if (ellenSpeakToken == 0) return@LaunchedEffect
+        delay(2600)
+        ellenSpeaking = false
+        ellenSpeech = null
+    }
+    val companionBlock: @Composable () -> Unit = {
+        AssistantCharacterPanel(
+            state = ellenState,
+            outfit = ellenOutfit,
+            mood = ellenMood,
+            speech = ellenShownSpeech,
+            active = animationsOn,
+            voiceEnabled = false,
+            vfxEnabled = vfxEnabled,
+            densityScale = densityScale,
+            stageHeight = 228.dp,
+            showExpressionPreview = true,
+            onInteract = {
+                val now = SystemClock.elapsedRealtime()
+                ellenIdle.onAction(AssistantAction(AssistantActionKind.TAP, now), now)
+                ellenMood = null
+                ellenIdleBubble = null
+                ellenSpeaking = true
+                ellenSpeech = AssistantSpeechLines.greeting()
+                ellenSpeakToken++
+            },
+            onOutfitSelected = { selected ->
+                ellenOutfit = selected
+                outfitStore.save(selected)
+                val now = SystemClock.elapsedRealtime()
+                ellenIdle.onAction(AssistantAction(AssistantActionKind.OUTFIT_SELECTED, now, selected), now)
+                ellenMood = null
+                ellenIdleBubble = null
+                ellenSpeaking = true
+                ellenSpeech = AssistantSpeechLines.outfit(selected)
+                ellenSpeakToken++
+            },
+            onAlertLog = { feature = 0 },
+            onAlertSuggestion = { feature = 1 }
+        )
+    }
+
     BoxWithConstraints(modifier.fillMaxSize()) {
         val wide = maxWidth >= 720.dp
         Column(
@@ -454,6 +558,8 @@ fun AssistantScreen(
                 if (wide) {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(modifier = Modifier.weight(1f)) {
+                            companionBlock()
+                            Spacer(Modifier.height(12.dp))
                             enableBlock()
                             Spacer(Modifier.height(12.dp))
                             providerBlock()
@@ -469,6 +575,8 @@ fun AssistantScreen(
                         }
                     }
                 } else {
+                    companionBlock()
+                    Spacer(Modifier.height(12.dp))
                     enableBlock()
                     Spacer(Modifier.height(12.dp))
                     providerBlock()
