@@ -48,6 +48,7 @@ import com.israadev.nuxlauncher.ui.components.AmberButton
 import com.israadev.nuxlauncher.ui.components.AmberButtonStyle
 import com.israadev.nuxlauncher.ui.components.AmberField
 import com.israadev.nuxlauncher.ui.i18n.Text
+import com.israadev.nuxlauncher.ui.i18n.Tr
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import kotlinx.coroutines.launch
 
@@ -162,7 +163,7 @@ fun MultiplayerScreen(
             if (!service.isAvailable) {
                 ToolBanner(
                     icon = Icons.Outlined.Router,
-                    title = "Transport room belum tersedia",
+                    title = Tr.t("Transport room belum tersedia"),
                     message = "Launcher ini belum membawa mesin room. Kamu tetap bisa menyiapkan nama dan kode; " +
                         "aksi buat/gabung akan menjelaskan apa yang kurang."
                 )

@@ -26,7 +26,10 @@ import com.israadev.nuxlauncher.ui.components.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +44,7 @@ import androidx.compose.material3.*
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.i18n.Tr
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -112,6 +116,8 @@ fun SettingsScreen(
     embedded: Boolean = false,
     // Hanya berlaku bila embedded dan jendelanya sempit: kategori menjadi baris chip di atas isi, bukan kolom di kiri.
     compactNav: Boolean = false,
+    // Sub-tab yang dibuka dari pintasan cepat Home (0..8); null = tab 01 Antarmuka.
+    initialTab: Int? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -140,7 +146,7 @@ fun SettingsScreen(
                 val ok = withContext(Dispatchers.IO) { ControlLayoutManager.exportTo(context, uri) }
                 Toast.makeText(
                     context,
-                    if (ok) "Layout kontrol disimpan ke berkas" else "Gagal menyimpan berkas",
+                    if (ok) Tr.t("Layout kontrol disimpan ke berkas") else Tr.t("Gagal menyimpan berkas"),
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -156,9 +162,9 @@ fun SettingsScreen(
                     pendingImport = r
                 } else if (r is ControlLayoutIO.ImportResult.Failed) {
                     val message = when (r.reason) {
-                        ControlLayoutIO.Reason.TOO_LARGE -> "Berkas terlalu besar untuk layout kontrol"
-                        ControlLayoutIO.Reason.NO_BUTTONS -> "Berkas tidak berisi tombol"
-                        ControlLayoutIO.Reason.NOT_LAYOUT -> "Berkas ini bukan layout kontrol yang valid"
+                        ControlLayoutIO.Reason.TOO_LARGE -> Tr.t("Berkas terlalu besar untuk layout kontrol")
+                        ControlLayoutIO.Reason.NO_BUTTONS -> Tr.t("Berkas tidak berisi tombol")
+                        ControlLayoutIO.Reason.NOT_LAYOUT -> Tr.t("Berkas ini bukan layout kontrol yang valid")
                     }
                     Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
                 }
@@ -366,7 +372,10 @@ fun SettingsScreen(
     // Satu deret tab bernomor untuk seluruh Pengaturan. Isi lama tidak ditulis ulang: tiap halaman lama
     // dipindah ke tab terdekatnya, dan 01-09 menggantikan kolom kategori di kiri. Hanya halaman tab aktif
     // yang disusun, jadi membuka satu tab tetap ringan.
-    var settingsTab by remember { mutableIntStateOf(0) }
+    var settingsTab by rememberSaveable { mutableIntStateOf((initialTab ?: 0).coerceIn(0, SETTINGS_TAB_SPECS.lastIndex)) }
+    LaunchedEffect(initialTab) {
+        if (initialTab != null) settingsTab = initialTab.coerceIn(0, SETTINGS_TAB_SPECS.lastIndex)
+    }
     var query by remember { mutableStateOf("") }
     val searching = query.isNotBlank()
     var showLanguageDialog by remember { mutableStateOf(false) }
@@ -2600,14 +2609,16 @@ private fun NumberedSettingsTabBar(
     compact: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val scroll = rememberScrollState()
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .horizontalScroll(scroll),
+    val listState = rememberLazyListState()
+    LaunchedEffect(selected) {
+        listState.animateScrollToItem(selected.coerceIn(0, tabs.lastIndex))
+    }
+    LazyRow(
+        state = listState,
+        modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(7.dp)
     ) {
-        tabs.forEachIndexed { index, tab ->
+        itemsIndexed(tabs) { index, tab ->
             val isSelected = index == selected
             val shape = RoundedCornerShape(percent = 50)
             Row(

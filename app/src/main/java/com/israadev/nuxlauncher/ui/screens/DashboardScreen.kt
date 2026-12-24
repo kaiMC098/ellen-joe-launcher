@@ -264,7 +264,7 @@ fun DashboardScreen() {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var currentTab by remember { mutableStateOf("home") }
+    var currentTab by rememberSaveable { mutableStateOf("home") }
     // Lembar samping (HUD Editor, Room, Asisten) yang terbuka di atas layar sekarang. Lembar
     // tidak mengganti seluruh tata letak, jadi layar di belakangnya tetap hidup.
     var sideSheet by rememberSaveable { mutableStateOf<String?>(null) }
@@ -276,12 +276,20 @@ fun DashboardScreen() {
     var homeInfoExpanded by rememberSaveable { mutableStateOf(true) }
     // Jenis addon yang dibuka di halaman Mod dan tab tujuan tombol kembali
     // (dari Home = Home, dari layar kelola konten = layar kelola konten).
-    var modsInitialType by remember { mutableStateOf("mods") }
-    var modsBackTab by remember { mutableStateOf("home") }
+    var modsInitialType by rememberSaveable { mutableStateOf("mods") }
+    var modsBackTab by rememberSaveable { mutableStateOf("home") }
     // Kembali dari alat konten ke layar asalnya (kelola isi instance atau tab Downloads).
-    var contentToolsBackTab by remember { mutableStateOf("instance_content") }
+    var contentToolsBackTab by rememberSaveable { mutableStateOf("instance_content") }
+    // Alat konten yang dibuka langsung dari rel (Bersihkan Chunk / Bản đồ Chunk).
+    var contentToolsInitialTab by rememberSaveable { mutableStateOf<String?>(null) }
     // Kembali dari layar Buat Instance ke layar asalnya (Beranda atau tab 01 Downloads).
-    var createInstanceBackTab by remember { mutableStateOf("home") }
+    var createInstanceBackTab by rememberSaveable { mutableStateOf("home") }
+    // Sub-tab Pengaturan yang dibuka dari pintasan cepat di Home (null = tab 01).
+    var settingsInitialTab by rememberSaveable { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(currentTab) {
+        if (currentTab != "settings" && settingsInitialTab != null) settingsInitialTab = null
+    }
 
     // Tombol Back sistem, gestur Back, dan tombol B gamepad: dari layar mana pun kembali ke layar asalnya
     // (sama dengan panah kembali di tiap layar), bukan menutup launcher. Di Home Back tetap keluar seperti biasa.
@@ -591,6 +599,7 @@ fun DashboardScreen() {
         val activeRailId = when {
             showInstancePicker -> "instances"
             showAboutDialog -> "support"
+            currentTab == "content_tools" && contentToolsInitialTab == "chunk_map" -> "chunk_map"
             else -> railActiveId(currentTab, sideSheet)
         }
         // Tiap entri rel memanggil rute yang sudah ada; tidak ada layar baru yang dibuat di sini.
@@ -608,6 +617,12 @@ fun DashboardScreen() {
                 "assistant" -> openAssistant(AssistantAboutEntry.GENERAL)
                 "chunk_clean" -> {
                     contentToolsBackTab = "instance_content"
+                    contentToolsInitialTab = "chunks"
+                    currentTab = "content_tools"
+                }
+                "chunk_map" -> {
+                    contentToolsBackTab = "instance_content"
+                    contentToolsInitialTab = "chunk_map"
                     currentTab = "content_tools"
                 }
                 "launcher_mods" -> currentTab = "launcher_mods"
@@ -689,14 +704,34 @@ fun DashboardScreen() {
 
             CompositionLocalProvider(
                 LocalGlassBackdrop provides (if (liquid) blurBackdrop else null),
+                // Navigasi sudah disediakan shell (bar atas + rel/bilah bawah), jadi pil lama disembunyikan.
+                LocalShellNavActive provides true,
                 // Salju di tepi UI dan pohon mini: menyala bersama efek Salju di musim Natal, di semua tampilan.
                 LocalChristmasDecor provides christmasDecor
             ) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Bar kaca atas milik shell: breadcrumb layar sekarang, pintasan kaca, lencana
-                // Beta/Dev, File, dan jam sistem. Tetap satu baris; tiap teks memakai elipsis.
+                // Beta/Dev, File, dan jam sistem. Di layar sempit dipangkas jadi satu baris ringkas.
+                val shellBack: (() -> Unit)? = if (currentTab == "home") null else {
+                    {
+                        currentTab = when (currentTab) {
+                            "mods" -> modsBackTab
+                            "content_tools" -> contentToolsBackTab
+                            "create_instance" -> createInstanceBackTab
+                            "launcher_mods" -> "settings"
+                            else -> "home"
+                        }
+                    }
+                }
                 EllenTopGlassBar(
-                    crumbs = shellBreadcrumbs(currentTab, sideSheet, modsInitialType, selectedInstance?.name),
+                    crumbs = shellBreadcrumbs(
+                        tab = currentTab,
+                        sideSheet = sideSheet,
+                        modsType = modsInitialType,
+                        instanceName = selectedInstance?.name,
+                        contentToolsTab = contentToolsInitialTab
+                    ),
+                    onBack = shellBack,
                     glassLevel = EllenGlassLevel.fromId(launcherSettings.glassLevel),
                     onGlassLevelChange = { level ->
                         // Pintasan ini menulis pengaturan yang sama dengan Pengaturan > Tampilan.
@@ -706,7 +741,7 @@ fun DashboardScreen() {
                         )
                         EllenGlassUi.applyLevel(level)
                     },
-                    onOpenFiles = { currentTab = "file_manager" },
+                    onOpenFiles = if (currentTab == "file_manager") null else ({ currentTab = "file_manager" }),
                     startInset = leftInset,
                     endInset = rightInset
                 )
@@ -831,6 +866,10 @@ fun DashboardScreen() {
                                 }
                                 currentTab = tab
                             },
+                            onOpenSettingsTab = { tab ->
+                                settingsInitialTab = tab
+                                currentTab = "settings"
+                            },
                             startInset = leftInset,
                             endInset = rightInset,
                             modifier = Modifier.fillMaxSize()
@@ -896,6 +935,7 @@ fun DashboardScreen() {
                             // "Alat konten" di layar kelola isi instance atau tab 07 Downloads; kembali ke asalnya.
                             "content_tools" -> ContentToolsScreen(
                                 onNavigateBack = { currentTab = contentToolsBackTab },
+                                initialTab = contentToolsInitialTab,
                                 modifier = Modifier.fillMaxSize()
                             )
                             "create_instance" -> CreateInstanceScreen(
@@ -952,6 +992,7 @@ fun DashboardScreen() {
                                 onOpenLauncherMods = { currentTab = "launcher_mods" },
                                 onOpenAssistant = { openAssistant(AssistantAboutEntry.GENERAL) },
                                 onChangeBackground = { showBgDialog = true },
+                                initialTab = settingsInitialTab,
                                 modifier = Modifier.fillMaxSize()
                             )
                         }
@@ -1213,8 +1254,8 @@ fun DashboardScreen() {
                 }
             ) {
                 pendingConflictMessages.forEach { msg ->
-                    androidx.compose.material3.Text(
-                        text = msg,
+                    Text(
+                        text = Tr.t(msg),
                         color = com.israadev.nuxlauncher.ui.theme.AmberUi.Text,
                         fontSize = 13.sp
                     )
@@ -1332,6 +1373,7 @@ private fun HomeScene(
     onChangeWallpaper: () -> Unit,
     onOpenPreset: (PresetKind, PresetAction) -> Unit,
     onNavigate: (String) -> Unit,
+    onOpenSettingsTab: (Int) -> Unit,
     startInset: Dp,
     endInset: Dp,
     infoExpanded: Boolean,
@@ -1575,7 +1617,7 @@ private fun HomeScene(
             ) {
                 // Hero + peluncuran cepat: dua kolom saat layar lebar, bertumpuk saat sempit.
                 BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                    val twoColumn = maxWidth >= 700.dp
+                    val twoColumn = maxWidth >= 520.dp
                     if (twoColumn) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -1636,7 +1678,7 @@ private fun HomeScene(
                                     onOpenSettings = { onNavigate("settings") },
                                     onCreateInstance = onCreateInstance
                                 )
-                                HomeQuickSettings(onOpenSettings = { onNavigate("settings") })
+                                HomeQuickSettings(onOpenSettings = onOpenSettingsTab)
                             }
                         }
                     } else {
@@ -1756,8 +1798,7 @@ private fun HomeScene(
                         .fillMaxWidth()
                         .padding(top = 10.dp)
                 ) {
-                    val ideal = (HOME_NAV_ITEM_DP * 4 + HOME_NAV_CHROME_DP).toFloat()
-                    val fit = (maxWidth.value / ideal).coerceIn(0.2f, 1f)
+                    val fit = ((maxWidth.value - HOME_NAV_CHROME_DP) / (HOME_NAV_ITEM_DP * 4f)).coerceIn(0.2f, 1f)
                     HomeNavBar(
                         selected = "home",
                         onSelect = onNavigate,
@@ -2135,7 +2176,7 @@ private fun HomeHeroCard(
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 HomeHeroToggle(
                     icon = if (videoMuted) Icons.AutoMirrored.Outlined.VolumeOff else Icons.AutoMirrored.Outlined.VolumeUp,
-                    label = if (videoMuted) "Video bisu" else "Suara video",
+                    label = if (videoMuted) Tr.t("Video diam") else Tr.t("Suara video"),
                     active = videoMuted,
                     enabled = hasVideo,
                     onClick = { onMuteChange(!videoMuted) }
@@ -2231,7 +2272,7 @@ private fun HomeQuickLaunchCard(
             )
             Spacer(modifier = Modifier.width(7.dp))
             Text(
-                text = "PELUNCURAN CEPAT",
+                text = Tr.t("Peluncuran cepat"),
                 color = AmberUi.Silver.copy(alpha = 0.86f),
                 fontSize = 9.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -2427,15 +2468,15 @@ private fun HomeQuickLaunchCard(
     }
 }
 
-/** Baris pengaturan cepat: Grafik, Game, Sentuh, Tampilan. Semuanya membuka layar Pengaturan yang ada. */
+/** Baris pengaturan cepat: Grafik, Game, Sentuh, Tampilan — langsung ke sub-tab yang sesuai. */
 @Composable
 private fun HomeQuickSettings(
-    onOpenSettings: () -> Unit,
+    onOpenSettings: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
-            text = "PENGATURAN CEPAT",
+            text = Tr.t("Pengaturan cepat"),
             color = AmberUi.Silver.copy(alpha = 0.80f),
             fontSize = 9.sp,
             fontWeight = FontWeight.SemiBold,
@@ -2451,25 +2492,25 @@ private fun HomeQuickSettings(
             HomeQuickSettingChip(
                 icon = Icons.Outlined.Tune,
                 label = "Grafik",
-                onClick = onOpenSettings,
+                onClick = { onOpenSettings(3) },
                 modifier = Modifier.weight(1f)
             )
             HomeQuickSettingChip(
                 icon = Icons.Outlined.ViewInAr,
                 label = "Game",
-                onClick = onOpenSettings,
+                onClick = { onOpenSettings(1) },
                 modifier = Modifier.weight(1f)
             )
             HomeQuickSettingChip(
                 icon = Icons.Outlined.TouchApp,
                 label = "Sentuh",
-                onClick = onOpenSettings,
+                onClick = { onOpenSettings(4) },
                 modifier = Modifier.weight(1f)
             )
             HomeQuickSettingChip(
                 icon = Icons.Outlined.Image,
                 label = "Tampilan",
-                onClick = onOpenSettings,
+                onClick = { onOpenSettings(0) },
                 modifier = Modifier.weight(1f)
             )
         }
@@ -3380,8 +3421,8 @@ private const val HOME_NAV_CHROME_DP = 16
 private const val HOME_MAIN_BUTTON_HEIGHT_DP = 64
 
 // Rel navigasi tegak di layar lebar: lebar rel dan celah ke isi di kanannya.
-private const val HOME_RAIL_WIDTH_DP = 104
-private const val HOME_RAIL_GAP_DP = 18
+private const val HOME_RAIL_WIDTH_DP = 144
+private const val HOME_RAIL_GAP_DP = 12
 
 /**
  * Bar navigasi berbentuk pil di kiri bawah: Home, Mod, Akun, Pengaturan (ikon di atas label). Lebarnya mengikuti isi
@@ -3822,9 +3863,9 @@ private val SHELL_RAIL_PAGES: List<List<ShellRailEntry>> = listOf(
         ShellRailEntry("settings", "Pengaturan", Icons.Outlined.Tune)
     ),
     listOf(
-        ShellRailEntry("assistant", "Asisten Ellen", Icons.Outlined.SmartToy),
+        ShellRailEntry("assistant", Tr.t("Asisten Ellen"), Icons.Outlined.SmartToy),
         ShellRailEntry("chunk_clean", "Bersihkan Chunk", Icons.Outlined.Layers),
-        ShellRailEntry("chunk_map", "Chunk Map", Icons.Outlined.Map, soon = true),
+        ShellRailEntry("chunk_map", "Bản đồ Chunk", Icons.Outlined.Map),
         ShellRailEntry("launcher_mods", "Launcher Mods", Icons.Outlined.Extension),
         ShellRailEntry("support", "Website/Dukung", Icons.Outlined.Language)
     )
@@ -3862,7 +3903,8 @@ private fun shellBreadcrumbs(
     tab: String,
     sideSheet: String?,
     modsType: String,
-    instanceName: String?
+    instanceName: String?,
+    contentToolsTab: String? = null
 ): List<String> = when {
     sideSheet == "assistant" -> listOf("Asisten", "Ellen")
     sideSheet == "hud_editor" -> listOf("Pengaturan", "Editor HUD")
@@ -3875,8 +3917,12 @@ private fun shellBreadcrumbs(
     tab == "file_manager" -> listOf("File")
     tab == "create_instance" -> listOf("Versi", "Buat instance")
     tab == "instance_content" -> listOf("Kelola konten")
-    tab == "content_tools" -> listOf("Kelola konten", "Alat konten")
-    tab == "gui_editor" -> listOf("Pengaturan", "Editor GUI")
+    tab == "content_tools" -> listOf(
+        "Kelola konten",
+        if (contentToolsTab == "chunk_map") "Bản đồ Chunk"
+        else if (contentToolsTab == "chunks") "Bersihkan chunk"
+        else "Alat konten"
+    )
     else -> listOf("Ellen")
 }
 
@@ -3892,8 +3938,11 @@ private fun EllenShellRail(
 ) {
     val railShape = remember { RoundedCornerShape(26.dp) }
     var page by rememberSaveable { mutableIntStateOf(0) }
-    // Halaman mengikuti rute aktif supaya sorotan tidak pernah tersembunyi di halaman lain.
+    // Halaman hanya mengikuti rute aktif sampai pengguna memilih halaman sendiri; setelah itu
+    // pilihan manual 1/2 tidak lagi ditimpa saat membuka layar lain.
+    var userPaged by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(activeId) {
+        if (userPaged) return@LaunchedEffect
         val target = SHELL_RAIL_PAGES.indexOfFirst { entries -> entries.any { it.id == activeId } }
         if (target >= 0) page = target
     }
@@ -3925,7 +3974,10 @@ private fun EllenShellRail(
                 icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
                 description = "Halaman sebelumnya",
                 enabled = safePage > 0
-            ) { page = safePage - 1 }
+            ) {
+                userPaged = true
+                page = safePage - 1
+            }
             Text(
                 text = "${safePage + 1} / ${SHELL_RAIL_PAGES.size}",
                 color = AmberUi.TextDim,
@@ -3938,7 +3990,10 @@ private fun EllenShellRail(
                 icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
                 description = "Halaman berikutnya",
                 enabled = safePage < SHELL_RAIL_PAGES.lastIndex
-            ) { page = safePage + 1 }
+            ) {
+                userPaged = true
+                page = safePage + 1
+            }
         }
     }
 }
@@ -4043,7 +4098,8 @@ private fun EllenTopGlassBar(
     crumbs: List<String>,
     glassLevel: EllenGlassLevel,
     onGlassLevelChange: (EllenGlassLevel) -> Unit,
-    onOpenFiles: () -> Unit,
+    onOpenFiles: (() -> Unit)?,
+    onBack: (() -> Unit)?,
     startInset: Dp,
     endInset: Dp,
     modifier: Modifier = Modifier
@@ -4056,15 +4112,24 @@ private fun EllenTopGlassBar(
             // Aman dari poni/lubang kamera di kiri-kanan, sama seperti isi layar lain.
             .padding(start = startInset + 16.dp, end = endInset + 16.dp, top = 8.dp, bottom = 6.dp)
     ) {
-        val compact = maxWidth < 520.dp
+        val compact = maxWidth < 620.dp
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(46.dp)
                 .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.TopBar)
-                .padding(start = 12.dp, end = 6.dp),
+                .padding(start = 10.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Di HP, panah kembali menggantikan pil navigasi lama yang disembunyikan shell.
+            if (compact && onBack != null) {
+                TopBarIconButton(
+                    icon = Icons.AutoMirrored.Outlined.ArrowBack,
+                    description = "Kembali",
+                    onClick = onBack
+                )
+                Spacer(Modifier.width(6.dp))
+            }
             // Tulang crimson: penanda identitas Ellen di depan breadcrumb.
             Box(
                 modifier = Modifier
@@ -4073,10 +4138,10 @@ private fun EllenTopGlassBar(
                     .background(Brush.verticalGradient(listOf(AmberUi.BrandAmber, AmberUi.Secondary)))
             )
             Spacer(Modifier.width(8.dp))
-            // Teks breadcrumb berformat per bagian, jadi memakai Text Material biasa
-            // (Text i18n launcher hanya menerima String polos).
-            androidx.compose.material3.Text(
-                text = breadcrumbText(crumbs),
+            // HP sempit hanya menampilkan segmen terakhir agar nama layar tidak terpotong.
+            val shownCrumbs = if (compact) crumbs.takeLast(1) else crumbs
+            Text(
+                text = Tr.t(breadcrumbText(shownCrumbs)),
                 color = AmberUi.Text,
                 style = NuxType.Label,
                 maxLines = 1,
@@ -4090,26 +4155,29 @@ private fun EllenTopGlassBar(
                 GlassLevelCycle(level = glassLevel, onChange = onGlassLevelChange)
             } else {
                 GlassLevelToggle(level = glassLevel, onChange = onGlassLevelChange)
+                Spacer(Modifier.width(6.dp))
+                BetaBadge()
+                if (onOpenFiles != null) {
+                    Spacer(Modifier.width(4.dp))
+                    TopBarIconButton(
+                        icon = Icons.Outlined.Folder,
+                        description = "Buka file",
+                        onClick = onOpenFiles
+                    )
+                }
+                Spacer(Modifier.width(2.dp))
+                // Jam sistem hanya di layar lebar: di HP sudah ada di status bar Android.
+                Text(
+                    text = clock,
+                    color = AmberUi.TextDim,
+                    style = NuxType.Caption.copy(
+                        fontWeight = FontWeight.SemiBold,
+                        fontFeatureSettings = "tnum"
+                    ),
+                    maxLines = 1,
+                    softWrap = false
+                )
             }
-            Spacer(Modifier.width(6.dp))
-            BetaBadge()
-            Spacer(Modifier.width(4.dp))
-            TopBarIconButton(
-                icon = Icons.Outlined.Folder,
-                description = "Buka file",
-                onClick = onOpenFiles
-            )
-            Spacer(Modifier.width(2.dp))
-            Text(
-                text = clock,
-                color = AmberUi.TextDim,
-                style = NuxType.Caption.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    fontFeatureSettings = "tnum"
-                ),
-                maxLines = 1,
-                softWrap = false
-            )
         }
     }
 }

@@ -91,6 +91,7 @@ import com.israadev.nuxlauncher.core.vulkan.VulkanCheck
 import com.israadev.nuxlauncher.core.vulkan.VulkanReport
 import com.israadev.nuxlauncher.core.vulkan.VulkanState
 import com.israadev.nuxlauncher.ui.i18n.Text
+import com.israadev.nuxlauncher.ui.i18n.Tr
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import com.israadev.nuxlauncher.ui.theme.amberGlass
 import java.io.File
@@ -727,7 +728,7 @@ fun CreateInstanceScreen(
                     )
                     manifestError && !isEngine -> CiNote(
                         text = "Gagal memuat daftar versi Minecraft",
-                        actionLabel = "Coba lagi",
+                        actionLabel = Tr.t("Coba lagi"),
                         onAction = { reloadTick += 1 }
                     )
                     shownVersions.isEmpty() -> CiNote(text = "Tidak ada versi yang cocok")
@@ -1505,7 +1506,7 @@ private fun ColumnScope.CiModpackPane(
                             fontWeight = FontWeight.SemiBold,
                             lineHeight = 18.sp
                         )
-                        AmberPillButton(text = "Coba lagi", filled = false, onClick = onRetryLoader)
+                        AmberPillButton(text = Tr.t("Coba lagi"), filled = false, onClick = onRetryLoader)
                     }
                     else -> Text(
                         text = "$loaderLabel $loaderVersion",

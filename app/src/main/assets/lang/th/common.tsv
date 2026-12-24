@@ -146,3 +146,42 @@ Sudah ada instance dengan nama yang sama. Timpa instance lama atau impor sebagai
 Impor salinan	นำเข้าสำเนา
 Timpa	เขียนทับ
 Toko Control	ร้านควบคุม
+Video diam	วิดีโอเงียบ
+Suara video	เสียงวิดีโอ
+Peluncuran cepat	เรียกใช้ด่วน
+Pengaturan cepat	การตั้งค่าด่วน
+Asisten Ellen	ผู้ช่วย Ellen
+Transport room belum tersedia	ห้องส่งสัญญาณยังไม่พร้อมใช้งาน
+Impor skin	นำเข้าสกิน
+Simpan skin	บันทึกสกิน
+Memuat wardrobe...	กำลังโหลดตู้เสื้อผ้า...
+Coba lagi	ลองอีกครั้ง
+Belum ada skin tersimpan. Tekan Simpan skin untuk menyimpan skin akun ini.	ยังไม่มีสกินที่บันทึกไว้. แตะ บันทึกสกิน เพื่อบันทึกสกินของบัญชีนี้.
+Jubah	คลุม
+Jenis ini belum didukung mesin Rust	ประเภทนี้ยังไม่รองรับโดยเอนจิน Rust
+Coba tab Mod, Shader pack, Resource pack, atau Dunia.	ลองแท็บ Mod, Shader pack, Resource pack, หรือ โลก.
+Buka Shader pack	เปิด Shader pack
+Shader pack	Shader pack
+Layout kontrol disimpan ke berkas	Control layout saved to file
+Gagal menyimpan berkas	Failed to save file
+Berkas terlalu besar untuk layout kontrol	File too large for control layout
+Berkas tidak berisi tombol	File does not contain buttons
+Berkas ini bukan layout kontrol yang valid	This file is not a valid control layout
+Animasi model skin	แอนิเมชันของ skin 3 มิติ
+Asisten AI	ผู้ช่วย AI
+Batas FPS	ค่าจำกัด FPS
+Buka HUD	เปิด HUD
+Buka room	เปิดห้อง
+Editor HUD	แก้ไข HUD
+Kiểm tra & sửa cấu hình	ตรวจสอบและแก้ไขการกำหนดค่า
+Launcher Mods	Mods của Launcher
+Liquid Glass	Liquid Glass
+Live TikTok overlay	Overlay Live TikTok
+Mode hemat perangkat	โหมดอุปกรณ์เบา
+Multipemain / Room	Multipemain / ห้อง
+Tema antarmuka	ธีมเหนือแท็บ
+Ubah kunci API	เปลี่ยนคีย์ API
+Tampilkan ikon server	แสดงไอคอนของเซิร์ฟเวอร์
+Tampilkan nama instance	แสดงชื่อ instance
+Pose animasi skin	แอนิเมชันของ pose ของ skin
+Periksa & perbaiki konfigurasi	ตรวจสอบและแก้ไขการกำหนดค่า

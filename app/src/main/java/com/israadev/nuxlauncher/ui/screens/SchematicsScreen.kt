@@ -39,6 +39,7 @@ import com.israadev.nuxlauncher.core.instance.InstanceManager
 import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.ui.components.AmberButton
 import com.israadev.nuxlauncher.ui.i18n.Toast
+import com.israadev.nuxlauncher.ui.i18n.Tr
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -132,7 +133,7 @@ internal fun SchematicsTool(instance: Instance, modifier: Modifier = Modifier) {
                 subtitle = error!!,
                 modifier = Modifier.fillMaxSize(),
                 action = {
-                    AmberButton(text = "Coba lagi", onClick = { refresh++ })
+                    AmberButton(text = Tr.t("Coba lagi"), onClick = { refresh++ })
                 }
             )
 

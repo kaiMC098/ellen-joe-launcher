@@ -16,6 +16,7 @@ import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -64,6 +65,12 @@ internal fun AmberRoundIcon(
 }
 
 /**
+ * Kapan shell utama (EllenTopGlassBar + rel/bilah bawah) sudah menyediakan navigasi.
+ * Bila aktif, pil navigasi lama disembunyikan supaya tidak ada dua baris atas yang bertumpuk.
+ */
+internal val LocalShellNavActive = staticCompositionLocalOf { false }
+
+/**
  * Pil navigasi kiri atas yang sama di layar Mod, Akun, dan Pengaturan: panah kembali ke Home,
  * lalu tiga tujuan (Mod, Akun, Pengaturan). Tujuan yang sedang dibuka tampil sebagai chip
  * berlabel, tujuan lain berupa ikon yang bisa diketuk.
@@ -79,6 +86,7 @@ internal fun AmberNavPill(
     onSettings: () -> Unit,
     activeIcon: ImageVector? = null
 ) {
+    if (LocalShellNavActive.current) return
     val items = listOf(
         Triple("mods", Icons.Outlined.FileDownload, onMods),
         Triple("accounts", Icons.Outlined.AccountCircle, onAccounts),
@@ -96,7 +104,7 @@ internal fun AmberNavPill(
     ) {
         AmberRoundIcon(
             icon = Icons.AutoMirrored.Outlined.ArrowBack,
-            description = "Kembali ke Home",
+            description = "Kembali",
             onClick = onBack
         )
         items.forEach { (id, icon, onClick) ->

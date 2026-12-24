@@ -46,6 +46,7 @@ import com.israadev.nuxlauncher.core.models.Instance
 import com.israadev.nuxlauncher.core.utils.SafePaths
 import com.israadev.nuxlauncher.ui.components.AmberButton
 import com.israadev.nuxlauncher.ui.i18n.Text
+import com.israadev.nuxlauncher.ui.i18n.Tr
 import com.israadev.nuxlauncher.ui.i18n.Toast
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import kotlinx.coroutines.Dispatchers
@@ -211,7 +212,7 @@ internal fun YsmModelsTool(instance: Instance, modifier: Modifier = Modifier) {
                 title = "Gagal memuat model",
                 subtitle = error!!,
                 modifier = Modifier.fillMaxSize(),
-                action = { AmberButton(text = "Coba lagi", onClick = { refresh++ }) }
+                action = { AmberButton(text = Tr.t("Coba lagi"), onClick = { refresh++ }) }
             )
 
             list == null -> ToolLoading(modifier = Modifier.fillMaxSize())

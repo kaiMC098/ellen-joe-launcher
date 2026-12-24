@@ -96,6 +96,7 @@ import com.israadev.nuxlauncher.ui.components.AmberChoicePill
 import com.israadev.nuxlauncher.ui.components.AmberSlider
 import com.israadev.nuxlauncher.ui.components.clickable
 import com.israadev.nuxlauncher.ui.i18n.Text
+import com.israadev.nuxlauncher.ui.i18n.Tr
 import com.israadev.nuxlauncher.ui.theme.Amber
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import com.israadev.nuxlauncher.ui.theme.NuxGradients
@@ -285,7 +286,7 @@ fun HudEditorScreen(
                     modifier = Modifier.fillMaxSize(),
                     action = {
                         AmberButton(
-                            text = "Coba lagi",
+                            text = Tr.t("Coba lagi"),
                             onClick = { loadError = null; load() },
                             style = AmberButtonStyle.Ghost
                         )

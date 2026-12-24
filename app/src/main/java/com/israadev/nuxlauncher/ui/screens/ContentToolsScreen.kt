@@ -29,10 +29,12 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ExtensionOff
 import androidx.compose.material.icons.outlined.Handyman
 import androidx.compose.material.icons.outlined.Layers
+import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Schema
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -88,7 +90,8 @@ import java.util.Locale
 internal enum class ContentTool(val id: String, val label: String, val icon: ImageVector) {
     SCHEMATICS("schematics", "Schematic", Icons.Outlined.Schema),
     YSM("ysm", "Model YSM", Icons.Outlined.Person),
-    CHUNKS("chunks", "Bersihkan chunk", Icons.Outlined.Layers)
+    CHUNKS("chunks", "Bersihkan chunk", Icons.Outlined.Layers),
+    CHUNK_MAP("chunk_map", "Bản đồ Chunk", Icons.Outlined.Map)
 }
 
 /**
@@ -98,10 +101,14 @@ internal enum class ContentTool(val id: String, val label: String, val icon: Ima
 @Composable
 fun ContentToolsScreen(
     onNavigateBack: () -> Unit,
+    initialTab: String? = null,
     modifier: Modifier = Modifier
 ) {
     val instance by InstanceManager.selectedInstance.collectAsState()
-    var tab by rememberSaveable { mutableStateOf(ContentTool.SCHEMATICS.id) }
+    var tab by rememberSaveable { mutableStateOf(initialTab ?: ContentTool.SCHEMATICS.id) }
+    LaunchedEffect(initialTab) {
+        if (initialTab != null) tab = initialTab
+    }
 
     BoxWithConstraints(modifier.fillMaxSize()) {
         // Layar lebar (tablet/HP miring): tab di kiri, isi di kanan. Sempit: tab mendatar di atas.
@@ -152,6 +159,7 @@ private fun ToolBody(tab: String, instance: Instance) {
         ContentTool.SCHEMATICS -> SchematicsTool(instance, Modifier.fillMaxSize())
         ContentTool.YSM -> YsmModelsTool(instance, Modifier.fillMaxSize())
         ContentTool.CHUNKS -> ChunkCleanupTool(instance, Modifier.fillMaxSize())
+        ContentTool.CHUNK_MAP -> ChunkMapTool(instance, Modifier.fillMaxSize())
     }
 }
 
@@ -249,7 +257,7 @@ internal val ToolRowShape = NuxSizes.ShapeEditorialAlt
 internal val ToolChipShape = NuxSizes.ShapeSmall
 
 /** Tulang crimson ke koral di tepi kiri kartu editorial. */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.toolSpine(
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.toolSpine(
     color: Color = AmberUi.BrandAmber,
     heightFraction: Float = 0.68f
 ) {

@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -38,6 +40,7 @@ import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import com.israadev.nuxlauncher.ui.i18n.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -241,7 +244,7 @@ fun ModsScreen(
     var worldKind by remember {
         mutableStateOf(if (initialType == "datapacks") "datapacks" else WorldInstaller.ITEM_TYPE)
     }
-    var activeTabName by remember { mutableStateOf(DownloadsTab.forType(initialType).name) }
+    var activeTabName by rememberSaveable { mutableStateOf(DownloadsTab.forType(initialType).name) }
     val activeTab = DownloadsTab.entries.firstOrNull { it.name == activeTabName } ?: DownloadsTab.MOD
     // Item Type: "mods" | "modpacks" | "resourcepacks" | "shaderpacks" | "datapacks" | "worlds"
     val activeTypeState = if (activeTab == DownloadsTab.WORLD) worldKind else (activeTab.itemType ?: "mods")
@@ -1329,9 +1332,9 @@ fun ModsScreen(
                 } else if (rustUnsupported) {
                     ModsMessage(
                         icon = Icons.Outlined.ExtensionOff,
-                        title = "Jenis ini belum didukung mesin Rust",
-                        subtitle = "Coba tab Mod, Shader pack, Resource pack, atau Dunia.",
-                        actionLabel = "Buka Shader pack",
+                        title = Tr.t("Jenis ini belum didukung mesin Rust"),
+                        subtitle = Tr.t("Coba tab Mod, Shader pack, Resource pack, atau Dunia."),
+                        actionLabel = Tr.t("Buka Shader pack"),
                         onAction = { selectTab(DownloadsTab.SHADER) }
                     )
                 } else {
@@ -1464,7 +1467,7 @@ fun ModsScreen(
                             iconTint = NuxColors.ErrorRed,
                             title = "Gagal memuat dari $sourceLabel",
                             subtitle = searchErrorMessage ?: "Terjadi kesalahan jaringan",
-                            actionLabel = if (keyProblem) "Ubah kunci API" else "Coba lagi",
+                            actionLabel = if (keyProblem) Tr.t("Ubah kunci API") else Tr.t("Coba lagi"),
                             onAction = {
                                 if (keyProblem) showKeyDialog = true else performSearch(currentPage)
                             }
@@ -2025,24 +2028,44 @@ private fun ModsFilterBand(
     activeTab: DownloadsTab,
     onTabSelect: (DownloadsTab) -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(bottom = 10.dp)
-            .horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        if (showSource) {
-            source()
-            ModsBandDivider()
+    val listState = rememberLazyListState()
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)) {
+        val compact = maxWidth < 620.dp
+        val tabIndex = DownloadsTab.entries.indexOf(activeTab).coerceAtLeast(0)
+        val scrollIndex = if (showSource && !compact) tabIndex + 1 else tabIndex
+        LaunchedEffect(scrollIndex) {
+            listState.animateScrollToItem(scrollIndex)
         }
-        DownloadsTab.entries.forEach { tab ->
-            ModsNumberedTab(
-                tab = tab,
-                selected = activeTab == tab,
-                onClick = { onTabSelect(tab) }
-            )
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Di layar sempit pil sumber berbaris sendiri agar tab 01-09 tidak terdorong keluar layar.
+            if (showSource && compact) {
+                Row(verticalAlignment = Alignment.CenterVertically) { source() }
+            }
+            LazyRow(
+                state = listState,
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(7.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (showSource && !compact) {
+                    item {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(7.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            source()
+                            ModsBandDivider()
+                        }
+                    }
+                }
+                itemsIndexed(DownloadsTab.entries) { _, tab ->
+                    ModsNumberedTab(
+                        tab = tab,
+                        selected = activeTab == tab,
+                        onClick = { onTabSelect(tab) }
+                    )
+                }
+            }
         }
     }
 }
@@ -2352,7 +2375,7 @@ private fun ColumnScope.DownloadsOptimizationTab(
             icon = Icons.Outlined.Bolt,
             title = "Belum ada instance",
             subtitle = "Pilih atau buat instance di Beranda untuk memakai saran optimasi.",
-            actionLabel = "Kembali ke Beranda",
+            actionLabel = "Kembali",
             onAction = onBackHome
         )
     } else {
@@ -2548,7 +2571,7 @@ private enum class DownloadsTab(
     MINECRAFT("01", "Minecraft", null, Icons.Outlined.Public),
     OPTIMIZATION("02", "Optimisasi", null, Icons.Outlined.Bolt),
     MOD("03", "Mod", "mods", Icons.Outlined.ViewInAr),
-    SHADER("04", "Shader pack", "shaderpacks", Icons.Outlined.LightMode),
+    SHADER("04", Tr.t("Shader pack"), "shaderpacks", Icons.Outlined.LightMode),
     MODPACK("05", "Modpack", "modpacks", Icons.Outlined.Layers),
     RESOURCE("06", "Resource pack", "resourcepacks", Icons.Outlined.Image),
     SCHEMATIC("07", "Schematic", null, Icons.Outlined.Schema),
@@ -2915,7 +2938,7 @@ private fun CurseForgeKeyDialog(
                     Text(
                         text = when {
                             checking -> "Memeriksa..."
-                            error != null -> "Coba lagi"
+                            error != null -> Tr.t("Coba lagi")
                             else -> "Periksa & Simpan"
                         },
                         style = NuxType.Label,
