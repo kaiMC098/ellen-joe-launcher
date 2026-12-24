@@ -50,3 +50,7 @@ Thumbs.db
 
 # local SDD workspace
 .superpowers/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
