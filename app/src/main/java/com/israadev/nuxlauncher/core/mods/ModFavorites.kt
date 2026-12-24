@@ -50,18 +50,7 @@ object ModFavorites {
         title: String,
         subtitle: String = "",
         iconUrl: String = ""
-    ): Entry? {
-        val cleanId = clean(id, MAX_ID) ?: return null
-        val cleanType = type.trim().lowercase().takeIf { it in ALLOWED_TYPES } ?: return null
-        val cleanTitle = clean(title, MAX_TITLE) ?: return null
-        return Entry(
-            id = cleanId,
-            type = cleanType,
-            title = cleanTitle,
-            subtitle = clean(subtitle, MAX_SUBTITLE) ?: "",
-            iconUrl = clean(iconUrl, MAX_ICON) ?: ""
-        )
-    }
+    ): Entry? = validateEntry(id, type, title, subtitle, iconUrl, allowEscapedSeparators = false)
 
     /** Daftar favorit di memori yang selalu menulis ulang seluruh isinya ke [Storage]. */
     class Store(private val storage: Storage) {
@@ -133,7 +122,7 @@ object ModFavorites {
 
     /** Menyusun teks simpanan; entri tidak valid dilewati. */
     fun encode(entries: List<Entry>): String = entries.mapNotNull { item ->
-        entry(item.id, item.type, item.title, item.subtitle, item.iconUrl)?.let { valid ->
+        validateEntry(item.id, item.type, item.title, item.subtitle, item.iconUrl, allowEscapedSeparators = true)?.let { valid ->
             listOf(valid.id, valid.type, valid.title, valid.subtitle, valid.iconUrl)
                 .joinToString("\t") { escape(it) }
         }
@@ -149,24 +138,61 @@ object ModFavorites {
             if (line.isBlank()) continue
             val parts = line.split('\t')
             if (parts.size != 5) continue
-            val item = entry(
+            val item = validateEntry(
                 id = unescape(parts[0]),
                 type = unescape(parts[1]),
                 title = unescape(parts[2]),
                 subtitle = unescape(parts[3]),
-                iconUrl = unescape(parts[4])
+                iconUrl = unescape(parts[4]),
+                allowEscapedSeparators = true
             ) ?: continue
             if (seen.add(item.id)) out += item
         }
         return out
     }
 
-    /** Teks bersih: tidak kosong, tidak terlalu panjang, tanpa karakter kendali. */
-    private fun clean(value: String, max: Int): String? {
+    private fun validateEntry(
+        id: String,
+        type: String,
+        title: String,
+        subtitle: String,
+        iconUrl: String,
+        allowEscapedSeparators: Boolean
+    ): Entry? {
+        val cleanId = clean(id, MAX_ID, allowEscapedSeparators) ?: return null
+        val cleanType = type.trim().lowercase().takeIf { it in ALLOWED_TYPES } ?: return null
+        val cleanTitle = clean(title, MAX_TITLE, allowEscapedSeparators) ?: return null
+        val cleanSubtitle = cleanOptional(subtitle, MAX_SUBTITLE, allowEscapedSeparators) ?: return null
+        val cleanIconUrl = cleanOptional(iconUrl, MAX_ICON, allowEscapedSeparators) ?: return null
+        return Entry(
+            id = cleanId,
+            type = cleanType,
+            title = cleanTitle,
+            subtitle = cleanSubtitle,
+            iconUrl = cleanIconUrl
+        )
+    }
+
+    /** Teks bersih: tidak kosong, tidak terlalu panjang, tanpa karakter kendali yang dilarang. */
+    private fun clean(value: String, max: Int, allowEscapedSeparators: Boolean = false): String? {
         val trimmed = value.trim()
         if (trimmed.isEmpty() || trimmed.length > max) return null
-        if (trimmed.any { it.isISOControl() }) return null
+        if (trimmed.any { isDisallowedControl(it, allowEscapedSeparators) }) return null
         return trimmed
+    }
+
+    /** Teks opsional: boleh kosong, tetapi jika terisi tidak boleh terlalu panjang atau berisi karakter kendali terlarang. */
+    private fun cleanOptional(value: String, max: Int, allowEscapedSeparators: Boolean = false): String? {
+        val trimmed = value.trim()
+        if (trimmed.isEmpty()) return ""
+        if (trimmed.length > max) return null
+        if (trimmed.any { isDisallowedControl(it, allowEscapedSeparators) }) return null
+        return trimmed
+    }
+
+    private fun isDisallowedControl(ch: Char, allowEscapedSeparators: Boolean): Boolean {
+        if (!ch.isISOControl()) return false
+        return !(allowEscapedSeparators && (ch == '\t' || ch == '\n' || ch == '\r'))
     }
 
     private fun escape(value: String): String = value
