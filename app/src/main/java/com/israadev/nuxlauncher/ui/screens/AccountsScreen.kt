@@ -22,6 +22,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Canvas
 import android.graphics.BitmapFactory
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.israadev.nuxlauncher.ui.i18n.Toast
@@ -32,6 +33,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import com.israadev.nuxlauncher.ui.components.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -77,6 +79,12 @@ import com.israadev.nuxlauncher.core.account.elyby.ElyByTwoFactorRequiredExcepti
 import com.israadev.nuxlauncher.core.account.microsoft.MicrosoftAuthService
 import com.israadev.nuxlauncher.core.account.microsoft.MicrosoftDeviceCode
 import com.israadev.nuxlauncher.core.models.UserAccount
+import com.israadev.nuxlauncher.core.wardrobe.SavedSkin
+import com.israadev.nuxlauncher.core.wardrobe.SkinModel
+import com.israadev.nuxlauncher.core.wardrobe.WardrobeState
+import com.israadev.nuxlauncher.core.wardrobe.WardrobeStorage
+import com.israadev.nuxlauncher.core.wardrobe.WardrobeStore
+import com.israadev.nuxlauncher.core.wardrobe.WardrobeStore.AddSkinResult
 import com.israadev.nuxlauncher.ui.components.*
 import com.israadev.nuxlauncher.ui.dialogs.NuxMicrosoftAuthDialog
 import com.israadev.nuxlauncher.ui.dialogs.NuxWardrobeDialog
@@ -84,6 +92,7 @@ import com.israadev.nuxlauncher.ui.theme.NuxColors
 import com.israadev.nuxlauncher.ui.theme.NuxSizes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import java.io.File
 import java.util.UUID
 import com.israadev.nuxlauncher.ui.components.AmberSpinner
 
@@ -109,6 +118,114 @@ fun AccountsScreen(
     var accountToDelete by remember { mutableStateOf<UserAccount?>(null) }
     var accountForWardrobe by remember { mutableStateOf<UserAccount?>(null) }
     var refreshing by remember { mutableStateOf(false) }
+
+    // Wardrobe lokal: daftar skin tersimpan dan jubah terpilih disimpan lewat WardrobeStore murni Kotlin.
+    // Daftar dimuat di thread IO supaya layar tidak menunggu, dengan keadaan memuat/gagal yang terlihat.
+    val wardrobeStore = remember(context) {
+        WardrobeStore(
+            storage = PrefsWardrobeStorage(context),
+            allowedCapeIds = SkinUtils.PRESET_CAPES.map { it.id }.toSet()
+        )
+    }
+    var wardrobeUi by remember { mutableStateOf<WardrobeUi>(WardrobeUi.Loading) }
+    var wardrobeReloadKey by remember { mutableIntStateOf(0) }
+    LaunchedEffect(wardrobeStore, wardrobeReloadKey) {
+        wardrobeUi = WardrobeUi.Loading
+        wardrobeUi = withContext(Dispatchers.IO) {
+            runCatching { wardrobeStore.load() }.fold(
+                onSuccess = { WardrobeUi.Ready(it) },
+                onFailure = { WardrobeUi.Failed(it.message ?: "Gagal memuat wardrobe") }
+            )
+        }
+    }
+
+    fun persistWardrobe(next: WardrobeState) {
+        if (wardrobeStore.save(next)) {
+            wardrobeUi = WardrobeUi.Ready(next)
+        } else {
+            Toast.makeText(context, "Gagal menyimpan wardrobe", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Menyimpan skin akun yang sedang aktif ke daftar wardrobe (berkasnya tetap di tempatnya). */
+    fun saveCurrentSkin(acc: UserAccount) {
+        val ready = wardrobeUi as? WardrobeUi.Ready ?: return
+        val file = SkinUtils.resolveSkinFile(context, acc)
+        if (file == null) {
+            Toast.makeText(context, "Belum ada berkas skin untuk disimpan", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val now = System.currentTimeMillis()
+        val entry = SavedSkin(
+            id = "skin_$now",
+            name = acc.username.ifBlank { "Skin" }.take(WardrobeStore.MAX_NAME_CHARS),
+            model = SkinModel.fromId(acc.safeSkinModel) ?: SkinModel.CLASSIC,
+            filePath = file.absolutePath,
+            savedAt = now
+        )
+        when (val result = wardrobeStore.addSkin(ready.state, entry)) {
+            is AddSkinResult.Added -> {
+                persistWardrobe(result.state)
+                Toast.makeText(context, "Skin disimpan ke wardrobe", Toast.LENGTH_SHORT).show()
+            }
+
+            is AddSkinResult.Rejected ->
+                Toast.makeText(context, wardrobeRejectMessage(result.reason), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Memakai skin tersimpan ke akun. Akun Microsoft hanya melihatnya sebagai pratinjau lokal. */
+    fun applySavedSkin(acc: UserAccount, skin: SavedSkin) {
+        if (!File(skin.filePath).exists()) {
+            Toast.makeText(context, "Berkas skin tidak ditemukan lagi", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (acc.safeAccountType == "elyby") {
+            Toast.makeText(context, "Skin Ely.by dikelola di account.ely.by", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val updated = acc.copy(customSkinPath = skin.filePath, skinModel = skin.model.id)
+        SkinUtils.invalidateHeadCache(acc.id)
+        AccountManager.updateAccount(context, updated)
+        AccountManager.selectAccount(updated)
+        Toast.makeText(context, "Skin \"${skin.name}\" diterapkan", Toast.LENGTH_SHORT).show()
+    }
+
+    fun deleteSavedSkin(skinId: String) {
+        val ready = wardrobeUi as? WardrobeUi.Ready ?: return
+        persistWardrobe(wardrobeStore.removeSkin(ready.state, skinId))
+    }
+
+    fun selectWardrobeCape(acc: UserAccount, capeId: String) {
+        val ready = wardrobeUi as? WardrobeUi.Ready ?: return
+        val next = wardrobeStore.selectCape(ready.state, capeId)
+        if (next == null) {
+            Toast.makeText(context, "Jubah tidak dikenal", Toast.LENGTH_SHORT).show()
+            return
+        }
+        persistWardrobe(next)
+        when (acc.safeAccountType) {
+            // Hanya akun offline yang memakai berkas jubah lokal; akun resmi memakai sistem penyedianya.
+            "offline" -> coroutineScope.launch {
+                val file = SkinUtils.applyPresetCape(context, acc.id, capeId)
+                val updated = acc.copy(customCapePath = file?.absolutePath)
+                AccountManager.updateAccount(context, updated)
+                if (currentAccount?.id == updated.id) AccountManager.selectAccount(updated)
+            }
+
+            "microsoft" -> Toast.makeText(
+                context,
+                "Jubah resmi Microsoft diatur lewat Wardrobe (Minecraft.net)",
+                Toast.LENGTH_SHORT
+            ).show()
+
+            "elyby" -> Toast.makeText(
+                context,
+                "Jubah Ely.by diatur di account.ely.by",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
 
     fun openWardrobe(acc: UserAccount) {
         val allowed = acc.safeAccountType == "microsoft" || acc.safeAccountType == "offline"
@@ -210,6 +327,13 @@ fun AccountsScreen(
                     AccountDetailCard(
                         account = acc,
                         refreshing = refreshing,
+                        wardrobe = wardrobeUi,
+                        onRetryWardrobe = { wardrobeReloadKey++ },
+                        onOpenWardrobe = { openWardrobe(acc) },
+                        onSaveSkin = { saveCurrentSkin(acc) },
+                        onApplySkin = { applySavedSkin(acc, it) },
+                        onDeleteSkin = { deleteSavedSkin(it.id) },
+                        onSelectCape = { selectWardrobeCape(acc, it) },
                         onEdit = { openWardrobe(acc) },
                         onOpenSkin = { openWardrobe(acc) },
                         onRefresh = {
@@ -369,11 +493,18 @@ private fun AccountListCard(
     }
 }
 
-/** Kartu detail akun aktif: pratinjau skin di kiri, info dan aksi di kanan. */
+/** Kartu detail akun aktif: pratinjau skin di kiri, info/aksi atau wardrobe di kanan. */
 @Composable
 private fun AccountDetailCard(
     account: UserAccount,
     refreshing: Boolean,
+    wardrobe: WardrobeUi,
+    onRetryWardrobe: () -> Unit,
+    onOpenWardrobe: () -> Unit,
+    onSaveSkin: () -> Unit,
+    onApplySkin: (SavedSkin) -> Unit,
+    onDeleteSkin: (SavedSkin) -> Unit,
+    onSelectCape: (String) -> Unit,
     onEdit: () -> Unit,
     onOpenSkin: () -> Unit,
     onRefresh: () -> Unit,
@@ -389,6 +520,8 @@ private fun AccountDetailCard(
         needsRefresh -> "Perlu disegarkan" to NuxColors.Amber
         else -> "Tersambung" to AmberUi.AccentSoft
     }
+    // Tab kanan: profil akun (info & aksi) atau wardrobe (skin tersimpan & jubah).
+    var detailTab by remember(account.id) { mutableStateOf(AccountDetailTab.PROFILE) }
 
     Row(
         modifier = modifier
@@ -397,7 +530,8 @@ private fun AccountDetailCard(
             .padding(horizontal = 18.dp, vertical = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Pratinjau skin: gambar diam, tanpa animasi dan tanpa WebView supaya ringan
+        // Pratinjau skin: gambar diam, tanpa animasi dan tanpa WebView supaya ringan.
+        // Ini juga pratinjau skin akun yang dipakai bagian wardrobe.
         Box(
             modifier = Modifier
                 .weight(0.85f)
@@ -434,7 +568,8 @@ private fun AccountDetailCard(
                         text = "Akun aktif untuk bermain",
                         color = AmberUi.TextDim,
                         fontSize = 14.sp,
-                        maxLines = 1
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
                 Spacer(modifier = Modifier.width(8.dp))
@@ -445,63 +580,293 @@ private fun AccountDetailCard(
                 )
             }
 
-            Spacer(modifier = Modifier.height(10.dp))
-            AccountInfoRow(label = "Jenis akun") {
-                Text(
-                    text = acctTypeLabel(type),
-                    color = AmberUi.Text,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SettingChip(
+                    text = "Profil",
+                    selected = detailTab == AccountDetailTab.PROFILE,
+                    onClick = { detailTab = AccountDetailTab.PROFILE }
                 )
-            }
-            AccountInfoRow(label = "Status login") {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .background(statusColor, CircleShape)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = statusText,
-                    color = AmberUi.Text,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp
-                )
-            }
-            AccountInfoRow(label = "Skin", onClick = onOpenSkin) {
-                Text(
-                    text = if (account.safeSkinModel == "slim") "Slim" else "Klasik",
-                    color = AmberUi.Text,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 15.sp
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                    imageVector = Icons.Outlined.ChevronRight,
-                    contentDescription = null,
-                    tint = AmberUi.TextDim,
-                    modifier = Modifier.size(18.dp)
+                SettingChip(
+                    text = "Wardrobe",
+                    selected = detailTab == AccountDetailTab.WARDROBE,
+                    onClick = { detailTab = AccountDetailTab.WARDROBE }
                 )
             }
 
-            Spacer(modifier = Modifier.weight(1f))
+            if (detailTab == AccountDetailTab.PROFILE) {
+                Spacer(modifier = Modifier.height(6.dp))
+                AccountInfoRow(label = "Jenis akun") {
+                    Text(
+                        text = acctTypeLabel(type),
+                        color = AmberUi.Text,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp
+                    )
+                }
+                AccountInfoRow(label = "Status login") {
+                    Box(
+                        modifier = Modifier
+                            .size(8.dp)
+                            .background(statusColor, CircleShape)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = statusText,
+                        color = AmberUi.Text,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp
+                    )
+                }
+                AccountInfoRow(label = "Skin", onClick = onOpenSkin) {
+                    Text(
+                        text = if (account.safeSkinModel == "slim") "Slim" else "Klasik",
+                        color = AmberUi.Text,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 15.sp
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Icon(
+                        imageVector = Icons.Outlined.ChevronRight,
+                        contentDescription = null,
+                        tint = AmberUi.TextDim,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                AmberPillButton(
-                    text = if (refreshing) "Menyegarkan..." else "Segarkan login",
-                    icon = Icons.Outlined.Refresh,
-                    filled = false,
-                    enabled = (type == "microsoft" || type == "elyby") && !refreshing,
-                    onClick = onRefresh
-                )
-                AmberPillButton(
-                    text = "Hapus akun",
-                    icon = Icons.Outlined.Delete,
-                    filled = false,
-                    danger = true,
-                    onClick = onDelete
+                Spacer(modifier = Modifier.weight(1f))
+
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AmberPillButton(
+                        text = if (refreshing) "Menyegarkan..." else "Segarkan login",
+                        icon = Icons.Outlined.Refresh,
+                        filled = false,
+                        enabled = (type == "microsoft" || type == "elyby") && !refreshing,
+                        onClick = onRefresh
+                    )
+                    AmberPillButton(
+                        text = "Hapus akun",
+                        icon = Icons.Outlined.Delete,
+                        filled = false,
+                        danger = true,
+                        onClick = onDelete
+                    )
+                }
+            } else {
+                Spacer(modifier = Modifier.height(8.dp))
+                WardrobeDetailSection(
+                    account = account,
+                    wardrobe = wardrobe,
+                    onRetry = onRetryWardrobe,
+                    onOpenWardrobe = onOpenWardrobe,
+                    onSaveSkin = onSaveSkin,
+                    onApplySkin = onApplySkin,
+                    onDeleteSkin = onDeleteSkin,
+                    onSelectCape = onSelectCape,
+                    modifier = Modifier.weight(1f)
                 )
             }
+        }
+    }
+}
+
+/**
+ * Bagian wardrobe di kartu akun: daftar skin tersimpan (dengan keadaan memuat/kosong/gagal),
+ * pemilihan jubah preset, dan catatan jujur bahwa jubah pihak ketiga tidak selalu tampil di game.
+ * Pratinjau skin akun tampil di sebelah kiri kartu.
+ */
+@Composable
+private fun WardrobeDetailSection(
+    account: UserAccount,
+    wardrobe: WardrobeUi,
+    onRetry: () -> Unit,
+    onOpenWardrobe: () -> Unit,
+    onSaveSkin: () -> Unit,
+    onApplySkin: (SavedSkin) -> Unit,
+    onDeleteSkin: (SavedSkin) -> Unit,
+    onSelectCape: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val canEdit = account.safeAccountType == "microsoft" || account.safeAccountType == "offline"
+    val selectedCape = (wardrobe as? WardrobeUi.Ready)?.state?.selectedCapeId
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = "Wardrobe",
+                color = AmberUi.Text,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp,
+                maxLines = 1,
+                modifier = Modifier.weight(1f)
+            )
+            val count = (wardrobe as? WardrobeUi.Ready)?.state?.savedSkins?.size
+            if (count != null) {
+                Text(
+                    text = "$count tersimpan",
+                    color = AmberUi.TextDim,
+                    fontSize = 11.sp,
+                    maxLines = 1
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SettingChip(text = "Impor skin", selected = false, onClick = onOpenWardrobe)
+            SettingChip(text = "Simpan skin", selected = false, onClick = { if (canEdit) onSaveSkin() })
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            when (wardrobe) {
+                WardrobeUi.Loading -> Row(
+                    modifier = Modifier.align(Alignment.CenterStart),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    AmberSpinner(
+                        modifier = Modifier.size(14.dp),
+                        strokeWidth = 2.dp,
+                        color = AmberUi.AccentSoft
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Memuat wardrobe...", color = AmberUi.TextDim, fontSize = 12.sp, maxLines = 1)
+                }
+
+                is WardrobeUi.Failed -> Row(
+                    modifier = Modifier.align(Alignment.CenterStart),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = wardrobe.message,
+                        color = AmberUi.TextDim,
+                        fontSize = 11.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    SettingChip(text = "Coba lagi", selected = false, onClick = onRetry)
+                }
+
+                is WardrobeUi.Ready -> if (wardrobe.state.savedSkins.isEmpty()) {
+                    Text(
+                        text = "Belum ada skin tersimpan. Tekan Simpan skin untuk menyimpan skin akun ini.",
+                        color = AmberUi.TextDim,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.align(Alignment.CenterStart)
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        items(wardrobe.state.savedSkins, key = { it.id }) { saved ->
+                            SavedSkinRow(
+                                skin = saved,
+                                enabled = canEdit,
+                                onApply = { onApplySkin(saved) },
+                                onDelete = { onDeleteSkin(saved) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Jubah", color = AmberUi.TextDim, fontSize = 11.sp, maxLines = 1)
+            Spacer(modifier = Modifier.width(8.dp))
+            Row(
+                modifier = Modifier
+                    .horizontalScroll(rememberScrollState())
+                    .weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SkinUtils.PRESET_CAPES.forEach { preset ->
+                    SettingChip(
+                        text = preset.name,
+                        selected = selectedCape == preset.id,
+                        onClick = { onSelectCape(preset.id) }
+                    )
+                }
+            }
+        }
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = "Jubah preset hanya pratinjau lokal. Di server, jubah pihak ketiga tampil hanya bila akun atau proxy/server mendukungnya (mis. Ely.by atau skin proxy). Akun Microsoft resmi memakai jubah Minecraft.net lewat Wardrobe.",
+            color = AmberUi.TextDim,
+            fontSize = 10.5.sp,
+            lineHeight = 14.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/** Satu baris skin tersimpan: ketuk untuk memakai, ikon tempat sampah untuk menghapus. */
+@Composable
+private fun SavedSkinRow(
+    skin: SavedSkin,
+    enabled: Boolean,
+    onApply: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .amberGlass(shape)
+            .clickable(enabled = enabled) { onApply() }
+            .padding(start = 10.dp, end = 2.dp, top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.Person,
+            contentDescription = null,
+            tint = AmberUi.AccentSoft,
+            modifier = Modifier.size(15.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = skin.name,
+            color = AmberUi.Text,
+            fontSize = 12.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = skin.model.label,
+            color = AmberUi.TextDim,
+            fontSize = 10.sp,
+            maxLines = 1
+        )
+        Box(
+            modifier = Modifier
+                .size(30.dp)
+                .clip(CircleShape)
+                .clickable { onDelete() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Delete,
+                contentDescription = "Hapus skin tersimpan",
+                tint = AmberUi.TextDim,
+                modifier = Modifier.size(15.dp)
+            )
         }
     }
 }
@@ -1537,5 +1902,44 @@ fun NuxAccountAvatar(
             )
         }
     }
+}
+
+// =============================================================================
+// WARDROBE LOKAL DI LAYAR AKUN
+// =============================================================================
+
+/** Keadaan daftar wardrobe: sedang dimuat, siap (boleh kosong), atau gagal dibaca. */
+private sealed interface WardrobeUi {
+    data object Loading : WardrobeUi
+    data class Ready(val state: WardrobeState) : WardrobeUi
+    data class Failed(val message: String) : WardrobeUi
+}
+
+/** Dua halaman kartu detail akun di kanan. */
+private enum class AccountDetailTab { PROFILE, WARDROBE }
+
+private const val WARDROBE_PREFS = "ellen_wardrobe"
+private const val WARDROBE_KEY = "wardrobe_v1"
+
+/** Penyimpanan wardrobe di SharedPreferences; format teks baris-per-baris diurus [WardrobeStore]. */
+private class PrefsWardrobeStorage(context: Context) : WardrobeStorage {
+    private val prefs = context.applicationContext
+        .getSharedPreferences(WARDROBE_PREFS, Context.MODE_PRIVATE)
+
+    override fun read(): String? = prefs.getString(WARDROBE_KEY, null)
+
+    override fun write(text: String) {
+        prefs.edit().putString(WARDROBE_KEY, text).apply()
+    }
+}
+
+/** Pesan pendek untuk tiap alasan penolakan saat menyimpan skin ke wardrobe. */
+private fun wardrobeRejectMessage(reason: AddSkinResult.Reason): String = when (reason) {
+    AddSkinResult.Reason.INVALID_ID -> "Skin tidak bisa disimpan: id tidak valid"
+    AddSkinResult.Reason.INVALID_NAME -> "Skin tidak bisa disimpan: nama kosong atau terlalu panjang"
+    AddSkinResult.Reason.INVALID_PATH -> "Skin tidak bisa disimpan: lokasi berkas tidak valid"
+    AddSkinResult.Reason.INVALID_TIME -> "Skin tidak bisa disimpan: waktu tidak valid"
+    AddSkinResult.Reason.DUPLICATE -> "Skin ini sudah ada di wardrobe"
+    AddSkinResult.Reason.LIMIT -> "Wardrobe penuh (maksimal ${WardrobeStore.MAX_SAVED_SKINS} skin)"
 }
 
