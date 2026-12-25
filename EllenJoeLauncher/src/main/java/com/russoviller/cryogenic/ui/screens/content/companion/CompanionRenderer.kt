@@ -303,18 +303,7 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         uiHelper.isOpaque = false
         uiHelper.renderCallback = object : UiHelper.RendererCallback {
             override fun onNativeWindowChanged(surface: Surface) {
-                scene.removeEntity(keyLight)
-        scene.removeEntity(fillLight)
-        scene.removeEntity(rimLight)
-        scene.indirectLight = null
-        engine.destroyEntity(keyLight)
-        engine.destroyEntity(fillLight)
-        engine.destroyEntity(rimLight)
-        EntityManager.get().destroy(keyLight)
-        EntityManager.get().destroy(fillLight)
-        EntityManager.get().destroy(rimLight)
-        engine.destroyIndirectLight(indirectLight)
-        swapChain?.let { engine.destroySwapChain(it) }
+                swapChain?.let { engine.destroySwapChain(it) }
                 swapChain = engine.createSwapChain(surface, uiHelper.swapChainFlags)
             }
             override fun onDetachedFromSurface() {
@@ -675,6 +664,7 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
                 val wantLook = lookRequest.getAndSet(false)
                 reactRequest.getAndSet(null)?.let { if (anims.containsKey(it)) reaction = it }
                 val tapAt = pendingTap.getAndSet(null)
+                val hit = if (anims.isEmpty()) 0 else (tapAt?.let { hitTest(it[0], it[1]) } ?: 0)
                 if (anims.isEmpty()) {
                     if (staticGreetingAt in 0f..t) {
                         staticGreetingAt = -1f
@@ -687,7 +677,6 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
                         tell(onTouchSaid)
                     }
                 } else {
-                    val hit = tapAt?.let { hitTest(it[0], it[1]) } ?: 0
                     if (hit == CompanionHit.BODY) poked.set(true)
                 }
                 when {
@@ -1068,9 +1057,9 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         assetLoader.destroy()
         materials.destroyMaterials()
         materials.destroy()
-        scene.removeEntity(keyLight)
-        scene.removeEntity(fillLight)
-        scene.removeEntity(rimLight)
+        scene.remove(keyLight)
+        scene.remove(fillLight)
+        scene.remove(rimLight)
         scene.indirectLight = null
         engine.destroyEntity(keyLight)
         engine.destroyEntity(fillLight)
