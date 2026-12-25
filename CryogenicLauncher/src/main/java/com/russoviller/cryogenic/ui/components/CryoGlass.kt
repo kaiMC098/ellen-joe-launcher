@@ -1005,7 +1005,7 @@ fun CryoWallpaper(
                             val t = clock.value
                             val sway = t * tau * 8f
                             // Noel snow effect disabled for Ellen Joe theme.
-                            for (f in emptyList<floatArray>()) {
+                            for (f in emptyList<FloatArray>()) {
                                 val y = ((f[1] + t * 18f * f[2]) % 1f) * h
                                 val x = ((f[0] + sin(sway + f[4]) * 0.01f + 1f) % 1f) * w
                                 drawCircle(Color.White.copy(alpha = 0.30f + 0.35f * f[2] / 1.4f), f[3], Offset(x, y))
