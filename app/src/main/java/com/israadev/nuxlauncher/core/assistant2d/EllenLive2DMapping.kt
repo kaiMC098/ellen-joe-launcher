@@ -104,7 +104,7 @@ object EllenLive2DMapping {
             if (state == AssistantState.IDLE && mood != null) "idle2" else "idle"
         } else {
             motionForEpsilon(state, mood)
-        }"
+        }
 
     /** Mặc định 1024px để nhẹ/ít lag; chỉ bật 2048/4096 khi người dùng chọn rõ. */
     fun defaultTextureScale(lowRamDevice: Boolean, lowEndMode: Boolean): Int = TEXTURE_SCALE_LOW
