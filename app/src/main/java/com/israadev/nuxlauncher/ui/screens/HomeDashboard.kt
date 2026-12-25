@@ -1167,13 +1167,14 @@ private fun MemorySummaryCard() {
                 softWrap = false
             )
         }
+        val optimizedMsg = stringResource(R.string.home_ram_optimized)
         ActionPill(
             label = stringResource(R.string.home_optimize_ram),
             onClick = {
-                // Tối ưu tạm thời: gọi GC và xoá cache ảnh đã giải mã của WebView (không xoá dữ liệu người dùng).
+                // Tối ưu tạm thời: gọi GC và dọn cache tạm của app (không xoá dữ liệu người dùng).
                 System.gc()
-                runCatching { context.cacheDir?.listFiles()?.forEach { it.delete() } }
-                Toast.makeText(context, stringResource(R.string.home_ram_optimized), Toast.LENGTH_SHORT).show()
+                runCatching { context.cacheDir?.listFiles()?.forEach { if (it.isFile) it.delete() } }
+                Toast.makeText(context, optimizedMsg, Toast.LENGTH_SHORT).show()
             },
             modifier = Modifier.fillMaxWidth()
         )

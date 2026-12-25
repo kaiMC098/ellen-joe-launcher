@@ -4379,8 +4379,8 @@ private fun TopBarIconButton(
 @Composable
 private fun TopBarTelemetry() {
     val context = LocalContext.current
-    val totalMb = remember { totalDeviceRamMb(context) }
-    val usedMb by rememberUsedRamMb()
+    val totalMb = remember { totalDeviceRamMbLocal(context) }
+    val usedMb by rememberUsedRamMbLocal()
     val usedGb = String.format(java.util.Locale.US, "%.1f", usedMb.coerceAtLeast(0) / 1024f)
     val totalGb = String.format(java.util.Locale.US, "%.1f", totalMb.coerceAtLeast(0) / 1024f)
     val battery = rememberBatterySnapshot()
@@ -4394,6 +4394,41 @@ private fun TopBarTelemetry() {
         softWrap = false,
         overflow = TextOverflow.Ellipsis
     )
+}
+
+private fun totalDeviceRamMbLocal(context: Context): Int {
+    return try {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+        val info = android.app.ActivityManager.MemoryInfo()
+        am?.getMemoryInfo(info)
+        (info.totalMem / 1048576L).toInt().coerceAtLeast(0)
+    } catch (_: Throwable) {
+        0
+    }
+}
+
+@Composable
+private fun rememberUsedRamMbLocal(): androidx.compose.runtime.State<Int> {
+    val context = LocalContext.current.applicationContext
+    return produceState(initialValue = usedRamMbLocal(context)) {
+        while (true) {
+            value = usedRamMbLocal(context)
+            delay(5000L)
+        }
+    }
+}
+
+private fun usedRamMbLocal(context: Context): Int {
+    return try {
+        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? android.app.ActivityManager ?: return 0
+        val info = android.app.ActivityManager.MemoryInfo()
+        am.getMemoryInfo(info)
+        val total = info.totalMem / 1048576L
+        val avail = info.availMem / 1048576L
+        (total - avail).coerceAtLeast(0L).toInt()
+    } catch (_: Throwable) {
+        0
+    }
 }
 
 private data class BatterySnapshot(val percent: Int?, val tempC: Float?)
