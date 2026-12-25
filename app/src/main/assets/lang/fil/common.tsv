@@ -1119,3 +1119,1079 @@ Zalith Launcher 2	Zalith Launcher 2
 ⚠️ Belum ada instance Minecraft yang dibuat! Buat instance terlebih dahulu di Dashboard.	⚠️ Wala pang na-create nga instance ng Minecraft! Gumawa muna ng instance sa Dashboard.
 
 🕹 Joystick untuk berjalan	🕹️ Joystick para maglalakad
+
+Kunci disimpan terenkripsi dan tidak pernah ditampilkan utuh.	Ang key ay naka-imbak nang naka-encrypt at hindi kailanman ipinapakita nang buo.
+
+1. Satu orang menekan Buat room dan mendapat kode.	1. Isang tao ang mag-tap ng Gumawa ng room at makakakuha ng code.
+
+2. Teman mengetik kode itu lalu menekan Gabung.	2. Nag-type ang kaibigan ng code na iyon at mag-tap ng Sumali.
+
+3. Kode hanya berlaku selama room-nya hidup.	3. Ang code ay may bisa lang habang buhay ang room.
+
+A lompat, RT pukul, LT pasang, Y inventaris, Start = Esc. Di menu stick menggerakkan kursor.	A tumalon, RT sumalakay, LT maglagay, Y imbentaryo, Start = Esc. Sa menu, ginagalaw ng stick ang cursor.
+
+APK belum tersedia	Hindi pa available ang APK
+
+ARGUMEN JVM TAMBAHAN	KARAGDAGANG JVM ARGUMENTS
+
+Aksi bawaan launcher	Mga default na aksyon ng launcher
+
+Aksi room gagal.	Nabigo ang aksyon sa room.
+
+Aktif. Data hanya dikirim saat kamu menekan Kirim.	Naka-enable. Ipinapadala lang ang data kapag tinap mo ang Ipadala.
+
+Akun Ely.by menggunakan server skinsystem resmi. Seluruh skin dan jubah dikelola langsung melalui website ely.by dan akan otomatis tampil di dalam game.	Gumagamit ang mga Ely.by account ng opisyal na skinsystem server. Ang lahat ng skin at cape ay direktang pinamamahalaan sa website ng ely.by at awtomatikong lalabas sa laro.
+
+Akun Ely.by menggunakan server skinsystem terpusat. Untuk mengganti skin atau tipe model lengan, silakan unggah langsung melalui website resmi ely.by agar tersinkronisasi in-game.	Gumagamit ang mga Ely.by account ng sentralisadong skinsystem server. Para palitan ang iyong skin o uri ng arm model, mag-upload nang direkta sa opisyal na website ng ely.by para mag-sync sa laro.
+
+Akun offline / lokal	Offline / lokal na account
+
+Akun resmi Microsoft	Opisyal na Microsoft account
+
+Akun terverifikasi Ely.by	Beripikadong Ely.by account
+
+Akunnya harus memiliki Minecraft Java Edition; akun tanpa itu tidak bisa dipakai bermain online.	Kailangang may-ari ang account ng Minecraft Java Edition; ang mga account na wala nito ay hindi magagamit sa paglalaro online.
+
+AmberLauncher Game Session	AmberLauncher Game Session
+
+AmberLauncher sendiri di Android/data. Semuanya dipindahkan utuh, tidak perlu mengunduh ulang.	Ang AmberLauncher mismo ay nasa Android/data. Inililipat ang lahat nang buo; hindi na kailangang mag-download muli.
+
+Android Keystore menolak. Coba lagi atau isi kunci yang valid.	Tinanggihan ng Android Keystore. Subukang muli o maglagay ng valid na key.
+
+Antrian unduhan	Pila ng pag-download
+
+Apa itu akun offline?	Ano ang offline account?
+
+Aplikasi tertutup karena kesalahan tak terduga	Nagsara ang app dahil sa hindi inaasahang error
+
+Arsip tidak bisa dibaca.	Hindi mabasa ang archive.
+
+Arsitektur runtime JVM, ZLBridge JNI, integrasi SDL3, direct gamepad, dan optimasi Android	Arkitektura ng JVM runtime, ZLBridge JNI, integrasyon ng SDL3, direktang gamepad, at mga optimization sa Android
+
+Asisten masih mati	Naka-off pa rin ang assistant
+
+Asisten siap. Tidak ada data yang dikirim kecuali saat kamu menekan Kirim.	Handa na ang assistant. Walang data na ipinapadala maliban kung tinap mo ang Ipadala.
+
+Atur Urutan Aksi	Itakda ang Ayos ng Aksyon
+
+Atur seberapa besar tombol dan di mana letaknya di layar.	Ayusin kung gaano kalaki ang mga button at kung saan ito nakalagay sa screen.
+
+Atur ulang taskbar	I-reset ang taskbar
+
+Atur ulang tema	I-reset ang tema
+
+BUKA WEBSITE ELY.BY	BUKSAN ANG WEBSITE NG ELY.BY
+
+Bagikan bila masalahnya muncul sebelum game dimulai.	Ibahagi ito kung lumalabas ang problema bago magsimula ang laro.
+
+Bagikan kode ini ke temanmu	Ibahagi ang code na ito sa iyong kaibigan
+
+Bagikan log game	Ibahagi ang log ng laro
+
+Bagikan log launcher	Ibahagi ang log ng launcher
+
+Bahasa Indonesia	Indonesian
+
+Bahasa, desktop, mod	Wika, desktop, mod
+
+Bantuan bertarung, status armor, dan sudut pandang.	Tulong sa labanan, status ng armor, at anggulo ng paningin.
+
+Batal dan keluar	Kanselahin at lumabas
+
+Batalkan bawaan	Ibalik sa default
+
+Batalkan pilihan	Kanselahin ang pinili
+
+Batas permintaan	Limitasyon ng request
+
+Bawaan mati. Tanpa asisten, tidak ada permintaan jaringan yang dibuat.	Naka-off bilang default. Kung walang assistant, walang ginagawang network request.
+
+Belum ada aksi. Mulai dari contoh atau tambah aksi sendiri.	Wala pang aksyon. Magsimula sa isang halimbawa o magdagdag ng sarili mong aksyon.
+
+Belum ada berkas skin untuk disimpan	Wala pang skin file na mase-save
+
+Belum ada crash tersimpan	Wala pang naka-save na crash
+
+Belum ada instance.	Wala pang instance.
+
+Belum ada mod terpasang	Wala pang naka-install na mod
+
+Belum ada resource pack	Wala pang resource pack
+
+Belum ada saran	Wala pang suhestiyon
+
+Belum ada shader	Wala pang shader
+
+Belum ada world di instance ini. Buka game untuk membuat world terlebih dahulu.	Wala pang mundo sa instance na ito. Buksan ang laro para gumawa muna ng mundo.
+
+Belum ada world di instance ini. Unduh dari CurseForge atau impor file .zip.	Wala pang mundo sa instance na ito. Mag-download mula sa CurseForge o mag-import ng .zip file.
+
+Belum bisa dipastikan	Hindi pa matukoy
+
+Belum diperiksa. Ketuk Periksa pembaruan.	Hindi pa nasusuri. I-tap ang Suriin ang mga update.
+
+Belum masuk room	Wala pa sa room
+
+Berhenti merekam	Itigil ang pag-record
+
+Berkas .jar atau .mrpack juga bisa dibuka langsung dengan AmberLauncher dari pengelola file.	Ang mga .jar o .mrpack file ay maaari ring buksan nang direkta gamit ang AmberLauncher mula sa file manager.
+
+Berkas ini terlalu besar untuk sebuah modpack.	Masyadong malaki ang file na ito para sa isang modpack.
+
+Berkas skin tidak ditemukan lagi	Hindi na makita ang skin file
+
+Berkas tidak bisa dibaca atau kosong.	Hindi mabasa ang file o walang laman ito.
+
+Bersihkan Chunk	I-clear ang Chunk
+
+Biasanya bukan kerusakan launcher.	Karaniwang hindi ito sira ng launcher.
+
+Biasanya karena jarak render terlalu jauh, terlalu banyak mod, atau shader. Coba kurangi	Karaniwang dahil sa masyadong malayong render distance, masyadong maraming mod, o shader. Subukang bawasan
+
+Bila Android tidak bisa memindahkan langsung, data disalin dulu sehingga butuh ruang kosong sebesar data, dan bisa memakan beberapa menit.	Kung hindi direktang mailipat ng Android, kokopyahin muna ang data kaya kailangan ng libreng espasyo na kasing laki ng data, at maaaring tumagal ng ilang minuto.
+
+Bila ada masalah, misalnya shader tidak termuat, bagikan log terbaru ke pengembang.	Kung may problema, tulad ng hindi pag-load ng shader, ibahagi ang pinakabagong log sa developer.
+
+Bila cadangan gagal, tidak ada region yang dihapus.	Kung nabigo ang backup, walang rehiyon na mabubura.
+
+Buat Urutan Aksi	Gumawa ng Pagkakasunod-sunod ng Aksyon
+
+Buat instance baru	Gumawa ng bagong instance
+
+Buka Pengaturan > Tentang > Log game. Di sana tercatat sebab terakhir; bagikan isinya bila meminta bantuan.	Buksan ang Settings > Tungkol > Mga log ng laro. Nakatala doon ang huling dahilan; ibahagi ang nilalaman nito kung hihingi ka ng tulong.
+
+Buka Ubah instance > Mod & konten untuk mencari dan memasang mod, atau tambahkan file yang sudah kamu unduh.	Buksan ang I-edit ang instance > Mod at content upang maghanap at mag-install ng mod, o magdagdag ng mga file na na-download mo na.
+
+Buka atau tutup keyboard layar	Buksan o isara ang on-screen keyboard
+
+Bukan produk resmi Minecraft. Tidak disetujui oleh atau terkait dengan Mojang Studios atau Microsoft. Minecraft adalah merek dagang milik Mojang AB / Microsoft Corporation. Seluruh aset game diunduh langsung dari server distribusi resmi Mojang.	Hindi opisyal na produkto ng Minecraft. Hindi inaprobahan ng o kaugnay ng Mojang Studios o Microsoft. Ang Minecraft ay trademark ng Mojang AB / Microsoft Corporation. Lahat ng asset ng laro ay direktang dinadownload mula sa opisyal na distribution server ng Mojang.
+
+Butuh izin memasang aplikasi dari Android.	Kailangan ng pahintulot na mag-install ng app mula sa Android.
+
+Bỏ thư mục không tồn tại	Alisin ang hindi umiiral na folder
+
+Cadangkan & hapus	I-backup at tanggalin
+
+Cape kustom dimuat di preview — Klik Simpan untuk menerapkan	Naka-load ang custom na cape sa preview — I-click ang I-save upang ilapat
+
+Cara lain membagikan log	Iba pang paraan upang ibahagi ang log
+
+Cara memasang mod	Paano mag-install ng mod
+
+Cari di semua versi Minecraft	Maghanap sa lahat ng bersyon ng Minecraft
+
+Cari solusi dengan AI	Maghanap ng solusyon gamit ang AI
+
+Catatan perubahan versi ini.	Talaan ng mga pagbabago sa bersyong ito.
+
+Chưa có world trong instance này. Tạo world trong game rồi mở lại.	Wala pang world sa instance na ito. Gumawa ng world sa loob ng laro at buksan muli.
+
+Coba ubah kata kunci	Subukang baguhin ang keyword
+
+Coba ubah kata kunci atau nonaktifkan filter versi	Subukang baguhin ang keyword o i-disable ang filter ng bersyon
+
+Coba ubah kata kunci atau pindah ke sumber Modrinth	Subukang baguhin ang keyword o lumipat sa pinagmulan ng Modrinth
+
+Control Share Code	Control Share Code
+
+Controller dan tombol	Controller at mga button
+
+Could not reserve enough space	Hindi magawang magreserba ng sapat na espasyo
+
+Crash Analyzer, pesan galat, atau cadangan pengaturan.	Crash Analyzer, mga mensahe ng error, o backup ng mga setting.
+
+Crash terakhir tidak ditemukan. Tempel log-nya sendiri.	Hindi mahanap ang huling crash. I-paste na lang ang log mismo.
+
+Crash tidak selalu berarti launcher-nya rusak, dan tidak selalu karena RAM. Penyebabnya bisa mod,	Ang crash ay hindi laging ibig sabihin na sira ang launcher, at hindi laging dahil sa RAM. Maaaring ang sanhi ay isang mod,
+
+CurseForge memakai kunci API gratis. Buat kunci di situs resmi CurseForge, lalu tempel di sini.	Gumagamit ang CurseForge ng libreng API key. Gumawa ng key sa opisyal na website ng CurseForge, pagkatapos i-paste dito.
+
+Data ikut terhapus bila AmberLauncher dihapus atau penyimpanannya dikosongkan. Cadangkan dunia yang penting dulu.	Mabubura rin ang data kapag in-uninstall ang AmberLauncher o nilinis ang storage nito. I-backup muna ang mahahalagang world.
+
+Data lama tidak ditemukan atau tidak bisa dibaca. Pastikan izin akses semua file untuk AmberLauncher masih menyala.	Hindi nahanap o hindi mabasa ang lumang data. Tiyaking naka-on pa rin ang pahintulot sa lahat ng file para sa AmberLauncher.
+
+Default memakai tema AmberLauncher sendiri. Liquid Glass memburamkan latar di belakang panel dan tombol.	Gumagamit ang Default ng sariling tema ng AmberLauncher. Binabalur ang background sa likod ng mga panel at button ng Liquid Glass.
+
+Dependensi wajib ikut terpasang otomatis.	Awtomatikong nai-install din ang mga kinakailangang dependency.
+
+Di dalam game, kecilkan Render Distance dan Simulation Distance, dan matikan efek grafis yang berat.	Sa loob ng laro, bawasan ang Render Distance at Simulation Distance, at patayin ang mabibigat na graphics effect.
+
+Di mana dunia dan mod disimpan? Cara mencadangkan	Saan naka-store ang mga world at mod? Paano mag-backup
+
+Diagnostik mesin	Diagnostics ng makina
+
+Diawali / untuk perintah game. Teks biasa dikirim sebagai pesan chat.	Magsimula sa / para sa mga command ng laro. Ang plain na text ay ipinapadala bilang chat message.
+
+Dibangun gratis di GitHub, bisa 30 menit sampai 2 jam, dan boleh ditinggal.	Libreng binuo sa GitHub, maaaring tumagal ng 30 minuto hanggang 2 oras, at pwedeng iwanan lang.
+
+Dijalankan dari mouse atau keyboard fisik	Kinokontrol mula sa mouse o pisikal na keyboard
+
+Ditekan bersamaan dengan tombol utama	Pinipindot kasabay ng pangunahing button
+
+Diulang terus sampai tombol diketuk lagi.	Paulit-ulit na tumutunog hanggang i-tap muli ang button.
+
+Diulang terus selama tombol ditahan.	Paulit-ulit habang naka-hold ang button.
+
+Dorong joystick sampai ke tepi lingkaran untuk berlari. Matikan jika ingin berlari memakai tombol CTRL sendiri.	Itulak ang joystick hanggang sa gilid ng bilog upang tumakbo. I-off kung gusto mong tumakbo gamit ang sarili mong CTRL key.
+
+Dugaan penyebab	Pinaghihinalaang sanhi
+
+Dukungan shader, langit, dan pencahayaan yang lebih halus.	Suporta ang mga shader, kalangitan, at mas makinis na pag-iilaw.
+
+Duplikat profil	I-duplicate ang profile
+
+Dynamic binary instrumentation dan hook Android library	Dynamic binary instrumentation at mga hook sa Android library
+
+Dự án nguồn gốc mà AmberLauncher được fork từ đó. Mã nguồn mở theo GNU GPL-3.0.	Ang orihinal na proyekto kung saan na-fork ang AmberLauncher. Open source sa ilalim ng GNU GPL-3.0.
+
+Editor teks dan log penampil performa tinggi	High-performance na text at log viewer editor
+
+Editor tombol dan HUD	Editor ng button at HUD
+
+Ellen Joe Launcher berhenti	Tumigil ang Ellen Joe Launcher
+
+Ellen Joe Launcher là launcher độc lập được tùy biến từ AmberLauncher, NUX Launcher, Zalith Launcher 2 và PojavLauncher. Ứng dụng này không phải ứng dụng chính thức của AmberLauncher, Zalith Launcher Team, NUX Launcher hay Mojang Studios.	Ang Ellen Joe Launcher ay isang independiyenteng launcher na naka-customize mula sa AmberLauncher, NUX Launcher, Zalith Launcher 2, at PojavLauncher. Ang app na ito ay hindi opisyal na app ng AmberLauncher, Zalith Launcher Team, NUX Launcher, o Mojang Studios.
+
+Empat kebebasan perangkat lunak bebas	Ang apat na kalayaan ng malayang software
+
+Extraction failed	Nabigo ang pag-extract
+
+FPS rendah atau game patah-patah	Mababang FPS o naglalag ang laro
+
+File cape tidak valid	Hindi valid na file ng cape
+
+File tidak valid	Hindi valid na file
+
+Folder mod tidak bisa dibaca	Hindi mabasa ang folder ng mod
+
+Folder rapi dengan nama AmberLauncher, tidak lagi berserakan di penyimpanan utama.	Maayos na folder na pinangalanang AmberLauncher, hindi na kalat-kalat sa pangunahing storage.
+
+Folder tidak bisa dibaca atau terlalu besar.	Hindi mabasa ang folder o masyado itong malaki.
+
+Folder tujuan sudah berisi data lain, jadi tidak ada yang diubah.	May iba pang data na ang destinasyong folder, kaya walang binago.
+
+Foto atau logo. Dikecilkan otomatis supaya ringan.	Larawan o logo. Awtomatikong pinaliit para maging magaan.
+
+GPL-3.0 License	Lisensyang GPL-3.0
+
+Gagal diperiksa	Nabigo ang pagsusuri
+
+Gagal masuk ke Ely.by.	Nabigong mag-sign in sa Ely.by.
+
+Gagal membaca berkas	Nabigong basahin ang file
+
+Gagal membaca folder model.	Nabigong basahin ang folder ng modelo.
+
+Gagal membaca mod	Nabigong basahin ang mod
+
+Gagal membaca profil HUD.	Nabigong basahin ang profile ng HUD.
+
+Gagal membuat profil	Nabigong gumawa ng profile
+
+Gagal membuka berkas modpack.	Nabigong buksan ang file ng modpack.
+
+Gagal memperbarui preset	Nabigong i-update ang preset
+
+Gagal memproses autentikasi Minecraft.	Nabigong iproseso ang authentication ng Minecraft.
+
+Gagal memuat pratinjau jubah. Periksa koneksi internet.	Nabigong i-load ang preview ng cape. Suriin ang koneksyon sa internet.
+
+Gagal memuat wardrobe	Nabigong i-load ang wardrobe
+
+Gagal memulai otorisasi Microsoft.	Nabigong simulan ang awtorisasyon ng Microsoft.
+
+Gagal menduplikat	Nabigong i-duplicate
+
+Gagal menerapkan mod	Nabigong i-apply ang mod
+
+Gagal mengganti nama	Nabigong palitan ang pangalan
+
+Gagal menghapus	Nabigong i-delete
+
+Gagal menghapus world. Pastikan game sedang tidak berjalan.	Nabigong i-delete ang world. Siguraduhing hindi tumatakbo ang laro.
+
+Gagal mengimpor mod dari GitHub.	Nabigong mag-import ng mod mula sa GitHub.
+
+Gagal mengubah nama preset	Nabigong palitan ang pangalan ng preset
+
+Gagal mengunduh	Nabigong mag-download
+
+Gagal mengunduh modpack	Nabigong mag-download ng modpack
+
+Gagal mengunduh.	Nabigong mag-download.
+
+Gagal menyegarkan login	Nabigong i-refresh ang login
+
+Gagal menyiapkan Java	Nabigong ihanda ang Java
+
+Gagal menyiapkan folder sementara	Nabigong ihanda ang pansamantalang folder
+
+Gagal menyiapkan instance modpack	Nabigong ihanda ang modpack instance
+
+Gagal menyiapkan log launcher.	Nabigong ihanda ang log ng launcher.
+
+Gagal menyimpan	Nabigong i-save
+
+Gagal menyimpan kunci dengan aman. Coba lagi.	Nabigong i-save ang key nang ligtas. Subukan muli.
+
+Gagal menyimpan preset	Nabigong i-save ang preset
+
+Gagal menyimpan wardrobe	Nabigong i-save ang wardrobe
+
+Gambar tidak bisa dibaca	Hindi mabaca ang larawan
+
+Game atau pemasangan sedang berjalan. Tutup game dulu supaya world tidak berubah saat dicadangkan.	Tumatakbo ang laro o installation. Isara muna ang laro para hindi magbago ang world habang nagba-backup.
+
+Game berhenti di bagian grafis atau pustaka bawaan HP. Penyebab umumnya renderer yang kurang	Humihinto ang laro sa graphics o built-in na library ng telepono. Karaniwang sanhi ang kulang na renderer
+
+Game dihentikan mendadak	Biglang tumigil ang laro
+
+Game langsung tertutup atau tidak mau mulai	Agad na nagsasara ang laro o ayaw magsimula
+
+Game masih berjalan. Tutup game sepenuhnya, lalu coba lagi.	Tumatakbo pa rin ang laro. Isara nang buo ang laro, pagkatapos ay subukan muli.
+
+Game mengalami error saat berjalan. Paling sering karena mod yang tidak cocok dengan versi game	Nagkaroon ng error ang laro habang tumatakbo. Kadalasan ay dahil sa mga mod na hindi tugma sa bersyon ng laro
+
+Ganti gambar ikon	Palitan ang larawan ng icon
+
+Ganti item yang dipegang	Palitan ang item na hawak
+
+Ganti wallpaper	Palitan ang wallpaper
+
+Geser jari untuk menggerakkan kursor virtual, ketuk layar untuk klik.	I-slide ang daliri para igalaw ang virtual cursor, i-tap ang screen para mag-click.
+
+Geser ke segala arah untuk berjalan. Menggantikan tombol W, A, S, D.	Mag-slide sa kahit anong direksyon para maglakad. Pinapalitan ang mga key na W, A, S, D.
+
+Gradient sendiri	Custom gradient
+
+HP ini tidak punya sensor gyro atau sensor gerak yang bisa dipakai, jadi fitur ini tidak tersedia.	Walang magagamit na gyro o motion sensor ang teleponong ito, kaya hindi available ang feature na ito.
+
+Halaman berikutnya	Susunod na pahina
+
+Halaman sebelumnya	Nakaraang pahina
+
+Hanya perlu saat live butuh login. Tidak pernah ditulis ke log atau dibagikan.	Kailangan lang kapag nangangailangan ng login ang live. Hindi kailanman isinusulat sa log o ibinabahagi.
+
+Hanya terlihat saat bermain. Tombol hilang ketika inventori, chat, atau menu game terbuka.	Makikita lamang habang naglalaro. Nawawala ang mga button kapag bukas ang inventory, chat, o menu ng laro.
+
+Hanya terlihat saat inventori, chat, atau menu game terbuka.	Makikita lamang kapag bukas ang inventory, chat, o menu ng laro.
+
+Hapus dari desktop	Alisin sa desktop
+
+Hapus dari favorit	Alisin sa mga paborito
+
+Hapus log lama & laporan crash	I-delete ang mga lumang log at ulat ng pag-crash
+
+Hapus skin tersimpan	I-delete ang mga naka-save na skin
+
+Ikuti kode dan alamat yang ditampilkan launcher; kodenya berlaku singkat, jadi selesaikan segera.	Sundin ang code at address na ipinapakita ng launcher; mabilis mag-expire ang code, kaya tapusin agad.
+
+Impor mod .hnmod di atas, lalu kompilasi di sini.	I-import ang .hnmod mod sa itaas, pagkatapos ay i-compile dito.
+
+Installer Forge	Forge Installer
+
+Instance berhasil diperbarui!	Matagumpay na na-update ang instance!
+
+Instance digandakan. Salinannya ada di Pilih instance.	Na-duplicate ang instance. Nasa Piliin ang instance ang kopya.
+
+Izin merekam layar tidak diberikan	Hindi ibinigay ang pahintulot sa pag-record ng screen
+
+Izin mikrofon ditolak, merekam tanpa suara	Tinanggihan ang pahintulot sa mikropono, magre-record nang walang tunog
+
+JSON profil disalin	Nakopya ang JSON ng profile
+
+JVM Launch Command	JVM Launch Command
+
+Jadikan bawaan instance	Gawing default ng instance
+
+Jalan sekali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	Tumatakbo nang isang beses bawat tap. I-tap muli habang tumatakbo para itigil.
+
+Jawaban asisten	Sagot ng assistant
+
+Jawaban tidak terbaca	Hindi mabasa ang sagot
+
+Jeda sebelum aksi berikutnya	Pagkaantala bago ang susunod na aksyon
+
+Jelajahi CurseForge	I-explore ang CurseForge
+
+Jelajahi Modrinth	I-explore ang Modrinth
+
+Jendela otorisasi dibuka langsung di launcher, tanpa perlu keluar aplikasi.	Direktang bubukas ang authorization window sa launcher, hindi na kailangang umalis sa app.
+
+Joystick WASD ditambahkan!	Naidagdag ang WASD joystick!
+
+Joystick selalu berbentuk bulat.	Palaging bilog ang joystick.
+
+Jubah Ely.by diatur di account.ely.by	Ang Ely.by cape ay itinatakda sa account.ely.by
+
+Jubah tidak dikenal	Hindi kilalang cape
+
+KAMERA DAN KURSOR	CAMERA AT CURSOR
+
+KUNJUNGI ACCOUNT.ELY.BY	BISITAHIN ANG ACCOUNT.ELY.BY
+
+Kaca hanya di bar atas, lembar, dialog, dan kartu melayang. Otomatis turun saat hemat baterai atau RAM kecil.	Glass effect lamang sa top bar, sheet, dialog, at floating card. Awtomatikong bumababa kapag naka-battery saver o mababa ang RAM.
+
+Kalau AI menyimpulkan masalahnya ada di launcher, baru laporkan di GitHub. Log disalin otomatis,	Kung napagpasyahan ng AI na ang problema ay sa launcher, mag-report sa GitHub. Awtomatikong nakopya ang mga log,
+
+Kalau terus terulang, salin log untuk AI.	Kung paulit-ulit ito, kopyahin ang mga log para sa AI.
+
+Kali ini launcher sendiri yang berhenti, bukan game atau mod. Laporan ke pengembang sangat	Sa pagkakataong ito, ang launcher mismo ang tumigil, hindi ang laro o isang mod. Ang mga ulat sa mga developer ay lubhang
+
+Kamera dan kursor	Camera at cursor
+
+Kamu keluar dari room.	Umalis ka sa room.
+
+Kapan tombol ini muncul?	Kailan lumalabas ang button na ito?
+
+Katalog publik mod, modpack, shaderpack, dan resource pack	Pampublikong katalogo ng mga mod, modpack, shaderpack, at resource pack
+
+Kategori Semua ⌄	Lahat ng Kategorya ⌄
+
+Ke slot sebelum atau sesudahnya	Sa slot bago o pagkatapos nito
+
+Kebebasan untuk mempelajari cara kerja program dan menyesuaikannya dengan kebutuhan Anda.	Kalayaan na pag-aralan kung paano gumagana ang programa at iakma ito sa iyong pangangailangan.
+
+Kebebasan untuk mendistribusikan kembali salinan untuk membantu sesama.	Kalayaan na ipamahagi muli ang mga kopya upang tumulong sa kapwa.
+
+Kebebasan untuk menjalankan program untuk keperluan apa pun.	Kalayaan na patakbuhin ang programa para sa anumang layunin.
+
+Kebebasan untuk menyempurnakan program dan merilis penyempurnaan tersebut kepada publik.	Kalayaan na pagbutihin ang programa at ilabas ang mga pagpapabuting iyon sa publiko.
+
+Kembali ke Home	Bumalik sa Home
+
+Kembali ke Pengaturan	Bumalik sa Mga Setting
+
+Kembali ke daftar profil	Bumalik sa listahan ng profile
+
+Kembali ke konten instance	Bumalik sa nilalaman ng instance
+
+Kembalikan ikon bawaan	Ibalik ang default na icon
+
+Kesalahan di dalam Ellen Joe Launcher	May error sa loob ng Ellen Joe Launcher
+
+Kesalahan tidak dikenal	Hindi kilalang error
+
+Ketuk kotak di atas untuk memilih tombol keyboard atau klik mouse.	I-tap ang kahon sa itaas upang pumili ng key sa keyboard o click ng mouse.
+
+Ketuk lagi untuk menghapus	I-tap muli upang burahin
+
+Ketuk tombol yang diinginkan	I-tap ang gustong button
+
+Ketuk untuk mencoba perbaikan yang paling mungkin membantu. Semuanya bisa dibatalkan.	I-tap upang subukan ang mga pinakamalamang na solusyon. Lahat ay maaaring i-undo.
+
+Ketuk untuk mulai	I-tap upang magsimula
+
+Keyboard dan mouse	Keyboard at mouse
+
+Không đọc được level.dat của world này. Bạn có thể nhập seed thủ công bên dưới.	Hindi mabasa ang level.dat ng world na ito. Maaari mong manu-manong ilagay ang seed sa ibaba.
+
+Kirim pesan atau perintah	Magpadala ng mensahe o command
+
+Klien HTTP jaringan performa tinggi	Mataas na pagganap na network HTTP client
+
+Klien proxy untuk mod kontrol sentuh TouchController	Proxy client para sa TouchController touch control mod
+
+Klik atau tombol yang dikirim berulang-ulang ke game. Klik kiri untuk menyerang atau menghancurkan, klik kanan untuk memakai atau memasang.	Click o button na paulit-ulit na ipinapadala sa laro. Left click upang umatake o magwasak, right click upang gamitin o ilagay.
+
+Kode 2FA salah atau sudah kedaluwarsa. Coba kode terbaru.	Mali o nag-expire na ang 2FA code. Subukan ang pinakabagong code.
+
+Kode belum lengkap/valid.	Hindi pa kumpleto/valid ang code.
+
+Kode mod berjalan di dalam game, jadi pasang hanya dari sumber yang kamu percaya.	Tumatakbo ang code ng mod sa loob ng laro, kaya mag-install lamang mula sa mga mapagkakatiwalaang source.
+
+Kode room disalin	Nakopya na ang room code
+
+Kode room disalin.	Nakopya na ang room code.
+
+Kontrol instance disimpan	Na-save na ang mga kontrol ng instance
+
+Kontrol layar, kamera, gyro	Mga kontrol sa screen, camera, gyro
+
+Kredit & lisensi	Mga credit at lisensya
+
+Kunci API belum ada	Wala pang API key
+
+Kunci API tidak valid	Hindi valid ang API key
+
+Kunci dan model diterima penyedia.	Tinanggap ng provider ang key at model.
+
+Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke api.curseforge.com.	Naka-encrypt na naka-store ang key sa device na ito at ipinapadala lamang sa api.curseforge.com.
+
+Kunci tersimpan	Na-save na ang key
+
+Kunci tersimpan terenkripsi di perangkat ini. Isi kunci baru untuk menggantinya, atau hapus.	Naka-encrypt na naka-store ang key sa device na ito. Maglagay ng bagong key upang palitan ito, o tanggalin.
+
+Kunci tidak bisa diperiksa.	Hindi masuri ang key.
+
+Kunci tidak tersimpan	Hindi na-save ang key
+
+LGPL-2.1 License	Lisensya ng LGPL-2.1
+
+LGPL-3.0 License	Lisensya ng LGPL-3.0
+
+Landscape terbalik	Baliktad na landscape
+
+Lapor ke pengembang	Iulat sa developer
+
+Laporkan di GitHub supaya bisa diperbaiki. Log disalin otomatis, tinggal tempel di laporan.	Iulat sa GitHub upang maayos ito. Awtomatikong nakopya ang log, i-paste lamang ito sa ulat.
+
+Latar belakang diganti	Pinalitan na ang background
+
+Latar belakang dikembalikan ke bawaan	Naibalik ang background sa default
+
+Launcher berhenti mendadak karena kesalahan tak terduga. Kirim log-nya ke pengembang supaya bisa diperbaiki.	Biglang tumigil ang launcher dahil sa hindi inaasahang error. Ipadala ang log sa developer upang maayos ito.
+
+Launcher sedang membaca daftar mod dan mengunduh modpack. Mohon tunggu.	Binabasa ng launcher ang listahan ng mod at nagda-download ng modpack. Maghintay lang.
+
+Launcher sedang memeriksa dan mengekstrak world. Mohon tunggu.	Sinusuri at ine-extract ng launcher ang world. Maghintay lang.
+
+Launcher terasa berat	Mabigat ang launcher
+
+Layout direset ke standar	Na-reset ang layout sa default
+
+Layout sebelumnya dikembalikan	Naibalik ang dating layout
+
+Layout tidak bisa disimpan sebagai preset	Hindi maaaring i-save ang layout bilang preset
+
+Lepas tombol yang sedang ditahan	Bitawan ang button na hinahawakan
+
+Lihat pembaruan	Tingnan ang update
+
+Link tidak ditampilkan.	Hindi ipinapakita ang link.
+
+Liquid Glass butuh Android 12 ke atas, di HP ini otomatis memakai Default.	Ang Liquid Glass ay nangangailangan ng Android 12 pataas; sa phone na ito awtomatikong gumagamit ng Default.
+
+Log disalin. Tempel di laporan.	Nakopya na ang log. I-paste sa ulat.
+
+Log game AmberLauncher	Game log ng AmberLauncher
+
+Log launcher AmberLauncher	Launcher log ng AmberLauncher
+
+Log launcher Ellen Joe Launcher	Launcher log ng Ellen Joe Launcher
+
+Log masih kosong	Walang laman pa ang log
+
+Log menunjukkan memori yang dijatahkan untuk game sudah habis. Ini bukan berarti RAM HP kurang.	Ipinapakita ng log na naubos na ang memory na inilaan para sa laro. Hindi ito nangangahulugan na kulang ang RAM ng phone.
+
+Log untuk AI disalin. Tempel di kolom chat AI.	Nakopya na ang log para sa AI. I-paste sa field ng chat ng AI.
+
+Login Microsoft berhasil	Matagumpay ang pag-login sa Microsoft
+
+Login Microsoft gagal atau diminta masuk lagi	Nabigo ang pag-login sa Microsoft o hiniling na mag-login muli
+
+Login berhasil disegarkan	Matagumpay na na-refresh ang pag-login
+
+Manajemen surface rendering native, touch input, dan audio output	Pamamahala ng native na surface rendering, touch input, at audio output
+
+Masuk dengan Microsoft	Mag-sign in gamit ang Microsoft
+
+Masuk dengan akun Ely.by	Mag-sign in gamit ang account na Ely.by
+
+Masuk dengan akun Microsoft / Xbox	Mag-sign in gamit ang account na Microsoft / Xbox
+
+Masuk ke Ely.by	Mag-sign in sa Ely.by
+
+Memakai layout yang aktif di Pengaturan, dan ikut berubah bila layout itu diubah.	Gumagamit ng aktibong layout sa Mga Setting, at awtomatikong nagbabago kapag binago ang layout na iyon.
+
+Membuka chat game, mengetik teks di bawah, lalu mengirimnya.	Binubuksan ang chat sa laro, ini-type ang text sa ibaba, pagkatapos ipinapadala ito.
+
+Memori, JVM, plugin	Memory, JVM, mga plugin
+
+Menekan beberapa tombol keyboard satu per satu, berurutan.	Pinipindot ang maraming key sa keyboard nang paisa-isa, nang sunod-sunod.
+
+Mengedit preset	Nag-e-edit ng preset
+
+Mengimpor & memasang modpack	Nag-i-import at nag-i-install ng modpack
+
+Mengimpor world	Nag-i-import ng mundo
+
+Mengklik terus-menerus dengan sangat cepat selama tombol ditahan.	Paulit-ulit na nagki-click nang napakabilis habang nakapindot ang button.
+
+Mengurangi lag dan mengoptimalkan CPU/RAM untuk HP Android.	Binabawasan ang lag at ini-optimize ang CPU/RAM para sa mga Android phone.
+
+Merry Christmas	Maligayang Pasko
+
+Mesin peluncuran Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub	Engine sa paglulunsad ng Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub
+
+Mesin penerjemah OpenGL ES berbasis backend Vulkan	Engine na tagasalin ng OpenGL ES na nakabase sa Vulkan backend
+
+Microsoft User Code	Microsoft User Code
+
+Minecraft berhenti mendadak	Biglang nag-crash ang Minecraft
+
+Minimap dan peta dunia yang mudah dibaca.	Madaling basahin na minimap at mapa ng mundo.
+
+MobileGlues Engine	MobileGlues Engine
+
+Mod dengan id yang sama sudah ada. Perbarui atau batalkan.	Mayroon nang mod na may parehong id. I-update o i-cancel.
+
+Mod ini tidak bisa diubah. Periksa berkasnya.	Hindi mababago ang mod na ito. Suriin ang file.
+
+Mod tidak bisa dihapus.	Hindi matanggal ang mod.
+
+Mod, versi Java, atau file game	Mga mod, bersyon ng Java, o mga file ng laro
+
+Mode Desktop dimatikan. Nyalakan lagi di Pengaturan > Tampilan.	Naka-off ang Desktop Mode. I-on itong muli sa Mga Setting > Display.
+
+Model gagal dihapus.	Nabigong tanggalin ang modelo.
+
+Modpack dan semua mod berhasil dihapus!	Matagumpay na natanggal ang modpack at lahat ng mod!
+
+Modpack terpasang di instance baru.	Na-install ang modpack sa isang bagong instance.
+
+Mouse dan keyboard	Mouse at keyboard
+
+Mã nguồn nền tảng giao diện tối, hệ thống control và quản lý instance.	Source code ng dark theme na interface, control system, at pamamahala ng instance.
+
+Nama instance tidak boleh kosong	Hindi maaaring walang laman ang pangalan ng instance
+
+Nama kanal TikTok	Pangalan ng channel sa TikTok
+
+Nama preset diubah	Binago ang pangalan ng preset
+
+Nama preset tidak boleh kosong	Hindi maaaring walang laman ang pangalan ng preset
+
+Nama tombol dan kapan tombol ini muncul di layar.	Pangalan ng button at kung kailan lumalabas ang button na ito sa screen.
+
+Navigasi & Numpad	Navigation & Numpad
+
+Nonaktif di atas	Naka-disable sa itaas
+
+Nyalakan asisten dan simpan kunci API untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	I-on ang assistant at i-save ang API key para gamitin ang mga AI feature. Maaari pa ring makita ang mga lokal na suhestiyon sa performance.
+
+Nyalakan asisten dulu di kartu atas.	I-on muna ang assistant sa itaas na card.
+
+Open API / AGPL	Open API / AGPL
+
+OpenAL initialized	Na-initialize ang OpenAL
+
+Otorisasi Microsoft gagal.	Nabigo ang awtorisasyon ng Microsoft.
+
+Pakai latar foto biasa, bukan video atau GIF besar.	Gumamit ng regular na larawang background, hindi video o malaking GIF.
+
+Panduan launcher	Gabay sa launcher
+
+Pasang ke instance	I-install sa instance
+
+Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.	Hindi pa tapos ang pag-install ng modpack. Pindutin ang DOWNLOAD sa Home upang magpatuloy.
+
+Pembaruan dibatalkan	Nakansela ang update
+
+Pembaruan, bantuan, data	Mga update, tulong, data
+
+Pemicu belum dipilih	Wala pang napiling trigger
+
+Pemulihan cepat	Mabilis na pag-recover
+
+Penerjemah modern OpenGL 4.0 ke OpenGL ES 3.2 untuk Minecraft 1.17+	Modernong tagasalin ng OpenGL 4.0 sa OpenGL ES 3.2 para sa Minecraft 1.17+
+
+Pengaturan Rust dikembalikan ke bawaan.	Naibalik sa default ang mga setting ng Rust.
+
+Pengaturan di-reset ke default!	Na-reset ang mga setting sa default!
+
+Pengaturan direset ke default	Na-reset ang mga setting sa default
+
+Pengaturan instance disimpan	Na-save ang mga setting ng instance
+
+Pengaturan, bagian Penyimpanan data.	Mga Setting, seksyon ng Imbakan ng data.
+
+Penjelasan crash	Paliwanag ng crash
+
+Penunjuk kursor	Pointer ng cursor
+
+Penyebabnya baru kelihatan dari isi log. AI bisa membantu membacanya untukmu.	Makikita lang ang dahilan mula sa nilalaman ng log. Maaaring tulungan ka ng AI na basahin ito.
+
+Penyimpanan data	Imbakan ng data
+
+Perangkat ini sudah memakai nilai yang disarankan.	Ginagamit na ng device na ito ang mga inirerekomendang value.
+
+Perbaiki instance	Ayusin ang instance
+
+Perbarui semua mod	I-update ang lahat ng mod
+
+Perekam layar tidak tersedia di HP ini	Hindi available ang screen recorder sa phone na ito
+
+Perekaman layar	Pag-record ng screen
+
+Performa maksimal	Pinakamataas na performance
+
+Performa, rekaman, Rust	Performance, pag-record, Rust
+
+Periksa & Simpan	Suriin at I-save
+
+Periksa konfigurasi	Suriin ang configuration
+
+Periksa pembaruan	Suriin ang mga update
+
+Perlu disegarkan	Kailangang i-refresh
+
+Pertanyaan masih kosong	Walang laman pa ang tanong
+
+Perubahan berhasil diterapkan ke Minecraft.net!	Matagumpay na inilapat ang mga pagbabago sa Minecraft.net!
+
+Perubahan sudah disimpan. Kembali ke launcher lalu jalankan game lagi.	Na-save na ang mga pagbabago. Bumalik sa launcher at patakbuhin muli ang laro.
+
+Pilih file modpack	Pumili ng modpack file
+
+Pilih instance dulu	Pumili muna ng instance
+
+Pilih instance terlebih dahulu!	Mangyaring pumili muna ng instance!
+
+Pilih klik kiri, kanan, atau tengah mouse, atau satu tombol keyboard. Tanpa pemicu makro ini tidak jalan.	Pumili ng left, right, o middle mouse click, o isang key sa keyboard. Kung walang trigger, hindi ito gagana ang macro.
+
+Pilih minimal satu komponen	Pumili ng kahit isang component
+
+Pilih pemicunya, lalu atur isi makronya	Piliin ang trigger, pagkatapos i-configure ang mga nilalaman ng macro
+
+Pilih proses lalu klik Akhiri tugas.	Pumili ng proses, pagkatapos i-click ang End task.
+
+Pindah slot hotbar	Ilipat ang hotbar slot
+
+Plugin native library	Plugin ng native library
+
+Portrait terbalik	Baligtad na portrait
+
+Pratinjau gambar	Preview ng larawan
+
+Preset bawaan dipulihkan	Naibalik ang default preset
+
+Preset diduplikat	Nadoble ang preset
+
+Preset diperbarui	Na-update ang preset
+
+Preset disimpan	Na-save ang preset
+
+Preset tidak bisa dibaca	Hindi mabasa ang preset
+
+Profil bawaan tidak bisa disimpan.	Hindi masa-save ang default profile.
+
+Profil lain tidak terpengaruh.	Hindi apektado ang ibang profile.
+
+Profil tidak ditemukan atau penyimpanan menolak.	Hindi nahanap ang profile o tinanggihan ng storage.
+
+Profil tidak ditemukan.	Hindi nahanap ang profile.
+
+Proyek dan hak cipta	Proyek at copyright
+
+Proyek pionir peluncuran Minecraft Java Edition di Android. Menyediakan porting LWJGL 3, GLFW Stubs, AWT stubs, dan integrasi grafis renderer mobile.	Pioneering na proyekto para sa paglulunsad ng Minecraft Java Edition sa Android. Nagbibigay ng LWJGL 3 porting, GLFW Stubs, AWT stubs, at mobile renderer graphics integration.
+
+Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu. Bisa juga dinyalakan dari menu dalam game.	I-rotate ang camera sa pamamagitan ng paggalaw ng cellphone. Aktibo lang habang naglalaro, hindi sa menu. Maaari ring buksan mula sa in-game menu.
+
+Rekaman dijeda selama menu terbuka dan lanjut otomatis saat menu ditutup.	Naka-pause ang pag-record habang bukas ang menu at awtomatikong nagpapatuloy kapag sarado na ang menu.
+
+Reloading ResourceManager	Nire-reload ang ResourceManager
+
+Renderer atau driver grafis	Renderer o graphics driver
+
+Renderer, Vulkan, Zink	Renderer, Vulkan, Zink
+
+Resep, info block, dan alat bantu bertahan hidup.	Mga recipe, info ng block, at tool sa survival.
+
+Resolusi dan FPS	Resolution at FPS
+
+SIMPAN KE MOJANG	I-SAVE SA MOJANG
+
+SIMPAN PERUBAHAN	I-SAVE ANG MGA PAGBABAGO
+
+Salin log beserta pertanyaannya, lalu tempel di chat AI. Biasanya AI bisa menunjukkan penyebab dan	Kopyahin ang log kasama ang tanong, pagkatapos i-paste sa AI chat. Karaniwan, maipapakita ng AI ang sanhi at
+
+Sambungan berhasil	Matagumpay ang koneksyon
+
+Satu ketukan menjalankan beberapa langkah otomatis. Fitur lanjutan.	Isang tap lang, maraming hakbang ang awtomatikong tumatakbo. Advanced feature.
+
+Satu tombol bisa menjalankan beberapa langkah sekaligus. Fitur lanjutan, boleh dilewati.	Isang button lang, maraming hakbang ang puwedeng tumakbo nang sabay. Advanced feature, opsyonal.
+
+Sebagian besar server online hanya menerima akun resmi, jadi akun offline biasanya ditolak di sana.	Karamihan ng online server ay tumatanggap lang ng official account, kaya kadalasang tinatanggihan ang offline account.
+
+Selalu terlihat, baik saat bermain maupun saat inventori atau chat terbuka.	Laging nakikita, kapwa habang naglalaro at kapag bukas ang imbentaryo o chat.
+
+Selama dipakai sebagai pemicu, tombol ini tidak lagi diteruskan ke game. Pilih tombol yang jarang dipakai kecuali memang itu maksudnya.	Habang ginagamit bilang trigger, hindi na ito ipinapasa sa laro ang button na ito. Pumili ng button na bihirang gamitin, maliban kung iyon talaga ang gusto mo.
+
+Selesai. Mesin baru dipakai saat game dibuka lagi. Hidupkan modnya di daftar Terpasang.	Tapos. Gagamitin ang bagong engine kapag binuksan muli ang laro. I-enable ang mod sa listahang Naka-install.
+
+Sematkan instance	I-pin ang instance
+
+Sembunyikan atau tampilkan semua tombol layar	Itago o ipakita ang lahat ng on-screen button
+
+Sembunyikan info	Itago ang info
+
+Semua mod sudah terbaru	Lahat ng mod ay up to date na
+
+Semua proses aplikasi	Lahat ng proseso ng app
+
+Semua tombol berhasil diubah. Periksa posisinya di editor kontrol.	Matagumpay na nabago ang lahat ng button. Suriin ang mga posisyon nito sa controls editor.
+
+Sentuh tombol atau slot menu langsung di mana jari menekan.	Pindutin nang direkta ang mga button o menu slot sa kung saan tumatama ang daliri.
+
+Server bermasalah	May problema ang server
+
+Sesi bisa kedaluwarsa. Buka layar Akun dan masuk lagi dengan akun Microsoft yang sama.	Maaaring mag-expire ang session. Buksan ang Account screen at mag-sign in muli gamit ang parehong Microsoft account.
+
+Sesuai aturan penyimpanan Android terbaru, tidak ikut bermasalah bila Android memperketat akses.	Sumusunod sa pinakabagong Android storage rules, hindi apektado kung higpitan ng Android ang access.
+
+Setelah selesai mengedit, buka Preset lagi lalu pilih Simpan perubahan.	Pagkatapos mag-edit, buksan muli ang Preset at piliin ang I-save ang mga pagbabago.
+
+Silakan buat atau pilih akun terlebih dahulu!	Mangyaring gumawa o pumili muna ng account!
+
+Simpan ke favorit	I-save sa favorites
+
+Simpan kunci API dulu untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	I-save muna ang API key para magamit ang mga AI feature. Maaari pa ring tingnan ang mga lokal na suhestiyon sa performance.
+
+Simpan kunci API milikmu di kartu penyedia.	I-save ang iyong API key sa provider card.
+
+Simpan layout ke sini	I-save ang layout dito
+
+Simpan layout saat ini	I-save ang kasalukuyang layout
+
+Skin & Cape berhasil disimpan!	Matagumpay na na-save ang Skin at Cape!
+
+Skin Ely.by dikelola di account.ely.by	Pinamamahalaan ang mga skin sa Ely.by sa account.ely.by
+
+Skin disimpan ke wardrobe	Na-save ang skin sa wardrobe
+
+Skin ini sudah ada di wardrobe	Nasa wardrobe na ang skin na ito
+
+Sound engine started	Nagsimula na ang sound engine
+
+Stick tetap menggerakkan kursor.	Ginagalaw pa rin ng stick ang cursor.
+
+Sudah diterapkan	Naipatupad na
+
+Tahan sampai dilepas atau makro berhenti	Pindutin nang matagal hanggang bitawan o tumigil ang macro
+
+Tambah aksi baru	Magdagdag ng bagong aksyon
+
+Tambah joystick	Magdagdag ng joystick
+
+Tambah tombol baru	Magdagdag ng bagong button
+
+Tambahkan akun untuk menyimpan skin.	Magdagdag ng account upang i-save ang mga skin.
+
+Tampil di taskbar	Ipakita sa taskbar
+
+Tampilkan ikon tersembunyi	Ipakita ang mga nakatagong icon
+
+Tangkapan layar	Screenshot
+
+Tata letak kontrol	Layout ng mga kontrol
+
+Tautan berhasil diunggah & disalin!	Matagumpay na na-upload at nakopya ang link!
+
+Tekan UNDUH lagi. Hanya file yang kurang yang diunduh ulang, jadi tidak mulai dari nol.	Pindutin muli ang DOWNLOAD. Tanging mga nawawalang file lang ang muling idodownload, kaya hindi ito magsisimula sa simula.
+
+Tekan dan tahan beberapa detik	Pindutin at hold nang ilang segundo
+
+Tema, warna, latar, efek	Tema, kulay, background, epekto
+
+Tempel di mana saja, atau bagikan ke perangkat lain.	I-paste kahit saan, o ibahagi sa ibang device.
+
+Tempel link overlay	I-paste ang link ng overlay
+
+Tentukan apa yang terjadi saat tombol ini ditekan.	Tukuyin kung ano ang mangyayari kapag pinindot ang button na ito.
+
+Terjadi kesalahan jaringan	Nagkaroon ng error sa network
+
+Terjadi kesalahan saat memindahkan data.	Nagkaroon ng error habang inililipat ang data.
+
+Terjadi kesalahan yang tidak diketahui	Nagkaroon ng hindi kilalang error
+
+Tidak ada aplikasi untuk membagikan berkas ini.	Walang app na maaaring magbahagi ng file na ito.
+
+Tidak ada browser yang bisa dibuka	Walang browser na mabubuksan
+
+Tidak ada deskripsi	Walang paglalarawan
+
+Tidak ada game yang sedang berjalan.	Walang larong tumatakbo ngayon.
+
+Tidak ada hasil ditemukan untuk kata kunci ini	Walang nahanap na resulta para sa keyword na ito
+
+Tidak ada instance yang cocok.	Walang tumutugmang instance.
+
+Tidak ada item yang cocok	Walang tumutugmang item
+
+Tidak ada komponen yang dipilih untuk diimpor	Walang napiling component na i-import
+
+Tidak ada koneksi	Walang koneksyon
+
+Tidak ada koneksi ke Modrinth. Periksa internet lalu coba lagi.	Walang koneksyon sa Modrinth. Suriin ang internet at subukang muli.
+
+Tidak ada kunci asisten yang tersimpan.	Walang naka-save na assistant key.
+
+Tidak ada model baru.	Walang bagong modelo.
+
+Tidak ada rincian log yang tersedia.	Walang available na detalye ng log.
+
+Tidak ada ringkasan deskripsi.	Walang buod ng paglalarawan.
+
+Tidak ada versi yang tersedia!	Walang available na bersyon!
+
+Tidak ada world	Walang mundo
+
+Tidak bisa digeser ke arah ini karena tombol sudah memenuhi layar.	Hindi maitutulak sa direksyong ito dahil puno na ng mga button ang screen.
+
+Tidak bisa membaca berkas	Hindi mabasa ang file
+
+Tidak bisa membuka berkas tujuan	Hindi mabuksan ang destination file
+
+Tidak bisa membuka tautan.	Hindi mabuksan ang link.
+
+Tidak dapat membuka panel aplikasi	Hindi mabuksan ang panel ng app
+
+Tidak perlu dinyalakan atau diatur. Mouse dan keyboard fisik langsung bisa dipakai.	Hindi kailangang buksan o i-configure. Gagana agad ang pisikal na mouse at keyboard.
+
+Tidak perlu izin akses semua file.	Hindi kailangan ang pahintulot sa lahat ng file.
+
+Tidak perlu membuat instance kosong dulu.	Hindi kailangang gumawa muna ng walang laman na instance.
+
+Tombol atau klik yang ditekan setelah semua tombol di kombinasi.	Button o click na pinindot pagkatapos ng lahat ng button sa kumbinasyon.
+
+Tombol baru ditambahkan di tengah layar!	Naidagdag ang bagong button sa gitna ng screen!
+
+Tombol diduplikat	Na-duplicate ang button
+
+Tombol keyboard atau klik mouse	Button ng keyboard o click ng mouse
+
+Tombol layar ikut terekam di video.	Nakukunan din sa video ang mga button sa screen.
+
+Tombol layar tersembunyi sendiri saat controller dipakai.	Awtomatikong nakatago ang mga button sa screen kapag gumagamit ng controller.
+
+Tombol layar tersembunyi sendiri saat mouse dipakai.	Awtomatikong nakatago ang mga button sa screen kapag gumagamit ng mouse.
+
+Tombol yang kamu atur di dalam game ikut tersimpan ke preset ini.	Ang mga button na ini-configure mo sa loob ng laro ay naka-save din sa preset na ito.
+
+Toolkit UI modern, deklaratif, dan responsif	Modern, declarative, at responsive na UI toolkit
+
+Trình khởi chạy Minecraft Java Edition cho Android, tùy biến giao diện và tổng hợp tính năng từ các dự án nguồn mở.	Launcher ng Minecraft Java Edition para sa Android, nako-customize ang interface at pinagsasama-sama ang mga feature mula sa mga open-source na proyekto.
+
+Tulis pertanyaanmu dulu.	Isulat muna ang iyong tanong.
+
+Tunggu sampai pemasangan yang sedang berjalan selesai.	Maghintay hanggang matapos ang kasalukuyang pag-install.
+
+Tutup aksi lanjutan	Isara ang mga advanced na aksyon
+
+Ubah skin & jubah	Palitan ang skin at kapa
+
+Ukuran terbesar	Pinakamalaking sukat
+
+Ukuran terkecil	Pinakamaliit na sukat
+
+Unduhan Rust selesai. Tekan PLAY; pertama kali, Rust menyiapkan game di HP sekali saja.	Tapos na ang pag-download ng Rust. Pindutin ang PLAY; sa unang pagkakataon, ise-set up lang ng Rust ang laro sa phone nang isang beses.
+
+Unduhan atau pemasangan instance masih berjalan. Tunggu sampai selesai, lalu coba lagi.	Nagpapatuloy pa ang pag-download o pag-install ng instance. Maghintay hanggang matapos, pagkatapos ay subukan muli.
+
+Unduhan dibatalkan. Tekan UNDUH untuk melanjutkan.	Kinansela ang pag-download. Pindutin ang DOWNLOAD upang magpatuloy.
+
+Unduhan gagal atau terputus	Nabigo o naputol ang pag-download
+
+Unsupported launcher detected	Nakatukoy ng hindi sinusuportahang launcher
+
+Untuk pengguna mahir. Pengaturan umum tidak memakai argumen tambahan.	Para sa mga advanced na user. Ang mga pangkalahatang setting ay hindi gumagamit ng karagdagang argumento.
+
+Untuk pengguna mahir; salah isi bisa membuat game gagal jalan. Dikosongkan = tanpa argumen tambahan untuk instance ini.	Para sa mga advanced na user; ang maling entry ay maaaring maging sanhi ng pagkabigo ng laro na maglunsad. Iwang blangko = walang karagdagang argumento para sa instance na ito.
+
+Video dipasang sebagai latar. Suara dan ambient diatur di Pengaturan > Tampilan > Latar & efek	Itinakda ang video bilang background. Ang tunog at ambient ay itinatakda sa Mga Setting > Display > Background at epekto
+
+Viewer interaktif 3D skin & jubah Minecraft berbasis WebGL	WebGL-based na interactive 3D viewer para sa mga skin at kapa ng Minecraft
+
+Virtual Mouse on/off	Virtual Mouse on/off
+
+Vulkan dan Zink	Vulkan at Zink
+
+Vulkan kompatibel	Compatible sa Vulkan
+
+Vulkan-to-OpenGL translation & driver akselerasi GPU mobile	Vulkan-to-OpenGL na pagsasalin at driver ng pagpapabilis ng GPU sa mobile
+
+Wardrobe belum siap	Hindi pa handa ang Wardrobe
+
+World diekspor.	Na-export ang world.
+
+Zoom, perapian antarmuka, dan info perangkat.	Zoom, pag-aayos ng interface, at impormasyon ng device.
+
+akses semua file	pag-access sa lahat ng file
+
+aksi buat/gabung akan menjelaskan apa yang kurang.	ipapaliwanag ng aksyong gumawa/sumali ang mga kulang.
+
+atau sistem sedang kekurangan memori. Coba jalankan lagi tanpa membuka aplikasi lain.	o kulang ang memory ng system. Subukang patakbuhin ulit nang hindi nagbubukas ng ibang app.
+
+barulah mungkin masalahnya ada di launcher.	saka lang maaaring nasa launcher ang problema.
+
+boleh dinaikkan sedikit di Pengaturan > Game > Performa.	maaaring bahagyang taasan sa Settings > Game > Performance.
+
+cara memperbaikinya. Kirim teks log, bukan screenshot.	paano ito aayusin. Ipadala ang teksto ng log, hindi screenshot.
+
+cocok dengan HP ini. Coba ganti renderer di Pengaturan > Game > Grafis. Kalau semua renderer gagal,	ay tugma sa phone na ito. Subukang palitan ang renderer sa Settings > Game > Graphics. Kung mabigo ang lahat ng renderer,
+
+cuma bisa klik satu tombol	isang button lang ang maaaring i-click
+
+dan ikut berubah bila Pengaturan umum diubah.	at nagbabago rin kapag binago ang Pangkalahatang Settings.
+
+dari satu layar konten instance.	mula sa isang screen ng content ng instance.
+
+ditahan. Hanya bekerja saat bermain, tidak di menu, inventori, atau chat. Klik atau tombol yang menjadi	hinawakan. Gumagana lamang habang naglalaro, hindi sa menu, imbentaryo, o chat. Ang click o button na nagiging
+
+format yang didukung	mga sinusuportahang format
+
+gerakan controller	paggalaw ng controller
+
+glGetError mismatch	glGetError mismatch
+
+hanya dipakai sebagai header permintaan ke penyedia; ia tidak masuk ke log,	ginagamit lamang bilang request header sa provider; hindi ito naisasama sa log,
+
+isi modpack belum terpasang	hindi pa naka-install ang mga nilalaman ng modpack
+
+jarak render, kurangi mod, atau matikan shader. Kalau RAM HP masih lega, alokasi RAM game	render distance, bawasan ang mga mod, o patayin ang shader. Kung marami pa ring RAM ang phone, ang allocation ng RAM ng laro
+
+juga karena aplikasi ditutup dari daftar aplikasi terbaru, dimatikan penghemat baterai,	dahil din sa pagkasara ng app mula sa listahan ng mga kamakailang app, pagpatay ng battery saver,
+
+ke semua file. Kamu juga bisa memindahkannya ke folder AmberLauncher sendiri, tanpa izin, lewat	sa lahat ng file. Maaari mo rin itong ilipat sa sariling folder ng AmberLauncher nang walang pahintulot, sa pamamagitan ng
+
+kontrol tiba-tiba hilang	biglang nawawala ang mga kontrol
+
+kurangi mod, dan tutup aplikasi lain.	bawasan ang mga mod, at isara ang ibang app.
+
+kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	ang cursor sa itaas ay applicable. I-on ito kung mas komportable ang mouse sa default na pointer ng Android.
+
+lalu kembali ke sini.	pagkatapos ay bumalik dito.
+
+lalu pasang. Tab ini hanya membuka alur itu, tanpa daftar versi tiruan.	pagkatapos ay i-install. Binubuksan lang ng tab na ito ang flow na iyon, nang walang pekeng listahan ng bersyon.
+
+langsung di atas game. Alert, Media Share, Song Share, Subathon, Wheel, dan yang lain didukung.	direkta sa ibabaw ng laro. Sinusuportahan ang Alert, Media Share, Song Share, Subathon, Wheel, at iba pa.
+
+layar miring/hitam	nakatagilid/itim na screen
+
+membantu supaya bisa diperbaiki.	nakakatulong upang maayos ito.
+
+mengirim tombol	nagpapadala ng mga button
+
+path berkas, dan kunci API disamarkan. Kunci API disimpan terenkripsi di HP dan	ang mga path ng file at API key ay naka-mask. Ang mga API key ay naka-imbak nang naka-encrypt sa phone at
+
+pemicu tidak diteruskan ke game.	ang mga trigger ay hindi ipinapasa sa laro.
+
+perangkat keyboard	keyboard device
+
+renderer HUD yang menjalankannya saat game berjalan.	HUD renderer na nagpapatakbo sa kanila habang tumatakbo ang laro.
+
+selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	habang aktibo ang mod; bumabalik ang mga naka-save mong kulay kapag pinatay ang mod.
+
+sentuhan juga diteruskan ke mod, kontrol bawaan tetap aktif	ipinapasa rin ang mga touch sa mod, nananatiling aktibo ang mga built-in na kontrol
+
+tampil saat game mulai	lumalabas kapag nagsimula ang laro
+
+tema baru terbuka	bubukas ang bagong tema
+
+tinggal tempel di laporan.	i-paste lang ito sa ulat.
+
+tombol controller	mga button ng controller
+
+versi Java, driver grafis, atau memori. Cari tahu dulu sebelum melapor ke pengembang.	bersyon ng Java, graphics driver, o memory. Alamin muna bago mag-ulat sa developer.
+
+yang tidak mudah dibuka lewat pengelola file.	na hindi madaling buksan sa file manager.
+
+▷ Enabled MioLibPatcher bytecode agent	▷ Naka-enable ang MioLibPatcher bytecode agent
+
+✓ Layout GUI berhasil disimpan!	✓ Matagumpay na na-save ang layout ng GUI!
+
+✓ Layout tombol in-game disimpan!	✓ Na-save ang layout ng mga button sa loob ng laro!
+
+📜 Menampilkan Live Log Minecraft	📜 Ipinapakita ang Live Log ng Minecraft

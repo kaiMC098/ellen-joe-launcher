@@ -1118,3 +1118,1079 @@ Zalith Launcher 2	Zalith Launcher 2
 ⚠️ Belum ada instance Minecraft yang dibuat! Buat instance terlebih dahulu di Dashboard.	⚠️ 尚未创建 Minecraft 实例！请在 Dashboard 中先创建一个实例。
 
 🕹 Joystick untuk berjalan	🕹️ 用于行走的操纵杆
+
+Kunci disimpan terenkripsi dan tidak pernah ditampilkan utuh.	密钥以加密方式存储，且从不完整显示。
+
+1. Satu orang menekan Buat room dan mendapat kode.	1. 一个人点击“创建房间”并获得一个代码。
+
+2. Teman mengetik kode itu lalu menekan Gabung.	2. 朋友输入该代码，然后点击“加入”。
+
+3. Kode hanya berlaku selama room-nya hidup.	3. 代码仅在房间存活期间有效。
+
+A lompat, RT pukul, LT pasang, Y inventaris, Start = Esc. Di menu stick menggerakkan kursor.	A 跳跃，RT 攻击，LT 放置，Y 物品栏，Start = Esc。在菜单中，摇杆可移动光标。
+
+APK belum tersedia	APK 尚不可用
+
+ARGUMEN JVM TAMBAHAN	额外的 JVM 参数
+
+Aksi bawaan launcher	启动器默认操作
+
+Aksi room gagal.	房间操作失败。
+
+Aktif. Data hanya dikirim saat kamu menekan Kirim.	已启用。仅当您点击“发送”时才会发送数据。
+
+Akun Ely.by menggunakan server skinsystem resmi. Seluruh skin dan jubah dikelola langsung melalui website ely.by dan akan otomatis tampil di dalam game.	Ely.by 账户使用官方 skinsystem 服务器。所有皮肤和披风均通过 ely.by 网站直接管理，并会自动显示在游戏中。
+
+Akun Ely.by menggunakan server skinsystem terpusat. Untuk mengganti skin atau tipe model lengan, silakan unggah langsung melalui website resmi ely.by agar tersinkronisasi in-game.	Ely.by 账户使用集中式 skinsystem 服务器。如需更换皮肤或手臂模型类型，请直接通过 ely.by 官方网站上传，以便在游戏内同步。
+
+Akun offline / lokal	离线 / 本地账户
+
+Akun resmi Microsoft	官方 Microsoft 账户
+
+Akun terverifikasi Ely.by	已验证的 Ely.by 账户
+
+Akunnya harus memiliki Minecraft Java Edition; akun tanpa itu tidak bisa dipakai bermain online.	该账户必须拥有 Minecraft Java Edition；没有该游戏的账户无法用于在线游玩。
+
+AmberLauncher Game Session	AmberLauncher 游戏会话
+
+AmberLauncher sendiri di Android/data. Semuanya dipindahkan utuh, tidak perlu mengunduh ulang.	AmberLauncher 本身位于 Android/data。所有内容都会完整移动，无需重新下载。
+
+Android Keystore menolak. Coba lagi atau isi kunci yang valid.	Android Keystore 拒绝了。请重试或输入有效的密钥。
+
+Antrian unduhan	下载队列
+
+Apa itu akun offline?	什么是离线账户？
+
+Aplikasi tertutup karena kesalahan tak terduga	应用因意外错误而关闭
+
+Arsip tidak bisa dibaca.	无法读取压缩包。
+
+Arsitektur runtime JVM, ZLBridge JNI, integrasi SDL3, direct gamepad, dan optimasi Android	JVM 运行时架构、ZLBridge JNI、SDL3 集成、直接手柄支持以及 Android 优化
+
+Asisten masih mati	助手仍处于关闭状态
+
+Asisten siap. Tidak ada data yang dikirim kecuali saat kamu menekan Kirim.	助手已就绪。除非您点击“发送”，否则不会发送任何数据。
+
+Atur Urutan Aksi	设置操作顺序
+
+Atur seberapa besar tombol dan di mana letaknya di layar.	调整按钮的大小及其在屏幕上的位置。
+
+Atur ulang taskbar	重置任务栏
+
+Atur ulang tema	重置主题
+
+BUKA WEBSITE ELY.BY	打开 ELY.BY 网站
+
+Bagikan bila masalahnya muncul sebelum game dimulai.	如果问题在游戏启动前出现，请分享此信息。
+
+Bagikan kode ini ke temanmu	将此代码分享给你的朋友
+
+Bagikan log game	分享游戏日志
+
+Bagikan log launcher	分享启动器日志
+
+Bahasa Indonesia	印度尼西亚语
+
+Bahasa, desktop, mod	语言、桌面、模组
+
+Bantuan bertarung, status armor, dan sudut pandang.	战斗辅助、护甲状态和视角。
+
+Batal dan keluar	取消并退出
+
+Batalkan bawaan	恢复默认
+
+Batalkan pilihan	取消选择
+
+Batas permintaan	请求限制
+
+Bawaan mati. Tanpa asisten, tidak ada permintaan jaringan yang dibuat.	默认关闭。若未启用助手，则不会发出任何网络请求。
+
+Belum ada aksi. Mulai dari contoh atau tambah aksi sendiri.	尚无操作。可从示例开始，或添加自己的操作。
+
+Belum ada berkas skin untuk disimpan	还没有可保存的皮肤文件
+
+Belum ada crash tersimpan	尚未保存任何崩溃记录
+
+Belum ada instance.	尚无实例。
+
+Belum ada mod terpasang	尚未安装任何模组
+
+Belum ada resource pack	尚无资源包
+
+Belum ada saran	暂无建议
+
+Belum ada shader	尚无着色器
+
+Belum ada world di instance ini. Buka game untuk membuat world terlebih dahulu.	此实例中尚无世界。请先打开游戏创建一个世界。
+
+Belum ada world di instance ini. Unduh dari CurseForge atau impor file .zip.	此实例中尚无世界。可从 CurseForge 下载或导入 .zip 文件。
+
+Belum bisa dipastikan	尚无法确定
+
+Belum diperiksa. Ketuk Periksa pembaruan.	尚未检查。点击“检查更新”。
+
+Belum masuk room	尚未进入房间
+
+Berhenti merekam	停止录制
+
+Berkas .jar atau .mrpack juga bisa dibuka langsung dengan AmberLauncher dari pengelola file.	.jar 或 .mrpack 文件也可以直接从文件管理器通过 AmberLauncher 打开。
+
+Berkas ini terlalu besar untuk sebuah modpack.	此文件对于整合包来说太大了。
+
+Berkas skin tidak ditemukan lagi	找不到皮肤文件了
+
+Berkas tidak bisa dibaca atau kosong.	文件无法读取或为空。
+
+Bersihkan Chunk	清除区块
+
+Biasanya bukan kerusakan launcher.	通常不是启动器损坏。
+
+Biasanya karena jarak render terlalu jauh, terlalu banyak mod, atau shader. Coba kurangi	通常是由于渲染距离过远、模组过多或着色器导致的。尝试减少
+
+Bila Android tidak bisa memindahkan langsung, data disalin dulu sehingga butuh ruang kosong sebesar data, dan bisa memakan beberapa menit.	如果 Android 无法直接移动，系统会先复制数据，因此需要与数据大小相等的可用空间，并且可能需要几分钟。
+
+Bila ada masalah, misalnya shader tidak termuat, bagikan log terbaru ke pengembang.	如果出现问题（例如着色器无法加载），请将最新日志分享给开发者。
+
+Bila cadangan gagal, tidak ada region yang dihapus.	如果备份失败，不会删除任何区域。
+
+Buat Urutan Aksi	创建操作序列
+
+Buat instance baru	创建新实例
+
+Buka Pengaturan > Tentang > Log game. Di sana tercatat sebab terakhir; bagikan isinya bila meminta bantuan.	打开“设置”>“关于”>“游戏日志”。最近一次原因会记录在那里；如需帮助，请分享其内容。
+
+Buka Ubah instance > Mod & konten untuk mencari dan memasang mod, atau tambahkan file yang sudah kamu unduh.	打开 编辑实例 > Mod 与内容 以搜索并安装 Mod，或添加已下载的文件。
+
+Buka atau tutup keyboard layar	打开或关闭屏幕键盘
+
+Bukan produk resmi Minecraft. Tidak disetujui oleh atau terkait dengan Mojang Studios atau Microsoft. Minecraft adalah merek dagang milik Mojang AB / Microsoft Corporation. Seluruh aset game diunduh langsung dari server distribusi resmi Mojang.	非 Minecraft 官方产品。未经 Mojang Studios 或 Microsoft 批准或与之关联。Minecraft 是 Mojang AB / Microsoft Corporation 的商标。所有游戏资源均直接从 Mojang 官方分发服务器下载。
+
+Butuh izin memasang aplikasi dari Android.	需要获得从 Android 安装应用的权限。
+
+Bỏ thư mục không tồn tại	移除不存在的文件夹
+
+Cadangkan & hapus	备份并删除
+
+Cape kustom dimuat di preview — Klik Simpan untuk menerapkan	自定义披风已加载到预览中 — 点击保存以应用
+
+Cara lain membagikan log	分享日志的其他方式
+
+Cara memasang mod	如何安装 Mod
+
+Cari di semua versi Minecraft	在所有 Minecraft 版本中搜索
+
+Cari solusi dengan AI	使用 AI 查找解决方案
+
+Catatan perubahan versi ini.	此版本的更新日志。
+
+Chưa có world trong instance này. Tạo world trong game rồi mở lại.	此实例中还没有世界。请在游戏内创建世界，然后重新打开。
+
+Coba ubah kata kunci	尝试更改关键词
+
+Coba ubah kata kunci atau nonaktifkan filter versi	尝试更改关键词或禁用版本筛选。
+
+Coba ubah kata kunci atau pindah ke sumber Modrinth	尝试更改关键词或切换到 Modrinth 来源。
+
+Control Share Code	Control Share Code
+
+Controller dan tombol	控制器和按钮
+
+Could not reserve enough space	无法预留足够的空间
+
+Crash Analyzer, pesan galat, atau cadangan pengaturan.	崩溃分析器、错误消息或设置备份。
+
+Crash terakhir tidak ditemukan. Tempel log-nya sendiri.	未找到上次崩溃。请自行粘贴日志。
+
+Crash tidak selalu berarti launcher-nya rusak, dan tidak selalu karena RAM. Penyebabnya bisa mod,	崩溃并不总是意味着启动器坏了，也不总是因为 RAM。原因可能是 Mod、
+
+CurseForge memakai kunci API gratis. Buat kunci di situs resmi CurseForge, lalu tempel di sini.	CurseForge 使用免费 API 密钥。请在 CurseForge 官方网站创建密钥，然后粘贴到此处。
+
+Data ikut terhapus bila AmberLauncher dihapus atau penyimpanannya dikosongkan. Cadangkan dunia yang penting dulu.	如果卸载 AmberLauncher 或清空其存储空间，数据也会被删除。请先备份重要的世界。
+
+Data lama tidak ditemukan atau tidak bisa dibaca. Pastikan izin akses semua file untuk AmberLauncher masih menyala.	未找到旧数据或无法读取。请确保 AmberLauncher 的所有文件访问权限仍处于开启状态。
+
+Default memakai tema AmberLauncher sendiri. Liquid Glass memburamkan latar di belakang panel dan tombol.	默认使用 AmberLauncher 自有主题。Liquid Glass 会模糊面板和按钮后面的背景。
+
+Dependensi wajib ikut terpasang otomatis.	必需的依赖项也会自动安装。
+
+Di dalam game, kecilkan Render Distance dan Simulation Distance, dan matikan efek grafis yang berat.	在游戏内，降低渲染距离和模拟距离，并关闭高负载的图形效果。
+
+Di mana dunia dan mod disimpan? Cara mencadangkan	世界和 Mod 存储在哪里？如何备份
+
+Diagnostik mesin	机器诊断
+
+Diawali / untuk perintah game. Teks biasa dikirim sebagai pesan chat.	以 / 开头表示游戏命令。普通文本将作为聊天消息发送。
+
+Dibangun gratis di GitHub, bisa 30 menit sampai 2 jam, dan boleh ditinggal.	在 GitHub 上免费构建，可能需要 30 分钟到 2 小时，可以放着不管。
+
+Dijalankan dari mouse atau keyboard fisik	通过鼠标或物理键盘操作
+
+Ditekan bersamaan dengan tombol utama	与主按钮同时按下
+
+Diulang terus sampai tombol diketuk lagi.	持续重复，直到再次点击按钮。
+
+Diulang terus selama tombol ditahan.	按住按钮时持续重复。
+
+Dorong joystick sampai ke tepi lingkaran untuk berlari. Matikan jika ingin berlari memakai tombol CTRL sendiri.	将摇杆推到圆圈边缘即可奔跑。如果想使用自己的 CTRL 键奔跑，请关闭此功能。
+
+Dugaan penyebab	疑似原因
+
+Dukungan shader, langit, dan pencahayaan yang lebih halus.	支持着色器、天空和更平滑的光照。
+
+Duplikat profil	复制配置文件
+
+Dynamic binary instrumentation dan hook Android library	动态二进制插桩和 Android 库 Hook
+
+Dự án nguồn gốc mà AmberLauncher được fork từ đó. Mã nguồn mở theo GNU GPL-3.0.	AmberLauncher 所分叉的原始项目。源代码依据 GNU GPL-3.0 开源。
+
+Editor teks dan log penampil performa tinggi	高性能文本和日志查看编辑器
+
+Editor tombol dan HUD	按钮和 HUD 编辑器
+
+Ellen Joe Launcher berhenti	Ellen Joe Launcher 已停止
+
+Ellen Joe Launcher là launcher độc lập được tùy biến từ AmberLauncher, NUX Launcher, Zalith Launcher 2 và PojavLauncher. Ứng dụng này không phải ứng dụng chính thức của AmberLauncher, Zalith Launcher Team, NUX Launcher hay Mojang Studios.	Ellen Joe Launcher 是一个基于 AmberLauncher、NUX Launcher、Zalith Launcher 2 和 PojavLauncher 定制的独立启动器。本应用不是 AmberLauncher、Zalith Launcher Team、NUX Launcher 或 Mojang Studios 的官方应用。
+
+Empat kebebasan perangkat lunak bebas	自由软件的四大自由
+
+Extraction failed	解压失败
+
+FPS rendah atau game patah-patah	FPS 低或游戏卡顿
+
+File cape tidak valid	无效的披风文件
+
+File tidak valid	无效文件
+
+Folder mod tidak bisa dibaca	无法读取 Mod 文件夹
+
+Folder rapi dengan nama AmberLauncher, tidak lagi berserakan di penyimpanan utama.	名为 AmberLauncher 的整洁文件夹，不再散落在主存储中。
+
+Folder tidak bisa dibaca atau terlalu besar.	文件夹无法读取或过大。
+
+Folder tujuan sudah berisi data lain, jadi tidak ada yang diubah.	目标文件夹已包含其他数据，因此未做任何更改。
+
+Foto atau logo. Dikecilkan otomatis supaya ringan.	照片或徽标。会自动缩小以保持轻量。
+
+GPL-3.0 License	GPL-3.0 许可证
+
+Gagal diperiksa	检查失败
+
+Gagal masuk ke Ely.by.	登录 Ely.by 失败。
+
+Gagal membaca berkas	读取文件失败
+
+Gagal membaca folder model.	读取模型文件夹失败。
+
+Gagal membaca mod	读取 Mod 失败
+
+Gagal membaca profil HUD.	读取 HUD 配置文件失败。
+
+Gagal membuat profil	创建配置文件失败
+
+Gagal membuka berkas modpack.	打开整合包文件失败。
+
+Gagal memperbarui preset	更新预设失败
+
+Gagal memproses autentikasi Minecraft.	处理 Minecraft 身份验证失败。
+
+Gagal memuat pratinjau jubah. Periksa koneksi internet.	加载披风预览失败。请检查网络连接。
+
+Gagal memuat wardrobe	加载衣柜失败
+
+Gagal memulai otorisasi Microsoft.	启动 Microsoft 授权失败。
+
+Gagal menduplikat	复制失败
+
+Gagal menerapkan mod	应用模组失败
+
+Gagal mengganti nama	重命名失败
+
+Gagal menghapus	删除失败
+
+Gagal menghapus world. Pastikan game sedang tidak berjalan.	删除世界失败。请确保游戏未在运行。
+
+Gagal mengimpor mod dari GitHub.	从 GitHub 导入模组失败。
+
+Gagal mengubah nama preset	重命名预设失败
+
+Gagal mengunduh	下载失败
+
+Gagal mengunduh modpack	下载整合包失败
+
+Gagal mengunduh.	下载失败。
+
+Gagal menyegarkan login	刷新登录失败
+
+Gagal menyiapkan Java	准备 Java 失败
+
+Gagal menyiapkan folder sementara	准备临时文件夹失败
+
+Gagal menyiapkan instance modpack	准备整合包实例失败
+
+Gagal menyiapkan log launcher.	准备启动器日志失败。
+
+Gagal menyimpan	保存失败
+
+Gagal menyimpan kunci dengan aman. Coba lagi.	安全保存密钥失败。请重试。
+
+Gagal menyimpan preset	保存预设失败
+
+Gagal menyimpan wardrobe	保存衣柜失败
+
+Gambar tidak bisa dibaca	无法读取图片
+
+Game atau pemasangan sedang berjalan. Tutup game dulu supaya world tidak berubah saat dicadangkan.	游戏或安装程序正在运行。请先关闭游戏，以免备份时世界发生变化。
+
+Game berhenti di bagian grafis atau pustaka bawaan HP. Penyebab umumnya renderer yang kurang	游戏在图形部分或手机内置库处停止。常见原因是渲染器性能不足
+
+Game dihentikan mendadak	游戏突然停止
+
+Game langsung tertutup atau tidak mau mulai	游戏立即关闭或无法启动
+
+Game masih berjalan. Tutup game sepenuhnya, lalu coba lagi.	游戏仍在运行。请完全关闭游戏，然后重试。
+
+Game mengalami error saat berjalan. Paling sering karena mod yang tidak cocok dengan versi game	游戏运行时出错。最常见的原因是模组与游戏版本不匹配
+
+Ganti gambar ikon	更换图标图片
+
+Ganti item yang dipegang	更换手持物品
+
+Ganti wallpaper	更换壁纸
+
+Geser jari untuk menggerakkan kursor virtual, ketuk layar untuk klik.	滑动手指移动虚拟光标，点击屏幕以单击。
+
+Geser ke segala arah untuk berjalan. Menggantikan tombol W, A, S, D.	向任意方向滑动即可行走。替代 W、A、S、D 键。
+
+Gradient sendiri	自定义渐变
+
+HP ini tidak punya sensor gyro atau sensor gerak yang bisa dipakai, jadi fitur ini tidak tersedia.	此手机没有可用的陀螺仪或运动传感器，因此此功能不可用。
+
+Halaman berikutnya	下一页
+
+Halaman sebelumnya	上一页
+
+Hanya perlu saat live butuh login. Tidak pernah ditulis ke log atau dibagikan.	仅在直播需要登录时才需要。绝不会写入日志或共享。
+
+Hanya terlihat saat bermain. Tombol hilang ketika inventori, chat, atau menu game terbuka.	仅在游戏时可见。打开物品栏、聊天或游戏菜单时按钮会消失。
+
+Hanya terlihat saat inventori, chat, atau menu game terbuka.	仅在物品栏、聊天或游戏菜单打开时可见。
+
+Hapus dari desktop	从桌面移除
+
+Hapus dari favorit	从收藏中移除
+
+Hapus log lama & laporan crash	删除旧日志和崩溃报告
+
+Hapus skin tersimpan	删除已保存的皮肤
+
+Ikuti kode dan alamat yang ditampilkan launcher; kodenya berlaku singkat, jadi selesaikan segera.	请按照启动器显示的代码和地址操作；代码有效期很短，请尽快完成。
+
+Impor mod .hnmod di atas, lalu kompilasi di sini.	导入上方的 .hnmod 模组，然后在此编译。
+
+Installer Forge	Forge 安装程序
+
+Instance berhasil diperbarui!	实例更新成功！
+
+Instance digandakan. Salinannya ada di Pilih instance.	实例已复制。副本位于“选择实例”中。
+
+Izin merekam layar tidak diberikan	未授予屏幕录制权限
+
+Izin mikrofon ditolak, merekam tanpa suara	麦克风权限被拒绝，将静音录制
+
+JSON profil disalin	已复制个人资料 JSON
+
+JVM Launch Command	JVM 启动命令
+
+Jadikan bawaan instance	设为实例默认
+
+Jalan sekali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	每次点击运行一次。运行时再次点击即可停止。
+
+Jawaban asisten	助手回答
+
+Jawaban tidak terbaca	无法读取回答
+
+Jeda sebelum aksi berikutnya	下一步操作前的延迟
+
+Jelajahi CurseForge	探索 CurseForge
+
+Jelajahi Modrinth	探索 Modrinth
+
+Jendela otorisasi dibuka langsung di launcher, tanpa perlu keluar aplikasi.	授权窗口直接在启动器中打开，无需退出应用。
+
+Joystick WASD ditambahkan!	已添加 WASD 摇杆！
+
+Joystick selalu berbentuk bulat.	摇杆始终为圆形。
+
+Jubah Ely.by diatur di account.ely.by	Ely.by 披风在 account.ely.by 设置
+
+Jubah tidak dikenal	未知披风
+
+KAMERA DAN KURSOR	相机和光标
+
+KUNJUNGI ACCOUNT.ELY.BY	访问 ACCOUNT.ELY.BY
+
+Kaca hanya di bar atas, lembar, dialog, dan kartu melayang. Otomatis turun saat hemat baterai atau RAM kecil.	玻璃效果仅用于顶栏、底部弹层、对话框和浮动卡片。在省电模式或低内存时自动降低效果。
+
+Kalau AI menyimpulkan masalahnya ada di launcher, baru laporkan di GitHub. Log disalin otomatis,	如果 AI 判断问题出在启动器，再到 GitHub 上报告。日志会自动复制，
+
+Kalau terus terulang, salin log untuk AI.	如果不断重复，请复制日志给 AI。
+
+Kali ini launcher sendiri yang berhenti, bukan game atau mod. Laporan ke pengembang sangat	这次是启动器自身停止了，而不是游戏或模组。向开发者报告非常
+
+Kamera dan kursor	相机和光标
+
+Kamu keluar dari room.	你已离开房间。
+
+Kapan tombol ini muncul?	这个按钮什么时候出现？
+
+Katalog publik mod, modpack, shaderpack, dan resource pack	公开的 mod、整合包、光影包和资源包目录
+
+Kategori Semua ⌄	全部分类 ⌄
+
+Ke slot sebelum atau sesudahnya	移至前一个或后一个槽位
+
+Kebebasan untuk mempelajari cara kerja program dan menyesuaikannya dengan kebutuhan Anda.	自由研究程序的工作原理并将其调整为适合您的需求。
+
+Kebebasan untuk mendistribusikan kembali salinan untuk membantu sesama.	自由分发副本以帮助他人。
+
+Kebebasan untuk menjalankan program untuk keperluan apa pun.	自由运行程序以达到任何目的。
+
+Kebebasan untuk menyempurnakan program dan merilis penyempurnaan tersebut kepada publik.	自由改进程序并将改进内容向公众发布。
+
+Kembali ke Home	返回主页
+
+Kembali ke Pengaturan	返回设置
+
+Kembali ke daftar profil	返回档案列表
+
+Kembali ke konten instance	返回实例内容
+
+Kembalikan ikon bawaan	恢复默认图标
+
+Kesalahan di dalam Ellen Joe Launcher	Ellen Joe Launcher 内部错误
+
+Kesalahan tidak dikenal	未知错误
+
+Ketuk kotak di atas untuk memilih tombol keyboard atau klik mouse.	点击上方框以选择键盘按键或鼠标点击。
+
+Ketuk lagi untuk menghapus	再次点击以清除
+
+Ketuk tombol yang diinginkan	点击所需的按钮
+
+Ketuk untuk mencoba perbaikan yang paling mungkin membantu. Semuanya bisa dibatalkan.	点击尝试最可能有帮助的修复方案。所有操作都可撤销。
+
+Ketuk untuk mulai	点击开始
+
+Keyboard dan mouse	键盘和鼠标
+
+Không đọc được level.dat của world này. Bạn có thể nhập seed thủ công bên dưới.	无法读取此世界的 level.dat。您可以在下方手动输入种子。
+
+Kirim pesan atau perintah	发送消息或命令
+
+Klien HTTP jaringan performa tinggi	高性能网络 HTTP 客户端
+
+Klien proxy untuk mod kontrol sentuh TouchController	TouchController 触控模组的代理客户端
+
+Klik atau tombol yang dikirim berulang-ulang ke game. Klik kiri untuk menyerang atau menghancurkan, klik kanan untuk memakai atau memasang.	重复发送到游戏的点击或按键。左键攻击或破坏，右键使用或放置。
+
+Kode 2FA salah atau sudah kedaluwarsa. Coba kode terbaru.	2FA 验证码错误或已过期。请尝试最新验证码。
+
+Kode belum lengkap/valid.	代码不完整/无效。
+
+Kode mod berjalan di dalam game, jadi pasang hanya dari sumber yang kamu percaya.	Mod 代码在游戏内运行，因此请仅从您信任的来源安装。
+
+Kode room disalin	房间代码已复制
+
+Kode room disalin.	房间代码已复制。
+
+Kontrol instance disimpan	实例控制已保存
+
+Kontrol layar, kamera, gyro	屏幕、相机、陀螺仪控制
+
+Kredit & lisensi	致谢与许可
+
+Kunci API belum ada	尚未设置 API 密钥
+
+Kunci API tidak valid	API 密钥无效
+
+Kunci dan model diterima penyedia.	提供商已接受密钥和模型。
+
+Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke api.curseforge.com.	密钥加密存储在此设备上，仅发送至 api.curseforge.com。
+
+Kunci tersimpan	密钥已保存
+
+Kunci tersimpan terenkripsi di perangkat ini. Isi kunci baru untuk menggantinya, atau hapus.	密钥已加密存储在此设备上。输入新密钥以替换，或删除。
+
+Kunci tidak bisa diperiksa.	无法验证密钥。
+
+Kunci tidak tersimpan	密钥未保存
+
+LGPL-2.1 License	LGPL-2.1 许可证
+
+LGPL-3.0 License	LGPL-3.0 许可证
+
+Landscape terbalik	横屏倒置
+
+Lapor ke pengembang	向开发者报告
+
+Laporkan di GitHub supaya bisa diperbaiki. Log disalin otomatis, tinggal tempel di laporan.	在 GitHub 上报告以便修复。日志已自动复制，只需粘贴到报告中即可。
+
+Latar belakang diganti	背景已更换
+
+Latar belakang dikembalikan ke bawaan	背景已恢复默认
+
+Launcher berhenti mendadak karena kesalahan tak terduga. Kirim log-nya ke pengembang supaya bisa diperbaiki.	启动器因意外错误而突然崩溃。请将日志发送给开发者以便修复。
+
+Launcher sedang membaca daftar mod dan mengunduh modpack. Mohon tunggu.	启动器正在读取模组列表并下载整合包。请稍候。
+
+Launcher sedang memeriksa dan mengekstrak world. Mohon tunggu.	启动器正在检查并解压世界。请稍候。
+
+Launcher terasa berat	启动器运行卡顿
+
+Layout direset ke standar	布局已重置为标准
+
+Layout sebelumnya dikembalikan	已恢复之前的布局
+
+Layout tidak bisa disimpan sebagai preset	无法将布局保存为预设
+
+Lepas tombol yang sedang ditahan	松开正在按住的按钮
+
+Lihat pembaruan	查看更新
+
+Link tidak ditampilkan.	未显示链接。
+
+Liquid Glass butuh Android 12 ke atas, di HP ini otomatis memakai Default.	Liquid Glass 需要 Android 12 及以上，在此手机上自动使用默认。
+
+Log disalin. Tempel di laporan.	日志已复制。请粘贴到报告中。
+
+Log game AmberLauncher	AmberLauncher 游戏日志
+
+Log launcher AmberLauncher	AmberLauncher 启动器日志
+
+Log launcher Ellen Joe Launcher	Ellen Joe Launcher 启动器日志
+
+Log masih kosong	日志仍为空
+
+Log menunjukkan memori yang dijatahkan untuk game sudah habis. Ini bukan berarti RAM HP kurang.	日志显示分配给游戏的内存已耗尽。这并不意味着手机 RAM 不足。
+
+Log untuk AI disalin. Tempel di kolom chat AI.	供 AI 使用的日志已复制。请粘贴到 AI 聊天框中。
+
+Login Microsoft berhasil	Microsoft 登录成功
+
+Login Microsoft gagal atau diminta masuk lagi	Microsoft 登录失败或要求重新登录
+
+Login berhasil disegarkan	登录已成功刷新
+
+Manajemen surface rendering native, touch input, dan audio output	原生表面渲染、触摸输入和音频输出管理
+
+Masuk dengan Microsoft	使用 Microsoft 登录
+
+Masuk dengan akun Ely.by	使用 Ely.by 账户登录
+
+Masuk dengan akun Microsoft / Xbox	使用 Microsoft / Xbox 账户登录
+
+Masuk ke Ely.by	登录 Ely.by
+
+Memakai layout yang aktif di Pengaturan, dan ikut berubah bila layout itu diubah.	使用设置中当前启用的布局，并随该布局的更改而自动变化。
+
+Membuka chat game, mengetik teks di bawah, lalu mengirimnya.	打开游戏内聊天，输入下方文本，然后发送。
+
+Memori, JVM, plugin	内存、JVM、插件
+
+Menekan beberapa tombol keyboard satu per satu, berurutan.	按顺序逐个按下多个键盘按键。
+
+Mengedit preset	正在编辑预设
+
+Mengimpor & memasang modpack	正在导入并安装整合包
+
+Mengimpor world	正在导入世界
+
+Mengklik terus-menerus dengan sangat cepat selama tombol ditahan.	按住按钮时以极快速度持续点击。
+
+Mengurangi lag dan mengoptimalkan CPU/RAM untuk HP Android.	减少卡顿并优化 Android 手机的 CPU/RAM。
+
+Merry Christmas	圣诞快乐
+
+Mesin peluncuran Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub	Java Minecraft Android 启动引擎、LWJGL 3 Android Natives、GLFW Stub
+
+Mesin penerjemah OpenGL ES berbasis backend Vulkan	基于 Vulkan 后端的 OpenGL ES 转换引擎
+
+Microsoft User Code	Microsoft 用户代码
+
+Minecraft berhenti mendadak	Minecraft 突然崩溃
+
+Minimap dan peta dunia yang mudah dibaca.	易于阅读的小地图和世界地图。
+
+MobileGlues Engine	MobileGlues 引擎
+
+Mod dengan id yang sama sudah ada. Perbarui atau batalkan.	已存在相同 id 的模组。请更新或取消。
+
+Mod ini tidak bisa diubah. Periksa berkasnya.	此模组无法修改。请检查文件。
+
+Mod tidak bisa dihapus.	无法删除模组。
+
+Mod, versi Java, atau file game	模组、Java 版本或游戏文件
+
+Mode Desktop dimatikan. Nyalakan lagi di Pengaturan > Tampilan.	桌面模式已关闭。请在设置 > 显示中重新开启。
+
+Model gagal dihapus.	删除模型失败。
+
+Modpack dan semua mod berhasil dihapus!	整合包及所有模组已成功删除！
+
+Modpack terpasang di instance baru.	整合包已安装到新实例中。
+
+Mouse dan keyboard	鼠标和键盘
+
+Mã nguồn nền tảng giao diện tối, hệ thống control và quản lý instance.	深色界面、控制系统和实例管理的源代码。
+
+Nama instance tidak boleh kosong	实例名称不能为空
+
+Nama kanal TikTok	TikTok 频道名称
+
+Nama preset diubah	已更改预设名称
+
+Nama preset tidak boleh kosong	预设名称不能为空
+
+Nama tombol dan kapan tombol ini muncul di layar.	按钮名称以及此按钮何时显示在屏幕上。
+
+Navigasi & Numpad	导航与数字键盘
+
+Nonaktif di atas	上方已禁用
+
+Nyalakan asisten dan simpan kunci API untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	开启助手并保存 API 密钥以使用 AI 功能。本地性能建议仍可查看。
+
+Nyalakan asisten dulu di kartu atas.	请先在上方卡片中开启助手。
+
+Open API / AGPL	Open API / AGPL
+
+OpenAL initialized	OpenAL 已初始化
+
+Otorisasi Microsoft gagal.	Microsoft 授权失败。
+
+Pakai latar foto biasa, bukan video atau GIF besar.	请使用普通照片作为背景，不要使用视频或大尺寸 GIF。
+
+Panduan launcher	启动器指南
+
+Pasang ke instance	安装到实例
+
+Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.	整合包安装尚未完成。请在主页按“下载”以继续。
+
+Pembaruan dibatalkan	更新已取消
+
+Pembaruan, bantuan, data	更新、帮助、数据
+
+Pemicu belum dipilih	尚未选择触发器
+
+Pemulihan cepat	快速恢复
+
+Penerjemah modern OpenGL 4.0 ke OpenGL ES 3.2 untuk Minecraft 1.17+	适用于 Minecraft 1.17+ 的现代 OpenGL 4.0 至 OpenGL ES 3.2 转换器
+
+Pengaturan Rust dikembalikan ke bawaan.	Rust 设置已恢复为默认值。
+
+Pengaturan di-reset ke default!	设置已重置为默认值！
+
+Pengaturan direset ke default	设置已重置为默认值
+
+Pengaturan instance disimpan	实例设置已保存
+
+Pengaturan, bagian Penyimpanan data.	设置中的“数据存储”部分。
+
+Penjelasan crash	崩溃说明
+
+Penunjuk kursor	光标指针
+
+Penyebabnya baru kelihatan dari isi log. AI bisa membantu membacanya untukmu.	原因只能从日志内容中看出。AI 可以帮你解读。
+
+Penyimpanan data	数据存储
+
+Perangkat ini sudah memakai nilai yang disarankan.	此设备已使用推荐值。
+
+Perbaiki instance	修复实例
+
+Perbarui semua mod	更新所有模组
+
+Perekam layar tidak tersedia di HP ini	此手机不支持屏幕录制
+
+Perekaman layar	屏幕录制
+
+Performa maksimal	最高性能
+
+Performa, rekaman, Rust	性能、录制、Rust
+
+Periksa & Simpan	检查并保存
+
+Periksa konfigurasi	检查配置
+
+Periksa pembaruan	检查更新
+
+Perlu disegarkan	需要刷新
+
+Pertanyaan masih kosong	问题仍为空
+
+Perubahan berhasil diterapkan ke Minecraft.net!	更改已成功应用到 Minecraft.net！
+
+Perubahan sudah disimpan. Kembali ke launcher lalu jalankan game lagi.	更改已保存。返回启动器并再次运行游戏。
+
+Pilih file modpack	选择整合包文件
+
+Pilih instance dulu	请先选择实例
+
+Pilih instance terlebih dahulu!	请先选择实例！
+
+Pilih klik kiri, kanan, atau tengah mouse, atau satu tombol keyboard. Tanpa pemicu makro ini tidak jalan.	选择鼠标左键、右键或中键，或一个键盘按键。没有触发器此宏将不会运行。
+
+Pilih minimal satu komponen	请至少选择一个组件
+
+Pilih pemicunya, lalu atur isi makronya	选择触发器，然后设置宏的内容
+
+Pilih proses lalu klik Akhiri tugas.	选择一个进程，然后点击结束任务。
+
+Pindah slot hotbar	移动快捷栏槽位
+
+Plugin native library	原生库插件
+
+Portrait terbalik	反向竖屏
+
+Pratinjau gambar	图片预览
+
+Preset bawaan dipulihkan	已恢复默认预设
+
+Preset diduplikat	预设已复制
+
+Preset diperbarui	预设已更新
+
+Preset disimpan	预设已保存
+
+Preset tidak bisa dibaca	无法读取预设
+
+Profil bawaan tidak bisa disimpan.	无法保存默认配置文件。
+
+Profil lain tidak terpengaruh.	其他配置文件不受影响。
+
+Profil tidak ditemukan atau penyimpanan menolak.	未找到配置文件或存储拒绝。
+
+Profil tidak ditemukan.	未找到配置文件。
+
+Proyek dan hak cipta	项目与版权
+
+Proyek pionir peluncuran Minecraft Java Edition di Android. Menyediakan porting LWJGL 3, GLFW Stubs, AWT stubs, dan integrasi grafis renderer mobile.	在 Android 上启动 Minecraft Java Edition 的先锋项目。提供 LWJGL 3 移植、GLFW Stubs、AWT stubs 以及移动渲染器图形集成。
+
+Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu. Bisa juga dinyalakan dari menu dalam game.	通过移动手机旋转视角。仅在游戏中生效，在菜单中不生效。也可以从游戏内菜单开启。
+
+Rekaman dijeda selama menu terbuka dan lanjut otomatis saat menu ditutup.	菜单打开时录制暂停，菜单关闭后自动继续。
+
+Reloading ResourceManager	正在重新加载 ResourceManager
+
+Renderer atau driver grafis	渲染器或图形驱动
+
+Renderer, Vulkan, Zink	渲染器、Vulkan、Zink
+
+Resep, info block, dan alat bantu bertahan hidup.	配方、方块信息和生存辅助工具。
+
+Resolusi dan FPS	分辨率和 FPS
+
+SIMPAN KE MOJANG	保存到 MOJANG
+
+SIMPAN PERUBAHAN	保存更改
+
+Salin log beserta pertanyaannya, lalu tempel di chat AI. Biasanya AI bisa menunjukkan penyebab dan	复制日志及问题，然后粘贴到 AI 聊天中。通常 AI 能指出原因和
+
+Sambungan berhasil	连接成功
+
+Satu ketukan menjalankan beberapa langkah otomatis. Fitur lanjutan.	一次点击执行多个自动步骤。高级功能。
+
+Satu tombol bisa menjalankan beberapa langkah sekaligus. Fitur lanjutan, boleh dilewati.	一个按钮可同时执行多个步骤。高级功能，可跳过。
+
+Sebagian besar server online hanya menerima akun resmi, jadi akun offline biasanya ditolak di sana.	大多数在线服务器只接受正版账户，因此离线账户通常会被拒绝。
+
+Selalu terlihat, baik saat bermain maupun saat inventori atau chat terbuka.	始终可见，无论是游戏中还是打开物品栏或聊天时。
+
+Selama dipakai sebagai pemicu, tombol ini tidak lagi diteruskan ke game. Pilih tombol yang jarang dipakai kecuali memang itu maksudnya.	用作触发器时，此按钮不再传递给游戏。除非确实需要，否则请选择不常用的按钮。
+
+Selesai. Mesin baru dipakai saat game dibuka lagi. Hidupkan modnya di daftar Terpasang.	完成。重新打开游戏时才会使用新引擎。请在“已安装”列表中启用该模组。
+
+Sematkan instance	固定实例
+
+Sembunyikan atau tampilkan semua tombol layar	隐藏或显示所有屏幕按钮
+
+Sembunyikan info	隐藏信息
+
+Semua mod sudah terbaru	所有模组均为最新版本
+
+Semua proses aplikasi	所有应用进程
+
+Semua tombol berhasil diubah. Periksa posisinya di editor kontrol.	所有按钮均已成功更改。请在控制编辑器中检查其位置。
+
+Sentuh tombol atau slot menu langsung di mana jari menekan.	直接在手指按压处触摸按钮或菜单槽位。
+
+Server bermasalah	服务器出现问题
+
+Sesi bisa kedaluwarsa. Buka layar Akun dan masuk lagi dengan akun Microsoft yang sama.	会话可能已过期。打开“账户”界面并使用同一 Microsoft 账户重新登录。
+
+Sesuai aturan penyimpanan Android terbaru, tidak ikut bermasalah bila Android memperketat akses.	符合最新 Android 存储规则，即使 Android 收紧访问权限也不受影响。
+
+Setelah selesai mengedit, buka Preset lagi lalu pilih Simpan perubahan.	编辑完成后，再次打开预设并选择保存更改。
+
+Silakan buat atau pilih akun terlebih dahulu!	请先创建或选择账户！
+
+Simpan ke favorit	保存到收藏夹
+
+Simpan kunci API dulu untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	请先保存 API 密钥以使用 AI 功能。本地性能建议仍可查看。
+
+Simpan kunci API milikmu di kartu penyedia.	将你的 API 密钥保存在提供商卡片中。
+
+Simpan layout ke sini	将布局保存到此处
+
+Simpan layout saat ini	保存当前布局
+
+Skin & Cape berhasil disimpan!	皮肤和披风已成功保存！
+
+Skin Ely.by dikelola di account.ely.by	Ely.by 皮肤在 account.ely.by 管理
+
+Skin disimpan ke wardrobe	皮肤已保存到衣柜
+
+Skin ini sudah ada di wardrobe	此皮肤已在衣柜中
+
+Sound engine started	声音引擎已启动
+
+Stick tetap menggerakkan kursor.	摇杆仍会移动光标。
+
+Sudah diterapkan	已应用
+
+Tahan sampai dilepas atau makro berhenti	按住，直到松开或宏停止
+
+Tambah aksi baru	添加新操作
+
+Tambah joystick	添加摇杆
+
+Tambah tombol baru	添加新按钮
+
+Tambahkan akun untuk menyimpan skin.	添加账户以保存皮肤。
+
+Tampil di taskbar	在任务栏显示
+
+Tampilkan ikon tersembunyi	显示隐藏图标
+
+Tangkapan layar	截图
+
+Tata letak kontrol	控制布局
+
+Tautan berhasil diunggah & disalin!	链接已成功上传并复制！
+
+Tekan UNDUH lagi. Hanya file yang kurang yang diunduh ulang, jadi tidak mulai dari nol.	再次按下下载。只会重新下载缺少的文件，因此不会从头开始。
+
+Tekan dan tahan beberapa detik	按住几秒钟
+
+Tema, warna, latar, efek	主题、颜色、背景、效果
+
+Tempel di mana saja, atau bagikan ke perangkat lain.	粘贴到任意位置，或分享到其他设备。
+
+Tempel link overlay	粘贴覆盖层链接
+
+Tentukan apa yang terjadi saat tombol ini ditekan.	定义按下此按钮时会发生什么。
+
+Terjadi kesalahan jaringan	发生网络错误
+
+Terjadi kesalahan saat memindahkan data.	传输数据时发生错误。
+
+Terjadi kesalahan yang tidak diketahui	发生未知错误
+
+Tidak ada aplikasi untuk membagikan berkas ini.	没有可用于分享此文件的应用。
+
+Tidak ada browser yang bisa dibuka	没有可打开的浏览器
+
+Tidak ada deskripsi	无描述
+
+Tidak ada game yang sedang berjalan.	当前没有正在运行的游戏。
+
+Tidak ada hasil ditemukan untuk kata kunci ini	未找到此关键词的结果
+
+Tidak ada instance yang cocok.	没有匹配的实例。
+
+Tidak ada item yang cocok	没有匹配的项目
+
+Tidak ada komponen yang dipilih untuk diimpor	未选择要导入的组件
+
+Tidak ada koneksi	无连接
+
+Tidak ada koneksi ke Modrinth. Periksa internet lalu coba lagi.	无法连接到 Modrinth。请检查网络后重试。
+
+Tidak ada kunci asisten yang tersimpan.	未保存助手密钥。
+
+Tidak ada model baru.	没有新模型。
+
+Tidak ada rincian log yang tersedia.	无可用日志详情。
+
+Tidak ada ringkasan deskripsi.	无描述摘要。
+
+Tidak ada versi yang tersedia!	没有可用版本！
+
+Tidak ada world	没有世界
+
+Tidak bisa digeser ke arah ini karena tombol sudah memenuhi layar.	无法向此方向移动，因为按钮已占满屏幕。
+
+Tidak bisa membaca berkas	无法读取文件
+
+Tidak bisa membuka berkas tujuan	无法打开目标文件
+
+Tidak bisa membuka tautan.	无法打开链接。
+
+Tidak dapat membuka panel aplikasi	无法打开应用面板
+
+Tidak perlu dinyalakan atau diatur. Mouse dan keyboard fisik langsung bisa dipakai.	无需开启或配置。实体鼠标和键盘可直接使用。
+
+Tidak perlu izin akses semua file.	无需所有文件访问权限。
+
+Tidak perlu membuat instance kosong dulu.	无需先创建空实例。
+
+Tombol atau klik yang ditekan setelah semua tombol di kombinasi.	组合中所有按键之后按下的按钮或点击。
+
+Tombol baru ditambahkan di tengah layar!	新按钮已添加到屏幕中央！
+
+Tombol diduplikat	按钮已复制
+
+Tombol keyboard atau klik mouse	键盘按键或鼠标点击
+
+Tombol layar ikut terekam di video.	屏幕按钮也会被录制到视频中。
+
+Tombol layar tersembunyi sendiri saat controller dipakai.	使用控制器时屏幕按钮会自动隐藏。
+
+Tombol layar tersembunyi sendiri saat mouse dipakai.	使用鼠标时屏幕按钮会自动隐藏。
+
+Tombol yang kamu atur di dalam game ikut tersimpan ke preset ini.	你在游戏内设置的按钮也会保存到此预设中。
+
+Toolkit UI modern, deklaratif, dan responsif	现代、声明式且响应式的 UI 工具包
+
+Trình khởi chạy Minecraft Java Edition cho Android, tùy biến giao diện và tổng hợp tính năng từ các dự án nguồn mở.	适用于 Android 的 Minecraft Java Edition 启动器，可自定义界面并汇集开源项目的功能。
+
+Tulis pertanyaanmu dulu.	请先写下你的问题。
+
+Tunggu sampai pemasangan yang sedang berjalan selesai.	请等待正在进行的安装完成。
+
+Tutup aksi lanjutan	关闭高级操作
+
+Ubah skin & jubah	更改皮肤和披风
+
+Ukuran terbesar	最大尺寸
+
+Ukuran terkecil	最小尺寸
+
+Unduhan Rust selesai. Tekan PLAY; pertama kali, Rust menyiapkan game di HP sekali saja.	Rust 下载完成。按下 PLAY；首次运行时，Rust 只会在手机上设置游戏一次。
+
+Unduhan atau pemasangan instance masih berjalan. Tunggu sampai selesai, lalu coba lagi.	实例的下载或安装仍在进行中。请等待完成后重试。
+
+Unduhan dibatalkan. Tekan UNDUH untuk melanjutkan.	下载已取消。按下下载以继续。
+
+Unduhan gagal atau terputus	下载失败或中断
+
+Unsupported launcher detected	检测到不支持的启动器
+
+Untuk pengguna mahir. Pengaturan umum tidak memakai argumen tambahan.	供高级用户使用。常规设置不使用额外参数。
+
+Untuk pengguna mahir; salah isi bisa membuat game gagal jalan. Dikosongkan = tanpa argumen tambahan untuk instance ini.	供高级用户使用；填写错误可能导致游戏无法启动。留空 = 此实例不使用额外参数。
+
+Video dipasang sebagai latar. Suara dan ambient diatur di Pengaturan > Tampilan > Latar & efek	视频已被设为背景。声音和环境音在 设置 > 显示 > 背景与效果 中设置
+
+Viewer interaktif 3D skin & jubah Minecraft berbasis WebGL	基于 WebGL 的 Minecraft 皮肤和披风交互式 3D 查看器
+
+Virtual Mouse on/off	虚拟鼠标开/关
+
+Vulkan dan Zink	Vulkan 和 Zink
+
+Vulkan kompatibel	兼容 Vulkan
+
+Vulkan-to-OpenGL translation & driver akselerasi GPU mobile	Vulkan 到 OpenGL 的转换与移动 GPU 加速驱动
+
+Wardrobe belum siap	Wardrobe 尚未就绪
+
+World diekspor.	世界已导出。
+
+Zoom, perapian antarmuka, dan info perangkat.	缩放、界面整理和设备信息。
+
+akses semua file	访问所有文件
+
+aksi buat/gabung akan menjelaskan apa yang kurang.	创建/加入操作会说明缺少什么。
+
+atau sistem sedang kekurangan memori. Coba jalankan lagi tanpa membuka aplikasi lain.	或系统内存不足。请在不打开其他应用的情况下重试。
+
+barulah mungkin masalahnya ada di launcher.	那问题才可能在启动器里。
+
+boleh dinaikkan sedikit di Pengaturan > Game > Performa.	可以在 设置 > 游戏 > 性能 中稍微调高。
+
+cara memperbaikinya. Kirim teks log, bukan screenshot.	如何修复。请发送日志文本，而不是截图。
+
+cocok dengan HP ini. Coba ganti renderer di Pengaturan > Game > Grafis. Kalau semua renderer gagal,	适合这台手机。请尝试在 设置 > 游戏 > 图形 中更换渲染器。如果所有渲染器都失败，
+
+cuma bisa klik satu tombol	只能点击一个按钮
+
+dan ikut berubah bila Pengaturan umum diubah.	并且会在常规设置更改时随之改变。
+
+dari satu layar konten instance.	来自实例内容的一个界面。
+
+ditahan. Hanya bekerja saat bermain, tidak di menu, inventori, atau chat. Klik atau tombol yang menjadi	被按住。仅在游玩时有效，在菜单、物品栏或聊天中无效。点击或按钮变为
+
+format yang didukung	支持的格式
+
+gerakan controller	控制器移动
+
+glGetError mismatch	glGetError 不匹配
+
+hanya dipakai sebagai header permintaan ke penyedia; ia tidak masuk ke log,	仅用作向提供商发送请求的标头；不会写入日志，
+
+isi modpack belum terpasang	modpack 内容尚未安装
+
+jarak render, kurangi mod, atau matikan shader. Kalau RAM HP masih lega, alokasi RAM game	渲染距离、减少模组或关闭着色器。如果手机的 RAM 仍然充足，游戏的 RAM 分配
+
+juga karena aplikasi ditutup dari daftar aplikasi terbaru, dimatikan penghemat baterai,	也可能是因为应用从最近任务列表中被关闭、被省电模式关闭，
+
+ke semua file. Kamu juga bisa memindahkannya ke folder AmberLauncher sendiri, tanpa izin, lewat	访问所有文件。你也可以无需权限，通过……将其移动到 AmberLauncher 自己的文件夹
+
+kontrol tiba-tiba hilang	控制键突然消失
+
+kurangi mod, dan tutup aplikasi lain.	减少模组，并关闭其他应用。
+
+kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	上面的光标设置会生效。如果使用鼠标搭配 Android 默认指针更舒适，请开启。
+
+lalu kembali ke sini.	然后回到这里。
+
+lalu pasang. Tab ini hanya membuka alur itu, tanpa daftar versi tiruan.	然后安装。此标签页仅打开该流程，没有伪造的版本列表。
+
+langsung di atas game. Alert, Media Share, Song Share, Subathon, Wheel, dan yang lain didukung.	直接显示在游戏上方。支持 Alert、Media Share、Song Share、Subathon、Wheel 等。
+
+layar miring/hitam	屏幕倾斜/黑屏
+
+membantu supaya bisa diperbaiki.	有助于进行修复。
+
+mengirim tombol	发送按钮
+
+path berkas, dan kunci API disamarkan. Kunci API disimpan terenkripsi di HP dan	文件路径和 API 密钥会被遮蔽。API 密钥以加密形式存储在手机上，并且
+
+pemicu tidak diteruskan ke game.	触发器不会转发给游戏。
+
+perangkat keyboard	键盘设备
+
+renderer HUD yang menjalankannya saat game berjalan.	在游戏运行时执行它们的 HUD 渲染器。
+
+selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	在模组启用期间生效；关闭模组后，已保存的颜色会恢复。
+
+sentuhan juga diteruskan ke mod, kontrol bawaan tetap aktif	触摸也会转发给模组，内置控制仍然有效
+
+tampil saat game mulai	在游戏开始时显示
+
+tema baru terbuka	新主题打开
+
+tinggal tempel di laporan.	只需粘贴到报告中即可。
+
+tombol controller	控制器按钮
+
+versi Java, driver grafis, atau memori. Cari tahu dulu sebelum melapor ke pengembang.	Java 版本、显卡驱动或内存。在向开发者报告之前先查明。
+
+yang tidak mudah dibuka lewat pengelola file.	无法通过文件管理器轻松打开的。
+
+▷ Enabled MioLibPatcher bytecode agent	▷ 已启用 MioLibPatcher 字节码代理
+
+✓ Layout GUI berhasil disimpan!	✓ GUI 布局保存成功！
+
+✓ Layout tombol in-game disimpan!	✓ 游戏内按钮布局已保存！
+
+📜 Menampilkan Live Log Minecraft	📜 正在显示 Minecraft 实时日志

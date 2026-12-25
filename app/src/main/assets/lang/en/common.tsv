@@ -1120,3 +1120,1079 @@ Zalith Launcher 2	Zalith Launcher 2
 ⚠️ Belum ada instance Minecraft yang dibuat! Buat instance terlebih dahulu di Dashboard.	⚠️ No Minecraft instance has been created yet! Create an instance first in Dashboard.
 
 🕹 Joystick untuk berjalan	🕹️ Joystick for walking
+
+Kunci disimpan terenkripsi dan tidak pernah ditampilkan utuh.	The key is stored encrypted and never shown in full.
+
+1. Satu orang menekan Buat room dan mendapat kode.	1. One person taps Create room and gets a code.
+
+2. Teman mengetik kode itu lalu menekan Gabung.	2. A friend types that code and taps Join.
+
+3. Kode hanya berlaku selama room-nya hidup.	3. The code is only valid while the room is alive.
+
+A lompat, RT pukul, LT pasang, Y inventaris, Start = Esc. Di menu stick menggerakkan kursor.	A jump, RT attack, LT place, Y inventory, Start = Esc. In menus, the stick moves the cursor.
+
+APK belum tersedia	APK not yet available
+
+ARGUMEN JVM TAMBAHAN	ADDITIONAL JVM ARGUMENTS
+
+Aksi bawaan launcher	Default launcher actions
+
+Aksi room gagal.	Room action failed.
+
+Aktif. Data hanya dikirim saat kamu menekan Kirim.	Enabled. Data is only sent when you tap Send.
+
+Akun Ely.by menggunakan server skinsystem resmi. Seluruh skin dan jubah dikelola langsung melalui website ely.by dan akan otomatis tampil di dalam game.	Ely.by accounts use the official skinsystem server. All skins and capes are managed directly through the ely.by website and will appear automatically in-game.
+
+Akun Ely.by menggunakan server skinsystem terpusat. Untuk mengganti skin atau tipe model lengan, silakan unggah langsung melalui website resmi ely.by agar tersinkronisasi in-game.	Ely.by accounts use a centralized skinsystem server. To change your skin or arm model type, please upload directly through the official ely.by website so it syncs in-game.
+
+Akun offline / lokal	Offline / local account
+
+Akun resmi Microsoft	Official Microsoft account
+
+Akun terverifikasi Ely.by	Verified Ely.by account
+
+Akunnya harus memiliki Minecraft Java Edition; akun tanpa itu tidak bisa dipakai bermain online.	The account must own Minecraft Java Edition; accounts without it cannot be used to play online.
+
+AmberLauncher Game Session	AmberLauncher Game Session
+
+AmberLauncher sendiri di Android/data. Semuanya dipindahkan utuh, tidak perlu mengunduh ulang.	AmberLauncher itself is in Android/data. Everything is moved intact; no need to download again.
+
+Android Keystore menolak. Coba lagi atau isi kunci yang valid.	Android Keystore rejected it. Try again or enter a valid key.
+
+Antrian unduhan	Download queue
+
+Apa itu akun offline?	What is an offline account?
+
+Aplikasi tertutup karena kesalahan tak terduga	The app closed due to an unexpected error
+
+Arsip tidak bisa dibaca.	Archive cannot be read.
+
+Arsitektur runtime JVM, ZLBridge JNI, integrasi SDL3, direct gamepad, dan optimasi Android	JVM runtime architecture, ZLBridge JNI, SDL3 integration, direct gamepad, and Android optimizations
+
+Asisten masih mati	Assistant is still off
+
+Asisten siap. Tidak ada data yang dikirim kecuali saat kamu menekan Kirim.	Assistant ready. No data is sent unless you tap Send.
+
+Atur Urutan Aksi	Set Action Order
+
+Atur seberapa besar tombol dan di mana letaknya di layar.	Adjust how large the buttons are and where they are placed on the screen.
+
+Atur ulang taskbar	Reset taskbar
+
+Atur ulang tema	Reset theme
+
+BUKA WEBSITE ELY.BY	OPEN THE ELY.BY WEBSITE
+
+Bagikan bila masalahnya muncul sebelum game dimulai.	Share it if the problem appears before the game starts.
+
+Bagikan kode ini ke temanmu	Share this code with your friend
+
+Bagikan log game	Share game log
+
+Bagikan log launcher	Share launcher log
+
+Bahasa Indonesia	Indonesian
+
+Bahasa, desktop, mod	Language, desktop, mods
+
+Bantuan bertarung, status armor, dan sudut pandang.	Combat assistance, armor status, and camera perspective.
+
+Batal dan keluar	Cancel and exit
+
+Batalkan bawaan	Revert to defaults
+
+Batalkan pilihan	Cancel selection
+
+Batas permintaan	Request limit
+
+Bawaan mati. Tanpa asisten, tidak ada permintaan jaringan yang dibuat.	Default off. Without the assistant, no network requests are made.
+
+Belum ada aksi. Mulai dari contoh atau tambah aksi sendiri.	No actions yet. Start with an example or add your own actions.
+
+Belum ada berkas skin untuk disimpan	No skin files to save yet
+
+Belum ada crash tersimpan	No crashes saved yet
+
+Belum ada instance.	No instances yet.
+
+Belum ada mod terpasang	No mods installed yet
+
+Belum ada resource pack	No resource packs yet
+
+Belum ada saran	No suggestions yet
+
+Belum ada shader	No shaders yet
+
+Belum ada world di instance ini. Buka game untuk membuat world terlebih dahulu.	No worlds in this instance yet. Open the game to create a world first.
+
+Belum ada world di instance ini. Unduh dari CurseForge atau impor file .zip.	No worlds in this instance yet. Download from CurseForge or import a .zip file.
+
+Belum bisa dipastikan	Cannot be determined yet
+
+Belum diperiksa. Ketuk Periksa pembaruan.	Not checked yet. Tap Check for updates.
+
+Belum masuk room	Not in a room yet
+
+Berhenti merekam	Stop recording
+
+Berkas .jar atau .mrpack juga bisa dibuka langsung dengan AmberLauncher dari pengelola file.	.jar or .mrpack files can also be opened directly with AmberLauncher from the file manager.
+
+Berkas ini terlalu besar untuk sebuah modpack.	This file is too large for a modpack.
+
+Berkas skin tidak ditemukan lagi	Skin file no longer found
+
+Berkas tidak bisa dibaca atau kosong.	The file cannot be read or is empty.
+
+Bersihkan Chunk	Clear Chunks
+
+Biasanya bukan kerusakan launcher.	Usually not launcher damage.
+
+Biasanya karena jarak render terlalu jauh, terlalu banyak mod, atau shader. Coba kurangi	Usually caused by render distance being too far, too many mods, or shaders. Try reducing
+
+Bila Android tidak bisa memindahkan langsung, data disalin dulu sehingga butuh ruang kosong sebesar data, dan bisa memakan beberapa menit.	If Android cannot move it directly, the data is copied first, which requires free space equal to the data size and may take several minutes.
+
+Bila ada masalah, misalnya shader tidak termuat, bagikan log terbaru ke pengembang.	If there is a problem, such as shaders not loading, share the latest log with the developer.
+
+Bila cadangan gagal, tidak ada region yang dihapus.	If the backup fails, no regions are deleted.
+
+Buat Urutan Aksi	Create Action Sequence
+
+Buat instance baru	Create new instance
+
+Buka Pengaturan > Tentang > Log game. Di sana tercatat sebab terakhir; bagikan isinya bila meminta bantuan.	Open Settings > About > Game logs. The last cause is recorded there; share its contents if you ask for help.
+
+Buka Ubah instance > Mod & konten untuk mencari dan memasang mod, atau tambahkan file yang sudah kamu unduh.	Open Edit instance > Mods & content to search and install mods, or add files you have already downloaded.
+
+Buka atau tutup keyboard layar	Open or close the on-screen keyboard
+
+Bukan produk resmi Minecraft. Tidak disetujui oleh atau terkait dengan Mojang Studios atau Microsoft. Minecraft adalah merek dagang milik Mojang AB / Microsoft Corporation. Seluruh aset game diunduh langsung dari server distribusi resmi Mojang.	Not an official Minecraft product. Not approved by or associated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang AB / Microsoft Corporation. All game assets are downloaded directly from Mojang's official distribution servers.
+
+Butuh izin memasang aplikasi dari Android.	Requires permission to install apps from Android.
+
+Bỏ thư mục không tồn tại	Remove non-existent folder
+
+Cadangkan & hapus	Back up & delete
+
+Cape kustom dimuat di preview — Klik Simpan untuk menerapkan	Custom cape loaded in preview — Click Save to apply
+
+Cara lain membagikan log	Other ways to share the log
+
+Cara memasang mod	How to install mods
+
+Cari di semua versi Minecraft	Search across all Minecraft versions
+
+Cari solusi dengan AI	Find solutions with AI
+
+Catatan perubahan versi ini.	Changelog for this version.
+
+Chưa có world trong instance này. Tạo world trong game rồi mở lại.	No worlds in this instance yet. Create a world in-game, then reopen.
+
+Coba ubah kata kunci	Try changing the keyword
+
+Coba ubah kata kunci atau nonaktifkan filter versi	Try changing the keyword or disabling the version filter
+
+Coba ubah kata kunci atau pindah ke sumber Modrinth	Try changing the keyword or switch to the Modrinth source
+
+Control Share Code	Control Share Code
+
+Controller dan tombol	Controller and buttons
+
+Could not reserve enough space	Could not reserve enough space
+
+Crash Analyzer, pesan galat, atau cadangan pengaturan.	Crash Analyzer, error messages, or settings backup.
+
+Crash terakhir tidak ditemukan. Tempel log-nya sendiri.	Last crash not found. Paste the log yourself.
+
+Crash tidak selalu berarti launcher-nya rusak, dan tidak selalu karena RAM. Penyebabnya bisa mod,	A crash doesn't always mean the launcher is broken, and it's not always because of RAM. The cause could be a mod,
+
+CurseForge memakai kunci API gratis. Buat kunci di situs resmi CurseForge, lalu tempel di sini.	CurseForge uses a free API key. Create a key on the official CurseForge website, then paste it here.
+
+Data ikut terhapus bila AmberLauncher dihapus atau penyimpanannya dikosongkan. Cadangkan dunia yang penting dulu.	Data is also deleted if AmberLauncher is uninstalled or its storage is cleared. Back up important worlds first.
+
+Data lama tidak ditemukan atau tidak bisa dibaca. Pastikan izin akses semua file untuk AmberLauncher masih menyala.	Old data not found or cannot be read. Make sure AmberLauncher still has full file access permission enabled.
+
+Default memakai tema AmberLauncher sendiri. Liquid Glass memburamkan latar di belakang panel dan tombol.	Default uses AmberLauncher's own theme. Liquid Glass blurs the background behind panels and buttons.
+
+Dependensi wajib ikut terpasang otomatis.	Required dependencies are installed automatically as well.
+
+Di dalam game, kecilkan Render Distance dan Simulation Distance, dan matikan efek grafis yang berat.	In-game, lower the Render Distance and Simulation Distance, and turn off heavy graphics effects.
+
+Di mana dunia dan mod disimpan? Cara mencadangkan	Where are worlds and mods stored? How to back up
+
+Diagnostik mesin	Machine diagnostics
+
+Diawali / untuk perintah game. Teks biasa dikirim sebagai pesan chat.	Start with / for game commands. Plain text is sent as a chat message.
+
+Dibangun gratis di GitHub, bisa 30 menit sampai 2 jam, dan boleh ditinggal.	Built for free on GitHub, can take 30 minutes to 2 hours, and you can leave it running.
+
+Dijalankan dari mouse atau keyboard fisik	Controlled via mouse or physical keyboard
+
+Ditekan bersamaan dengan tombol utama	Pressed together with the main button
+
+Diulang terus sampai tombol diketuk lagi.	Repeats continuously until the button is tapped again.
+
+Diulang terus selama tombol ditahan.	Repeats continuously while the button is held.
+
+Dorong joystick sampai ke tepi lingkaran untuk berlari. Matikan jika ingin berlari memakai tombol CTRL sendiri.	Push the joystick to the edge of the circle to sprint. Turn off if you want to sprint using your own CTRL key.
+
+Dugaan penyebab	Suspected cause
+
+Dukungan shader, langit, dan pencahayaan yang lebih halus.	Support for shaders, sky, and smoother lighting.
+
+Duplikat profil	Duplicate profile
+
+Dynamic binary instrumentation dan hook Android library	Dynamic binary instrumentation and Android library hooks
+
+Dự án nguồn gốc mà AmberLauncher được fork từ đó. Mã nguồn mở theo GNU GPL-3.0.	The original project that AmberLauncher was forked from. Open source under GNU GPL-3.0.
+
+Editor teks dan log penampil performa tinggi	High-performance text and log viewer editor
+
+Editor tombol dan HUD	Button and HUD editor
+
+Ellen Joe Launcher berhenti	Ellen Joe Launcher stopped
+
+Ellen Joe Launcher là launcher độc lập được tùy biến từ AmberLauncher, NUX Launcher, Zalith Launcher 2 và PojavLauncher. Ứng dụng này không phải ứng dụng chính thức của AmberLauncher, Zalith Launcher Team, NUX Launcher hay Mojang Studios.	Ellen Joe Launcher is an independent launcher customized from AmberLauncher, NUX Launcher, Zalith Launcher 2, and PojavLauncher. This app is not an official app of AmberLauncher, Zalith Launcher Team, NUX Launcher, or Mojang Studios.
+
+Empat kebebasan perangkat lunak bebas	The four freedoms of free software
+
+Extraction failed	Extraction failed
+
+FPS rendah atau game patah-patah	Low FPS or stuttering game
+
+File cape tidak valid	Invalid cape file
+
+File tidak valid	Invalid file
+
+Folder mod tidak bisa dibaca	Mod folder cannot be read
+
+Folder rapi dengan nama AmberLauncher, tidak lagi berserakan di penyimpanan utama.	Neatly organized folder named AmberLauncher, no longer scattered across main storage.
+
+Folder tidak bisa dibaca atau terlalu besar.	Folder cannot be read or is too large.
+
+Folder tujuan sudah berisi data lain, jadi tidak ada yang diubah.	Destination folder already contains other data, so nothing was changed.
+
+Foto atau logo. Dikecilkan otomatis supaya ringan.	Photo or logo. Automatically resized to keep it light.
+
+GPL-3.0 License	GPL-3.0 License
+
+Gagal diperiksa	Check failed
+
+Gagal masuk ke Ely.by.	Failed to sign in to Ely.by.
+
+Gagal membaca berkas	Failed to read file
+
+Gagal membaca folder model.	Failed to read model folder.
+
+Gagal membaca mod	Failed to read mod
+
+Gagal membaca profil HUD.	Failed to read HUD profile.
+
+Gagal membuat profil	Failed to create profile
+
+Gagal membuka berkas modpack.	Failed to open modpack file.
+
+Gagal memperbarui preset	Failed to update preset
+
+Gagal memproses autentikasi Minecraft.	Failed to process Minecraft authentication.
+
+Gagal memuat pratinjau jubah. Periksa koneksi internet.	Failed to load cape preview. Check your internet connection.
+
+Gagal memuat wardrobe	Failed to load wardrobe
+
+Gagal memulai otorisasi Microsoft.	Failed to start Microsoft authorization.
+
+Gagal menduplikat	Failed to duplicate
+
+Gagal menerapkan mod	Failed to apply mod
+
+Gagal mengganti nama	Failed to rename
+
+Gagal menghapus	Failed to delete
+
+Gagal menghapus world. Pastikan game sedang tidak berjalan.	Failed to delete world. Make sure the game is not running.
+
+Gagal mengimpor mod dari GitHub.	Failed to import mod from GitHub.
+
+Gagal mengubah nama preset	Failed to rename preset
+
+Gagal mengunduh	Failed to download
+
+Gagal mengunduh modpack	Failed to download modpack
+
+Gagal mengunduh.	Failed to download.
+
+Gagal menyegarkan login	Failed to refresh login
+
+Gagal menyiapkan Java	Failed to prepare Java
+
+Gagal menyiapkan folder sementara	Failed to prepare temporary folder
+
+Gagal menyiapkan instance modpack	Failed to prepare modpack instance
+
+Gagal menyiapkan log launcher.	Failed to prepare launcher log.
+
+Gagal menyimpan	Failed to save
+
+Gagal menyimpan kunci dengan aman. Coba lagi.	Failed to save key securely. Try again.
+
+Gagal menyimpan preset	Failed to save preset
+
+Gagal menyimpan wardrobe	Failed to save wardrobe
+
+Gambar tidak bisa dibaca	Image cannot be read
+
+Game atau pemasangan sedang berjalan. Tutup game dulu supaya world tidak berubah saat dicadangkan.	The game or installation is running. Close the game first so the world doesn't change during backup.
+
+Game berhenti di bagian grafis atau pustaka bawaan HP. Penyebab umumnya renderer yang kurang	The game crashes in the graphics or built-in phone library. A common cause is an inadequate renderer
+
+Game dihentikan mendadak	The game stopped abruptly
+
+Game langsung tertutup atau tidak mau mulai	The game closes immediately or won't start
+
+Game masih berjalan. Tutup game sepenuhnya, lalu coba lagi.	The game is still running. Close the game completely, then try again.
+
+Game mengalami error saat berjalan. Paling sering karena mod yang tidak cocok dengan versi game	The game encountered an error while running. Most often caused by mods that don't match the game version
+
+Ganti gambar ikon	Change icon image
+
+Ganti item yang dipegang	Change held item
+
+Ganti wallpaper	Change wallpaper
+
+Geser jari untuk menggerakkan kursor virtual, ketuk layar untuk klik.	Slide your finger to move the virtual cursor, tap the screen to click.
+
+Geser ke segala arah untuk berjalan. Menggantikan tombol W, A, S, D.	Slide in any direction to walk. Replaces the W, A, S, D keys.
+
+Gradient sendiri	Custom gradient
+
+HP ini tidak punya sensor gyro atau sensor gerak yang bisa dipakai, jadi fitur ini tidak tersedia.	This phone doesn't have a usable gyro or motion sensor, so this feature is unavailable.
+
+Halaman berikutnya	Next page
+
+Halaman sebelumnya	Previous page
+
+Hanya perlu saat live butuh login. Tidak pernah ditulis ke log atau dibagikan.	Only needed when the live stream requires login. Never written to logs or shared.
+
+Hanya terlihat saat bermain. Tombol hilang ketika inventori, chat, atau menu game terbuka.	Only visible while playing. The buttons disappear when the inventory, chat, or game menu is open.
+
+Hanya terlihat saat inventori, chat, atau menu game terbuka.	Only visible when the inventory, chat, or game menu is open.
+
+Hapus dari desktop	Remove from desktop
+
+Hapus dari favorit	Remove from favorites
+
+Hapus log lama & laporan crash	Delete old logs & crash reports
+
+Hapus skin tersimpan	Delete saved skins
+
+Ikuti kode dan alamat yang ditampilkan launcher; kodenya berlaku singkat, jadi selesaikan segera.	Follow the code and address shown by the launcher; the code expires quickly, so finish promptly.
+
+Impor mod .hnmod di atas, lalu kompilasi di sini.	Import the .hnmod mod above, then compile here.
+
+Installer Forge	Forge Installer
+
+Instance berhasil diperbarui!	Instance updated successfully!
+
+Instance digandakan. Salinannya ada di Pilih instance.	Instance duplicated. The copy is in Select instance.
+
+Izin merekam layar tidak diberikan	Screen recording permission not granted
+
+Izin mikrofon ditolak, merekam tanpa suara	Microphone permission denied, recording without sound
+
+JSON profil disalin	Profile JSON copied
+
+JVM Launch Command	JVM Launch Command
+
+Jadikan bawaan instance	Set as instance default
+
+Jalan sekali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	Runs once per tap. Tap again while running to stop.
+
+Jawaban asisten	Assistant response
+
+Jawaban tidak terbaca	Response cannot be read
+
+Jeda sebelum aksi berikutnya	Delay before the next action
+
+Jelajahi CurseForge	Explore CurseForge
+
+Jelajahi Modrinth	Explore Modrinth
+
+Jendela otorisasi dibuka langsung di launcher, tanpa perlu keluar aplikasi.	The authorization window opens directly in the launcher, with no need to leave the app.
+
+Joystick WASD ditambahkan!	WASD joystick added!
+
+Joystick selalu berbentuk bulat.	The joystick is always round.
+
+Jubah Ely.by diatur di account.ely.by	The Ely.by cape is configured at account.ely.by
+
+Jubah tidak dikenal	Unknown cape
+
+KAMERA DAN KURSOR	CAMERA AND CURSOR
+
+KUNJUNGI ACCOUNT.ELY.BY	VISIT ACCOUNT.ELY.BY
+
+Kaca hanya di bar atas, lembar, dialog, dan kartu melayang. Otomatis turun saat hemat baterai atau RAM kecil.	Glass only on the top bar, sheets, dialogs, and floating cards. Automatically lowers when in battery saver or low RAM.
+
+Kalau AI menyimpulkan masalahnya ada di launcher, baru laporkan di GitHub. Log disalin otomatis,	If the AI concludes the problem is in the launcher, then report it on GitHub. Logs are copied automatically,
+
+Kalau terus terulang, salin log untuk AI.	If it keeps happening, copy the logs for the AI.
+
+Kali ini launcher sendiri yang berhenti, bukan game atau mod. Laporan ke pengembang sangat	This time the launcher itself stopped, not the game or a mod. Reports to developers are very
+
+Kamera dan kursor	Camera and cursor
+
+Kamu keluar dari room.	You left the room.
+
+Kapan tombol ini muncul?	When does this button appear?
+
+Katalog publik mod, modpack, shaderpack, dan resource pack	Public catalog of mods, modpacks, shaderpacks, and resource packs
+
+Kategori Semua ⌄	All Categories ⌄
+
+Ke slot sebelum atau sesudahnya	To the slot before or after it
+
+Kebebasan untuk mempelajari cara kerja program dan menyesuaikannya dengan kebutuhan Anda.	Freedom to study how the program works and adapt it to your needs.
+
+Kebebasan untuk mendistribusikan kembali salinan untuk membantu sesama.	Freedom to redistribute copies to help others.
+
+Kebebasan untuk menjalankan program untuk keperluan apa pun.	Freedom to run the program for any purpose.
+
+Kebebasan untuk menyempurnakan program dan merilis penyempurnaan tersebut kepada publik.	Freedom to improve the program and release those improvements to the public.
+
+Kembali ke Home	Back to Home
+
+Kembali ke Pengaturan	Back to Settings
+
+Kembali ke daftar profil	Back to profile list
+
+Kembali ke konten instance	Back to instance content
+
+Kembalikan ikon bawaan	Restore default icon
+
+Kesalahan di dalam Ellen Joe Launcher	Error inside Ellen Joe Launcher
+
+Kesalahan tidak dikenal	Unknown error
+
+Ketuk kotak di atas untuk memilih tombol keyboard atau klik mouse.	Tap the box above to select a keyboard key or mouse click.
+
+Ketuk lagi untuk menghapus	Tap again to clear
+
+Ketuk tombol yang diinginkan	Tap the desired button
+
+Ketuk untuk mencoba perbaikan yang paling mungkin membantu. Semuanya bisa dibatalkan.	Tap to try the most likely fixes. Everything can be undone.
+
+Ketuk untuk mulai	Tap to start
+
+Keyboard dan mouse	Keyboard and mouse
+
+Không đọc được level.dat của world này. Bạn có thể nhập seed thủ công bên dưới.	Could not read level.dat of this world. You can enter the seed manually below.
+
+Kirim pesan atau perintah	Send a message or command
+
+Klien HTTP jaringan performa tinggi	High-performance network HTTP client
+
+Klien proxy untuk mod kontrol sentuh TouchController	Proxy client for the TouchController touch control mod
+
+Klik atau tombol yang dikirim berulang-ulang ke game. Klik kiri untuk menyerang atau menghancurkan, klik kanan untuk memakai atau memasang.	Click or button sent repeatedly to the game. Left click to attack or break, right click to use or place.
+
+Kode 2FA salah atau sudah kedaluwarsa. Coba kode terbaru.	The 2FA code is incorrect or expired. Try the latest code.
+
+Kode belum lengkap/valid.	Code is incomplete/invalid.
+
+Kode mod berjalan di dalam game, jadi pasang hanya dari sumber yang kamu percaya.	Mod code runs inside the game, so only install from sources you trust.
+
+Kode room disalin	Room code copied
+
+Kode room disalin.	Room code copied.
+
+Kontrol instance disimpan	Instance controls saved
+
+Kontrol layar, kamera, gyro	Screen, camera, gyro controls
+
+Kredit & lisensi	Credits & licenses
+
+Kunci API belum ada	API key not set
+
+Kunci API tidak valid	Invalid API key
+
+Kunci dan model diterima penyedia.	Key and model accepted by the provider.
+
+Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke api.curseforge.com.	The key is stored encrypted on this device and only sent to api.curseforge.com.
+
+Kunci tersimpan	Key saved
+
+Kunci tersimpan terenkripsi di perangkat ini. Isi kunci baru untuk menggantinya, atau hapus.	The key is stored encrypted on this device. Enter a new key to replace it, or delete it.
+
+Kunci tidak bisa diperiksa.	The key could not be verified.
+
+Kunci tidak tersimpan	Key not saved
+
+LGPL-2.1 License	LGPL-2.1 License
+
+LGPL-3.0 License	LGPL-3.0 License
+
+Landscape terbalik	Inverted landscape
+
+Lapor ke pengembang	Report to developer
+
+Laporkan di GitHub supaya bisa diperbaiki. Log disalin otomatis, tinggal tempel di laporan.	Report on GitHub so it can be fixed. The log is copied automatically, just paste it into the report.
+
+Latar belakang diganti	Background changed
+
+Latar belakang dikembalikan ke bawaan	Background reset to default
+
+Launcher berhenti mendadak karena kesalahan tak terduga. Kirim log-nya ke pengembang supaya bisa diperbaiki.	The launcher crashed due to an unexpected error. Send the log to the developer so it can be fixed.
+
+Launcher sedang membaca daftar mod dan mengunduh modpack. Mohon tunggu.	The launcher is reading the mod list and downloading the modpack. Please wait.
+
+Launcher sedang memeriksa dan mengekstrak world. Mohon tunggu.	The launcher is checking and extracting the world. Please wait.
+
+Launcher terasa berat	The launcher feels sluggish
+
+Layout direset ke standar	Layout reset to default
+
+Layout sebelumnya dikembalikan	Previous layout restored
+
+Layout tidak bisa disimpan sebagai preset	Layout cannot be saved as a preset
+
+Lepas tombol yang sedang ditahan	Release the held button
+
+Lihat pembaruan	View update
+
+Link tidak ditampilkan.	Link not displayed.
+
+Liquid Glass butuh Android 12 ke atas, di HP ini otomatis memakai Default.	Liquid Glass requires Android 12 or higher; on this phone it automatically uses Default.
+
+Log disalin. Tempel di laporan.	Log copied. Paste it in the report.
+
+Log game AmberLauncher	AmberLauncher game log
+
+Log launcher AmberLauncher	AmberLauncher launcher log
+
+Log launcher Ellen Joe Launcher	Ellen Joe Launcher launcher log
+
+Log masih kosong	Log is still empty
+
+Log menunjukkan memori yang dijatahkan untuk game sudah habis. Ini bukan berarti RAM HP kurang.	The log shows that the memory allocated to the game has run out. This does not mean the phone's RAM is insufficient.
+
+Log untuk AI disalin. Tempel di kolom chat AI.	Log for AI copied. Paste it in the AI chat field.
+
+Login Microsoft berhasil	Microsoft login successful
+
+Login Microsoft gagal atau diminta masuk lagi	Microsoft login failed or sign-in requested again
+
+Login berhasil disegarkan	Login refreshed successfully
+
+Manajemen surface rendering native, touch input, dan audio output	Native surface rendering, touch input, and audio output management
+
+Masuk dengan Microsoft	Sign in with Microsoft
+
+Masuk dengan akun Ely.by	Sign in with Ely.by account
+
+Masuk dengan akun Microsoft / Xbox	Sign in with Microsoft / Xbox account
+
+Masuk ke Ely.by	Sign in to Ely.by
+
+Memakai layout yang aktif di Pengaturan, dan ikut berubah bila layout itu diubah.	Uses the layout active in Settings, and changes automatically when that layout is changed.
+
+Membuka chat game, mengetik teks di bawah, lalu mengirimnya.	Opens in-game chat, types the text below, then sends it.
+
+Memori, JVM, plugin	Memory, JVM, plugins
+
+Menekan beberapa tombol keyboard satu per satu, berurutan.	Presses multiple keyboard keys one by one, in sequence.
+
+Mengedit preset	Editing preset
+
+Mengimpor & memasang modpack	Importing & installing modpack
+
+Mengimpor world	Importing world
+
+Mengklik terus-menerus dengan sangat cepat selama tombol ditahan.	Clicks continuously very rapidly while the button is held.
+
+Mengurangi lag dan mengoptimalkan CPU/RAM untuk HP Android.	Reduces lag and optimizes CPU/RAM for Android phones.
+
+Merry Christmas	Merry Christmas
+
+Mesin peluncuran Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub	Java Minecraft Android launch engine, LWJGL 3 Android Natives, GLFW Stub
+
+Mesin penerjemah OpenGL ES berbasis backend Vulkan	Vulkan backend-based OpenGL ES translator engine
+
+Microsoft User Code	Microsoft User Code
+
+Minecraft berhenti mendadak	Minecraft crashed
+
+Minimap dan peta dunia yang mudah dibaca.	Easy-to-read minimap and world map.
+
+MobileGlues Engine	MobileGlues Engine
+
+Mod dengan id yang sama sudah ada. Perbarui atau batalkan.	A mod with the same id already exists. Update or cancel.
+
+Mod ini tidak bisa diubah. Periksa berkasnya.	This mod cannot be modified. Check the file.
+
+Mod tidak bisa dihapus.	The mod cannot be deleted.
+
+Mod, versi Java, atau file game	Mods, Java version, or game files
+
+Mode Desktop dimatikan. Nyalakan lagi di Pengaturan > Tampilan.	Desktop Mode is off. Turn it on again in Settings > Display.
+
+Model gagal dihapus.	Failed to delete model.
+
+Modpack dan semua mod berhasil dihapus!	Modpack and all mods deleted successfully!
+
+Modpack terpasang di instance baru.	Modpack installed on a new instance.
+
+Mouse dan keyboard	Mouse and keyboard
+
+Mã nguồn nền tảng giao diện tối, hệ thống control và quản lý instance.	Source code for the dark theme interface, control system, and instance management.
+
+Nama instance tidak boleh kosong	Instance name cannot be empty
+
+Nama kanal TikTok	TikTok channel name
+
+Nama preset diubah	Preset name changed
+
+Nama preset tidak boleh kosong	Preset name cannot be empty
+
+Nama tombol dan kapan tombol ini muncul di layar.	Button name and when this button appears on screen.
+
+Navigasi & Numpad	Navigation & Numpad
+
+Nonaktif di atas	Disabled above
+
+Nyalakan asisten dan simpan kunci API untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	Turn on the assistant and save the API key to use AI features. Local performance suggestions can still be viewed.
+
+Nyalakan asisten dulu di kartu atas.	Turn on the assistant first in the top card.
+
+Open API / AGPL	Open API / AGPL
+
+OpenAL initialized	OpenAL initialized
+
+Otorisasi Microsoft gagal.	Microsoft authorization failed.
+
+Pakai latar foto biasa, bukan video atau GIF besar.	Use a regular photo background, not a video or large GIF.
+
+Panduan launcher	Launcher guide
+
+Pasang ke instance	Install to instance
+
+Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.	Modpack installation is not finished yet. Press DOWNLOAD on Home to continue.
+
+Pembaruan dibatalkan	Update canceled
+
+Pembaruan, bantuan, data	Updates, help, data
+
+Pemicu belum dipilih	No trigger selected yet
+
+Pemulihan cepat	Quick recovery
+
+Penerjemah modern OpenGL 4.0 ke OpenGL ES 3.2 untuk Minecraft 1.17+	Modern OpenGL 4.0 to OpenGL ES 3.2 translator for Minecraft 1.17+
+
+Pengaturan Rust dikembalikan ke bawaan.	Rust settings restored to default.
+
+Pengaturan di-reset ke default!	Settings reset to default!
+
+Pengaturan direset ke default	Settings reset to default
+
+Pengaturan instance disimpan	Instance settings saved
+
+Pengaturan, bagian Penyimpanan data.	Settings, Data storage section.
+
+Penjelasan crash	Crash explanation
+
+Penunjuk kursor	Cursor pointer
+
+Penyebabnya baru kelihatan dari isi log. AI bisa membantu membacanya untukmu.	The cause only becomes clear from the log contents. AI can help read it for you.
+
+Penyimpanan data	Data storage
+
+Perangkat ini sudah memakai nilai yang disarankan.	This device is already using the recommended values.
+
+Perbaiki instance	Repair instance
+
+Perbarui semua mod	Update all mods
+
+Perekam layar tidak tersedia di HP ini	Screen recorder is not available on this phone
+
+Perekaman layar	Screen recording
+
+Performa maksimal	Maximum performance
+
+Performa, rekaman, Rust	Performance, recording, Rust
+
+Periksa & Simpan	Check & Save
+
+Periksa konfigurasi	Check configuration
+
+Periksa pembaruan	Check for updates
+
+Perlu disegarkan	Needs refresh
+
+Pertanyaan masih kosong	Question is still empty
+
+Perubahan berhasil diterapkan ke Minecraft.net!	Changes successfully applied to Minecraft.net!
+
+Perubahan sudah disimpan. Kembali ke launcher lalu jalankan game lagi.	Changes have been saved. Go back to the launcher and run the game again.
+
+Pilih file modpack	Select modpack file
+
+Pilih instance dulu	Select an instance first
+
+Pilih instance terlebih dahulu!	Please select an instance first!
+
+Pilih klik kiri, kanan, atau tengah mouse, atau satu tombol keyboard. Tanpa pemicu makro ini tidak jalan.	Select left, right, or middle mouse click, or one keyboard key. Without a trigger this macro won't work.
+
+Pilih minimal satu komponen	Select at least one component
+
+Pilih pemicunya, lalu atur isi makronya	Choose the trigger, then configure the macro's contents
+
+Pilih proses lalu klik Akhiri tugas.	Select a process, then click End task.
+
+Pindah slot hotbar	Move hotbar slot
+
+Plugin native library	Native library plugin
+
+Portrait terbalik	Inverted portrait
+
+Pratinjau gambar	Image preview
+
+Preset bawaan dipulihkan	Default preset restored
+
+Preset diduplikat	Preset duplicated
+
+Preset diperbarui	Preset updated
+
+Preset disimpan	Preset saved
+
+Preset tidak bisa dibaca	Preset cannot be read
+
+Profil bawaan tidak bisa disimpan.	Default profile cannot be saved.
+
+Profil lain tidak terpengaruh.	Other profiles are unaffected.
+
+Profil tidak ditemukan atau penyimpanan menolak.	Profile not found or storage refused.
+
+Profil tidak ditemukan.	Profile not found.
+
+Proyek dan hak cipta	Project and copyright
+
+Proyek pionir peluncuran Minecraft Java Edition di Android. Menyediakan porting LWJGL 3, GLFW Stubs, AWT stubs, dan integrasi grafis renderer mobile.	Pioneering project for launching Minecraft Java Edition on Android. Provides LWJGL 3 porting, GLFW Stubs, AWT stubs, and mobile renderer graphics integration.
+
+Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu. Bisa juga dinyalakan dari menu dalam game.	Rotate the camera by moving your phone. Only active while playing, not in menus. Can also be enabled from the in-game menu.
+
+Rekaman dijeda selama menu terbuka dan lanjut otomatis saat menu ditutup.	Recording is paused while the menu is open and resumes automatically when the menu closes.
+
+Reloading ResourceManager	Reloading ResourceManager
+
+Renderer atau driver grafis	Renderer or graphics driver
+
+Renderer, Vulkan, Zink	Renderer, Vulkan, Zink
+
+Resep, info block, dan alat bantu bertahan hidup.	Recipes, block info, and survival tools.
+
+Resolusi dan FPS	Resolution and FPS
+
+SIMPAN KE MOJANG	SAVE TO MOJANG
+
+SIMPAN PERUBAHAN	SAVE CHANGES
+
+Salin log beserta pertanyaannya, lalu tempel di chat AI. Biasanya AI bisa menunjukkan penyebab dan	Copy the log along with the question, then paste it in the AI chat. Usually the AI can show the cause and
+
+Sambungan berhasil	Connection successful
+
+Satu ketukan menjalankan beberapa langkah otomatis. Fitur lanjutan.	One tap runs several automatic steps. Advanced feature.
+
+Satu tombol bisa menjalankan beberapa langkah sekaligus. Fitur lanjutan, boleh dilewati.	One button can run several steps at once. Advanced feature, optional.
+
+Sebagian besar server online hanya menerima akun resmi, jadi akun offline biasanya ditolak di sana.	Most online servers only accept official accounts, so offline accounts are usually rejected there.
+
+Selalu terlihat, baik saat bermain maupun saat inventori atau chat terbuka.	Always visible, both while playing and when inventory or chat is open.
+
+Selama dipakai sebagai pemicu, tombol ini tidak lagi diteruskan ke game. Pilih tombol yang jarang dipakai kecuali memang itu maksudnya.	While used as a trigger, this button is no longer passed to the game. Choose a rarely used button unless that's intentional.
+
+Selesai. Mesin baru dipakai saat game dibuka lagi. Hidupkan modnya di daftar Terpasang.	Done. The new engine is used when the game is opened again. Enable the mod in the Installed list.
+
+Sematkan instance	Pin instance
+
+Sembunyikan atau tampilkan semua tombol layar	Hide or show all on-screen buttons
+
+Sembunyikan info	Hide info
+
+Semua mod sudah terbaru	All mods are up to date
+
+Semua proses aplikasi	All app processes
+
+Semua tombol berhasil diubah. Periksa posisinya di editor kontrol.	All buttons were changed successfully. Check their positions in the controls editor.
+
+Sentuh tombol atau slot menu langsung di mana jari menekan.	Touch buttons or menu slots directly where your finger presses.
+
+Server bermasalah	Server issue
+
+Sesi bisa kedaluwarsa. Buka layar Akun dan masuk lagi dengan akun Microsoft yang sama.	The session may expire. Open the Account screen and sign in again with the same Microsoft account.
+
+Sesuai aturan penyimpanan Android terbaru, tidak ikut bermasalah bila Android memperketat akses.	Compliant with the latest Android storage rules, not affected if Android tightens access.
+
+Setelah selesai mengedit, buka Preset lagi lalu pilih Simpan perubahan.	After editing, open Presets again and select Save changes.
+
+Silakan buat atau pilih akun terlebih dahulu!	Please create or select an account first!
+
+Simpan ke favorit	Save to favorites
+
+Simpan kunci API dulu untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	Save your API key first to use AI features. Local performance suggestions can still be viewed.
+
+Simpan kunci API milikmu di kartu penyedia.	Save your API key on the provider card.
+
+Simpan layout ke sini	Save layout here
+
+Simpan layout saat ini	Save current layout
+
+Skin & Cape berhasil disimpan!	Skin & Cape saved successfully!
+
+Skin Ely.by dikelola di account.ely.by	Ely.by skins are managed at account.ely.by
+
+Skin disimpan ke wardrobe	Skin saved to wardrobe
+
+Skin ini sudah ada di wardrobe	This skin is already in the wardrobe
+
+Sound engine started	Sound engine started
+
+Stick tetap menggerakkan kursor.	The stick still moves the cursor.
+
+Sudah diterapkan	Applied
+
+Tahan sampai dilepas atau makro berhenti	Hold until released or the macro stops
+
+Tambah aksi baru	Add new action
+
+Tambah joystick	Add joystick
+
+Tambah tombol baru	Add new button
+
+Tambahkan akun untuk menyimpan skin.	Add an account to save skins.
+
+Tampil di taskbar	Show in taskbar
+
+Tampilkan ikon tersembunyi	Show hidden icons
+
+Tangkapan layar	Screenshot
+
+Tata letak kontrol	Control layout
+
+Tautan berhasil diunggah & disalin!	Link uploaded & copied successfully!
+
+Tekan UNDUH lagi. Hanya file yang kurang yang diunduh ulang, jadi tidak mulai dari nol.	Press DOWNLOAD again. Only missing files will be re-downloaded, so it won't start from scratch.
+
+Tekan dan tahan beberapa detik	Press and hold for a few seconds
+
+Tema, warna, latar, efek	Theme, colors, background, effects
+
+Tempel di mana saja, atau bagikan ke perangkat lain.	Paste anywhere, or share to other devices.
+
+Tempel link overlay	Paste overlay link
+
+Tentukan apa yang terjadi saat tombol ini ditekan.	Define what happens when this button is pressed.
+
+Terjadi kesalahan jaringan	A network error occurred
+
+Terjadi kesalahan saat memindahkan data.	An error occurred while transferring data.
+
+Terjadi kesalahan yang tidak diketahui	An unknown error occurred
+
+Tidak ada aplikasi untuk membagikan berkas ini.	No app available to share this file.
+
+Tidak ada browser yang bisa dibuka	No browser available to open
+
+Tidak ada deskripsi	No description
+
+Tidak ada game yang sedang berjalan.	No game is currently running.
+
+Tidak ada hasil ditemukan untuk kata kunci ini	No results found for this keyword
+
+Tidak ada instance yang cocok.	No matching instances.
+
+Tidak ada item yang cocok	No matching items
+
+Tidak ada komponen yang dipilih untuk diimpor	No component selected for import
+
+Tidak ada koneksi	No connection
+
+Tidak ada koneksi ke Modrinth. Periksa internet lalu coba lagi.	No connection to Modrinth. Check your internet and try again.
+
+Tidak ada kunci asisten yang tersimpan.	No assistant key is saved.
+
+Tidak ada model baru.	No new models.
+
+Tidak ada rincian log yang tersedia.	No log details available.
+
+Tidak ada ringkasan deskripsi.	No description summary.
+
+Tidak ada versi yang tersedia!	No versions available!
+
+Tidak ada world	No worlds
+
+Tidak bisa digeser ke arah ini karena tombol sudah memenuhi layar.	Can't move in this direction because buttons already fill the screen.
+
+Tidak bisa membaca berkas	Cannot read file
+
+Tidak bisa membuka berkas tujuan	Cannot open destination file
+
+Tidak bisa membuka tautan.	Cannot open link.
+
+Tidak dapat membuka panel aplikasi	Cannot open app panel
+
+Tidak perlu dinyalakan atau diatur. Mouse dan keyboard fisik langsung bisa dipakai.	No need to turn on or configure. A physical mouse and keyboard work right away.
+
+Tidak perlu izin akses semua file.	No all-files access permission needed.
+
+Tidak perlu membuat instance kosong dulu.	No need to create an empty instance first.
+
+Tombol atau klik yang ditekan setelah semua tombol di kombinasi.	Button or click pressed after all buttons in the combination.
+
+Tombol baru ditambahkan di tengah layar!	New button added in the center of the screen!
+
+Tombol diduplikat	Button duplicated
+
+Tombol keyboard atau klik mouse	Keyboard button or mouse click
+
+Tombol layar ikut terekam di video.	On-screen buttons are also recorded in the video.
+
+Tombol layar tersembunyi sendiri saat controller dipakai.	On-screen buttons hide automatically when a controller is used.
+
+Tombol layar tersembunyi sendiri saat mouse dipakai.	On-screen buttons hide automatically when a mouse is used.
+
+Tombol yang kamu atur di dalam game ikut tersimpan ke preset ini.	Buttons you configure in-game are also saved to this preset.
+
+Toolkit UI modern, deklaratif, dan responsif	Modern, declarative, and responsive UI toolkit
+
+Trình khởi chạy Minecraft Java Edition cho Android, tùy biến giao diện và tổng hợp tính năng từ các dự án nguồn mở.	Minecraft Java Edition launcher for Android, customizable interface and feature aggregation from open-source projects.
+
+Tulis pertanyaanmu dulu.	Write your question first.
+
+Tunggu sampai pemasangan yang sedang berjalan selesai.	Wait until the ongoing installation finishes.
+
+Tutup aksi lanjutan	Close advanced actions
+
+Ubah skin & jubah	Change skin & cape
+
+Ukuran terbesar	Largest size
+
+Ukuran terkecil	Smallest size
+
+Unduhan Rust selesai. Tekan PLAY; pertama kali, Rust menyiapkan game di HP sekali saja.	Rust download complete. Press PLAY; the first time, Rust sets up the game on your phone just once.
+
+Unduhan atau pemasangan instance masih berjalan. Tunggu sampai selesai, lalu coba lagi.	Instance download or installation is still in progress. Wait until it finishes, then try again.
+
+Unduhan dibatalkan. Tekan UNDUH untuk melanjutkan.	Download canceled. Press DOWNLOAD to continue.
+
+Unduhan gagal atau terputus	Download failed or was interrupted
+
+Unsupported launcher detected	Unsupported launcher detected
+
+Untuk pengguna mahir. Pengaturan umum tidak memakai argumen tambahan.	For advanced users. General settings don't use extra arguments.
+
+Untuk pengguna mahir; salah isi bisa membuat game gagal jalan. Dikosongkan = tanpa argumen tambahan untuk instance ini.	For advanced users; a wrong entry can make the game fail to launch. Leave empty = no extra arguments for this instance.
+
+Video dipasang sebagai latar. Suara dan ambient diatur di Pengaturan > Tampilan > Latar & efek	Video is set as background. Sound and ambient are set in Settings > Display > Background & effects
+
+Viewer interaktif 3D skin & jubah Minecraft berbasis WebGL	WebGL-based interactive 3D viewer for Minecraft skins & capes
+
+Virtual Mouse on/off	Virtual Mouse on/off
+
+Vulkan dan Zink	Vulkan and Zink
+
+Vulkan kompatibel	Vulkan compatible
+
+Vulkan-to-OpenGL translation & driver akselerasi GPU mobile	Vulkan-to-OpenGL translation & mobile GPU acceleration driver
+
+Wardrobe belum siap	Wardrobe is not ready yet
+
+World diekspor.	World exported.
+
+Zoom, perapian antarmuka, dan info perangkat.	Zoom, interface cleanup, and device info.
+
+akses semua file	access all files
+
+aksi buat/gabung akan menjelaskan apa yang kurang.	the create/join action will explain what is missing.
+
+atau sistem sedang kekurangan memori. Coba jalankan lagi tanpa membuka aplikasi lain.	or the system is low on memory. Try running again without opening other apps.
+
+barulah mungkin masalahnya ada di launcher.	only then might the problem be in the launcher.
+
+boleh dinaikkan sedikit di Pengaturan > Game > Performa.	can be increased slightly in Settings > Game > Performance.
+
+cara memperbaikinya. Kirim teks log, bukan screenshot.	how to fix it. Send the log text, not a screenshot.
+
+cocok dengan HP ini. Coba ganti renderer di Pengaturan > Game > Grafis. Kalau semua renderer gagal,	fits this phone. Try changing the renderer in Settings > Game > Graphics. If all renderers fail,
+
+cuma bisa klik satu tombol	can only click one button
+
+dan ikut berubah bila Pengaturan umum diubah.	and changes along when General Settings are changed.
+
+dari satu layar konten instance.	from one screen of instance content.
+
+ditahan. Hanya bekerja saat bermain, tidak di menu, inventori, atau chat. Klik atau tombol yang menjadi	held. Only works while playing, not in the menu, inventory, or chat. The click or button that becomes
+
+format yang didukung	supported formats
+
+gerakan controller	controller movement
+
+glGetError mismatch	glGetError mismatch
+
+hanya dipakai sebagai header permintaan ke penyedia; ia tidak masuk ke log,	is only used as a request header to the provider; it is not written to the log,
+
+isi modpack belum terpasang	modpack contents are not installed yet
+
+jarak render, kurangi mod, atau matikan shader. Kalau RAM HP masih lega, alokasi RAM game	render distance, reduce mods, or turn off shaders. If the phone still has plenty of RAM, the game's RAM allocation
+
+juga karena aplikasi ditutup dari daftar aplikasi terbaru, dimatikan penghemat baterai,	also because the app was closed from the recent apps list, battery saver turned it off,
+
+ke semua file. Kamu juga bisa memindahkannya ke folder AmberLauncher sendiri, tanpa izin, lewat	to all files. You can also move it to AmberLauncher's own folder without permission via
+
+kontrol tiba-tiba hilang	controls suddenly disappear
+
+kurangi mod, dan tutup aplikasi lain.	reduce mods, and close other apps.
+
+kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	the cursor above applies. Turn it on if a mouse is more comfortable with Android's default pointer.
+
+lalu kembali ke sini.	then come back here.
+
+lalu pasang. Tab ini hanya membuka alur itu, tanpa daftar versi tiruan.	then install. This tab only opens that flow, without a fake version list.
+
+langsung di atas game. Alert, Media Share, Song Share, Subathon, Wheel, dan yang lain didukung.	directly over the game. Alert, Media Share, Song Share, Subathon, Wheel, and others are supported.
+
+layar miring/hitam	screen rotated/black
+
+membantu supaya bisa diperbaiki.	helps so it can be fixed.
+
+mengirim tombol	sending buttons
+
+path berkas, dan kunci API disamarkan. Kunci API disimpan terenkripsi di HP dan	file paths and API keys are masked. API keys are stored encrypted on the phone and
+
+pemicu tidak diteruskan ke game.	triggers are not forwarded to the game.
+
+perangkat keyboard	keyboard device
+
+renderer HUD yang menjalankannya saat game berjalan.	HUD renderer that runs them while the game is running.
+
+selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	while the mod is active; your saved colors return when the mod is turned off.
+
+sentuhan juga diteruskan ke mod, kontrol bawaan tetap aktif	touches are also forwarded to the mod, built-in controls remain active
+
+tampil saat game mulai	appears when the game starts
+
+tema baru terbuka	new theme opens
+
+tinggal tempel di laporan.	just paste it into the report.
+
+tombol controller	controller buttons
+
+versi Java, driver grafis, atau memori. Cari tahu dulu sebelum melapor ke pengembang.	Java version, graphics driver, or memory. Find out first before reporting to the developer.
+
+yang tidak mudah dibuka lewat pengelola file.	that are not easy to open via the file manager.
+
+▷ Enabled MioLibPatcher bytecode agent	▷ Enabled MioLibPatcher bytecode agent
+
+✓ Layout GUI berhasil disimpan!	✓ GUI layout saved successfully!
+
+✓ Layout tombol in-game disimpan!	✓ In-game button layout saved!
+
+📜 Menampilkan Live Log Minecraft	📜 Showing Minecraft Live Log

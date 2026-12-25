@@ -1118,3 +1118,1079 @@ Zalith Launcher 2	Zalith Launcher 2
 ⚠️ Belum ada instance Minecraft yang dibuat! Buat instance terlebih dahulu di Dashboard.	⚠️ Chưa có instance Minecraft nào được tạo! Tạo instance trước ở Dashboard.
 
 🕹 Joystick untuk berjalan	Joystick để đi lại
+
+Kunci disimpan terenkripsi dan tidak pernah ditampilkan utuh.	Khóa được lưu trữ mã hóa và không bao giờ hiển thị đầy đủ.
+
+1. Satu orang menekan Buat room dan mendapat kode.	1. Một người nhấn Tạo phòng và nhận được mã.
+
+2. Teman mengetik kode itu lalu menekan Gabung.	2. Bạn bè nhập mã đó rồi nhấn Tham gia.
+
+3. Kode hanya berlaku selama room-nya hidup.	3. Mã chỉ có hiệu lực khi phòng còn hoạt động.
+
+A lompat, RT pukul, LT pasang, Y inventaris, Start = Esc. Di menu stick menggerakkan kursor.	A nhảy, RT đánh, LT đặt, Y kho đồ, Start = Esc. Trong menu, cần điều khiển di chuyển con trỏ.
+
+APK belum tersedia	APK chưa có sẵn
+
+ARGUMEN JVM TAMBAHAN	ĐỐI SỐ JVM BỔ SUNG
+
+Aksi bawaan launcher	Hành động mặc định của trình khởi chạy
+
+Aksi room gagal.	Hành động trong phòng thất bại.
+
+Aktif. Data hanya dikirim saat kamu menekan Kirim.	Đang bật. Dữ liệu chỉ được gửi khi bạn nhấn Gửi.
+
+Akun Ely.by menggunakan server skinsystem resmi. Seluruh skin dan jubah dikelola langsung melalui website ely.by dan akan otomatis tampil di dalam game.	Tài khoản Ely.by sử dụng máy chủ skinsystem chính thức. Toàn bộ skin và áo choàng được quản lý trực tiếp qua trang web ely.by và sẽ tự động hiển thị trong game.
+
+Akun Ely.by menggunakan server skinsystem terpusat. Untuk mengganti skin atau tipe model lengan, silakan unggah langsung melalui website resmi ely.by agar tersinkronisasi in-game.	Tài khoản Ely.by sử dụng máy chủ skinsystem tập trung. Để thay đổi skin hoặc kiểu mô hình cánh tay, vui lòng tải lên trực tiếp qua trang web chính thức ely.by để đồng bộ trong game.
+
+Akun offline / lokal	Tài khoản ngoại tuyến / cục bộ
+
+Akun resmi Microsoft	Tài khoản Microsoft chính thức
+
+Akun terverifikasi Ely.by	Tài khoản Ely.by đã xác minh
+
+Akunnya harus memiliki Minecraft Java Edition; akun tanpa itu tidak bisa dipakai bermain online.	Tài khoản phải sở hữu Minecraft Java Edition; tài khoản không có tựa game đó không thể dùng để chơi trực tuyến.
+
+AmberLauncher Game Session	Phiên trò chơi AmberLauncher
+
+AmberLauncher sendiri di Android/data. Semuanya dipindahkan utuh, tidak perlu mengunduh ulang.	Bản thân AmberLauncher nằm trong Android/data. Mọi thứ được di chuyển nguyên vẹn, không cần tải lại.
+
+Android Keystore menolak. Coba lagi atau isi kunci yang valid.	Android Keystore từ chối. Hãy thử lại hoặc nhập khóa hợp lệ.
+
+Antrian unduhan	Hàng đợi tải xuống
+
+Apa itu akun offline?	Tài khoản ngoại tuyến là gì?
+
+Aplikasi tertutup karena kesalahan tak terduga	Ứng dụng đã đóng do lỗi không mong đợi
+
+Arsip tidak bisa dibaca.	Không thể đọc tệp lưu trữ.
+
+Arsitektur runtime JVM, ZLBridge JNI, integrasi SDL3, direct gamepad, dan optimasi Android	Kiến trúc runtime JVM, ZLBridge JNI, tích hợp SDL3, gamepad trực tiếp và tối ưu hóa Android
+
+Asisten masih mati	Trợ lý vẫn đang tắt
+
+Asisten siap. Tidak ada data yang dikirim kecuali saat kamu menekan Kirim.	Trợ lý đã sẵn sàng. Không có dữ liệu nào được gửi trừ khi bạn nhấn Gửi.
+
+Atur Urutan Aksi	Thiết lập thứ tự hành động
+
+Atur seberapa besar tombol dan di mana letaknya di layar.	Điều chỉnh kích thước các nút và vị trí của chúng trên màn hình.
+
+Atur ulang taskbar	Đặt lại thanh tác vụ
+
+Atur ulang tema	Đặt lại giao diện
+
+BUKA WEBSITE ELY.BY	MỞ TRANG WEB ELY.BY
+
+Bagikan bila masalahnya muncul sebelum game dimulai.	Hãy chia sẻ nếu sự cố xuất hiện trước khi trò chơi khởi động.
+
+Bagikan kode ini ke temanmu	Chia sẻ mã này với bạn của bạn
+
+Bagikan log game	Chia sẻ nhật ký trò chơi
+
+Bagikan log launcher	Chia sẻ nhật ký trình khởi chạy
+
+Bahasa Indonesia	Tiếng Indonesia
+
+Bahasa, desktop, mod	Ngôn ngữ, máy tính để bàn, mod
+
+Bantuan bertarung, status armor, dan sudut pandang.	Hỗ trợ chiến đấu, trạng thái giáp và góc nhìn.
+
+Batal dan keluar	Hủy và thoát
+
+Batalkan bawaan	Khôi phục mặc định
+
+Batalkan pilihan	Hủy lựa chọn
+
+Batas permintaan	Giới hạn yêu cầu
+
+Bawaan mati. Tanpa asisten, tidak ada permintaan jaringan yang dibuat.	Mặc định tắt. Nếu không có trợ lý, không có yêu cầu mạng nào được tạo.
+
+Belum ada aksi. Mulai dari contoh atau tambah aksi sendiri.	Chưa có hành động nào. Hãy bắt đầu với ví dụ hoặc thêm hành động của riêng bạn.
+
+Belum ada berkas skin untuk disimpan	Chưa có tệp skin nào để lưu
+
+Belum ada crash tersimpan	Chưa có bản ghi sự cố nào được lưu
+
+Belum ada instance.	Chưa có instance nào.
+
+Belum ada mod terpasang	Chưa cài đặt mod nào
+
+Belum ada resource pack	Chưa có gói tài nguyên nào
+
+Belum ada saran	Chưa có gợi ý nào
+
+Belum ada shader	Chưa có shader nào
+
+Belum ada world di instance ini. Buka game untuk membuat world terlebih dahulu.	Chưa có thế giới nào trong instance này. Hãy mở trò chơi để tạo thế giới trước.
+
+Belum ada world di instance ini. Unduh dari CurseForge atau impor file .zip.	Chưa có thế giới nào trong instance này. Hãy tải xuống từ CurseForge hoặc nhập tệp .zip.
+
+Belum bisa dipastikan	Chưa thể xác định
+
+Belum diperiksa. Ketuk Periksa pembaruan.	Chưa kiểm tra. Nhấn Kiểm tra cập nhật.
+
+Belum masuk room	Chưa vào phòng
+
+Berhenti merekam	Dừng ghi
+
+Berkas .jar atau .mrpack juga bisa dibuka langsung dengan AmberLauncher dari pengelola file.	Tệp .jar hoặc .mrpack cũng có thể được mở trực tiếp bằng AmberLauncher từ trình quản lý tệp.
+
+Berkas ini terlalu besar untuk sebuah modpack.	Tệp này quá lớn đối với một modpack.
+
+Berkas skin tidak ditemukan lagi	Không còn tìm thấy tệp skin
+
+Berkas tidak bisa dibaca atau kosong.	Không thể đọc tệp hoặc tệp trống.
+
+Bersihkan Chunk	Xóa chunk
+
+Biasanya bukan kerusakan launcher.	Thường không phải do trình khởi chạy bị hỏng.
+
+Biasanya karena jarak render terlalu jauh, terlalu banyak mod, atau shader. Coba kurangi	Thường do khoảng cách hiển thị quá xa, quá nhiều mod hoặc shader. Hãy thử giảm
+
+Bila Android tidak bisa memindahkan langsung, data disalin dulu sehingga butuh ruang kosong sebesar data, dan bisa memakan beberapa menit.	Nếu Android không thể di chuyển trực tiếp, dữ liệu sẽ được sao chép trước nên cần dung lượng trống bằng kích thước dữ liệu và có thể mất vài phút.
+
+Bila ada masalah, misalnya shader tidak termuat, bagikan log terbaru ke pengembang.	Nếu gặp sự cố, chẳng hạn shader không tải được, hãy chia sẻ nhật ký mới nhất với nhà phát triển.
+
+Bila cadangan gagal, tidak ada region yang dihapus.	Nếu sao lưu thất bại, không có vùng nào bị xóa.
+
+Buat Urutan Aksi	Tạo chuỗi hành động
+
+Buat instance baru	Tạo instance mới
+
+Buka Pengaturan > Tentang > Log game. Di sana tercatat sebab terakhir; bagikan isinya bila meminta bantuan.	Mở Cài đặt > Giới thiệu > Nhật ký trò chơi. Nguyên nhân gần nhất được ghi lại ở đó; hãy chia sẻ nội dung nếu bạn cần hỗ trợ.
+
+Buka Ubah instance > Mod & konten untuk mencari dan memasang mod, atau tambahkan file yang sudah kamu unduh.	Mở Chỉnh sửa instance > Mod & nội dung để tìm và cài đặt mod, hoặc thêm tệp bạn đã tải xuống.
+
+Buka atau tutup keyboard layar	Mở hoặc đóng bàn phím ảo
+
+Bukan produk resmi Minecraft. Tidak disetujui oleh atau terkait dengan Mojang Studios atau Microsoft. Minecraft adalah merek dagang milik Mojang AB / Microsoft Corporation. Seluruh aset game diunduh langsung dari server distribusi resmi Mojang.	Không phải sản phẩm chính thức của Minecraft. Không được Mojang Studios hoặc Microsoft phê duyệt hay liên kết. Minecraft là thương hiệu của Mojang AB / Microsoft Corporation. Toàn bộ tài nguyên trò chơi được tải trực tiếp từ máy chủ phân phối chính thức của Mojang.
+
+Butuh izin memasang aplikasi dari Android.	Cần quyền cài đặt ứng dụng từ Android.
+
+Bỏ thư mục không tồn tại	Bỏ thư mục không tồn tại
+
+Cadangkan & hapus	Sao lưu & xóa
+
+Cape kustom dimuat di preview — Klik Simpan untuk menerapkan	Áo choàng tùy chỉnh đã tải trong bản xem trước — Nhấn Lưu để áp dụng
+
+Cara lain membagikan log	Các cách khác để chia sẻ nhật ký
+
+Cara memasang mod	Cách cài đặt mod
+
+Cari di semua versi Minecraft	Tìm kiếm trên tất cả các phiên bản Minecraft
+
+Cari solusi dengan AI	Tìm giải pháp với AI
+
+Catatan perubahan versi ini.	Ghi chú thay đổi của phiên bản này.
+
+Chưa có world trong instance này. Tạo world trong game rồi mở lại.	Chưa có world trong instance này. Tạo world trong game rồi mở lại.
+
+Coba ubah kata kunci	Thử thay đổi từ khóa
+
+Coba ubah kata kunci atau nonaktifkan filter versi	Thử thay đổi từ khóa hoặc tắt bộ lọc phiên bản
+
+Coba ubah kata kunci atau pindah ke sumber Modrinth	Thử thay đổi từ khóa hoặc chuyển sang nguồn Modrinth
+
+Control Share Code	Control Share Code
+
+Controller dan tombol	Tay cầm và các nút
+
+Could not reserve enough space	Không thể dành đủ dung lượng
+
+Crash Analyzer, pesan galat, atau cadangan pengaturan.	Trình phân tích sự cố, thông báo lỗi hoặc bản sao lưu cài đặt.
+
+Crash terakhir tidak ditemukan. Tempel log-nya sendiri.	Không tìm thấy bản ghi sự cố gần nhất. Hãy tự dán nhật ký.
+
+Crash tidak selalu berarti launcher-nya rusak, dan tidak selalu karena RAM. Penyebabnya bisa mod,	Sự cố không phải lúc nào cũng có nghĩa là trình khởi chạy bị hỏng, và không phải lúc nào cũng do RAM. Nguyên nhân có thể là mod,
+
+CurseForge memakai kunci API gratis. Buat kunci di situs resmi CurseForge, lalu tempel di sini.	CurseForge sử dụng khóa API miễn phí. Tạo khóa trên trang web chính thức của CurseForge, rồi dán vào đây.
+
+Data ikut terhapus bila AmberLauncher dihapus atau penyimpanannya dikosongkan. Cadangkan dunia yang penting dulu.	Dữ liệu cũng sẽ bị xóa nếu AmberLauncher bị gỡ cài đặt hoặc dung lượng lưu trữ của nó bị xóa. Hãy sao lưu các world quan trọng trước.
+
+Data lama tidak ditemukan atau tidak bisa dibaca. Pastikan izin akses semua file untuk AmberLauncher masih menyala.	Không tìm thấy dữ liệu cũ hoặc không thể đọc được. Hãy đảm bảo quyền truy cập tất cả tệp cho AmberLauncher vẫn đang bật.
+
+Default memakai tema AmberLauncher sendiri. Liquid Glass memburamkan latar di belakang panel dan tombol.	Mặc định sử dụng giao diện riêng của AmberLauncher. Liquid Glass làm mờ hậu cảnh phía sau bảng điều khiển và nút.
+
+Dependensi wajib ikut terpasang otomatis.	Các phụ thuộc bắt buộc sẽ được cài đặt tự động.
+
+Di dalam game, kecilkan Render Distance dan Simulation Distance, dan matikan efek grafis yang berat.	Trong game, hãy giảm Render Distance và Simulation Distance, đồng thời tắt các hiệu ứng đồ họa nặng.
+
+Di mana dunia dan mod disimpan? Cara mencadangkan	World và mod được lưu ở đâu? Cách sao lưu
+
+Diagnostik mesin	Chẩn đoán máy
+
+Diawali / untuk perintah game. Teks biasa dikirim sebagai pesan chat.	Bắt đầu bằng / cho lệnh trò chơi. Văn bản thường được gửi dưới dạng tin nhắn trò chuyện.
+
+Dibangun gratis di GitHub, bisa 30 menit sampai 2 jam, dan boleh ditinggal.	Được xây dựng miễn phí trên GitHub, có thể mất từ 30 phút đến 2 giờ và có thể để đó chạy.
+
+Dijalankan dari mouse atau keyboard fisik	Điều khiển từ chuột hoặc bàn phím vật lý
+
+Ditekan bersamaan dengan tombol utama	Nhấn cùng với nút chính
+
+Diulang terus sampai tombol diketuk lagi.	Lặp lại liên tục cho đến khi nút được nhấn lại.
+
+Diulang terus selama tombol ditahan.	Lặp lại liên tục trong khi nút được giữ.
+
+Dorong joystick sampai ke tepi lingkaran untuk berlari. Matikan jika ingin berlari memakai tombol CTRL sendiri.	Đẩy cần điều khiển ra đến mép vòng tròn để chạy nước rút. Tắt nếu bạn muốn chạy bằng phím CTRL của riêng mình.
+
+Dugaan penyebab	Nguyên nhân nghi ngờ
+
+Dukungan shader, langit, dan pencahayaan yang lebih halus.	Hỗ trợ shader, bầu trời và ánh sáng mượt mà hơn.
+
+Duplikat profil	Nhân bản hồ sơ
+
+Dynamic binary instrumentation dan hook Android library	Dynamic binary instrumentation và hook thư viện Android
+
+Dự án nguồn gốc mà AmberLauncher được fork từ đó. Mã nguồn mở theo GNU GPL-3.0.	Dự án nguồn gốc mà AmberLauncher được fork từ đó. Mã nguồn mở theo GNU GPL-3.0.
+
+Editor teks dan log penampil performa tinggi	Trình chỉnh sửa văn bản và trình xem nhật ký hiệu năng cao
+
+Editor tombol dan HUD	Trình chỉnh sửa nút và HUD
+
+Ellen Joe Launcher berhenti	Ellen Joe Launcher đã dừng
+
+Ellen Joe Launcher là launcher độc lập được tùy biến từ AmberLauncher, NUX Launcher, Zalith Launcher 2 và PojavLauncher. Ứng dụng này không phải ứng dụng chính thức của AmberLauncher, Zalith Launcher Team, NUX Launcher hay Mojang Studios.	Ellen Joe Launcher là launcher độc lập được tùy biến từ AmberLauncher, NUX Launcher, Zalith Launcher 2 và PojavLauncher. Ứng dụng này không phải ứng dụng chính thức của AmberLauncher, Zalith Launcher Team, NUX Launcher hay Mojang Studios.
+
+Empat kebebasan perangkat lunak bebas	Bốn quyền tự do của phần mềm tự do
+
+Extraction failed	Trích xuất thất bại
+
+FPS rendah atau game patah-patah	FPS thấp hoặc game bị giật
+
+File cape tidak valid	Tệp áo choàng không hợp lệ
+
+File tidak valid	Tệp không hợp lệ
+
+Folder mod tidak bisa dibaca	Không thể đọc thư mục mod
+
+Folder rapi dengan nama AmberLauncher, tidak lagi berserakan di penyimpanan utama.	Thư mục gọn gàng tên AmberLauncher, không còn rải rác khắp bộ nhớ chính.
+
+Folder tidak bisa dibaca atau terlalu besar.	Thư mục không thể đọc được hoặc quá lớn.
+
+Folder tujuan sudah berisi data lain, jadi tidak ada yang diubah.	Thư mục đích đã chứa dữ liệu khác nên không có gì bị thay đổi.
+
+Foto atau logo. Dikecilkan otomatis supaya ringan.	Ảnh hoặc logo. Tự động thu nhỏ để nhẹ hơn.
+
+GPL-3.0 License	Giấy phép GPL-3.0
+
+Gagal diperiksa	Kiểm tra thất bại
+
+Gagal masuk ke Ely.by.	Không thể đăng nhập vào Ely.by.
+
+Gagal membaca berkas	Không thể đọc tệp
+
+Gagal membaca folder model.	Không thể đọc thư mục mô hình.
+
+Gagal membaca mod	Không thể đọc mod
+
+Gagal membaca profil HUD.	Không thể đọc hồ sơ HUD.
+
+Gagal membuat profil	Không thể tạo hồ sơ
+
+Gagal membuka berkas modpack.	Không thể mở tệp modpack.
+
+Gagal memperbarui preset	Không thể cập nhật cài đặt sẵn
+
+Gagal memproses autentikasi Minecraft.	Không thể xử lý xác thực Minecraft.
+
+Gagal memuat pratinjau jubah. Periksa koneksi internet.	Không thể tải bản xem trước áo choàng. Kiểm tra kết nối internet.
+
+Gagal memuat wardrobe	Không thể tải tủ đồ
+
+Gagal memulai otorisasi Microsoft.	Không thể bắt đầu ủy quyền Microsoft.
+
+Gagal menduplikat	Không thể nhân bản
+
+Gagal menerapkan mod	Không thể áp dụng mod
+
+Gagal mengganti nama	Không thể đổi tên
+
+Gagal menghapus	Không thể xóa
+
+Gagal menghapus world. Pastikan game sedang tidak berjalan.	Không thể xóa world. Hãy đảm bảo trò chơi không đang chạy.
+
+Gagal mengimpor mod dari GitHub.	Không thể nhập mod từ GitHub.
+
+Gagal mengubah nama preset	Không thể đổi tên preset
+
+Gagal mengunduh	Không thể tải xuống
+
+Gagal mengunduh modpack	Không thể tải xuống modpack
+
+Gagal mengunduh.	Không thể tải xuống.
+
+Gagal menyegarkan login	Không thể làm mới đăng nhập
+
+Gagal menyiapkan Java	Không thể chuẩn bị Java
+
+Gagal menyiapkan folder sementara	Không thể chuẩn bị thư mục tạm
+
+Gagal menyiapkan instance modpack	Không thể chuẩn bị instance modpack
+
+Gagal menyiapkan log launcher.	Không thể chuẩn bị nhật ký launcher.
+
+Gagal menyimpan	Không thể lưu
+
+Gagal menyimpan kunci dengan aman. Coba lagi.	Không thể lưu khóa một cách an toàn. Hãy thử lại.
+
+Gagal menyimpan preset	Không thể lưu preset
+
+Gagal menyimpan wardrobe	Không thể lưu wardrobe
+
+Gambar tidak bisa dibaca	Không thể đọc ảnh
+
+Game atau pemasangan sedang berjalan. Tutup game dulu supaya world tidak berubah saat dicadangkan.	Trò chơi hoặc trình cài đặt đang chạy. Hãy đóng trò chơi trước để world không thay đổi khi sao lưu.
+
+Game berhenti di bagian grafis atau pustaka bawaan HP. Penyebab umumnya renderer yang kurang	Trò chơi dừng ở phần đồ họa hoặc thư viện có sẵn của điện thoại. Nguyên nhân phổ biến là renderer không đủ
+
+Game dihentikan mendadak	Trò chơi bị dừng đột ngột
+
+Game langsung tertutup atau tidak mau mulai	Trò chơi đóng ngay hoặc không chịu khởi động
+
+Game masih berjalan. Tutup game sepenuhnya, lalu coba lagi.	Trò chơi vẫn đang chạy. Hãy đóng hoàn toàn trò chơi rồi thử lại.
+
+Game mengalami error saat berjalan. Paling sering karena mod yang tidak cocok dengan versi game	Trò chơi gặp lỗi khi đang chạy. Thường xuyên nhất là do mod không tương thích với phiên bản trò chơi
+
+Ganti gambar ikon	Đổi hình ảnh biểu tượng
+
+Ganti item yang dipegang	Đổi vật phẩm đang cầm
+
+Ganti wallpaper	Đổi hình nền
+
+Geser jari untuk menggerakkan kursor virtual, ketuk layar untuk klik.	Trượt ngón tay để di chuyển con trỏ ảo, chạm màn hình để nhấp.
+
+Geser ke segala arah untuk berjalan. Menggantikan tombol W, A, S, D.	Trượt theo mọi hướng để đi bộ. Thay thế các phím W, A, S, D.
+
+Gradient sendiri	Gradient tùy chỉnh
+
+HP ini tidak punya sensor gyro atau sensor gerak yang bisa dipakai, jadi fitur ini tidak tersedia.	Điện thoại này không có cảm biến con quay hoặc cảm biến chuyển động dùng được, nên tính năng này không khả dụng.
+
+Halaman berikutnya	Trang tiếp theo
+
+Halaman sebelumnya	Trang trước
+
+Hanya perlu saat live butuh login. Tidak pernah ditulis ke log atau dibagikan.	Chỉ cần khi live yêu cầu đăng nhập. Không bao giờ được ghi vào nhật ký hoặc chia sẻ.
+
+Hanya terlihat saat bermain. Tombol hilang ketika inventori, chat, atau menu game terbuka.	Chỉ hiển thị khi đang chơi. Các nút sẽ biến mất khi mở kho đồ, trò chuyện hoặc menu trò chơi.
+
+Hanya terlihat saat inventori, chat, atau menu game terbuka.	Chỉ hiển thị khi mở kho đồ, trò chuyện hoặc menu trò chơi.
+
+Hapus dari desktop	Xóa khỏi màn hình chính
+
+Hapus dari favorit	Xóa khỏi yêu thích
+
+Hapus log lama & laporan crash	Xóa nhật ký cũ & báo cáo sự cố
+
+Hapus skin tersimpan	Xóa skin đã lưu
+
+Ikuti kode dan alamat yang ditampilkan launcher; kodenya berlaku singkat, jadi selesaikan segera.	Làm theo mã và địa chỉ do launcher hiển thị; mã có hiệu lực ngắn, nên hãy hoàn tất nhanh chóng.
+
+Impor mod .hnmod di atas, lalu kompilasi di sini.	Nhập mod .hnmod ở trên, rồi biên dịch tại đây.
+
+Installer Forge	Trình cài đặt Forge
+
+Instance berhasil diperbarui!	Đã cập nhật instance thành công!
+
+Instance digandakan. Salinannya ada di Pilih instance.	Instance đã được nhân bản. Bản sao nằm trong Chọn instance.
+
+Izin merekam layar tidak diberikan	Không được cấp quyền ghi màn hình
+
+Izin mikrofon ditolak, merekam tanpa suara	Quyền micro bị từ chối, ghi âm không có tiếng
+
+JSON profil disalin	Đã sao chép JSON hồ sơ
+
+JVM Launch Command	Lệnh khởi chạy JVM
+
+Jadikan bawaan instance	Đặt làm mặc định của instance
+
+Jalan sekali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	Chạy một lần mỗi lần chạm. Chạm lại khi đang chạy để dừng.
+
+Jawaban asisten	Câu trả lời của trợ lý
+
+Jawaban tidak terbaca	Không thể đọc câu trả lời
+
+Jeda sebelum aksi berikutnya	Độ trễ trước hành động tiếp theo
+
+Jelajahi CurseForge	Khám phá CurseForge
+
+Jelajahi Modrinth	Khám phá Modrinth
+
+Jendela otorisasi dibuka langsung di launcher, tanpa perlu keluar aplikasi.	Cửa sổ ủy quyền mở trực tiếp trong launcher, không cần thoát ứng dụng.
+
+Joystick WASD ditambahkan!	Đã thêm joystick WASD!
+
+Joystick selalu berbentuk bulat.	Joystick luôn có dạng tròn.
+
+Jubah Ely.by diatur di account.ely.by	Áo choàng Ely.by được cấu hình tại account.ely.by
+
+Jubah tidak dikenal	Áo choàng không xác định
+
+KAMERA DAN KURSOR	CAMERA VÀ CON TRỎ
+
+KUNJUNGI ACCOUNT.ELY.BY	TRUY CẬP ACCOUNT.ELY.BY
+
+Kaca hanya di bar atas, lembar, dialog, dan kartu melayang. Otomatis turun saat hemat baterai atau RAM kecil.	Hiệu ứng kính chỉ ở thanh trên cùng, bảng trượt, hộp thoại và thẻ nổi. Tự động giảm khi tiết kiệm pin hoặc RAM thấp.
+
+Kalau AI menyimpulkan masalahnya ada di launcher, baru laporkan di GitHub. Log disalin otomatis,	Nếu AI kết luận vấn đề nằm ở launcher, hãy báo cáo trên GitHub. Nhật ký được sao chép tự động,
+
+Kalau terus terulang, salin log untuk AI.	Nếu lỗi tiếp tục lặp lại, hãy sao chép nhật ký cho AI.
+
+Kali ini launcher sendiri yang berhenti, bukan game atau mod. Laporan ke pengembang sangat	Lần này chính launcher đã dừng, không phải trò chơi hay mod. Báo cáo cho nhà phát triển rất
+
+Kamera dan kursor	Camera và con trỏ
+
+Kamu keluar dari room.	Bạn đã rời khỏi phòng.
+
+Kapan tombol ini muncul?	Nút này xuất hiện khi nào?
+
+Katalog publik mod, modpack, shaderpack, dan resource pack	Danh mục công khai các mod, modpack, shaderpack và resource pack
+
+Kategori Semua ⌄	Danh mục Tất cả ⌄
+
+Ke slot sebelum atau sesudahnya	Đến ô trước hoặc sau nó
+
+Kebebasan untuk mempelajari cara kerja program dan menyesuaikannya dengan kebutuhan Anda.	Quyền tự do tìm hiểu cách chương trình hoạt động và điều chỉnh nó theo nhu cầu của bạn.
+
+Kebebasan untuk mendistribusikan kembali salinan untuk membantu sesama.	Quyền tự do phân phối lại các bản sao để giúp đỡ người khác.
+
+Kebebasan untuk menjalankan program untuk keperluan apa pun.	Quyền tự do chạy chương trình cho bất kỳ mục đích nào.
+
+Kebebasan untuk menyempurnakan program dan merilis penyempurnaan tersebut kepada publik.	Quyền tự do cải tiến chương trình và phát hành các cải tiến đó cho công chúng.
+
+Kembali ke Home	Quay lại Trang chủ
+
+Kembali ke Pengaturan	Quay lại Cài đặt
+
+Kembali ke daftar profil	Quay lại danh sách hồ sơ
+
+Kembali ke konten instance	Quay lại nội dung instance
+
+Kembalikan ikon bawaan	Khôi phục biểu tượng mặc định
+
+Kesalahan di dalam Ellen Joe Launcher	Lỗi bên trong Ellen Joe Launcher
+
+Kesalahan tidak dikenal	Lỗi không xác định
+
+Ketuk kotak di atas untuk memilih tombol keyboard atau klik mouse.	Nhấn vào ô trên để chọn phím bàn phím hoặc cú click chuột.
+
+Ketuk lagi untuk menghapus	Nhấn lại để xóa
+
+Ketuk tombol yang diinginkan	Nhấn nút mong muốn
+
+Ketuk untuk mencoba perbaikan yang paling mungkin membantu. Semuanya bisa dibatalkan.	Nhấn để thử các bản sửa lỗi có khả năng hữu ích nhất. Mọi thao tác đều có thể hoàn tác.
+
+Ketuk untuk mulai	Nhấn để bắt đầu
+
+Keyboard dan mouse	Bàn phím và chuột
+
+Không đọc được level.dat của world này. Bạn có thể nhập seed thủ công bên dưới.	Không đọc được level.dat của world này. Bạn có thể nhập seed thủ công bên dưới.
+
+Kirim pesan atau perintah	Gửi tin nhắn hoặc lệnh
+
+Klien HTTP jaringan performa tinggi	Ứng dụng khách HTTP mạng hiệu suất cao
+
+Klien proxy untuk mod kontrol sentuh TouchController	Ứng dụng khách proxy cho mod điều khiển cảm ứng TouchController
+
+Klik atau tombol yang dikirim berulang-ulang ke game. Klik kiri untuk menyerang atau menghancurkan, klik kanan untuk memakai atau memasang.	Cú click hoặc phím được gửi liên tục đến game. Chuột trái để tấn công hoặc phá, chuột phải để sử dụng hoặc đặt.
+
+Kode 2FA salah atau sudah kedaluwarsa. Coba kode terbaru.	Mã 2FA không đúng hoặc đã hết hạn. Hãy thử mã mới nhất.
+
+Kode belum lengkap/valid.	Mã chưa đầy đủ/hợp lệ.
+
+Kode mod berjalan di dalam game, jadi pasang hanya dari sumber yang kamu percaya.	Mã mod chạy bên trong game, vì vậy chỉ cài đặt từ nguồn bạn tin cậy.
+
+Kode room disalin	Đã sao chép mã phòng
+
+Kode room disalin.	Đã sao chép mã phòng.
+
+Kontrol instance disimpan	Đã lưu điều khiển instance
+
+Kontrol layar, kamera, gyro	Điều khiển màn hình, camera, con quay hồi chuyển
+
+Kredit & lisensi	Ghi công & giấy phép
+
+Kunci API belum ada	Chưa có khóa API
+
+Kunci API tidak valid	Khóa API không hợp lệ
+
+Kunci dan model diterima penyedia.	Khóa và mô hình đã được nhà cung cấp chấp nhận.
+
+Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke api.curseforge.com.	Khóa được lưu mã hóa trên thiết bị này và chỉ được gửi đến api.curseforge.com.
+
+Kunci tersimpan	Đã lưu khóa
+
+Kunci tersimpan terenkripsi di perangkat ini. Isi kunci baru untuk menggantinya, atau hapus.	Khóa được lưu mã hóa trên thiết bị này. Nhập khóa mới để thay thế hoặc xóa.
+
+Kunci tidak bisa diperiksa.	Không thể kiểm tra khóa.
+
+Kunci tidak tersimpan	Khóa chưa được lưu
+
+LGPL-2.1 License	Giấy phép LGPL-2.1
+
+LGPL-3.0 License	Giấy phép LGPL-3.0
+
+Landscape terbalik	Màn hình ngang bị đảo ngược
+
+Lapor ke pengembang	Báo cáo cho nhà phát triển
+
+Laporkan di GitHub supaya bisa diperbaiki. Log disalin otomatis, tinggal tempel di laporan.	Báo cáo trên GitHub để có thể khắc phục. Nhật ký được sao chép tự động, chỉ cần dán vào báo cáo.
+
+Latar belakang diganti	Đã thay đổi nền
+
+Latar belakang dikembalikan ke bawaan	Đã đặt lại nền về mặc định
+
+Launcher berhenti mendadak karena kesalahan tak terduga. Kirim log-nya ke pengembang supaya bisa diperbaiki.	Trình khởi chạy đã dừng đột ngột do lỗi không mong đợi. Hãy gửi nhật ký cho nhà phát triển để khắc phục.
+
+Launcher sedang membaca daftar mod dan mengunduh modpack. Mohon tunggu.	Trình khởi chạy đang đọc danh sách mod và tải modpack. Vui lòng chờ.
+
+Launcher sedang memeriksa dan mengekstrak world. Mohon tunggu.	Trình khởi chạy đang kiểm tra và giải nén world. Vui lòng chờ.
+
+Launcher terasa berat	Trình khởi chạy chạy chậm
+
+Layout direset ke standar	Đã đặt lại bố cục về mặc định
+
+Layout sebelumnya dikembalikan	Đã khôi phục bố cục trước đó
+
+Layout tidak bisa disimpan sebagai preset	Không thể lưu bố cục dưới dạng preset
+
+Lepas tombol yang sedang ditahan	Nhả nút đang giữ
+
+Lihat pembaruan	Xem bản cập nhật
+
+Link tidak ditampilkan.	Link không được hiển thị.
+
+Liquid Glass butuh Android 12 ke atas, di HP ini otomatis memakai Default.	Liquid Glass cần Android 12 trở lên, trên điện thoại này tự động dùng Mặc định.
+
+Log disalin. Tempel di laporan.	Đã sao chép nhật ký. Dán vào báo cáo.
+
+Log game AmberLauncher	Nhật ký game AmberLauncher
+
+Log launcher AmberLauncher	Nhật ký launcher AmberLauncher
+
+Log launcher Ellen Joe Launcher	Nhật ký launcher Ellen Joe Launcher
+
+Log masih kosong	Nhật ký vẫn trống
+
+Log menunjukkan memori yang dijatahkan untuk game sudah habis. Ini bukan berarti RAM HP kurang.	Nhật ký cho thấy bộ nhớ được cấp cho game đã hết. Điều này không có nghĩa là RAM điện thoại không đủ.
+
+Log untuk AI disalin. Tempel di kolom chat AI.	Đã sao chép nhật ký cho AI. Dán vào ô trò chuyện AI.
+
+Login Microsoft berhasil	Đăng nhập Microsoft thành công
+
+Login Microsoft gagal atau diminta masuk lagi	Đăng nhập Microsoft thất bại hoặc yêu cầu đăng nhập lại
+
+Login berhasil disegarkan	Đăng nhập đã được làm mới thành công
+
+Manajemen surface rendering native, touch input, dan audio output	Quản lý kết xuất bề mặt gốc, đầu vào cảm ứng và đầu ra âm thanh
+
+Masuk dengan Microsoft	Đăng nhập bằng Microsoft
+
+Masuk dengan akun Ely.by	Đăng nhập bằng tài khoản Ely.by
+
+Masuk dengan akun Microsoft / Xbox	Đăng nhập bằng tài khoản Microsoft / Xbox
+
+Masuk ke Ely.by	Đăng nhập vào Ely.by
+
+Memakai layout yang aktif di Pengaturan, dan ikut berubah bila layout itu diubah.	Sử dụng bố cục đang hoạt động trong Cài đặt và tự động thay đổi khi bố cục đó được thay đổi.
+
+Membuka chat game, mengetik teks di bawah, lalu mengirimnya.	Mở trò chuyện trong trò chơi, gõ văn bản bên dưới, rồi gửi đi.
+
+Memori, JVM, plugin	Bộ nhớ, JVM, plugin
+
+Menekan beberapa tombol keyboard satu per satu, berurutan.	Nhấn nhiều phím bàn phím lần lượt, theo thứ tự.
+
+Mengedit preset	Đang chỉnh sửa preset
+
+Mengimpor & memasang modpack	Đang nhập & cài đặt modpack
+
+Mengimpor world	Đang nhập thế giới
+
+Mengklik terus-menerus dengan sangat cepat selama tombol ditahan.	Nhấp liên tục rất nhanh trong khi giữ nút.
+
+Mengurangi lag dan mengoptimalkan CPU/RAM untuk HP Android.	Giảm độ trễ và tối ưu hóa CPU/RAM cho điện thoại Android.
+
+Merry Christmas	Giáng sinh vui vẻ
+
+Mesin peluncuran Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub	Công cụ khởi chạy Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub
+
+Mesin penerjemah OpenGL ES berbasis backend Vulkan	Công cụ dịch OpenGL ES dựa trên backend Vulkan
+
+Microsoft User Code	Mã người dùng Microsoft
+
+Minecraft berhenti mendadak	Minecraft đã thoát đột ngột
+
+Minimap dan peta dunia yang mudah dibaca.	Bản đồ nhỏ và bản đồ thế giới dễ đọc.
+
+MobileGlues Engine	MobileGlues Engine
+
+Mod dengan id yang sama sudah ada. Perbarui atau batalkan.	Đã có mod với cùng id. Hãy cập nhật hoặc hủy.
+
+Mod ini tidak bisa diubah. Periksa berkasnya.	Không thể chỉnh sửa mod này. Hãy kiểm tra tệp.
+
+Mod tidak bisa dihapus.	Không thể xóa mod.
+
+Mod, versi Java, atau file game	Mod, phiên bản Java hoặc tệp trò chơi
+
+Mode Desktop dimatikan. Nyalakan lagi di Pengaturan > Tampilan.	Chế độ máy tính đang tắt. Hãy bật lại trong Cài đặt > Hiển thị.
+
+Model gagal dihapus.	Không thể xóa mô hình.
+
+Modpack dan semua mod berhasil dihapus!	Đã xóa thành công modpack và tất cả mod!
+
+Modpack terpasang di instance baru.	Modpack đã được cài đặt trên instance mới.
+
+Mouse dan keyboard	Chuột và bàn phím
+
+Mã nguồn nền tảng giao diện tối, hệ thống control và quản lý instance.	Mã nguồn nền tảng giao diện tối, hệ thống control và quản lý instance.
+
+Nama instance tidak boleh kosong	Tên instance không được để trống
+
+Nama kanal TikTok	Tên kênh TikTok
+
+Nama preset diubah	Đã đổi tên preset
+
+Nama preset tidak boleh kosong	Tên preset không được để trống
+
+Nama tombol dan kapan tombol ini muncul di layar.	Tên nút và thời điểm nút này xuất hiện trên màn hình.
+
+Navigasi & Numpad	Điều hướng & Numpad
+
+Nonaktif di atas	Vô hiệu hóa ở trên
+
+Nyalakan asisten dan simpan kunci API untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	Bật trợ lý và lưu khóa API để sử dụng các tính năng AI. Các gợi ý hiệu suất cục bộ vẫn có thể xem được.
+
+Nyalakan asisten dulu di kartu atas.	Hãy bật trợ lý trước trong thẻ trên cùng.
+
+Open API / AGPL	Open API / AGPL
+
+OpenAL initialized	Đã khởi tạo OpenAL
+
+Otorisasi Microsoft gagal.	Ủy quyền Microsoft thất bại.
+
+Pakai latar foto biasa, bukan video atau GIF besar.	Sử dụng hình nền ảnh thông thường, không dùng video hoặc GIF lớn.
+
+Panduan launcher	Hướng dẫn trình khởi chạy
+
+Pasang ke instance	Cài đặt vào instance
+
+Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.	Quá trình cài đặt modpack chưa hoàn tất. Nhấn TẢI XUỐNG ở Trang chủ để tiếp tục.
+
+Pembaruan dibatalkan	Đã hủy cập nhật
+
+Pembaruan, bantuan, data	Cập nhật, trợ giúp, dữ liệu
+
+Pemicu belum dipilih	Chưa chọn trình kích hoạt
+
+Pemulihan cepat	Khôi phục nhanh
+
+Penerjemah modern OpenGL 4.0 ke OpenGL ES 3.2 untuk Minecraft 1.17+	Trình dịch OpenGL 4.0 hiện đại sang OpenGL ES 3.2 cho Minecraft 1.17+
+
+Pengaturan Rust dikembalikan ke bawaan.	Đã khôi phục cài đặt Rust về mặc định.
+
+Pengaturan di-reset ke default!	Đã đặt lại cài đặt về mặc định!
+
+Pengaturan direset ke default	Cài đặt đã được đặt lại về mặc định
+
+Pengaturan instance disimpan	Đã lưu cài đặt instance
+
+Pengaturan, bagian Penyimpanan data.	Cài đặt, mục Lưu trữ dữ liệu.
+
+Penjelasan crash	Giải thích lỗi crash
+
+Penunjuk kursor	Con trỏ chuột
+
+Penyebabnya baru kelihatan dari isi log. AI bisa membantu membacanya untukmu.	Nguyên nhân chỉ lộ ra từ nội dung nhật ký. AI có thể giúp bạn đọc nó.
+
+Penyimpanan data	Lưu trữ dữ liệu
+
+Perangkat ini sudah memakai nilai yang disarankan.	Thiết bị này đã sử dụng các giá trị được đề xuất.
+
+Perbaiki instance	Sửa chữa instance
+
+Perbarui semua mod	Cập nhật tất cả mod
+
+Perekam layar tidak tersedia di HP ini	Trình ghi màn hình không khả dụng trên điện thoại này
+
+Perekaman layar	Ghi màn hình
+
+Performa maksimal	Hiệu suất tối đa
+
+Performa, rekaman, Rust	Hiệu suất, ghi màn hình, Rust
+
+Periksa & Simpan	Kiểm tra & Lưu
+
+Periksa konfigurasi	Kiểm tra cấu hình
+
+Periksa pembaruan	Kiểm tra cập nhật
+
+Perlu disegarkan	Cần làm mới
+
+Pertanyaan masih kosong	Câu hỏi vẫn còn trống
+
+Perubahan berhasil diterapkan ke Minecraft.net!	Đã áp dụng thành công thay đổi lên Minecraft.net!
+
+Perubahan sudah disimpan. Kembali ke launcher lalu jalankan game lagi.	Thay đổi đã được lưu. Quay lại launcher rồi chạy lại game.
+
+Pilih file modpack	Chọn tệp modpack
+
+Pilih instance dulu	Chọn instance trước
+
+Pilih instance terlebih dahulu!	Vui lòng chọn instance trước!
+
+Pilih klik kiri, kanan, atau tengah mouse, atau satu tombol keyboard. Tanpa pemicu makro ini tidak jalan.	Chọn chuột trái, phải hoặc giữa, hoặc một phím bàn phím. Không có trình kích hoạt, macro này sẽ không hoạt động.
+
+Pilih minimal satu komponen	Chọn ít nhất một thành phần
+
+Pilih pemicunya, lalu atur isi makronya	Chọn trình kích hoạt, sau đó thiết lập nội dung macro
+
+Pilih proses lalu klik Akhiri tugas.	Chọn tiến trình rồi nhấn Kết thúc tác vụ.
+
+Pindah slot hotbar	Di chuyển ô hotbar
+
+Plugin native library	Plugin thư viện native
+
+Portrait terbalik	Chân dung lộn ngược
+
+Pratinjau gambar	Xem trước hình ảnh
+
+Preset bawaan dipulihkan	Đã khôi phục preset mặc định
+
+Preset diduplikat	Đã nhân bản preset
+
+Preset diperbarui	Đã cập nhật preset
+
+Preset disimpan	Đã lưu preset
+
+Preset tidak bisa dibaca	Không thể đọc preset
+
+Profil bawaan tidak bisa disimpan.	Không thể lưu hồ sơ mặc định.
+
+Profil lain tidak terpengaruh.	Các hồ sơ khác không bị ảnh hưởng.
+
+Profil tidak ditemukan atau penyimpanan menolak.	Không tìm thấy hồ sơ hoặc bộ nhớ từ chối.
+
+Profil tidak ditemukan.	Không tìm thấy hồ sơ.
+
+Proyek dan hak cipta	Dự án và bản quyền
+
+Proyek pionir peluncuran Minecraft Java Edition di Android. Menyediakan porting LWJGL 3, GLFW Stubs, AWT stubs, dan integrasi grafis renderer mobile.	Dự án tiên phong cho việc khởi chạy Minecraft Java Edition trên Android. Cung cấp cổng LWJGL 3, GLFW Stubs, AWT stubs và tích hợp đồ họa trình kết xuất di động.
+
+Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu. Bisa juga dinyalakan dari menu dalam game.	Xoay camera bằng cách di chuyển điện thoại. Chỉ hoạt động khi đang chơi, không hoạt động trong menu. Cũng có thể bật từ menu trong game.
+
+Rekaman dijeda selama menu terbuka dan lanjut otomatis saat menu ditutup.	Bản ghi bị tạm dừng khi menu đang mở và tự động tiếp tục khi menu đóng.
+
+Reloading ResourceManager	Đang tải lại ResourceManager
+
+Renderer atau driver grafis	Trình kết xuất hoặc trình điều khiển đồ họa
+
+Renderer, Vulkan, Zink	Renderer, Vulkan, Zink
+
+Resep, info block, dan alat bantu bertahan hidup.	Công thức, thông tin khối và công cụ sinh tồn.
+
+Resolusi dan FPS	Độ phân giải và FPS
+
+SIMPAN KE MOJANG	LƯU VÀO MOJANG
+
+SIMPAN PERUBAHAN	LƯU THAY ĐỔI
+
+Salin log beserta pertanyaannya, lalu tempel di chat AI. Biasanya AI bisa menunjukkan penyebab dan	Sao chép nhật ký cùng với câu hỏi, rồi dán vào chat AI. Thường thì AI có thể chỉ ra nguyên nhân và
+
+Sambungan berhasil	Kết nối thành công
+
+Satu ketukan menjalankan beberapa langkah otomatis. Fitur lanjutan.	Một lần chạm thực hiện nhiều bước tự động. Tính năng nâng cao.
+
+Satu tombol bisa menjalankan beberapa langkah sekaligus. Fitur lanjutan, boleh dilewati.	Một nút có thể thực hiện nhiều bước cùng lúc. Tính năng nâng cao, có thể bỏ qua.
+
+Sebagian besar server online hanya menerima akun resmi, jadi akun offline biasanya ditolak di sana.	Hầu hết máy chủ trực tuyến chỉ chấp nhận tài khoản chính thức, nên tài khoản offline thường bị từ chối.
+
+Selalu terlihat, baik saat bermain maupun saat inventori atau chat terbuka.	Luôn hiển thị, cả khi chơi lẫn khi kho đồ hoặc chat đang mở.
+
+Selama dipakai sebagai pemicu, tombol ini tidak lagi diteruskan ke game. Pilih tombol yang jarang dipakai kecuali memang itu maksudnya.	Khi được dùng làm trình kích hoạt, nút này không còn được chuyển đến game nữa. Hãy chọn nút ít dùng trừ khi bạn thực sự muốn vậy.
+
+Selesai. Mesin baru dipakai saat game dibuka lagi. Hidupkan modnya di daftar Terpasang.	Xong. Engine mới chỉ được dùng khi mở lại game. Hãy bật mod trong danh sách Đã cài đặt.
+
+Sematkan instance	Ghim instance
+
+Sembunyikan atau tampilkan semua tombol layar	Ẩn hoặc hiện tất cả nút trên màn hình
+
+Sembunyikan info	Ẩn thông tin
+
+Semua mod sudah terbaru	Tất cả mod đã ở phiên bản mới nhất
+
+Semua proses aplikasi	Tất cả tiến trình ứng dụng
+
+Semua tombol berhasil diubah. Periksa posisinya di editor kontrol.	Đã thay đổi thành công tất cả nút. Kiểm tra vị trí của chúng trong trình chỉnh sửa điều khiển.
+
+Sentuh tombol atau slot menu langsung di mana jari menekan.	Chạm trực tiếp vào nút hoặc ô menu nơi ngón tay nhấn.
+
+Server bermasalah	Sự cố máy chủ
+
+Sesi bisa kedaluwarsa. Buka layar Akun dan masuk lagi dengan akun Microsoft yang sama.	Phiên có thể hết hạn. Mở màn hình Tài khoản và đăng nhập lại bằng cùng tài khoản Microsoft.
+
+Sesuai aturan penyimpanan Android terbaru, tidak ikut bermasalah bila Android memperketat akses.	Tuân thủ quy tắc lưu trữ Android mới nhất, không bị ảnh hưởng nếu Android siết chặt quyền truy cập.
+
+Setelah selesai mengedit, buka Preset lagi lalu pilih Simpan perubahan.	Sau khi chỉnh sửa xong, mở lại Preset rồi chọn Lưu thay đổi.
+
+Silakan buat atau pilih akun terlebih dahulu!	Vui lòng tạo hoặc chọn tài khoản trước!
+
+Simpan ke favorit	Lưu vào yêu thích
+
+Simpan kunci API dulu untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	Hãy lưu khóa API trước để dùng tính năng AI. Gợi ý hiệu năng cục bộ vẫn có thể xem.
+
+Simpan kunci API milikmu di kartu penyedia.	Lưu khóa API của bạn trên thẻ nhà cung cấp.
+
+Simpan layout ke sini	Lưu bố cục vào đây
+
+Simpan layout saat ini	Lưu bố cục hiện tại
+
+Skin & Cape berhasil disimpan!	Đã lưu Skin & Cape thành công!
+
+Skin Ely.by dikelola di account.ely.by	Skin Ely.by được quản lý tại account.ely.by
+
+Skin disimpan ke wardrobe	Đã lưu skin vào tủ đồ
+
+Skin ini sudah ada di wardrobe	Skin này đã có trong tủ đồ
+
+Sound engine started	Đã khởi động engine âm thanh
+
+Stick tetap menggerakkan kursor.	Cần điều khiển vẫn di chuyển con trỏ.
+
+Sudah diterapkan	Đã áp dụng
+
+Tahan sampai dilepas atau makro berhenti	Giữ cho đến khi nhả hoặc macro dừng
+
+Tambah aksi baru	Thêm hành động mới
+
+Tambah joystick	Thêm joystick
+
+Tambah tombol baru	Thêm nút mới
+
+Tambahkan akun untuk menyimpan skin.	Thêm tài khoản để lưu skin.
+
+Tampil di taskbar	Hiển thị trên thanh tác vụ
+
+Tampilkan ikon tersembunyi	Hiển thị biểu tượng ẩn
+
+Tangkapan layar	Ảnh chụp màn hình
+
+Tata letak kontrol	Bố cục điều khiển
+
+Tautan berhasil diunggah & disalin!	Liên kết đã được tải lên & sao chép thành công!
+
+Tekan UNDUH lagi. Hanya file yang kurang yang diunduh ulang, jadi tidak mulai dari nol.	Nhấn TẢI XUỐNG lần nữa. Chỉ những tệp còn thiếu mới được tải lại, nên không bắt đầu lại từ đầu.
+
+Tekan dan tahan beberapa detik	Nhấn và giữ vài giây
+
+Tema, warna, latar, efek	Chủ đề, màu sắc, nền, hiệu ứng
+
+Tempel di mana saja, atau bagikan ke perangkat lain.	Dán ở bất kỳ đâu, hoặc chia sẻ sang thiết bị khác.
+
+Tempel link overlay	Dán liên kết overlay
+
+Tentukan apa yang terjadi saat tombol ini ditekan.	Xác định điều gì xảy ra khi nhấn nút này.
+
+Terjadi kesalahan jaringan	Đã xảy ra lỗi mạng
+
+Terjadi kesalahan saat memindahkan data.	Đã xảy ra lỗi khi chuyển dữ liệu.
+
+Terjadi kesalahan yang tidak diketahui	Đã xảy ra lỗi không xác định
+
+Tidak ada aplikasi untuk membagikan berkas ini.	Không có ứng dụng nào để chia sẻ tệp này.
+
+Tidak ada browser yang bisa dibuka	Không có trình duyệt nào để mở
+
+Tidak ada deskripsi	Không có mô tả
+
+Tidak ada game yang sedang berjalan.	Không có trò chơi nào đang chạy.
+
+Tidak ada hasil ditemukan untuk kata kunci ini	Không tìm thấy kết quả nào cho từ khóa này
+
+Tidak ada instance yang cocok.	Không có phiên bản nào phù hợp.
+
+Tidak ada item yang cocok	Không có mục nào phù hợp
+
+Tidak ada komponen yang dipilih untuk diimpor	Không có thành phần nào được chọn để nhập
+
+Tidak ada koneksi	Không có kết nối
+
+Tidak ada koneksi ke Modrinth. Periksa internet lalu coba lagi.	Không có kết nối đến Modrinth. Kiểm tra internet rồi thử lại.
+
+Tidak ada kunci asisten yang tersimpan.	Không có khóa trợ lý nào được lưu.
+
+Tidak ada model baru.	Không có mô hình mới.
+
+Tidak ada rincian log yang tersedia.	Không có chi tiết nhật ký nào.
+
+Tidak ada ringkasan deskripsi.	Không có tóm tắt mô tả.
+
+Tidak ada versi yang tersedia!	Không có phiên bản nào!
+
+Tidak ada world	Không có thế giới nào
+
+Tidak bisa digeser ke arah ini karena tombol sudah memenuhi layar.	Không thể di chuyển theo hướng này vì các nút đã chiếm hết màn hình.
+
+Tidak bisa membaca berkas	Không thể đọc tệp
+
+Tidak bisa membuka berkas tujuan	Không thể mở tệp đích
+
+Tidak bisa membuka tautan.	Không thể mở liên kết.
+
+Tidak dapat membuka panel aplikasi	Không thể mở bảng ứng dụng
+
+Tidak perlu dinyalakan atau diatur. Mouse dan keyboard fisik langsung bisa dipakai.	Không cần bật hay cấu hình. Chuột và bàn phím vật lý có thể dùng ngay.
+
+Tidak perlu izin akses semua file.	Không cần quyền truy cập tất cả tệp.
+
+Tidak perlu membuat instance kosong dulu.	Không cần tạo phiên bản trống trước.
+
+Tombol atau klik yang ditekan setelah semua tombol di kombinasi.	Nút hoặc thao tác nhấp được nhấn sau tất cả các nút trong tổ hợp.
+
+Tombol baru ditambahkan di tengah layar!	Nút mới đã được thêm vào giữa màn hình!
+
+Tombol diduplikat	Đã nhân bản nút
+
+Tombol keyboard atau klik mouse	Nút bàn phím hoặc nhấp chuột
+
+Tombol layar ikut terekam di video.	Các nút trên màn hình cũng được ghi vào video.
+
+Tombol layar tersembunyi sendiri saat controller dipakai.	Các nút trên màn hình tự ẩn khi dùng tay cầm.
+
+Tombol layar tersembunyi sendiri saat mouse dipakai.	Các nút trên màn hình tự ẩn khi dùng chuột.
+
+Tombol yang kamu atur di dalam game ikut tersimpan ke preset ini.	Các nút bạn cấu hình trong game cũng được lưu vào preset này.
+
+Toolkit UI modern, deklaratif, dan responsif	Bộ công cụ giao diện hiện đại, khai báo và đáp ứng
+
+Trình khởi chạy Minecraft Java Edition cho Android, tùy biến giao diện và tổng hợp tính năng từ các dự án nguồn mở.	Trình khởi chạy Minecraft Java Edition cho Android, tùy biến giao diện và tổng hợp tính năng từ các dự án nguồn mở.
+
+Tulis pertanyaanmu dulu.	Hãy viết câu hỏi của bạn trước.
+
+Tunggu sampai pemasangan yang sedang berjalan selesai.	Chờ cho quá trình cài đặt đang diễn ra hoàn tất.
+
+Tutup aksi lanjutan	Đóng hành động nâng cao
+
+Ubah skin & jubah	Đổi skin & áo choàng
+
+Ukuran terbesar	Kích thước lớn nhất
+
+Ukuran terkecil	Kích thước nhỏ nhất
+
+Unduhan Rust selesai. Tekan PLAY; pertama kali, Rust menyiapkan game di HP sekali saja.	Đã tải xong Rust. Nhấn PLAY; lần đầu tiên, Rust sẽ thiết lập game trên điện thoại một lần duy nhất.
+
+Unduhan atau pemasangan instance masih berjalan. Tunggu sampai selesai, lalu coba lagi.	Quá trình tải xuống hoặc cài đặt phiên bản vẫn đang diễn ra. Chờ đến khi hoàn tất rồi thử lại.
+
+Unduhan dibatalkan. Tekan UNDUH untuk melanjutkan.	Đã hủy tải xuống. Nhấn TẢI XUỐNG để tiếp tục.
+
+Unduhan gagal atau terputus	Tải xuống thất bại hoặc bị gián đoạn
+
+Unsupported launcher detected	Phát hiện trình khởi chạy không được hỗ trợ
+
+Untuk pengguna mahir. Pengaturan umum tidak memakai argumen tambahan.	Dành cho người dùng nâng cao. Cài đặt chung không dùng đối số bổ sung.
+
+Untuk pengguna mahir; salah isi bisa membuat game gagal jalan. Dikosongkan = tanpa argumen tambahan untuk instance ini.	Dành cho người dùng nâng cao; nhập sai có thể khiến game không chạy được. Để trống = không có đối số bổ sung cho phiên bản này.
+
+Video dipasang sebagai latar. Suara dan ambient diatur di Pengaturan > Tampilan > Latar & efek	Video được đặt làm nền. Âm thanh và âm thanh môi trường được cài trong Cài đặt > Hiển thị > Nền & hiệu ứng
+
+Viewer interaktif 3D skin & jubah Minecraft berbasis WebGL	Trình xem 3D tương tác skin & áo choàng Minecraft dựa trên WebGL
+
+Virtual Mouse on/off	Bật/tắt chuột ảo
+
+Vulkan dan Zink	Vulkan và Zink
+
+Vulkan kompatibel	Tương thích Vulkan
+
+Vulkan-to-OpenGL translation & driver akselerasi GPU mobile	Dịch Vulkan sang OpenGL & trình điều khiển tăng tốc GPU di động
+
+Wardrobe belum siap	Wardrobe chưa sẵn sàng
+
+World diekspor.	World đã được xuất.
+
+Zoom, perapian antarmuka, dan info perangkat.	Thu phóng, dọn dẹp giao diện và thông tin thiết bị.
+
+akses semua file	truy cập tất cả tệp
+
+aksi buat/gabung akan menjelaskan apa yang kurang.	hành động tạo/tham gia sẽ giải thích những gì còn thiếu.
+
+atau sistem sedang kekurangan memori. Coba jalankan lagi tanpa membuka aplikasi lain.	hoặc hệ thống đang thiếu bộ nhớ. Hãy thử chạy lại mà không mở ứng dụng khác.
+
+barulah mungkin masalahnya ada di launcher.	khi đó vấn đề có thể nằm ở trình khởi chạy.
+
+boleh dinaikkan sedikit di Pengaturan > Game > Performa.	có thể tăng nhẹ trong Cài đặt > Game > Hiệu năng.
+
+cara memperbaikinya. Kirim teks log, bukan screenshot.	cách khắc phục. Hãy gửi văn bản nhật ký, không gửi ảnh chụp màn hình.
+
+cocok dengan HP ini. Coba ganti renderer di Pengaturan > Game > Grafis. Kalau semua renderer gagal,	phù hợp với điện thoại này. Hãy thử đổi trình kết xuất trong Cài đặt > Game > Đồ họa. Nếu mọi trình kết xuất đều thất bại,
+
+cuma bisa klik satu tombol	chỉ có thể nhấn một nút
+
+dan ikut berubah bila Pengaturan umum diubah.	và cũng thay đổi khi Cài đặt chung được thay đổi.
+
+dari satu layar konten instance.	từ một màn hình nội dung instance.
+
+ditahan. Hanya bekerja saat bermain, tidak di menu, inventori, atau chat. Klik atau tombol yang menjadi	được giữ. Chỉ hoạt động khi đang chơi, không hoạt động trong menu, kho đồ hoặc trò chuyện. Cú nhấp hoặc nút trở thành
+
+format yang didukung	định dạng được hỗ trợ
+
+gerakan controller	chuyển động của tay điều khiển
+
+glGetError mismatch	glGetError mismatch
+
+hanya dipakai sebagai header permintaan ke penyedia; ia tidak masuk ke log,	chỉ được dùng làm header yêu cầu gửi đến nhà cung cấp; nó không được ghi vào nhật ký,
+
+isi modpack belum terpasang	nội dung modpack chưa được cài đặt
+
+jarak render, kurangi mod, atau matikan shader. Kalau RAM HP masih lega, alokasi RAM game	khoảng cách hiển thị, giảm mod hoặc tắt shader. Nếu RAM điện thoại vẫn còn nhiều, phân bổ RAM của game
+
+juga karena aplikasi ditutup dari daftar aplikasi terbaru, dimatikan penghemat baterai,	cũng có thể do ứng dụng bị đóng từ danh sách ứng dụng gần đây, bị tắt tiết kiệm pin,
+
+ke semua file. Kamu juga bisa memindahkannya ke folder AmberLauncher sendiri, tanpa izin, lewat	đến tất cả tệp. Bạn cũng có thể chuyển nó vào thư mục riêng của AmberLauncher mà không cần quyền, thông qua
+
+kontrol tiba-tiba hilang	điều khiển đột ngột biến mất
+
+kurangi mod, dan tutup aplikasi lain.	giảm mod và đóng các ứng dụng khác.
+
+kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	con trỏ ở trên được áp dụng. Bật lên nếu dùng chuột thoải mái hơn với con trỏ mặc định của Android.
+
+lalu kembali ke sini.	sau đó quay lại đây.
+
+lalu pasang. Tab ini hanya membuka alur itu, tanpa daftar versi tiruan.	rồi cài đặt. Thẻ này chỉ mở quy trình đó, không có danh sách phiên bản giả.
+
+langsung di atas game. Alert, Media Share, Song Share, Subathon, Wheel, dan yang lain didukung.	trực tiếp trên game. Alert, Media Share, Song Share, Subathon, Wheel và các tính năng khác đều được hỗ trợ.
+
+layar miring/hitam	màn hình bị xoay/đen
+
+membantu supaya bisa diperbaiki.	giúp để có thể khắc phục.
+
+mengirim tombol	gửi nút
+
+path berkas, dan kunci API disamarkan. Kunci API disimpan terenkripsi di HP dan	đường dẫn tệp và khóa API được che. Khóa API được lưu trữ mã hóa trên điện thoại và
+
+pemicu tidak diteruskan ke game.	các trình kích hoạt không được chuyển tiếp đến game.
+
+perangkat keyboard	thiết bị bàn phím
+
+renderer HUD yang menjalankannya saat game berjalan.	trình kết xuất HUD chạy chúng khi game đang chạy.
+
+selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	trong khi mod đang hoạt động; màu đã lưu của bạn sẽ trở lại khi tắt mod.
+
+sentuhan juga diteruskan ke mod, kontrol bawaan tetap aktif	cảm ứng cũng được chuyển tiếp đến mod, điều khiển tích hợp vẫn hoạt động
+
+tampil saat game mulai	hiển thị khi game bắt đầu
+
+tema baru terbuka	chủ đề mới mở ra
+
+tinggal tempel di laporan.	chỉ cần dán vào báo cáo.
+
+tombol controller	các nút tay điều khiển
+
+versi Java, driver grafis, atau memori. Cari tahu dulu sebelum melapor ke pengembang.	phiên bản Java, trình điều khiển đồ họa hoặc bộ nhớ. Hãy tìm hiểu trước khi báo cáo cho nhà phát triển.
+
+yang tidak mudah dibuka lewat pengelola file.	mà không dễ mở qua trình quản lý tệp.
+
+▷ Enabled MioLibPatcher bytecode agent	▷ Đã bật tác nhân bytecode MioLibPatcher
+
+✓ Layout GUI berhasil disimpan!	✓ Đã lưu bố cục GUI thành công!
+
+✓ Layout tombol in-game disimpan!	✓ Đã lưu bố cục nút trong game!
+
+📜 Menampilkan Live Log Minecraft	📜 Đang hiển thị Live Log Minecraft

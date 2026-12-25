@@ -1118,3 +1118,1079 @@ Zalith Launcher 2	Zalith Launcher 2
 ⚠️ Belum ada instance Minecraft yang dibuat! Buat instance terlebih dahulu di Dashboard.	⚠️ ยังไม่มี instance Minecraft ที่ถูกสร้าง! สร้าง instance ก่อนใน Dashboard
 
 🕹 Joystick untuk berjalan	🕹 Joystick สำหรับการเดิน
+
+Kunci disimpan terenkripsi dan tidak pernah ditampilkan utuh.	คีย์ถูกจัดเก็บแบบเข้ารหัสและจะไม่แสดงทั้งหมด
+
+1. Satu orang menekan Buat room dan mendapat kode.	1. มีคนหนึ่งแตะสร้างห้องและได้รับรหัส
+
+2. Teman mengetik kode itu lalu menekan Gabung.	2. เพื่อนพิมพ์รหัสนั้นแล้วแตะเข้าร่วม
+
+3. Kode hanya berlaku selama room-nya hidup.	3. รหัสใช้ได้เฉพาะขณะที่ห้องยังเปิดอยู่เท่านั้น
+
+A lompat, RT pukul, LT pasang, Y inventaris, Start = Esc. Di menu stick menggerakkan kursor.	A กระโดด, RT โจมตี, LT วาง, Y ช่องเก็บของ, Start = Esc ในเมนู สติ๊กจะเลื่อนเคอร์เซอร์
+
+APK belum tersedia	ยังไม่มี APK
+
+ARGUMEN JVM TAMBAHAN	อาร์กิวเมนต์ JVM เพิ่มเติม
+
+Aksi bawaan launcher	การกระทำเริ่มต้นของตัวเรียกเกม
+
+Aksi room gagal.	การกระทำในห้องล้มเหลว
+
+Aktif. Data hanya dikirim saat kamu menekan Kirim.	เปิดใช้งานแล้ว ข้อมูลจะถูกส่งเฉพาะเมื่อคุณแตะส่ง
+
+Akun Ely.by menggunakan server skinsystem resmi. Seluruh skin dan jubah dikelola langsung melalui website ely.by dan akan otomatis tampil di dalam game.	บัญชี Ely.by ใช้เซิร์ฟเวอร์ skinsystem อย่างเป็นทางการ สกินและเสื้อคลุมทั้งหมดจัดการได้โดยตรงผ่านเว็บไซต์ ely.by และจะแสดงในเกมโดยอัตโนมัติ
+
+Akun Ely.by menggunakan server skinsystem terpusat. Untuk mengganti skin atau tipe model lengan, silakan unggah langsung melalui website resmi ely.by agar tersinkronisasi in-game.	บัญชี Ely.by ใช้เซิร์ฟเวอร์ skinsystem แบบรวมศูนย์ หากต้องการเปลี่ยนสกินหรือประเภทโมเดลแขน โปรดอัปโหลดโดยตรงผ่านเว็บไซต์ทางการ ely.by เพื่อให้ซิงค์ในเกม
+
+Akun offline / lokal	บัญชีออฟไลน์ / ในเครื่อง
+
+Akun resmi Microsoft	บัญชี Microsoft อย่างเป็นทางการ
+
+Akun terverifikasi Ely.by	บัญชี Ely.by ที่ยืนยันแล้ว
+
+Akunnya harus memiliki Minecraft Java Edition; akun tanpa itu tidak bisa dipakai bermain online.	บัญชีต้องมี Minecraft Java Edition บัญชีที่ไม่มีจะไม่สามารถใช้เล่นออนไลน์ได้
+
+AmberLauncher Game Session	เซสชันเกม AmberLauncher
+
+AmberLauncher sendiri di Android/data. Semuanya dipindahkan utuh, tidak perlu mengunduh ulang.	ตัว AmberLauncher เองอยู่ใน Android/data ทุกอย่างถูกย้ายไปอย่างครบถ้วน ไม่ต้องดาวน์โหลดใหม่
+
+Android Keystore menolak. Coba lagi atau isi kunci yang valid.	Android Keystore ปฏิเสธ โปรดลองอีกครั้งหรือป้อนคีย์ที่ถูกต้อง
+
+Antrian unduhan	คิวการดาวน์โหลด
+
+Apa itu akun offline?	บัญชีออฟไลน์คืออะไร?
+
+Aplikasi tertutup karena kesalahan tak terduga	แอปปิดไปเนื่องจากข้อผิดพลาดที่ไม่คาดคิด
+
+Arsip tidak bisa dibaca.	ไม่สามารถอ่านไฟล์บีบอัดได้
+
+Arsitektur runtime JVM, ZLBridge JNI, integrasi SDL3, direct gamepad, dan optimasi Android	สถาปัตยกรรมรันไทม์ JVM, ZLBridge JNI, การผสานรวม SDL3, gamepad แบบตรง และการปรับแต่งสำหรับ Android
+
+Asisten masih mati	ผู้ช่วยยังปิดอยู่
+
+Asisten siap. Tidak ada data yang dikirim kecuali saat kamu menekan Kirim.	ผู้ช่วยพร้อมแล้ว ไม่มีการส่งข้อมูลใดๆ เว้นแต่คุณจะแตะส่ง
+
+Atur Urutan Aksi	ตั้งค่าลำดับการกระทำ
+
+Atur seberapa besar tombol dan di mana letaknya di layar.	ปรับขนาดของปุ่มและตำแหน่งบนหน้าจอ
+
+Atur ulang taskbar	รีเซ็ตแถบงาน
+
+Atur ulang tema	รีเซ็ตธีม
+
+BUKA WEBSITE ELY.BY	เปิดเว็บไซต์ ELY.BY
+
+Bagikan bila masalahnya muncul sebelum game dimulai.	แชร์หากปัญหาเกิดขึ้นก่อนเริ่มเกม
+
+Bagikan kode ini ke temanmu	แชร์รหัสนี้ให้เพื่อนของคุณ
+
+Bagikan log game	แชร์บันทึกเกม
+
+Bagikan log launcher	แชร์บันทึกตัวเรียกเกม
+
+Bahasa Indonesia	ภาษาอินโดนีเซีย
+
+Bahasa, desktop, mod	ภาษา, เดสก์ท็อป, มอด
+
+Bantuan bertarung, status armor, dan sudut pandang.	ตัวช่วยต่อสู้, สถานะชุดเกราะ และมุมมองกล้อง
+
+Batal dan keluar	ยกเลิกและออก
+
+Batalkan bawaan	ย้อนกลับเป็นค่าเริ่มต้น
+
+Batalkan pilihan	ยกเลิกการเลือก
+
+Batas permintaan	ขีดจำกัดคำขอ
+
+Bawaan mati. Tanpa asisten, tidak ada permintaan jaringan yang dibuat.	ค่าเริ่มต้นคือปิด หากไม่มีผู้ช่วย จะไม่มีการสร้างคำขอเครือข่ายใดๆ
+
+Belum ada aksi. Mulai dari contoh atau tambah aksi sendiri.	ยังไม่มีการกระทำ เริ่มจากตัวอย่างหรือเพิ่มการกระทำของคุณเอง
+
+Belum ada berkas skin untuk disimpan	ยังไม่มีไฟล์สกินให้บันทึก
+
+Belum ada crash tersimpan	ยังไม่มีบันทึกการแครช
+
+Belum ada instance.	ยังไม่มีอินสแตนซ์
+
+Belum ada mod terpasang	ยังไม่ได้ติดตั้งมอด
+
+Belum ada resource pack	ยังไม่มี resource pack
+
+Belum ada saran	ยังไม่มีคำแนะนำ
+
+Belum ada shader	ยังไม่มีเชดเดอร์
+
+Belum ada world di instance ini. Buka game untuk membuat world terlebih dahulu.	ยังไม่มีโลกในอินสแตนซ์นี้ เปิดเกมเพื่อสร้างโลกก่อน
+
+Belum ada world di instance ini. Unduh dari CurseForge atau impor file .zip.	ยังไม่มีโลกในอินสแตนซ์นี้ ดาวน์โหลดจาก CurseForge หรือนำเข้าไฟล์ .zip
+
+Belum bisa dipastikan	ยังไม่สามารถระบุได้
+
+Belum diperiksa. Ketuk Periksa pembaruan.	ยังไม่ได้ตรวจสอบ แตะตรวจสอบการอัปเดต
+
+Belum masuk room	ยังไม่ได้เข้าห้อง
+
+Berhenti merekam	หยุดบันทึก
+
+Berkas .jar atau .mrpack juga bisa dibuka langsung dengan AmberLauncher dari pengelola file.	ไฟล์ .jar หรือ .mrpack ยังสามารถเปิดโดยตรงด้วย AmberLauncher จากตัวจัดการไฟล์ได้
+
+Berkas ini terlalu besar untuk sebuah modpack.	ไฟล์นี้ใหญ่เกินไปสำหรับมอดแพ็ก
+
+Berkas skin tidak ditemukan lagi	ไม่พบไฟล์สกินอีกต่อไป
+
+Berkas tidak bisa dibaca atau kosong.	ไม่สามารถอ่านไฟล์ได้หรือไฟล์ว่างเปล่า
+
+Bersihkan Chunk	ล้างชังก์
+
+Biasanya bukan kerusakan launcher.	โดยปกติไม่ใช่ความเสียหายของตัวเรียกเกม
+
+Biasanya karena jarak render terlalu jauh, terlalu banyak mod, atau shader. Coba kurangi	มักเกิดจากระยะเรนเดอร์ไกลเกินไป มีมอดมากเกินไป หรือเชดเดอร์ ลองลด
+
+Bila Android tidak bisa memindahkan langsung, data disalin dulu sehingga butuh ruang kosong sebesar data, dan bisa memakan beberapa menit.	หาก Android ไม่สามารถย้ายได้โดยตรง ข้อมูลจะถูกคัดลอกก่อน จึงต้องใช้พื้นที่ว่างเท่ากับขนาดข้อมูล และอาจใช้เวลาหลายนาที
+
+Bila ada masalah, misalnya shader tidak termuat, bagikan log terbaru ke pengembang.	หากมีปัญหา เช่น เชดเดอร์ไม่โหลด โปรดแชร์บันทึกล่าสุดให้นักพัฒนา
+
+Bila cadangan gagal, tidak ada region yang dihapus.	หากการสำรองข้อมูลล้มเหลว จะไม่มีรีเจียนใดถูกลบ
+
+Buat Urutan Aksi	สร้างลำดับการกระทำ
+
+Buat instance baru	สร้างอินสแตนซ์ใหม่
+
+Buka Pengaturan > Tentang > Log game. Di sana tercatat sebab terakhir; bagikan isinya bila meminta bantuan.	เปิด การตั้งค่า > เกี่ยวกับ > บันทึกเกม สาเหตุล่าสุดจะถูกบันทึกไว้ที่นั่น แชร์เนื้อหาหากคุณขอความช่วยเหลือ
+
+Buka Ubah instance > Mod & konten untuk mencari dan memasang mod, atau tambahkan file yang sudah kamu unduh.	เปิด แก้ไขอินสแตนซ์ > มอดและเนื้อหา เพื่อค้นหาและติดตั้งมอด หรือเพิ่มไฟล์ที่คุณดาวน์โหลดไว้แล้ว
+
+Buka atau tutup keyboard layar	เปิดหรือปิดแป้นพิมพ์บนหน้าจอ
+
+Bukan produk resmi Minecraft. Tidak disetujui oleh atau terkait dengan Mojang Studios atau Microsoft. Minecraft adalah merek dagang milik Mojang AB / Microsoft Corporation. Seluruh aset game diunduh langsung dari server distribusi resmi Mojang.	ไม่ใช่ผลิตภัณฑ์อย่างเป็นทางการของ Minecraft ไม่ได้รับการอนุมัติหรือเกี่ยวข้องกับ Mojang Studios หรือ Microsoft Minecraft เป็นเครื่องหมายการค้าของ Mojang AB / Microsoft Corporation ทรัพย์สินของเกมทั้งหมดดาวน์โหลดโดยตรงจากเซิร์ฟเวอร์แจกจ่ายอย่างเป็นทางการของ Mojang
+
+Butuh izin memasang aplikasi dari Android.	ต้องได้รับอนุญาตให้ติดตั้งแอปจาก Android
+
+Bỏ thư mục không tồn tại	ละเว้นโฟลเดอร์ที่ไม่มีอยู่
+
+Cadangkan & hapus	สำรองข้อมูลและลบ
+
+Cape kustom dimuat di preview — Klik Simpan untuk menerapkan	โหลดเคปแบบกำหนดเองในตัวอย่างแล้ว — คลิกบันทึกเพื่อนำไปใช้
+
+Cara lain membagikan log	วิธีอื่นในการแชร์บันทึก
+
+Cara memasang mod	วิธีติดตั้งมอด
+
+Cari di semua versi Minecraft	ค้นหาในทุกเวอร์ชันของ Minecraft
+
+Cari solusi dengan AI	ค้นหาวิธีแก้ไขด้วย AI
+
+Catatan perubahan versi ini.	บันทึกการเปลี่ยนแปลงของเวอร์ชันนี้
+
+Chưa có world trong instance này. Tạo world trong game rồi mở lại.	ยังไม่มีโลกในอินสแตนซ์นี้ สร้างโลกในเกมแล้วเปิดใหม่
+
+Coba ubah kata kunci	ลองเปลี่ยนคำค้นหา
+
+Coba ubah kata kunci atau nonaktifkan filter versi	ลองเปลี่ยนคำค้นหาหรือปิดใช้งานตัวกรองเวอร์ชัน
+
+Coba ubah kata kunci atau pindah ke sumber Modrinth	ลองเปลี่ยนคำค้นหาหรือสลับไปยังแหล่งที่มาของ Modrinth
+
+Control Share Code	Control Share Code
+
+Controller dan tombol	คอนโทรลเลอร์และปุ่ม
+
+Could not reserve enough space	ไม่สามารถจองพื้นที่ได้เพียงพอ
+
+Crash Analyzer, pesan galat, atau cadangan pengaturan.	ตัววิเคราะห์การแครช ข้อความแสดงข้อผิดพลาด หรือข้อมูลสำรองการตั้งค่า
+
+Crash terakhir tidak ditemukan. Tempel log-nya sendiri.	ไม่พบการแครชล่าสุด กรุณาวางบันทึกด้วยตนเอง
+
+Crash tidak selalu berarti launcher-nya rusak, dan tidak selalu karena RAM. Penyebabnya bisa mod,	การแครชไม่ได้หมายความว่าตัวเรียกเกมเสียเสมอไป และไม่ใช่เพราะ RAM เสมอไป สาเหตุอาจมาจากมอด
+
+CurseForge memakai kunci API gratis. Buat kunci di situs resmi CurseForge, lalu tempel di sini.	CurseForge ใช้คีย์ API ฟรี สร้างคีย์บนเว็บไซต์ทางการของ CurseForge แล้ววางที่นี่
+
+Data ikut terhapus bila AmberLauncher dihapus atau penyimpanannya dikosongkan. Cadangkan dunia yang penting dulu.	ข้อมูลจะถูกลบไปด้วยหากถอนการติดตั้ง AmberLauncher หรือล้างพื้นที่เก็บข้อมูล ควรสำรองโลกที่สำคัญไว้ก่อน
+
+Data lama tidak ditemukan atau tidak bisa dibaca. Pastikan izin akses semua file untuk AmberLauncher masih menyala.	ไม่พบข้อมูลเก่าหรือไม่สามารถอ่านได้ ตรวจสอบว่าสิทธิ์การเข้าถึงไฟล์ทั้งหมดของ AmberLauncher ยังเปิดอยู่
+
+Default memakai tema AmberLauncher sendiri. Liquid Glass memburamkan latar di belakang panel dan tombol.	ค่าเริ่มต้นใช้ธีมของ AmberLauncher เอง Liquid Glass จะเบลอพื้นหลังด้านหลังแผงและปุ่ม
+
+Dependensi wajib ikut terpasang otomatis.	การพึ่งพาที่จำเป็นจะถูกติดตั้งให้อัตโนมัติด้วย
+
+Di dalam game, kecilkan Render Distance dan Simulation Distance, dan matikan efek grafis yang berat.	ในเกม ให้ลด Render Distance และ Simulation Distance และปิดเอฟเฟกต์กราฟิกที่หนัก
+
+Di mana dunia dan mod disimpan? Cara mencadangkan	โลกและมอดถูกเก็บไว้ที่ไหน? วิธีสำรองข้อมูล
+
+Diagnostik mesin	การวินิจฉัยเครื่อง
+
+Diawali / untuk perintah game. Teks biasa dikirim sebagai pesan chat.	ขึ้นต้นด้วย / สำหรับคำสั่งในเกม ข้อความธรรมดาจะถูกส่งเป็นข้อความแชท
+
+Dibangun gratis di GitHub, bisa 30 menit sampai 2 jam, dan boleh ditinggal.	สร้างฟรีบน GitHub ใช้เวลาตั้งแต่ 30 นาทีถึง 2 ชั่วโมง และปล่อยทิ้งไว้ได้
+
+Dijalankan dari mouse atau keyboard fisik	ควบคุมจากเมาส์หรือแป้นพิมพ์จริง
+
+Ditekan bersamaan dengan tombol utama	กดพร้อมกับปุ่มหลัก
+
+Diulang terus sampai tombol diketuk lagi.	ทำซ้ำอย่างต่อเนื่องจนกว่าจะแตะปุ่มอีกครั้ง
+
+Diulang terus selama tombol ditahan.	ทำซ้ำอย่างต่อเนื่องตราบใดที่กดปุ่มค้างไว้
+
+Dorong joystick sampai ke tepi lingkaran untuk berlari. Matikan jika ingin berlari memakai tombol CTRL sendiri.	ดันจอยสติ๊กไปจนสุดขอบวงกลมเพื่อวิ่ง ปิดหากต้องการวิ่งด้วยปุ่ม CTRL ของคุณเอง
+
+Dugaan penyebab	สาเหตุที่คาดว่าเป็น
+
+Dukungan shader, langit, dan pencahayaan yang lebih halus.	รองรับเชดเดอร์ ท้องฟ้า และแสงที่ราบรื่นขึ้น
+
+Duplikat profil	ทำสำเนาโปรไฟล์
+
+Dynamic binary instrumentation dan hook Android library	Dynamic binary instrumentation และการ hook คลังไลบรารี Android
+
+Dự án nguồn gốc mà AmberLauncher được fork từ đó. Mã nguồn mở theo GNU GPL-3.0.	โครงการต้นฉบับที่ AmberLauncher ถูก fork มา ซอร์สโค้ดเปิดเผยภายใต้ GNU GPL-3.0
+
+Editor teks dan log penampil performa tinggi	โปรแกรมแก้ไขข้อความและตัวดูบันทึกประสิทธิภาพสูง
+
+Editor tombol dan HUD	โปรแกรมแก้ไขปุ่มและ HUD
+
+Ellen Joe Launcher berhenti	Ellen Joe Launcher หยุดทำงาน
+
+Ellen Joe Launcher là launcher độc lập được tùy biến từ AmberLauncher, NUX Launcher, Zalith Launcher 2 và PojavLauncher. Ứng dụng này không phải ứng dụng chính thức của AmberLauncher, Zalith Launcher Team, NUX Launcher hay Mojang Studios.	Ellen Joe Launcher เป็นตัวเรียกเกมแยกต่างหากที่ปรับแต่งมาจาก AmberLauncher, NUX Launcher, Zalith Launcher 2 และ PojavLauncher แอปนี้ไม่ใช่แอปอย่างเป็นทางการของ AmberLauncher, Zalith Launcher Team, NUX Launcher หรือ Mojang Studios
+
+Empat kebebasan perangkat lunak bebas	อิสรภาพสี่ประการของซอฟต์แวร์เสรี
+
+Extraction failed	การแตกไฟล์ล้มเหลว
+
+FPS rendah atau game patah-patah	FPS ต่ำหรือเกมกระตุก
+
+File cape tidak valid	ไฟล์เคปไม่ถูกต้อง
+
+File tidak valid	ไฟล์ไม่ถูกต้อง
+
+Folder mod tidak bisa dibaca	ไม่สามารถอ่านโฟลเดอร์มอดได้
+
+Folder rapi dengan nama AmberLauncher, tidak lagi berserakan di penyimpanan utama.	โฟลเดอร์ที่เป็นระเบียบชื่อ AmberLauncher ไม่กระจัดกระจายในพื้นที่เก็บข้อมูลหลักอีกต่อไป
+
+Folder tidak bisa dibaca atau terlalu besar.	ไม่สามารถอ่านโฟลเดอร์ได้หรือโฟลเดอร์มีขนาดใหญ่เกินไป
+
+Folder tujuan sudah berisi data lain, jadi tidak ada yang diubah.	โฟลเดอร์ปลายทางมีข้อมูลอื่นอยู่แล้ว จึงไม่มีการเปลี่ยนแปลงใดๆ
+
+Foto atau logo. Dikecilkan otomatis supaya ringan.	รูปภาพหรือโลโก้ ย่อขนาดอัตโนมัติเพื่อให้เบา
+
+GPL-3.0 License	สัญญาอนุญาต GPL-3.0
+
+Gagal diperiksa	ตรวจสอบไม่สำเร็จ
+
+Gagal masuk ke Ely.by.	ลงชื่อเข้าใช้ Ely.by ไม่สำเร็จ
+
+Gagal membaca berkas	อ่านไฟล์ไม่สำเร็จ
+
+Gagal membaca folder model.	อ่านโฟลเดอร์โมเดลไม่สำเร็จ
+
+Gagal membaca mod	อ่านมอดไม่สำเร็จ
+
+Gagal membaca profil HUD.	อ่านโปรไฟล์ HUD ไม่สำเร็จ
+
+Gagal membuat profil	สร้างโปรไฟล์ไม่สำเร็จ
+
+Gagal membuka berkas modpack.	เปิดไฟล์ modpack ไม่สำเร็จ
+
+Gagal memperbarui preset	อัปเดตพรีเซ็ตไม่สำเร็จ
+
+Gagal memproses autentikasi Minecraft.	ประมวลผลการยืนยันตัวตนของ Minecraft ไม่สำเร็จ
+
+Gagal memuat pratinjau jubah. Periksa koneksi internet.	โหลดตัวอย่างเคปไม่สำเร็จ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต
+
+Gagal memuat wardrobe	โหลดตู้เสื้อผ้าไม่สำเร็จ
+
+Gagal memulai otorisasi Microsoft.	เริ่มการอนุญาตของ Microsoft ไม่สำเร็จ
+
+Gagal menduplikat	ทำสำเนาไม่สำเร็จ
+
+Gagal menerapkan mod	ใช้มอดไม่สำเร็จ
+
+Gagal mengganti nama	เปลี่ยนชื่อไม่สำเร็จ
+
+Gagal menghapus	ลบไม่สำเร็จ
+
+Gagal menghapus world. Pastikan game sedang tidak berjalan.	ลบ world ไม่สำเร็จ โปรดตรวจสอบว่าเกมไม่ได้เปิดอยู่
+
+Gagal mengimpor mod dari GitHub.	นำเข้ามอดจาก GitHub ไม่สำเร็จ
+
+Gagal mengubah nama preset	เปลี่ยนชื่อพรีเซ็ตไม่สำเร็จ
+
+Gagal mengunduh	ดาวน์โหลดไม่สำเร็จ
+
+Gagal mengunduh modpack	ดาวน์โหลดมอดแพ็กไม่สำเร็จ
+
+Gagal mengunduh.	ดาวน์โหลดไม่สำเร็จ
+
+Gagal menyegarkan login	รีเฟรชการเข้าสู่ระบบไม่สำเร็จ
+
+Gagal menyiapkan Java	เตรียม Java ไม่สำเร็จ
+
+Gagal menyiapkan folder sementara	เตรียมโฟลเดอร์ชั่วคราวไม่สำเร็จ
+
+Gagal menyiapkan instance modpack	เตรียมอินสแตนซ์มอดแพ็กไม่สำเร็จ
+
+Gagal menyiapkan log launcher.	เตรียมบันทึกของตัวเปิดเกมไม่สำเร็จ
+
+Gagal menyimpan	บันทึกไม่สำเร็จ
+
+Gagal menyimpan kunci dengan aman. Coba lagi.	บันทึกคีย์อย่างปลอดภัยไม่สำเร็จ โปรดลองอีกครั้ง
+
+Gagal menyimpan preset	บันทึกพรีเซ็ตไม่สำเร็จ
+
+Gagal menyimpan wardrobe	บันทึกตู้เสื้อผ้าไม่สำเร็จ
+
+Gambar tidak bisa dibaca	ไม่สามารถอ่านรูปภาพได้
+
+Game atau pemasangan sedang berjalan. Tutup game dulu supaya world tidak berubah saat dicadangkan.	เกมหรือการติดตั้งกำลังทำงาน โปรดปิดเกมก่อนเพื่อไม่ให้ world เปลี่ยนแปลงระหว่างการสำรองข้อมูล
+
+Game berhenti di bagian grafis atau pustaka bawaan HP. Penyebab umumnya renderer yang kurang	เกมหยุดที่ส่วนกราฟิกหรือไลบรารีในตัวของโทรศัพท์ สาเหตุทั่วไปคือ renderer ที่ไม่เพียงพอ
+
+Game dihentikan mendadak	เกมหยุดลงอย่างกระทันหัน
+
+Game langsung tertutup atau tidak mau mulai	เกมปิดทันทีหรือไม่ยอมเริ่ม
+
+Game masih berjalan. Tutup game sepenuhnya, lalu coba lagi.	เกมยังคงทำงานอยู่ โปรดปิดเกมให้สนิทแล้วลองอีกครั้ง
+
+Game mengalami error saat berjalan. Paling sering karena mod yang tidak cocok dengan versi game	เกมเกิดข้อผิดพลาดขณะทำงาน มักเกิดจากมอดที่ไม่ตรงกับเวอร์ชันของเกม
+
+Ganti gambar ikon	เปลี่ยนรูปภาพไอคอน
+
+Ganti item yang dipegang	เปลี่ยนไอเทมที่ถืออยู่
+
+Ganti wallpaper	เปลี่ยนวอลเปเปอร์
+
+Geser jari untuk menggerakkan kursor virtual, ketuk layar untuk klik.	ปัดนิ้วเพื่อเลื่อนเคอร์เซอร์เสมือน แตะหน้าจอเพื่อคลิก
+
+Geser ke segala arah untuk berjalan. Menggantikan tombol W, A, S, D.	ปัดไปทุกทิศทางเพื่อเดิน แทนที่ปุ่ม W, A, S, D
+
+Gradient sendiri	การไล่สีแบบกำหนดเอง
+
+HP ini tidak punya sensor gyro atau sensor gerak yang bisa dipakai, jadi fitur ini tidak tersedia.	โทรศัพท์เครื่องนี้ไม่มีไจโรหรือเซ็นเซอร์ตรวจจับการเคลื่อนไหวที่ใช้งานได้ จึงไม่มีฟีเจอร์นี้
+
+Halaman berikutnya	หน้าถัดไป
+
+Halaman sebelumnya	หน้าก่อนหน้า
+
+Hanya perlu saat live butuh login. Tidak pernah ditulis ke log atau dibagikan.	จำเป็นเฉพาะเมื่อไลฟ์ต้องเข้าสู่ระบบเท่านั้น ไม่เคยถูกบันทึกลงล็อกหรือแชร์
+
+Hanya terlihat saat bermain. Tombol hilang ketika inventori, chat, atau menu game terbuka.	แสดงเฉพาะขณะเล่น ปุ่มจะหายไปเมื่อเปิดกระเป๋า แชท หรือเมนูเกม
+
+Hanya terlihat saat inventori, chat, atau menu game terbuka.	แสดงเฉพาะเมื่อเปิดกระเป๋า แชท หรือเมนูเกม
+
+Hapus dari desktop	ลบออกจากหน้าจอหลัก
+
+Hapus dari favorit	ลบออกจากรายการโปรด
+
+Hapus log lama & laporan crash	ลบบันทึกเก่าและรายงานการแครช
+
+Hapus skin tersimpan	ลบสกินที่บันทึกไว้
+
+Ikuti kode dan alamat yang ditampilkan launcher; kodenya berlaku singkat, jadi selesaikan segera.	ทำตามรหัสและที่อยู่ที่ตัวเปิดเกมแสดง รหัสมีอายุสั้น ดังนั้นโปรดทำให้เสร็จโดยเร็ว
+
+Impor mod .hnmod di atas, lalu kompilasi di sini.	นำเข้ามอด .hnmod ด้านบน แล้วคอมไพล์ที่นี่
+
+Installer Forge	ตัวติดตั้ง Forge
+
+Instance berhasil diperbarui!	อัปเดตอินสแตนซ์สำเร็จแล้ว!
+
+Instance digandakan. Salinannya ada di Pilih instance.	ทำสำเนาอินสแตนซ์แล้ว สำเนาอยู่ในเลือกอินสแตนซ์
+
+Izin merekam layar tidak diberikan	ไม่ได้รับอนุญาตให้บันทึกหน้าจอ
+
+Izin mikrofon ditolak, merekam tanpa suara	ถูกปฏิเสธสิทธิ์ไมโครโฟน จะบันทึกโดยไม่มีเสียง
+
+JSON profil disalin	คัดลอก JSON ของโปรไฟล์แล้ว
+
+JVM Launch Command	คำสั่งเริ่ม JVM
+
+Jadikan bawaan instance	ตั้งเป็นค่าเริ่มต้นของอินสแตนซ์
+
+Jalan sekali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	ทำงานหนึ่งครั้งต่อการแตะ แตะอีกครั้งขณะทำงานเพื่อหยุด
+
+Jawaban asisten	คำตอบของผู้ช่วย
+
+Jawaban tidak terbaca	ไม่สามารถอ่านคำตอบได้
+
+Jeda sebelum aksi berikutnya	ดีเลย์ก่อนการกระทำถัดไป
+
+Jelajahi CurseForge	สำรวจ CurseForge
+
+Jelajahi Modrinth	สำรวจ Modrinth
+
+Jendela otorisasi dibuka langsung di launcher, tanpa perlu keluar aplikasi.	หน้าต่างการอนุญาตจะเปิดขึ้นในตัวเปิดเกมโดยตรง ไม่ต้องออกจากแอป
+
+Joystick WASD ditambahkan!	เพิ่มจอยสติ๊ก WASD แล้ว!
+
+Joystick selalu berbentuk bulat.	จอยสติ๊กมีลักษณะเป็นวงกลมเสมอ
+
+Jubah Ely.by diatur di account.ely.by	ตั้งค่าผ้าคลุม Ely.by ได้ที่ account.ely.by
+
+Jubah tidak dikenal	ผ้าคลุมที่ไม่รู้จัก
+
+KAMERA DAN KURSOR	กล้องและเคอร์เซอร์
+
+KUNJUNGI ACCOUNT.ELY.BY	เยี่ยมชม ACCOUNT.ELY.BY
+
+Kaca hanya di bar atas, lembar, dialog, dan kartu melayang. Otomatis turun saat hemat baterai atau RAM kecil.	เอฟเฟกต์กระจกเฉพาะแถบด้านบน แผ่นป๊อปอัป ไดอะล็อก และการ์ดลอยตัว จะลดลงอัตโนมัติเมื่อประหยัดแบตเตอรี่หรือ RAM น้อย
+
+Kalau AI menyimpulkan masalahnya ada di launcher, baru laporkan di GitHub. Log disalin otomatis,	หาก AI สรุปว่าปัญหาอยู่ที่ตัวเปิดเกม ให้รายงานบน GitHub บันทึกจะถูกคัดลอกอัตโนมัติ
+
+Kalau terus terulang, salin log untuk AI.	หากเกิดขึ้นซ้ำอีก โปรดคัดลอกบันทึกให้ AI
+
+Kali ini launcher sendiri yang berhenti, bukan game atau mod. Laporan ke pengembang sangat	ครั้งนี้ตัวเปิดเกมหยุดเอง ไม่ใช่เกมหรือมอด การรายงานไปยังนักพัฒนามี
+
+Kamera dan kursor	กล้องและเคอร์เซอร์
+
+Kamu keluar dari room.	คุณออกจากห้องแล้ว
+
+Kapan tombol ini muncul?	ปุ่มนี้จะปรากฏเมื่อใด
+
+Katalog publik mod, modpack, shaderpack, dan resource pack	แคตตาล็อกสาธารณะของ mod, modpack, shaderpack และ resource pack
+
+Kategori Semua ⌄	หมวดหมู่ทั้งหมด ⌄
+
+Ke slot sebelum atau sesudahnya	ไปยังช่องก่อนหน้าหรือถัดไป
+
+Kebebasan untuk mempelajari cara kerja program dan menyesuaikannya dengan kebutuhan Anda.	อิสระในการศึกษาโปรแกรมทำงานอย่างไรและปรับให้เข้ากับความต้องการของคุณ
+
+Kebebasan untuk mendistribusikan kembali salinan untuk membantu sesama.	อิสระในการแจกจ่ายสำเนาเพื่อช่วยเหลือผู้อื่น
+
+Kebebasan untuk menjalankan program untuk keperluan apa pun.	อิสระในการรันโปรแกรมเพื่อวัตถุประสงค์ใดก็ได้
+
+Kebebasan untuk menyempurnakan program dan merilis penyempurnaan tersebut kepada publik.	อิสระในการปรับปรุงโปรแกรมและเผยแพร่การปรับปรุงนั้นต่อสาธารณะ
+
+Kembali ke Home	กลับไปที่หน้าหลัก
+
+Kembali ke Pengaturan	กลับไปที่การตั้งค่า
+
+Kembali ke daftar profil	กลับไปยังรายการโปรไฟล์
+
+Kembali ke konten instance	กลับไปยังเนื้อหาของอินสแตนซ์
+
+Kembalikan ikon bawaan	คืนค่าไอคอนเริ่มต้น
+
+Kesalahan di dalam Ellen Joe Launcher	ข้อผิดพลาดภายใน Ellen Joe Launcher
+
+Kesalahan tidak dikenal	ข้อผิดพลาดที่ไม่รู้จัก
+
+Ketuk kotak di atas untuk memilih tombol keyboard atau klik mouse.	แตะช่องด้านบนเพื่อเลือกปุ่มคีย์บอร์ดหรือการคลิกเมาส์
+
+Ketuk lagi untuk menghapus	แตะอีกครั้งเพื่อล้าง
+
+Ketuk tombol yang diinginkan	แตะปุ่มที่ต้องการ
+
+Ketuk untuk mencoba perbaikan yang paling mungkin membantu. Semuanya bisa dibatalkan.	แตะเพื่อลองวิธีแก้ปัญหาที่น่าจะช่วยได้ที่สุด ทุกอย่างสามารถยกเลิกได้
+
+Ketuk untuk mulai	แตะเพื่อเริ่มต้น
+
+Keyboard dan mouse	คีย์บอร์ดและเมาส์
+
+Không đọc được level.dat của world này. Bạn có thể nhập seed thủ công bên dưới.	ไม่สามารถอ่าน level.dat ของโลกนี้ได้ คุณสามารถป้อน seed ด้วยตนเองด้านล่าง
+
+Kirim pesan atau perintah	ส่งข้อความหรือคำสั่ง
+
+Klien HTTP jaringan performa tinggi	ไคลเอนต์ HTTP เครือข่ายประสิทธิภาพสูง
+
+Klien proxy untuk mod kontrol sentuh TouchController	ไคลเอนต์พร็อกซีสำหรับ mod ควบคุมการสัมผัส TouchController
+
+Klik atau tombol yang dikirim berulang-ulang ke game. Klik kiri untuk menyerang atau menghancurkan, klik kanan untuk memakai atau memasang.	การคลิกหรือปุ่มที่ส่งไปยังเกมซ้ำๆ คลิกซ้ายเพื่อโจมตีหรือทำลาย คลิกขวาเพื่อใช้งานหรือวาง
+
+Kode 2FA salah atau sudah kedaluwarsa. Coba kode terbaru.	รหัส 2FA ไม่ถูกต้องหรือหมดอายุแล้ว ลองใช้รหัสล่าสุด
+
+Kode belum lengkap/valid.	รหัสยังไม่ครบถ้วน/ไม่ถูกต้อง
+
+Kode mod berjalan di dalam game, jadi pasang hanya dari sumber yang kamu percaya.	โค้ด mod ทำงานภายในเกม ดังนั้นติดตั้งจากแหล่งที่คุณเชื่อถือเท่านั้น
+
+Kode room disalin	คัดลอกรหัสห้องแล้ว
+
+Kode room disalin.	คัดลอกรหัสห้องแล้ว
+
+Kontrol instance disimpan	บันทึกการควบคุมอินสแตนซ์แล้ว
+
+Kontrol layar, kamera, gyro	การควบคุมหน้าจอ กล้อง ไจโร
+
+Kredit & lisensi	เครดิตและใบอนุญาต
+
+Kunci API belum ada	ยังไม่มีคีย์ API
+
+Kunci API tidak valid	คีย์ API ไม่ถูกต้อง
+
+Kunci dan model diterima penyedia.	ผู้ให้บริการยอมรับคีย์และโมเดลแล้ว
+
+Kunci disimpan terenkripsi di perangkat ini dan hanya dikirim ke api.curseforge.com.	คีย์ถูกเก็บแบบเข้ารหัสในอุปกรณ์นี้และส่งไปยัง api.curseforge.com เท่านั้น
+
+Kunci tersimpan	บันทึกคีย์แล้ว
+
+Kunci tersimpan terenkripsi di perangkat ini. Isi kunci baru untuk menggantinya, atau hapus.	คีย์ถูกเก็บแบบเข้ารหัสในอุปกรณ์นี้ ป้อนคีย์ใหม่เพื่อแทนที่ หรือลบ
+
+Kunci tidak bisa diperiksa.	ไม่สามารถตรวจสอบคีย์ได้
+
+Kunci tidak tersimpan	ไม่ได้บันทึกคีย์
+
+LGPL-2.1 License	ใบอนุญาต LGPL-2.1
+
+LGPL-3.0 License	ใบอนุญาต LGPL-3.0
+
+Landscape terbalik	แนวนอนกลับหัว
+
+Lapor ke pengembang	รายงานให้นักพัฒนา
+
+Laporkan di GitHub supaya bisa diperbaiki. Log disalin otomatis, tinggal tempel di laporan.	รายงานบน GitHub เพื่อให้แก้ไขได้ ระบบคัดลอก log อัตโนมัติเพียงวางลงในรายงาน
+
+Latar belakang diganti	เปลี่ยนพื้นหลังแล้ว
+
+Latar belakang dikembalikan ke bawaan	คืนค่าพื้นหลังเป็นค่าเริ่มต้นแล้ว
+
+Launcher berhenti mendadak karena kesalahan tak terduga. Kirim log-nya ke pengembang supaya bisa diperbaiki.	ตัวเรียกใช้งานหยุดทำงานกะทันหันเนื่องจากข้อผิดพลาดที่ไม่คาดคิด โปรดส่ง log ให้นักพัฒนาเพื่อแก้ไข
+
+Launcher sedang membaca daftar mod dan mengunduh modpack. Mohon tunggu.	ตัวเรียกใช้งานกำลังอ่านรายการ mod และดาวน์โหลด modpack โปรดรอสักครู่
+
+Launcher sedang memeriksa dan mengekstrak world. Mohon tunggu.	ตัวเรียกใช้งานกำลังตรวจสอบและแตกไฟล์โลก โปรดรอสักครู่
+
+Launcher terasa berat	ตัวเรียกใช้งานรู้สึกหนัก
+
+Layout direset ke standar	รีเซ็ตเลย์เอาต์เป็นค่าเริ่มต้นแล้ว
+
+Layout sebelumnya dikembalikan	คืนค่าเลย์เอาต์ก่อนหน้าแล้ว
+
+Layout tidak bisa disimpan sebagai preset	ไม่สามารถบันทึกเลย์เอาต์เป็นพรีเซ็ตได้
+
+Lepas tombol yang sedang ditahan	ปล่อยปุ่มที่กำลังกดค้างอยู่
+
+Lihat pembaruan	ดูการอัปเดต
+
+Link tidak ditampilkan.	ไม่แสดงลิงก์
+
+Liquid Glass butuh Android 12 ke atas, di HP ini otomatis memakai Default.	Liquid Glass ต้องใช้ Android 12 ขึ้นไป ในโทรศัพท์นี้จะใช้ค่าเริ่มต้นโดยอัตโนมัติ
+
+Log disalin. Tempel di laporan.	คัดลอก log แล้ว วางในรายงาน
+
+Log game AmberLauncher	log เกม AmberLauncher
+
+Log launcher AmberLauncher	log ตัวเรียกใช้งาน AmberLauncher
+
+Log launcher Ellen Joe Launcher	log ตัวเรียกใช้งาน Ellen Joe Launcher
+
+Log masih kosong	log ยังว่างอยู่
+
+Log menunjukkan memori yang dijatahkan untuk game sudah habis. Ini bukan berarti RAM HP kurang.	log แสดงว่าหน่วยความจำที่จัดสรรให้เกมหมดแล้ว ทั้งนี้ไม่ได้หมายความว่า RAM ของโทรศัพท์ไม่พอ
+
+Log untuk AI disalin. Tempel di kolom chat AI.	คัดลอก log สำหรับ AI แล้ว วางในช่องแชท AI
+
+Login Microsoft berhasil	เข้าสู่ระบบ Microsoft สำเร็จ
+
+Login Microsoft gagal atau diminta masuk lagi	การเข้าสู่ระบบ Microsoft ล้มเหลวหรือถูกขอให้เข้าสู่ระบบอีกครั้ง
+
+Login berhasil disegarkan	รีเฟรชการเข้าสู่ระบบสำเร็จแล้ว
+
+Manajemen surface rendering native, touch input, dan audio output	การจัดการการเรนเดอร์พื้นผิวแบบเนทีฟ อินพุตแบบสัมผัส และเอาต์พุตเสียง
+
+Masuk dengan Microsoft	ลงชื่อเข้าใช้ด้วย Microsoft
+
+Masuk dengan akun Ely.by	ลงชื่อเข้าใช้ด้วยบัญชี Ely.by
+
+Masuk dengan akun Microsoft / Xbox	ลงชื่อเข้าใช้ด้วยบัญชี Microsoft / Xbox
+
+Masuk ke Ely.by	ลงชื่อเข้าใช้ Ely.by
+
+Memakai layout yang aktif di Pengaturan, dan ikut berubah bila layout itu diubah.	ใช้เลย์เอาต์ที่ใช้งานอยู่ในการตั้งค่า และจะเปลี่ยนตามเมื่อเลย์เอาต์นั้นถูกแก้ไข
+
+Membuka chat game, mengetik teks di bawah, lalu mengirimnya.	เปิดแชทในเกม พิมพ์ข้อความด้านล่าง แล้วส่ง
+
+Memori, JVM, plugin	หน่วยความจำ, JVM, ปลั๊กอิน
+
+Menekan beberapa tombol keyboard satu per satu, berurutan.	กดปุ่มคีย์บอร์ดหลายปุ่มทีละปุ่มตามลำดับ
+
+Mengedit preset	กำลังแก้ไขพรีเซ็ต
+
+Mengimpor & memasang modpack	กำลังนำเข้าและติดตั้งมอดแพ็ก
+
+Mengimpor world	กำลังนำเข้าโลก
+
+Mengklik terus-menerus dengan sangat cepat selama tombol ditahan.	คลิกต่อเนื่องอย่างรวดเร็วมากในขณะที่กดปุ่มค้างไว้
+
+Mengurangi lag dan mengoptimalkan CPU/RAM untuk HP Android.	ลดอาการแลคและปรับแต่ง CPU/RAM ให้เหมาะสมกับโทรศัพท์ Android
+
+Merry Christmas	สุขสันต์วันคริสต์มาส
+
+Mesin peluncuran Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub	เอนจินเปิดเกม Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub
+
+Mesin penerjemah OpenGL ES berbasis backend Vulkan	เอนจินแปลคำสั่ง OpenGL ES ที่ใช้แบ็กเอนด์ Vulkan
+
+Microsoft User Code	รหัสผู้ใช้ Microsoft
+
+Minecraft berhenti mendadak	Minecraft หยุดทำงานกะทันหัน
+
+Minimap dan peta dunia yang mudah dibaca.	แผนที่ขนาดเล็กและแผนที่โลกที่อ่านง่าย
+
+MobileGlues Engine	MobileGlues Engine
+
+Mod dengan id yang sama sudah ada. Perbarui atau batalkan.	มีมอดที่มีไอดีเดียวกันอยู่แล้ว กรุณาอัปเดตหรือยกเลิก
+
+Mod ini tidak bisa diubah. Periksa berkasnya.	ไม่สามารถแก้ไขมอดนี้ได้ กรุณาตรวจสอบไฟล์
+
+Mod tidak bisa dihapus.	ไม่สามารถลบมอดได้
+
+Mod, versi Java, atau file game	มอด เวอร์ชัน Java หรือไฟล์เกม
+
+Mode Desktop dimatikan. Nyalakan lagi di Pengaturan > Tampilan.	โหมดเดสก์ท็อปปิดอยู่ เปิดอีกครั้งได้ที่การตั้งค่า > จอแสดงผล
+
+Model gagal dihapus.	ลบโมเดลไม่สำเร็จ
+
+Modpack dan semua mod berhasil dihapus!	ลบมอดแพ็กและมอดทั้งหมดสำเร็จแล้ว!
+
+Modpack terpasang di instance baru.	ติดตั้งมอดแพ็กในอินสแตนซ์ใหม่แล้ว
+
+Mouse dan keyboard	เมาส์และคีย์บอร์ด
+
+Mã nguồn nền tảng giao diện tối, hệ thống control và quản lý instance.	ซอร์สโค้ดของอินเทอร์เฟซธีมมืด ระบบควบคุม และการจัดการอินสแตนซ์
+
+Nama instance tidak boleh kosong	ชื่ออินสแตนซ์ต้องไม่เว้นว่าง
+
+Nama kanal TikTok	ชื่อช่อง TikTok
+
+Nama preset diubah	เปลี่ยนชื่อพรีเซ็ตแล้ว
+
+Nama preset tidak boleh kosong	ชื่อพรีเซ็ตต้องไม่เว้นว่าง
+
+Nama tombol dan kapan tombol ini muncul di layar.	ชื่อปุ่มและเวลาที่ปุ่มนี้ปรากฏบนหน้าจอ
+
+Navigasi & Numpad	การนำทาง & Numpad
+
+Nonaktif di atas	ปิดใช้งานด้านบน
+
+Nyalakan asisten dan simpan kunci API untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	เปิดผู้ช่วยและบันทึกคีย์ API เพื่อใช้ฟีเจอร์ AI ยังคงดูคำแนะนำประสิทธิภาพภายในเครื่องได้
+
+Nyalakan asisten dulu di kartu atas.	เปิดผู้ช่วยก่อนในการ์ดด้านบน
+
+Open API / AGPL	Open API / AGPL
+
+OpenAL initialized	เริ่มต้น OpenAL แล้ว
+
+Otorisasi Microsoft gagal.	การอนุญาต Microsoft ล้มเหลว
+
+Pakai latar foto biasa, bukan video atau GIF besar.	ใช้ภาพพื้นหลังเป็นรูปภาพธรรมดา ไม่ใช่วิดีโอหรือ GIF ขนาดใหญ่
+
+Panduan launcher	คู่มือตัวเปิดเกม
+
+Pasang ke instance	ติดตั้งไปยังอินสแตนซ์
+
+Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.	การติดตั้งมอดแพ็กยังไม่เสร็จสิ้น กด ดาวน์โหลด ที่หน้าแรกเพื่อดำเนินการต่อ
+
+Pembaruan dibatalkan	ยกเลิกการอัปเดตแล้ว
+
+Pembaruan, bantuan, data	การอัปเดต ความช่วยเหลือ ข้อมูล
+
+Pemicu belum dipilih	ยังไม่ได้เลือกตัวกระตุ้น
+
+Pemulihan cepat	การกู้คืนอย่างรวดเร็ว
+
+Penerjemah modern OpenGL 4.0 ke OpenGL ES 3.2 untuk Minecraft 1.17+	ตัวแปล OpenGL 4.0 สมัยใหม่เป็น OpenGL ES 3.2 สำหรับ Minecraft 1.17+
+
+Pengaturan Rust dikembalikan ke bawaan.	ตั้งค่า Rust ถูกคืนค่าเป็นค่าเริ่มต้นแล้ว
+
+Pengaturan di-reset ke default!	รีเซ็ตการตั้งค่าเป็นค่าเริ่มต้นแล้ว!
+
+Pengaturan direset ke default	รีเซ็ตการตั้งค่าเป็นค่าเริ่มต้นแล้ว
+
+Pengaturan instance disimpan	บันทึกการตั้งค่าอินสแตนซ์แล้ว
+
+Pengaturan, bagian Penyimpanan data.	การตั้งค่า ส่วนพื้นที่เก็บข้อมูล
+
+Penjelasan crash	คำอธิบายการแครช
+
+Penunjuk kursor	ตัวชี้เคอร์เซอร์
+
+Penyebabnya baru kelihatan dari isi log. AI bisa membantu membacanya untukmu.	สาเหตุจะเห็นได้จากเนื้อหาบันทึกเท่านั้น AI สามารถช่วยอ่านให้คุณได้
+
+Penyimpanan data	พื้นที่เก็บข้อมูล
+
+Perangkat ini sudah memakai nilai yang disarankan.	อุปกรณ์นี้ใช้ค่าที่แนะนำอยู่แล้ว
+
+Perbaiki instance	ซ่อมแซมอินสแตนซ์
+
+Perbarui semua mod	อัปเดตมอดทั้งหมด
+
+Perekam layar tidak tersedia di HP ini	ตัวบันทึกหน้าจอไม่พร้อมใช้งานบนโทรศัพท์เครื่องนี้
+
+Perekaman layar	การบันทึกหน้าจอ
+
+Performa maksimal	ประสิทธิภาพสูงสุด
+
+Performa, rekaman, Rust	ประสิทธิภาพ การบันทึก Rust
+
+Periksa & Simpan	ตรวจสอบและบันทึก
+
+Periksa konfigurasi	ตรวจสอบการกำหนดค่า
+
+Periksa pembaruan	ตรวจสอบการอัปเดต
+
+Perlu disegarkan	ต้องรีเฟรช
+
+Pertanyaan masih kosong	คำถามยังว่างอยู่
+
+Perubahan berhasil diterapkan ke Minecraft.net!	นำการเปลี่ยนแปลงไปใช้กับ Minecraft.net สำเร็จ!
+
+Perubahan sudah disimpan. Kembali ke launcher lalu jalankan game lagi.	บันทึกการเปลี่ยนแปลงแล้ว กลับไปที่ launcher แล้วรันเกมอีกครั้ง
+
+Pilih file modpack	เลือกไฟล์ modpack
+
+Pilih instance dulu	เลือกอินสแตนซ์ก่อน
+
+Pilih instance terlebih dahulu!	โปรดเลือกอินสแตนซ์ก่อน!
+
+Pilih klik kiri, kanan, atau tengah mouse, atau satu tombol keyboard. Tanpa pemicu makro ini tidak jalan.	เลือกคลิกซ้าย ขวา หรือกลางของเมาส์ หรือปุ่มคีย์บอร์ดหนึ่งปุ่ม หากไม่มีตัวกระตุ้น มาโครนี้จะไม่ทำงาน
+
+Pilih minimal satu komponen	เลือกอย่างน้อยหนึ่งคอมโพเนนต์
+
+Pilih pemicunya, lalu atur isi makronya	เลือกตัวกระตุ้น แล้วตั้งค่าคำสั่งภายในมาโคร
+
+Pilih proses lalu klik Akhiri tugas.	เลือกโพรเซสแล้วคลิก End task (สิ้นสุดงาน)
+
+Pindah slot hotbar	ย้ายช่อง hotbar
+
+Plugin native library	ปลั๊กอินไลบรารีเนทีฟ
+
+Portrait terbalik	ภาพแนวตั้งกลับด้าน
+
+Pratinjau gambar	ดูตัวอย่างภาพ
+
+Preset bawaan dipulihkan	คืนค่าพรีเซ็ตเริ่มต้นแล้ว
+
+Preset diduplikat	คัดลอกพรีเซ็ตแล้ว
+
+Preset diperbarui	อัปเดตพรีเซ็ตแล้ว
+
+Preset disimpan	บันทึกพรีเซ็ตแล้ว
+
+Preset tidak bisa dibaca	ไม่สามารถอ่านพรีเซ็ตได้
+
+Profil bawaan tidak bisa disimpan.	ไม่สามารถบันทึกโปรไฟล์เริ่มต้นได้
+
+Profil lain tidak terpengaruh.	โปรไฟล์อื่นไม่ได้รับผลกระทบ
+
+Profil tidak ditemukan atau penyimpanan menolak.	ไม่พบโปรไฟล์หรือพื้นที่จัดเก็บปฏิเสธ
+
+Profil tidak ditemukan.	ไม่พบโปรไฟล์
+
+Proyek dan hak cipta	โปรเจกต์และลิขสิทธิ์
+
+Proyek pionir peluncuran Minecraft Java Edition di Android. Menyediakan porting LWJGL 3, GLFW Stubs, AWT stubs, dan integrasi grafis renderer mobile.	โปรเจกต์บุกเบิกสำหรับการเปิด Minecraft Java Edition บน Android มีการพอร์ต LWJGL 3, GLFW Stubs, AWT stubs และการผสานกราฟิกของตัวเรนเดอร์บนมือถือ
+
+Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu. Bisa juga dinyalakan dari menu dalam game.	หมุนกล้องโดยขยับโทรศัพท์ ใช้งานได้เฉพาะขณะเล่นเกม ไม่ใช่ในเมนู ยังเปิดได้จากเมนูในเกมด้วย
+
+Rekaman dijeda selama menu terbuka dan lanjut otomatis saat menu ditutup.	การบันทึกจะหยุดชั่วคราวขณะเปิดเมนูและทำงานต่ออัตโนมัติเมื่อปิดเมนู
+
+Reloading ResourceManager	กำลังโหลด ResourceManager ใหม่
+
+Renderer atau driver grafis	ตัวเรนเดอร์หรือไดรเวอร์กราฟิก
+
+Renderer, Vulkan, Zink	ตัวเรนเดอร์, Vulkan, Zink
+
+Resep, info block, dan alat bantu bertahan hidup.	สูตรคราฟต์ ข้อมูลบล็อก และเครื่องมือเอาชีวิตรอด
+
+Resolusi dan FPS	ความละเอียดและ FPS
+
+SIMPAN KE MOJANG	บันทึกไปยัง MOJANG
+
+SIMPAN PERUBAHAN	บันทึกการเปลี่ยนแปลง
+
+Salin log beserta pertanyaannya, lalu tempel di chat AI. Biasanya AI bisa menunjukkan penyebab dan	คัดลอกบันทึกพร้อมคำถาม แล้ววางในแชท AI โดยปกติ AI สามารถแสดงสาเหตุและ
+
+Sambungan berhasil	เชื่อมต่อสำเร็จ
+
+Satu ketukan menjalankan beberapa langkah otomatis. Fitur lanjutan.	การแตะครั้งเดียวทำงานอัตโนมัติหลายขั้นตอน ฟีเจอร์ขั้นสูง
+
+Satu tombol bisa menjalankan beberapa langkah sekaligus. Fitur lanjutan, boleh dilewati.	ปุ่มเดียวสามารถทำงานหลายขั้นตอนพร้อมกันได้ ฟีเจอร์ขั้นสูง ข้ามได้
+
+Sebagian besar server online hanya menerima akun resmi, jadi akun offline biasanya ditolak di sana.	เซิร์ฟเวอร์ออนไลน์ส่วนใหญ่รับเฉพาะบัญชีทางการ บัญชีออฟไลน์จึงมักถูกปฏิเสธ
+
+Selalu terlihat, baik saat bermain maupun saat inventori atau chat terbuka.	มองเห็นได้เสมอ ทั้งขณะเล่นและขณะเปิดช่องเก็บของหรือแชท
+
+Selama dipakai sebagai pemicu, tombol ini tidak lagi diteruskan ke game. Pilih tombol yang jarang dipakai kecuali memang itu maksudnya.	เมื่อใช้เป็นตัวกระตุ้น ปุ่มนี้จะไม่ถูกส่งต่อไปยังเกมอีกต่อไป เลือกปุ่มที่ใช้น้อย เว้นแต่นั่นคือสิ่งที่ต้องการ
+
+Selesai. Mesin baru dipakai saat game dibuka lagi. Hidupkan modnya di daftar Terpasang.	เสร็จสิ้น เอนจินใหม่จะใช้งานเมื่อเปิดเกมอีกครั้ง เปิดใช้งานมอดในรายการที่ติดตั้งแล้ว
+
+Sematkan instance	ปักหมุดอินสแตนซ์
+
+Sembunyikan atau tampilkan semua tombol layar	ซ่อนหรือแสดงปุ่มบนหน้าจอทั้งหมด
+
+Sembunyikan info	ซ่อนข้อมูล
+
+Semua mod sudah terbaru	มอดทั้งหมดเป็นเวอร์ชันล่าสุดแล้ว
+
+Semua proses aplikasi	โพรเซสของแอปทั้งหมด
+
+Semua tombol berhasil diubah. Periksa posisinya di editor kontrol.	เปลี่ยนปุ่มทั้งหมดสำเร็จแล้ว ตรวจสอบตำแหน่งในตัวแก้ไขการควบคุม
+
+Sentuh tombol atau slot menu langsung di mana jari menekan.	แตะปุ่มหรือช่องเมนูโดยตรงตรงจุดที่นิ้วกด
+
+Server bermasalah	เซิร์ฟเวอร์มีปัญหา
+
+Sesi bisa kedaluwarsa. Buka layar Akun dan masuk lagi dengan akun Microsoft yang sama.	เซสชันอาจหมดอายุ เปิดหน้า บัญชี แล้วลงชื่อเข้าใช้อีกครั้งด้วยบัญชี Microsoft เดิม
+
+Sesuai aturan penyimpanan Android terbaru, tidak ikut bermasalah bila Android memperketat akses.	เป็นไปตามกฎพื้นที่จัดเก็บข้อมูลล่าสุดของ Android จึงไม่ได้รับผลกระทบหาก Android เข้มงวดการเข้าถึง
+
+Setelah selesai mengedit, buka Preset lagi lalu pilih Simpan perubahan.	หลังแก้ไขเสร็จ เปิด Preset อีกครั้งแล้วเลือก บันทึกการเปลี่ยนแปลง
+
+Silakan buat atau pilih akun terlebih dahulu!	โปรดสร้างหรือเลือกบัญชีก่อน!
+
+Simpan ke favorit	บันทึกไปยังรายการโปรด
+
+Simpan kunci API dulu untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat.	บันทึกคีย์ API ก่อนเพื่อใช้ฟีเจอร์ AI ยังสามารถดูคำแนะนำประสิทธิภาพในเครื่องได้
+
+Simpan kunci API milikmu di kartu penyedia.	บันทึกคีย์ API ของคุณในการ์ดผู้ให้บริการ
+
+Simpan layout ke sini	บันทึกเลย์เอาต์ไว้ที่นี่
+
+Simpan layout saat ini	บันทึกเลย์เอาต์ปัจจุบัน
+
+Skin & Cape berhasil disimpan!	บันทึกสกินและเคปสำเร็จแล้ว!
+
+Skin Ely.by dikelola di account.ely.by	จัดการสกิน Ely.by ได้ที่ account.ely.by
+
+Skin disimpan ke wardrobe	บันทึกสกินไปยังตู้เสื้อผ้าแล้ว
+
+Skin ini sudah ada di wardrobe	สกินนี้มีอยู่ในตู้เสื้อผ้าแล้ว
+
+Sound engine started	เริ่มเอนจินเสียงแล้ว
+
+Stick tetap menggerakkan kursor.	แท่งควบคุมยังคงเลื่อนเคอร์เซอร์
+
+Sudah diterapkan	นำไปใช้แล้ว
+
+Tahan sampai dilepas atau makro berhenti	กดค้างจนกว่าจะปล่อยหรือมาโครหยุด
+
+Tambah aksi baru	เพิ่มการกระทำใหม่
+
+Tambah joystick	เพิ่มจอยสติ๊ก
+
+Tambah tombol baru	เพิ่มปุ่มใหม่
+
+Tambahkan akun untuk menyimpan skin.	เพิ่มบัญชีเพื่อบันทึกสกิน
+
+Tampil di taskbar	แสดงบนแถบงาน
+
+Tampilkan ikon tersembunyi	แสดงไอคอนที่ซ่อนอยู่
+
+Tangkapan layar	ภาพหน้าจอ
+
+Tata letak kontrol	เลย์เอาต์การควบคุม
+
+Tautan berhasil diunggah & disalin!	อัปโหลดและคัดลอกลิงก์สำเร็จแล้ว!
+
+Tekan UNDUH lagi. Hanya file yang kurang yang diunduh ulang, jadi tidak mulai dari nol.	กดดาวน์โหลดอีกครั้ง ไฟล์ที่ขาดหายไปเท่านั้นที่จะถูกดาวน์โหลดใหม่ จะไม่เริ่มจากศูนย์
+
+Tekan dan tahan beberapa detik	กดค้างไว้สักครู่
+
+Tema, warna, latar, efek	ธีม สี พื้นหลัง เอฟเฟกต์
+
+Tempel di mana saja, atau bagikan ke perangkat lain.	วางที่ใดก็ได้ หรือแชร์ไปยังอุปกรณ์อื่น
+
+Tempel link overlay	วางลิงก์โอเวอร์เลย์
+
+Tentukan apa yang terjadi saat tombol ini ditekan.	กำหนดสิ่งที่เกิดขึ้นเมื่อกดปุ่มนี้
+
+Terjadi kesalahan jaringan	เกิดข้อผิดพลาดของเครือข่าย
+
+Terjadi kesalahan saat memindahkan data.	เกิดข้อผิดพลาดขณะถ่ายโอนข้อมูล
+
+Terjadi kesalahan yang tidak diketahui	เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุ
+
+Tidak ada aplikasi untuk membagikan berkas ini.	ไม่มีแอปสำหรับแชร์ไฟล์นี้
+
+Tidak ada browser yang bisa dibuka	ไม่มีเบราว์เซอร์ที่สามารถเปิดได้
+
+Tidak ada deskripsi	ไม่มีคำอธิบาย
+
+Tidak ada game yang sedang berjalan.	ไม่มีเกมที่กำลังทำงานอยู่
+
+Tidak ada hasil ditemukan untuk kata kunci ini	ไม่พบผลลัพธ์สำหรับคำค้นหานี้
+
+Tidak ada instance yang cocok.	ไม่มีอินสแตนซ์ที่ตรงกัน
+
+Tidak ada item yang cocok	ไม่มีรายการที่ตรงกัน
+
+Tidak ada komponen yang dipilih untuk diimpor	ไม่มีคอมโพเนนต์ที่เลือกไว้สำหรับนำเข้า
+
+Tidak ada koneksi	ไม่มีการเชื่อมต่อ
+
+Tidak ada koneksi ke Modrinth. Periksa internet lalu coba lagi.	ไม่มีการเชื่อมต่อกับ Modrinth ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง
+
+Tidak ada kunci asisten yang tersimpan.	ไม่มีคีย์ผู้ช่วยที่บันทึกไว้
+
+Tidak ada model baru.	ไม่มีโมเดลใหม่
+
+Tidak ada rincian log yang tersedia.	ไม่มีรายละเอียดบันทึกที่ใช้ได้
+
+Tidak ada ringkasan deskripsi.	ไม่มีสรุปคำอธิบาย
+
+Tidak ada versi yang tersedia!	ไม่มีเวอร์ชันที่ใช้ได้!
+
+Tidak ada world	ไม่มีโลก
+
+Tidak bisa digeser ke arah ini karena tombol sudah memenuhi layar.	ไม่สามารถเลื่อนไปทางนี้ได้เนื่องจากปุ่มเต็มหน้าจอแล้ว
+
+Tidak bisa membaca berkas	ไม่สามารถอ่านไฟล์ได้
+
+Tidak bisa membuka berkas tujuan	ไม่สามารถเปิดไฟล์ปลายทางได้
+
+Tidak bisa membuka tautan.	ไม่สามารถเปิดลิงก์ได้
+
+Tidak dapat membuka panel aplikasi	ไม่สามารถเปิดแผงแอปได้
+
+Tidak perlu dinyalakan atau diatur. Mouse dan keyboard fisik langsung bisa dipakai.	ไม่ต้องเปิดหรือตั้งค่า เมาส์และคีย์บอร์ดจริงใช้งานได้ทันที
+
+Tidak perlu izin akses semua file.	ไม่ต้องขอสิทธิ์เข้าถึงไฟล์ทั้งหมด
+
+Tidak perlu membuat instance kosong dulu.	ไม่จำเป็นต้องสร้างอินสแตนซ์เปล่าก่อน
+
+Tombol atau klik yang ditekan setelah semua tombol di kombinasi.	ปุ่มหรือการคลิกที่กดหลังปุ่มทั้งหมดในชุดคอมบิเนชัน
+
+Tombol baru ditambahkan di tengah layar!	เพิ่มปุ่มใหม่ไว้กลางหน้าจอแล้ว!
+
+Tombol diduplikat	ทำสำเนาปุ่มแล้ว
+
+Tombol keyboard atau klik mouse	ปุ่มคีย์บอร์ดหรือคลิกเมาส์
+
+Tombol layar ikut terekam di video.	ปุ่มบนหน้าจอจะถูกบันทึกในวิดีโอด้วย
+
+Tombol layar tersembunyi sendiri saat controller dipakai.	ปุ่มบนหน้าจอจะซ่อนเองเมื่อใช้คอนโทรลเลอร์
+
+Tombol layar tersembunyi sendiri saat mouse dipakai.	ปุ่มบนหน้าจอจะซ่อนเองเมื่อใช้เมาส์
+
+Tombol yang kamu atur di dalam game ikut tersimpan ke preset ini.	ปุ่มที่คุณตั้งค่าในเกมจะถูกบันทึกไว้ในพรีเซ็ตนี้ด้วย
+
+Toolkit UI modern, deklaratif, dan responsif	ชุดเครื่องมือ UI ที่ทันสมัย แบบประกาศ และตอบสนอง
+
+Trình khởi chạy Minecraft Java Edition cho Android, tùy biến giao diện và tổng hợp tính năng từ các dự án nguồn mở.	ตัวเข้าสู่เกม Minecraft Java Edition สำหรับ Android ปรับแต่งอินเทอร์เฟซและรวบรวมฟีเจอร์จากโปรเจกต์โอเพนซอร์ส
+
+Tulis pertanyaanmu dulu.	เขียนคำถามของคุณก่อน
+
+Tunggu sampai pemasangan yang sedang berjalan selesai.	รอจนกว่าการติดตั้งที่กำลังดำเนินอยู่จะเสร็จสิ้น
+
+Tutup aksi lanjutan	ปิดการกระทำขั้นสูง
+
+Ubah skin & jubah	เปลี่ยนสกินและเคป
+
+Ukuran terbesar	ขนาดใหญ่ที่สุด
+
+Ukuran terkecil	ขนาดเล็กที่สุด
+
+Unduhan Rust selesai. Tekan PLAY; pertama kali, Rust menyiapkan game di HP sekali saja.	ดาวน์โหลด Rust เสร็จสิ้น กด PLAY ครั้งแรก Rust จะตั้งค่าเกมบนมือถือเพียงครั้งเดียว
+
+Unduhan atau pemasangan instance masih berjalan. Tunggu sampai selesai, lalu coba lagi.	การดาวน์โหลดหรือติดตั้งอินสแตนซ์ยังดำเนินอยู่ รอจนเสร็จสิ้นแล้วลองอีกครั้ง
+
+Unduhan dibatalkan. Tekan UNDUH untuk melanjutkan.	ยกเลิกการดาวน์โหลดแล้ว กดดาวน์โหลดเพื่อดำเนินการต่อ
+
+Unduhan gagal atau terputus	การดาวน์โหลดล้มเหลวหรือถูกขัดจังหวะ
+
+Unsupported launcher detected	ตรวจพบตัวเข้าสู่เกมที่ไม่รองรับ
+
+Untuk pengguna mahir. Pengaturan umum tidak memakai argumen tambahan.	สำหรับผู้ใช้ขั้นสูง การตั้งค่าทั่วไปจะไม่ใช้อาร์กิวเมนต์เพิ่มเติม
+
+Untuk pengguna mahir; salah isi bisa membuat game gagal jalan. Dikosongkan = tanpa argumen tambahan untuk instance ini.	สำหรับผู้ใช้ขั้นสูง การกรอกผิดอาจทำให้เกมไม่สามารถทำงานได้ เว้นว่างไว้ = ไม่มีอาร์กิวเมนต์เพิ่มเติมสำหรับอินสแตนซ์นี้
+
+Video dipasang sebagai latar. Suara dan ambient diatur di Pengaturan > Tampilan > Latar & efek	วิดีโอถูกตั้งเป็นพื้นหลัง เสียงและเสียงสภาพแวดล้อมถูกตั้งค่าใน การตั้งค่า > การแสดงผล > พื้นหลังและเอฟเฟกต์
+
+Viewer interaktif 3D skin & jubah Minecraft berbasis WebGL	โปรแกรมดูสกินและเคป Minecraft แบบ 3D แบบอินเทอร์แอกทีฟที่ใช้ WebGL
+
+Virtual Mouse on/off	เปิด/ปิดเมาส์เสมือน
+
+Vulkan dan Zink	Vulkan และ Zink
+
+Vulkan kompatibel	รองรับ Vulkan
+
+Vulkan-to-OpenGL translation & driver akselerasi GPU mobile	การแปล Vulkan เป็น OpenGL และไดรเวอร์เร่งความเร็ว GPU บนมือถือ
+
+Wardrobe belum siap	Wardrobe ยังไม่พร้อม
+
+World diekspor.	ส่งออกโลกแล้ว
+
+Zoom, perapian antarmuka, dan info perangkat.	ซูม การจัดระเบียบอินเทอร์เฟซ และข้อมูลอุปกรณ์
+
+akses semua file	เข้าถึงไฟล์ทั้งหมด
+
+aksi buat/gabung akan menjelaskan apa yang kurang.	การสร้าง/เข้าร่วมจะอธิบายว่าขาดอะไร
+
+atau sistem sedang kekurangan memori. Coba jalankan lagi tanpa membuka aplikasi lain.	หรือระบบมีหน่วยความจำไม่พอ ลองรันอีกครั้งโดยไม่เปิดแอปอื่น
+
+barulah mungkin masalahnya ada di launcher.	จึงอาจเป็นปัญหาที่ตัว launcher
+
+boleh dinaikkan sedikit di Pengaturan > Game > Performa.	สามารถเพิ่มขึ้นเล็กน้อยในการตั้งค่า > เกม > ประสิทธิภาพ
+
+cara memperbaikinya. Kirim teks log, bukan screenshot.	วิธีแก้ไข ส่งข้อความบันทึก ไม่ใช่ภาพหน้าจอ
+
+cocok dengan HP ini. Coba ganti renderer di Pengaturan > Game > Grafis. Kalau semua renderer gagal,	เข้ากับโทรศัพท์นี้ ลองเปลี่ยน renderer ในการตั้งค่า > เกม > กราฟิก หาก renderer ทั้งหมดล้มเหลว
+
+cuma bisa klik satu tombol	คลิกได้เพียงปุ่มเดียว
+
+dan ikut berubah bila Pengaturan umum diubah.	และจะเปลี่ยนตามเมื่อมีการเปลี่ยนการตั้งค่าทั่วไป
+
+dari satu layar konten instance.	จากหน้าจอเนื้อหาของอินสแตนซ์หนึ่งหน้า
+
+ditahan. Hanya bekerja saat bermain, tidak di menu, inventori, atau chat. Klik atau tombol yang menjadi	ถูกกดค้าง ทำงานเฉพาะขณะเล่นเกม ไม่ทำงานในเมนู ช่องเก็บของ หรือแชท การคลิกหรือปุ่มที่กลายเป็น
+
+format yang didukung	รูปแบบที่รองรับ
+
+gerakan controller	การเคลื่อนไหวของคอนโทรลเลอร์
+
+glGetError mismatch	glGetError mismatch
+
+hanya dipakai sebagai header permintaan ke penyedia; ia tidak masuk ke log,	ถูกใช้เป็นเฮดเดอร์คำขอไปยังผู้ให้บริการเท่านั้น ไม่ถูกบันทึกลงในล็อก
+
+isi modpack belum terpasang	เนื้อหาของ modpack ยังไม่ได้ติดตั้ง
+
+jarak render, kurangi mod, atau matikan shader. Kalau RAM HP masih lega, alokasi RAM game	ระยะการเรนเดอร์ ลด mod หรือปิด shader หาก RAM ของโทรศัพท์ยังเหลือมาก การจัดสรร RAM ของเกม
+
+juga karena aplikasi ditutup dari daftar aplikasi terbaru, dimatikan penghemat baterai,	อาจเป็นเพราะแอปถูกปิดจากรายการแอปล่าสุด ถูกปิดจากการประหยัดแบตเตอรี่
+
+ke semua file. Kamu juga bisa memindahkannya ke folder AmberLauncher sendiri, tanpa izin, lewat	ไปยังไฟล์ทั้งหมด คุณยังสามารถย้ายไปยังโฟลเดอร์ของ AmberLauncher เองได้โดยไม่ต้องขออนุญาต ผ่าน
+
+kontrol tiba-tiba hilang	ปุ่มควบคุมหายไปกะทันหัน
+
+kurangi mod, dan tutup aplikasi lain.	ลด mod และปิดแอปอื่น
+
+kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	เคอร์เซอร์ด้านบนมีผล เปิดใช้งานหากการใช้เมาส์สะดวกกว่ากับตัวชี้เริ่มต้นของ Android
+
+lalu kembali ke sini.	แล้วกลับมาที่นี่
+
+lalu pasang. Tab ini hanya membuka alur itu, tanpa daftar versi tiruan.	แล้วติดตั้ง แท็บนี้เพียงเปิดขั้นตอนนั้น โดยไม่มีรายการเวอร์ชันปลอม
+
+langsung di atas game. Alert, Media Share, Song Share, Subathon, Wheel, dan yang lain didukung.	โดยตรงบนเกม Alert, Media Share, Song Share, Subathon, Wheel และอื่น ๆ รองรับแล้ว
+
+layar miring/hitam	หน้าจอเอียง/ดำ
+
+membantu supaya bisa diperbaiki.	ช่วยให้สามารถแก้ไขได้
+
+mengirim tombol	ส่งปุ่ม
+
+path berkas, dan kunci API disamarkan. Kunci API disimpan terenkripsi di HP dan	พาธไฟล์และคีย์ API ถูกปิดบัง คีย์ API ถูกเก็บแบบเข้ารหัสในโทรศัพท์และ
+
+pemicu tidak diteruskan ke game.	ทริกเกอร์จะไม่ถูกส่งต่อไปยังเกม
+
+perangkat keyboard	อุปกรณ์คีย์บอร์ด
+
+renderer HUD yang menjalankannya saat game berjalan.	renderer ของ HUD ที่เรียกใช้งานขณะเกมกำลังทำงาน
+
+selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	ขณะ mod ทำงานอยู่ สีที่บันทึกไว้ของคุณจะกลับมาเมื่อปิด mod
+
+sentuhan juga diteruskan ke mod, kontrol bawaan tetap aktif	การสัมผัสจะถูกส่งต่อไปยัง mod ด้วย ปุ่มควบคุมในตัวยังคงทำงานอยู่
+
+tampil saat game mulai	แสดงเมื่อเกมเริ่ม
+
+tema baru terbuka	ธีมใหม่เปิดขึ้น
+
+tinggal tempel di laporan.	เพียงวางในรายงาน
+
+tombol controller	ปุ่มคอนโทรลเลอร์
+
+versi Java, driver grafis, atau memori. Cari tahu dulu sebelum melapor ke pengembang.	เวอร์ชัน Java ไดรเวอร์กราฟิก หรือหน่วยความจำ ตรวจสอบให้เข้าใจก่อนรายงานให้นักพัฒนา
+
+yang tidak mudah dibuka lewat pengelola file.	ที่ไม่สามารถเปิดผ่านตัวจัดการไฟล์ได้ง่าย
+
+▷ Enabled MioLibPatcher bytecode agent	▷ เปิดใช้งานเอเจนต์ bytecode MioLibPatcher แล้ว
+
+✓ Layout GUI berhasil disimpan!	✓ บันทึกเลย์เอาต์ GUI สำเร็จแล้ว!
+
+✓ Layout tombol in-game disimpan!	✓ บันทึกเลย์เอาต์ปุ่มในเกมแล้ว!
+
+📜 Menampilkan Live Log Minecraft	📜 กำลังแสดง Live Log ของ Minecraft
