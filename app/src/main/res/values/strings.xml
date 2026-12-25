@@ -95,4 +95,13 @@
     <string name="home_ram_usage">Ram: %1$s/%2$s GB</string>
     <string name="home_optimize_ram">Optimize RAM</string>
     <string name="home_ram_optimized">Temporary memory optimized</string>
+    <!-- Live2D -->
+    <string name="live2d_model_default">Epsilon (default, lightweight)</string>
+    <string name="live2d_model_imported">Imported package</string>
+    <string name="live2d_model_static">Static image</string>
+    <string name="live2d_import">Import Live2D package (.zip)</string>
+    <string name="live2d_import_ok">Live2D package imported.</string>
+    <string name="live2d_import_fail">Could not import Live2D package.</string>
+    <string name="live2d_epsilon_credit">Default model: Epsilon (Live2D Sample Data). © Live2D Inc. See assets/live2d/epsilon/ReadMe.txt for license/terms.</string>
+    <string name="live2d_import_terms">Keep original author credits and terms. Do not remove watermarks or use assets outside allowed license.</string>
 </resources>

@@ -24,13 +24,15 @@ class EllenLive2DController(
     val uiState: EllenAiUiState get() = _state.value
 
     fun setMood(expName: String) {
-        val clean = expName.trim().lowercase()
-        if (clean.isEmpty() || clean !in EllenLive2DMapping.EXPRESSIONS) return
-        _state.update { if (it.mood == clean) it else it.copy(mood = clean) }
+        val clean = expName.trim()
+        if (clean.isEmpty()) return
+        val allowed = EllenLive2DMapping.EPSILON_EXPRESSIONS + EllenLive2DMapping.ELLEN_EXPRESSIONS
+        val resolved = allowed.firstOrNull { it.equals(clean, ignoreCase = true) } ?: clean
+        _state.update { if (it.mood == resolved) it else it.copy(mood = resolved) }
     }
 
     fun playMotion(motionName: String) {
-        val clean = if (EllenLive2DMapping.motionIndex(motionName) == 1) "idle2" else "idle"
+        val clean = motionName.trim().ifEmpty { "idle" }
         _state.update { if (it.motion == clean) it else it.copy(motion = clean) }
     }
 

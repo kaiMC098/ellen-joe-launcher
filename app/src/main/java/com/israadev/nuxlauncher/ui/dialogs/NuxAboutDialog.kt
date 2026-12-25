@@ -643,9 +643,15 @@ private fun AssistantAboutPanel(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Opt-in dan bawaan mati. Asisten memakai kunci API milikmu sendiri. Karakter 2D dirender lokal dengan Live2D dan gambar cadangan, tanpa mesin 3D.",
+            text = "Tùy chọn (mặc định tắt). Trợ lý dùng khóa API của bạn. Nhân vật 2D render cục bộ bằng Live2D; mặc định dùng Epsilon (nhẹ) và có ảnh tĩnh dự phòng khi lỗi/thiếu bộ nhớ.",
             color = AmberUi.TextDim,
             style = NuxType.Label
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Text(
+            text = "Model mặc định: Epsilon (Live2D Sample Data) © Live2D Inc. Điều khoản: xem assets/live2d/epsilon/ReadMe.txt. Gói import (ví dụ Ellen Joe) chỉ nạp cục bộ từ tệp người dùng chọn; giữ nguyên credit/watermark gốc, không sửa asset gốc.",
+            color = AmberUi.TextFaint,
+            style = NuxType.Caption
         )
         Spacer(modifier = Modifier.height(8.dp))
         SettingSwitchRow(

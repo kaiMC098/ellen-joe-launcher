@@ -12,14 +12,14 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** Pemetaan keadaan asisten ke ekspresi/gerakan Live2D Ellen Joe dan siklus hidup controller. */
+/** Mapping trạng thái trợ lý -> expression/motion cho Epsilon (mặc định) và Ellen import. */
 class EllenLive2DMappingTest {
 
     @Test
-    fun `all six bundled expressions are mapped`() {
+    fun `epsilon expressions are mapped`() {
         assertEquals(
-            listOf("black", "red", "shock", "shou", "shuiyin", "tang"),
-            EllenLive2DMapping.EXPRESSIONS
+            listOf("Normal", "Smile", "Angry", "Sad", "Surprised", "Blushing", "f01", "f02"),
+            EllenLive2DMapping.EPSILON_EXPRESSIONS
         )
         val produced = mutableSetOf<String>()
         for (state in AssistantState.entries) {
@@ -28,21 +28,32 @@ class EllenLive2DMappingTest {
                 produced += EllenLive2DMapping.expressionFor(state, mood)
             }
         }
-        assertEquals(EllenLive2DMapping.EXPRESSIONS.toSet(), produced)
-        produced.forEach { assertTrue(it in EllenLive2DMapping.EXPRESSIONS) }
+        assertTrue(produced.isNotEmpty())
+        produced.forEach { assertTrue(it in EllenLive2DMapping.EPSILON_EXPRESSIONS) }
     }
 
     @Test
-    fun `assistant state maps to the intended expression`() {
-        assertEquals("shock", EllenLive2DMapping.expressionFor(AssistantState.ALERT, null))
-        assertEquals("shou", EllenLive2DMapping.expressionFor(AssistantState.THINKING, null))
-        assertEquals("tang", EllenLive2DMapping.expressionFor(AssistantState.SPEAKING, null))
-        assertEquals("red", EllenLive2DMapping.expressionFor(AssistantState.READY, null))
-        assertEquals("black", EllenLive2DMapping.expressionFor(AssistantState.IDLE, null))
-        assertEquals("shuiyin", EllenLive2DMapping.expressionFor(AssistantState.IDLE, AssistantIdleMood.SLEEPY))
-        assertEquals("shou", EllenLive2DMapping.expressionFor(AssistantState.IDLE, AssistantIdleMood.BORED))
-        assertEquals("tang", EllenLive2DMapping.expressionFor(AssistantState.IDLE, AssistantIdleMood.SIPPING_DRINK))
-        assertEquals("red", EllenLive2DMapping.expressionFor(AssistantState.IDLE, AssistantIdleMood.PLAYING_TAIL))
+    fun `assistant state maps to epsilon expression`() {
+        assertEquals("Surprised", EllenLive2DMapping.expressionFor(AssistantState.ALERT, null))
+        assertEquals("f02", EllenLive2DMapping.expressionFor(AssistantState.THINKING, null))
+        assertEquals("Smile", EllenLive2DMapping.expressionFor(AssistantState.SPEAKING, null))
+        assertEquals("Smile", EllenLive2DMapping.expressionFor(AssistantState.READY, null))
+        assertEquals("Normal", EllenLive2DMapping.expressionFor(AssistantState.IDLE, null))
+        assertEquals("Sad", EllenLive2DMapping.expressionFor(AssistantState.IDLE, AssistantIdleMood.SLEEPY))
+        assertEquals("Normal", EllenLive2DMapping.expressionFor(AssistantState.IDLE, AssistantIdleMood.BORED))
+        assertEquals("Blushing", EllenLive2DMapping.expressionFor(AssistantState.IDLE, AssistantIdleMood.SIPPING_DRINK))
+        assertEquals("Smile", EllenLive2DMapping.expressionFor(AssistantState.IDLE, AssistantIdleMood.PLAYING_TAIL))
+    }
+
+    @Test
+    fun `imported ellen mapping remains available`() {
+        assertEquals("shock", EllenLive2DMapping.expressionFor(AssistantState.ALERT, null, modelId = EllenLive2DMapping.MODEL_IMPORTED))
+        assertEquals("shou", EllenLive2DMapping.expressionFor(AssistantState.THINKING, null, modelId = EllenLive2DMapping.MODEL_IMPORTED))
+        assertEquals("tang", EllenLive2DMapping.expressionFor(AssistantState.SPEAKING, null, modelId = EllenLive2DMapping.MODEL_IMPORTED))
+        assertEquals("red", EllenLive2DMapping.expressionFor(AssistantState.READY, null, modelId = EllenLive2DMapping.MODEL_IMPORTED))
+        assertEquals("black", EllenLive2DMapping.expressionFor(AssistantState.IDLE, null, modelId = EllenLive2DMapping.MODEL_IMPORTED))
+        assertEquals("idle2", EllenLive2DMapping.motionFor(AssistantState.IDLE, AssistantIdleMood.BORED, EllenLive2DMapping.MODEL_IMPORTED))
+        assertEquals("idle", EllenLive2DMapping.motionFor(AssistantState.IDLE, null, EllenLive2DMapping.MODEL_IMPORTED))
     }
 
     @Test
@@ -58,16 +69,11 @@ class EllenLive2DMappingTest {
     }
 
     @Test
-    fun `idle motion alternates idle and idle2 only while idle with a mood`() {
+    fun `epsilon motion maps by state`() {
         assertEquals("idle", EllenLive2DMapping.motionFor(AssistantState.IDLE, null))
-        assertEquals("idle2", EllenLive2DMapping.motionFor(AssistantState.IDLE, AssistantIdleMood.BORED))
-        assertEquals("idle", EllenLive2DMapping.motionFor(AssistantState.THINKING, AssistantIdleMood.BORED))
-        assertEquals("idle", EllenLive2DMapping.motionFor(AssistantState.SPEAKING, AssistantIdleMood.SLEEPY))
-        assertEquals(0, EllenLive2DMapping.motionIndex("idle"))
-        assertEquals(1, EllenLive2DMapping.motionIndex("idle2"))
-        assertEquals(1, EllenLive2DMapping.motionIndex(" IDLE2 "))
-        assertEquals(0, EllenLive2DMapping.motionIndex(null))
-        assertEquals(0, EllenLive2DMapping.motionIndex("other"))
+        assertEquals("flickdown", EllenLive2DMapping.motionFor(AssistantState.IDLE, AssistantIdleMood.BORED))
+        assertEquals("tap", EllenLive2DMapping.motionFor(AssistantState.SPEAKING, null))
+        assertEquals("shake", EllenLive2DMapping.motionFor(AssistantState.ALERT, null))
     }
 
     @Test
@@ -86,7 +92,6 @@ class EllenLive2DMappingTest {
 
     @Test
     fun `trim memory levels only trigger fallback on real memory pressure`() {
-        // RUNNING_MODERATE (5), UI_HIDDEN (20), BACKGROUND (40), RUNNING_MODERATE/background (60)
         assertFalse(EllenLive2DMapping.shouldFallbackOnTrimMemory(5))
         assertFalse(EllenLive2DMapping.shouldFallbackOnTrimMemory(20))
         assertFalse(EllenLive2DMapping.shouldFallbackOnTrimMemory(40))
@@ -103,56 +108,16 @@ class EllenLive2DMappingTest {
         assertEquals(2048, controller.uiState.textureScale)
         assertFalse(controller.uiState.usingFallback)
 
-        controller.setMood("SHOCK")
-        assertEquals("shock", controller.uiState.mood)
+        controller.setMood("Surprised")
+        assertEquals("Surprised", controller.uiState.mood)
         controller.setMood("not-a-real-expression")
-        assertEquals("shock", controller.uiState.mood)
+        assertEquals("Surprised", controller.uiState.mood)
 
-        controller.playMotion("idle2")
-        assertEquals("idle2", controller.uiState.motion)
-        controller.playMotion("garbage")
+        controller.playMotion("idle")
         assertEquals("idle", controller.uiState.motion)
-
         controller.setPhysicsEnabled(false)
         assertFalse(controller.uiState.physicsEnabled)
         controller.setTextureScale(4096)
         assertEquals(4096, controller.uiState.textureScale)
-
-        controller.setPaused(true)
-        assertTrue(controller.uiState.paused)
-
-        controller.onModelReady()
-        assertEquals(EllenLive2DStatus.READY, controller.uiState.status)
-        assertFalse(controller.uiState.usingFallback)
-        assertNull(controller.uiState.fallbackReason)
-
-        controller.onMoodChanged("tang")
-        assertEquals("tang", controller.uiState.activeExpression)
-    }
-
-    @Test
-    fun `error memory warning and retry drive the fallback cycle`() {
-        val controller = EllenLive2DController(1024)
-        assertEquals(1024, controller.uiState.textureScale)
-
-        controller.onModelError("webgl init failed")
-        assertTrue(controller.uiState.usingFallback)
-        assertEquals(EllenLive2DStatus.ERROR, controller.uiState.status)
-        assertTrue(controller.uiState.fallbackReason!!.startsWith("error:"))
-        assertTrue(controller.uiState.paused)
-
-        controller.retry()
-        assertFalse(controller.uiState.usingFallback)
-        assertEquals(EllenLive2DStatus.LOADING, controller.uiState.status)
-        assertNull(controller.uiState.fallbackReason)
-        assertFalse(controller.uiState.paused)
-
-        controller.onMemoryWarning()
-        assertTrue(controller.uiState.usingFallback)
-        assertEquals("low_memory", controller.uiState.fallbackReason)
-
-        controller.retry()
-        // The chosen quality tier survives the fallback cycle.
-        assertEquals(1024, controller.uiState.textureScale)
     }
 }

@@ -11,12 +11,13 @@
 (function () {
   'use strict';
 
-  // Mặc định sạch/nhẹ: dùng model được import cục bộ (nếu có) hoặc slot "default".
+  // Mặc định sạch/nhẹ: Epsilon (runtime) đã bundle. Có thể đổi sang model import cục bộ.
   // Không bundle model Ellen Joe nặng vào APK công khai.
+  var DEFAULT_MODEL = 'epsilon/Epsilon_free.model3.json';
   var MODEL_FILES = {
-    1024: (window.__LIVE2D_MODEL_1024__ || 'default/model3.1024.json'),
-    2048: (window.__LIVE2D_MODEL_2048__ || window.__LIVE2D_MODEL__ || 'default/model3.json'),
-    4096: (window.__LIVE2D_MODEL_4096__ || 'default/model3.4096.json')
+    1024: (window.__LIVE2D_MODEL_1024__ || window.__LIVE2D_MODEL__ || DEFAULT_MODEL),
+    2048: (window.__LIVE2D_MODEL_2048__ || window.__LIVE2D_MODEL__ || DEFAULT_MODEL),
+    4096: (window.__LIVE2D_MODEL_4096__ || window.__LIVE2D_MODEL__ || DEFAULT_MODEL)
   };
   var IDLE_INTERVAL_MS = 20000;
   var LOAD_TIMEOUT_MS = 30000;
@@ -144,29 +145,51 @@
     }
   }
 
+  function titleCase(s) {
+    if (!s) return s;
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
   function applyMood() {
     var model = state.model;
     if (!model) return;
+    var name = state.mood || 'Normal';
     try {
-      var result = model.expression(state.mood);
+      var result = model.expression(name);
       if (result && typeof result.catch === 'function') {
-        result.catch(function () { /* unknown expression must not break rendering */ });
+        result = result.catch(function () {
+          try { return model.expression(titleCase(name)); } catch (e2) { return null; }
+        });
       }
-      post(bridge && bridge.onMoodChanged, state.mood);
+      post(bridge && bridge.onMoodChanged, name);
     } catch (err) {
-      // Keep rendering even when an expression file fails to apply.
+      try { model.expression(titleCase(name)); post(bridge && bridge.onMoodChanged, name); } catch (e2) {}
     }
+  }
+
+  function motionSpec(name) {
+    var n = String(name || 'idle').toLowerCase();
+    // Epsilon groups: Idle, Tap, Flick, FlickUp, FlickDown, Flick3, Shake
+    if (n === 'idle2' || n === 'tap') return { group: 'Tap', index: 0, priority: 3 };
+    if (n === 'flick') return { group: 'Flick', index: 0, priority: 3 };
+    if (n === 'flickup') return { group: 'FlickUp', index: 0, priority: 3 };
+    if (n === 'flickdown') return { group: 'FlickDown', index: 0, priority: 3 };
+    if (n === 'shake') return { group: 'Shake', index: 0, priority: 3 };
+    return { group: 'Idle', index: 0, priority: 3 };
   }
 
   function applyMotion() {
     var model = state.model;
     if (!model) return;
-    var index = state.motion === 'idle2' ? 1 : 0;
-    state.idleIndex = index;
+    var spec = motionSpec(state.motion);
+    state.idleIndex = spec.index;
     try {
-      model.motion('Idle', index, 3);
+      var r = model.motion(spec.group, spec.index, spec.priority);
+      if (r && typeof r.catch === 'function') {
+        r.catch(function () { try { model.motion('Idle', 0, 1); } catch (e) {} });
+      }
     } catch (err) {
-      // Motion failure should not stop the idle loop.
+      try { model.motion('Idle', 0, 1); } catch (e2) {}
     }
   }
 
@@ -198,10 +221,11 @@
       if (state.paused || !state.model) return;
       state.idleIndex = (state.idleIndex + 1) % 2;
       state.motion = state.idleIndex === 0 ? 'idle' : 'idle2';
+      var spec = motionSpec(state.motion);
       try {
-        state.model.motion('Idle', state.idleIndex, 1);
+        state.model.motion(spec.group, spec.index, 1);
       } catch (err) {
-        // ignore
+        try { state.model.motion('Idle', 0, 1); } catch (e2) {}
       }
     }, IDLE_INTERVAL_MS);
   }
@@ -272,17 +296,26 @@
   }
 
   function setMood(expName) {
-    var name = String(expName || '').trim().toLowerCase();
+    var name = String(expName || '').trim();
     if (!name) return;
     state.mood = name;
     if (state.model) applyMood();
   }
 
   function playMotion(motionName) {
-    var name = String(motionName || '').trim().toLowerCase();
-    state.motion = name === 'idle2' ? 'idle2' : 'idle';
-    state.idleIndex = state.motion === 'idle2' ? 1 : 0;
+    var name = String(motionName || '').trim();
+    state.motion = name || 'idle';
     if (state.model) applyMotion();
+  }
+
+  function setModel(modelUrl) {
+    var url = String(modelUrl || '').trim();
+    if (!url) url = DEFAULT_MODEL;
+    MODEL_FILES[1024] = url;
+    MODEL_FILES[2048] = url;
+    MODEL_FILES[4096] = url;
+    state.ready = false;
+    loadModel(state.scale);
   }
 
   function setPhysicsEnabled(enabled) {
@@ -337,6 +370,7 @@
   window.EllenLive2D = {
     setMood: setMood,
     playMotion: playMotion,
+    setModel: setModel,
     setPhysicsEnabled: setPhysicsEnabled,
     setTextureScale: setTextureScale,
     setPaused: setPaused,

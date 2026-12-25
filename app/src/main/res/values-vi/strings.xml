@@ -95,4 +95,13 @@
     <string name="home_ram_usage">Ram: %1$s/%2$s GB</string>
     <string name="home_optimize_ram">Tối ưu hóa RAM</string>
     <string name="home_ram_optimized">Đã tối ưu bộ nhớ tạm</string>
+    <!-- Live2D -->
+    <string name="live2d_model_default">Epsilon (mặc định, nhẹ)</string>
+    <string name="live2d_model_imported">Gói đã nhập</string>
+    <string name="live2d_model_static">Ảnh tĩnh</string>
+    <string name="live2d_import">Nhập gói Live2D (.zip)</string>
+    <string name="live2d_import_ok">Đã nhập gói Live2D.</string>
+    <string name="live2d_import_fail">Không thể nhập gói Live2D.</string>
+    <string name="live2d_epsilon_credit">Model mặc định: Epsilon (Live2D Sample Data). © Live2D Inc. Xem assets/live2d/epsilon/ReadMe.txt để biết điều khoản/giấy phép.</string>
+    <string name="live2d_import_terms">Giữ nguyên credit và điều khoản tác giả gốc. Không xóa watermark, không dùng ngoài phạm vi giấy phép cho phép.</string>
 </resources>
