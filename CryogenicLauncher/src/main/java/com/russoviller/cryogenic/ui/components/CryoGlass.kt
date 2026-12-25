@@ -69,13 +69,14 @@ data class CryoSpec(
     val gradient: List<Color>? = null
 )
 
+// Ellen Joe default palette: ink/charcoal + icy silver-blue with soft cyan-teal accent.
 private val CryogenicSpec = CryoSpec(
-    ice = Color(0xFF7FD8FF),
-    iceSoft = Color(0xFF4FB8F0),
-    aurora = Color(0xFF6FE3D2),
-    frost = Color(0xFFE6F7FF),
-    deep = Color(0xFF061226),
-    navy = Color(0xFF0B1E3A)
+    ice = Color(0xFF9FD7FF),
+    iceSoft = Color(0xFF7FB7D8),
+    aurora = Color(0xFF7FE3D6),
+    frost = Color(0xFFEAF6FF),
+    deep = Color(0xFF0A0D12),
+    navy = Color(0xFF171D26)
 )
 
 /** Tema Prateado: metal escovado, do aço ao prata claro. */

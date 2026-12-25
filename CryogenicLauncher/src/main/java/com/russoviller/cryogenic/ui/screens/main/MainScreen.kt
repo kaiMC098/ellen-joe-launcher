@@ -218,12 +218,9 @@ fun MainScreen(
     val inSettingsScreen = mainScreenKey is NestedNavKey.Settings
     val inVersionsScreen = mainScreenKey is NormalNavKey.VersionsManager || mainScreenKey is NestedNavKey.VersionSettings
     val inAccountsScreen = mainScreenKey is NormalNavKey.AccountManager
-    val inWebPageScreen = mainScreenKey is NormalNavKey.RvWebPage
-    val inDonationScreen = mainScreenKey is NormalNavKey.Donation
     val inChunksScreen = mainScreenKey is NormalNavKey.ChunkEraser
     val inChunkBaseScreen = mainScreenKey is NormalNavKey.ChunkBase
     val inLiveScreen = mainScreenKey is NormalNavKey.TikTokLive
-    val inCryoModsScreen = mainScreenKey is NormalNavKey.CryoMods
     val inCompanionScreen = mainScreenKey is NormalNavKey.Assistant
     val toCompanionScreen: () -> Unit = {
         if (!inCompanionScreen) {
@@ -356,8 +353,6 @@ fun MainScreen(
             inDownloadScreen -> R.string.cryo_discord_state_download
             inAccountsScreen -> R.string.cryo_discord_state_accounts
             inSettingsScreen -> R.string.cryo_discord_state_settings
-            inWebPageScreen -> R.string.cryo_discord_state_webpage
-            inDonationScreen -> R.string.cryo_discord_state_donate
             inChunksScreen -> R.string.cryo_discord_state_chunks
             inChunkBaseScreen -> R.string.cryo_discord_state_chunkbase
             inLiveScreen -> R.string.cryo_discord_state_live
@@ -414,25 +409,6 @@ fun MainScreen(
             val sidebarScope = rememberCoroutineScope()
             val sidebarHaptic = androidx.compose.ui.platform.LocalHapticFeedback.current
             var rowWidth by remember { mutableIntStateOf(0) }
-            //botões de CryoMods que pediram lugar na barra lateral ("sidebar": true no cmod.json)
-            val openedMod by com.russoviller.cryogenic.cmod.CmodManager.openedModId
-            val modIconCache = remember { mutableMapOf<android.graphics.Bitmap, androidx.compose.ui.graphics.painter.Painter>() }
-            val modFallbackIcon = painterResource(R.drawable.ic_extension_outlined)
-            val sidebarModEntries = com.russoviller.cryogenic.cmod.CmodManager.sidebarButtons().map { e ->
-                val bitmap = e.button.icon ?: e.modIcon
-                CryoNavEntry(
-                    icon = bitmap?.let { b -> modIconCache.getOrPut(b) { androidx.compose.ui.graphics.painter.BitmapPainter(b.asImageBitmap()) } } ?: modFallbackIcon,
-                    label = e.button.title,
-                    selected = inCryoModsScreen && openedMod == e.modId,
-                    tintIcon = bitmap == null,
-                    onClick = {
-                        com.russoviller.cryogenic.cmod.CmodManager.openRequest.value = e.modId
-                        if (!inCryoModsScreen) {
-                            screenBackStackModel.mainScreen.navigateTo(screenKey = NormalNavKey.CryoMods)
-                        }
-                    }
-                )
-            }
             val sidebarBlock: @Composable () -> Unit = {
                 AnimatedVisibility(
                     modifier = Modifier.zIndex(if (sidebarDragging || sidebarFloating) 10f else 0f),
@@ -554,41 +530,8 @@ fun MainScreen(
                                 onClick = { if (!inSettingsScreen) toSettingsScreen() }
                             )
                         ),
-                        bottomEntries = listOf(
-                            CryoNavEntry(
-                                icon = painterResource(R.drawable.ic_public),
-                                label = stringResource(R.string.cryo_nav_webpage),
-                                selected = inWebPageScreen,
-                                onClick = {
-                                    if (!inWebPageScreen) {
-                                        screenBackStackModel.mainScreen.navigateTo(screenKey = NormalNavKey.RvWebPage)
-                                    }
-                                }
-                            ),
-                            CryoNavEntry(
-                                icon = painterResource(R.drawable.ic_favorite_filled),
-                                label = stringResource(R.string.cryo_nav_donate),
-                                selected = inDonationScreen,
-                                onClick = {
-                                    if (!inDonationScreen) {
-                                        screenBackStackModel.mainScreen.navigateTo(screenKey = NormalNavKey.Donation)
-                                    }
-                                }
-                            ),
-                            //CryoMods: funções adicionadas pelos Mods do Launcher (.cmod)
-                            CryoNavEntry(
-                                icon = painterResource(R.drawable.ic_extension_outlined),
-                                label = stringResource(R.string.cryo_cmods_title),
-                                selected = inCryoModsScreen,
-                                onClick = {
-                                    if (!inCryoModsScreen) {
-                                        screenBackStackModel.mainScreen.navigateTo(screenKey = NormalNavKey.CryoMods)
-                                    }
-                                }
-                            )
-                        ),
                         footer = BuildConfig.VERSION_NAME,
-                        moreEntries = sidebarModEntries.let { mods -> listOf(
+                        moreEntries = listOf(
                             CryoNavEntry(
                                 icon = painterResource(R.drawable.ic_cryo_stream),
                                 label = stringResource(R.string.cryo_nav_live),
@@ -619,7 +562,7 @@ fun MainScreen(
                                     }
                                 }
                             )
-                        ) + mods }
+                        )
                     )
                     }
                 }
@@ -1166,19 +1109,6 @@ private fun NavigationUI(
                         currentKey = screenBackStackModel.mainScreen.currentKey
                     )
                 }
-                entry<NormalNavKey.CryoMods> { key ->
-                    com.russoviller.cryogenic.cmod.CryoModsScreen(
-                        key = key,
-                        currentKey = screenBackStackModel.mainScreen.currentKey,
-                        openLauncherMods = {
-                            screenBackStackModel.settingsScreen.clearWith(NormalNavKey.Settings.LauncherExtras)
-                            screenBackStackModel.mainScreen.removeAndNavigateTo(
-                                removes = screenBackStackModel.clearBeforeNavKeys,
-                                screenKey = screenBackStackModel.settingsScreen
-                            )
-                        }
-                    )
-                }
                 entry<NormalNavKey.Assistant> {
                     com.russoviller.cryogenic.ui.screens.content.companion.CompanionScreen(
                         onPlay = { version -> eventViewModel.sendEvent(EventViewModel.Event.Launch.Game(version)) }
@@ -1198,18 +1128,6 @@ private fun NavigationUI(
                 }
                 entry<NormalNavKey.ChunkBase> { key ->
                     com.russoviller.cryogenic.ui.screens.content.chunks.ChunkBaseScreen(
-                        key = key,
-                        currentKey = screenBackStackModel.mainScreen.currentKey
-                    )
-                }
-                entry<NormalNavKey.Donation> { key ->
-                    com.russoviller.cryogenic.ui.screens.content.web.DonationScreen(
-                        key = key,
-                        currentKey = screenBackStackModel.mainScreen.currentKey
-                    )
-                }
-                entry<NormalNavKey.RvWebPage> { key ->
-                    com.russoviller.cryogenic.ui.screens.content.web.RvWebPageScreen(
                         key = key,
                         currentKey = screenBackStackModel.mainScreen.currentKey
                     )

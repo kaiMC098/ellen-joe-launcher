@@ -16,8 +16,10 @@ plugins {
 //Java e LWJGL compactados juntos (ver o arquivo)
 apply(from = "cryopack.gradle.kts")
 
+// Keep namespace/package as com.russoviller.cryogenic for JNI/native bindings compatibility.
+// applicationId is the install identity and can differ.
 val cryogenicPackageName = "com.russoviller.cryogenic"
-val cryogenicApplicationId = "com.russoviller.cryogenic"
+val cryogenicApplicationId = "com.ellenjoe.launcher"
 val launcherAPPName = project.findProperty("launcher_app_name") as? String ?: error("The \"launcher_app_name\" property is not set in gradle.properties.")
 val launcherName = project.findProperty("launcher_name") as? String ?: error("The \"launcher_name\" property is not set in gradle.properties.")
 val launcherShortName = project.findProperty("launcher_short_name") as? String ?: error("The \"launcher_short_name\" property is not set in gradle.properties.")

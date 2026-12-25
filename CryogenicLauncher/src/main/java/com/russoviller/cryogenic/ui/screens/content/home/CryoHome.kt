@@ -134,12 +134,10 @@ class CryoHomeActions(
     val openAbout: () -> Unit,
     val downloadSaves: () -> Unit,
     val openFiles: () -> Unit,
-    val openWebPage: () -> Unit,
     val openWardrobe: () -> Unit = {},
     val openChunkEraser: () -> Unit = {},
     val openChunkBase: () -> Unit = {},
     val openTikTokLive: () -> Unit = {},
-    val openCryoMods: () -> Unit = {},
     val openGamepadSettings: () -> Unit = {},
     val openLauncherExtras: () -> Unit = {},
     val openMultiplayer: () -> Unit = {}
@@ -1806,11 +1804,7 @@ private fun ShortcutDialogs(id: String?, actions: CryoHomeActions, onDismiss: ()
         "presets" -> PresetsDialog(onDismiss = onDismiss)
         "configs" -> com.russoviller.cryogenic.ui.screens.content.extras.ConfigsDialog(onDismiss = onDismiss)
         "launcher_mods" -> com.russoviller.cryogenic.cmod.LauncherModsDialog(
-            onDismiss = onDismiss,
-            onOpenCryoMods = {
-                onDismiss()
-                actions.openCryoMods()
-            }
+            onDismiss = onDismiss
         )
         else -> Unit
     }
@@ -1827,7 +1821,6 @@ private fun quickShortcutCatalog(actions: CryoHomeActions, openDialog: (String) 
     QuickShortcut("versions", R.drawable.ic_videogame_asset_outlined, R.string.cryo_nav_versions, actions.openVersions),
     QuickShortcut("accounts", R.drawable.ic_person_outlined, R.string.cryo_nav_accounts, actions.openAccounts),
     QuickShortcut("files", R.drawable.ic_folder_filled, R.string.cryo_nav_files, actions.openFiles),
-    QuickShortcut("webpage", R.drawable.ic_public, R.string.cryo_nav_webpage, actions.openWebPage),
     QuickShortcut("dl_game", R.drawable.ic_download_2_filled, R.string.cryo_shortcut_dl_game, actions.downloadGame),
     QuickShortcut("dl_mods", R.drawable.ic_extension_outlined, R.string.cryo_shortcut_dl_mods, actions.downloadMods),
     QuickShortcut("dl_modpacks", R.drawable.ic_package_2_outlined, R.string.cryo_shortcut_dl_modpacks, actions.downloadModpacks),
@@ -1836,7 +1829,6 @@ private fun quickShortcutCatalog(actions: CryoHomeActions, openDialog: (String) 
     QuickShortcut("dl_saves", R.drawable.ic_public, R.string.cryo_shortcut_dl_saves, actions.downloadSaves),
     QuickShortcut("favorites", R.drawable.ic_favorite_filled, R.string.cryo_shortcut_favorites, actions.openFavorites),
     QuickShortcut("launcher_mods", R.drawable.ic_extension_outlined, R.string.cryo_cmods_launcher_mods) { openDialog("launcher_mods") },
-    QuickShortcut("cryomods", R.drawable.ic_extension_outlined, R.string.cryo_cmods_title, actions.openCryoMods),
     QuickShortcut("live", R.drawable.ic_cryo_stream, R.string.cryo_nav_live, actions.openTikTokLive),
     QuickShortcut("delchunk", R.drawable.ic_cryo_chunks, R.string.cryo_nav_chunks, actions.openChunkEraser),
     QuickShortcut("chunkbase", R.drawable.ic_public, R.string.cryo_nav_chunkbase, actions.openChunkBase),

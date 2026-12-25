@@ -1516,15 +1516,15 @@
     <string name="guide_tip_blank">Toca cualquier zona en blanco para continuar con el siguiente paso</string>
     <string name="guide_tip_finish">Toca cualquier zona en blanco para finalizar la guía</string>
     <string name="about_cryogenic_author_text">Desarrollado por RussoViller</string>
-    <string name="theme_color_cryogenic">Criogénico</string>
+    <string name="theme_color_cryogenic">Ellen Joe</string>
     <string name="cryo_nav_home">Inicio</string>
     <string name="cryo_nav_versions">Versiones</string>
     <string name="cryo_nav_download">Descargas</string>
     <string name="cryo_nav_settings">Ajustes</string>
     <string name="cryo_nav_files">Archivos</string>
     <string name="cryo_nav_accounts">Cuentas</string>
-    <string name="cryo_nav_webpage">Página web</string>
-    <string name="cryo_xmode_keyboard">Teclado</string>
+    
+<string name="cryo_xmode_keyboard">Teclado</string>
     <string name="cryo_keyboard_kicker">TECLADO // ENVIAR TECLAS</string>
     <string name="cryo_keyboard_tab_main">Teclado</string>
     <string name="cryo_keyboard_tab_nav">Navegación</string>
@@ -1584,24 +1584,24 @@
     <string name="cryo_gradient_custom_title">Degradado personalizado</string>
     <string name="cryo_gradient_custom_summary">Elige hasta 5 colores para los degradados del launcher. Toca un color para editarlo; ▼ abre la paleta.</string>
     <string name="cryo_gradient_presets">DEGRADADOS LISTOS</string>
-    <string name="cryo_discord_app_id_summary">Opcional. Por defecto el Launcher usa la app oficial de Cryogenic Launcher en Discord. Pega otro Application ID solo si quieres usar tu propia app.</string>
-    <string name="cryo_web_home">Inicio</string>
-    <string name="cryo_web_downloads">Descargas</string>
-    <string name="cryo_web_arrows">Pack de Flechas Cryogenic</string>
-    <string name="cryo_web_wallpapers">Preajustes CryogenicLauncher</string>
-    <string name="cryo_web_launchers">Cryogenic y otros</string>
-    <string name="cryo_web_projects">Otros</string>
-    <string name="cryo_web_discord">Discord</string>
-    <string name="cryo_web_social">Redes sociales</string>
-    <string name="cryo_web_downloads_panel">DESCARGAS // COLA</string>
-    <string name="cryo_web_download_failed">Falló</string>
-    <string name="cryo_web_download_done">Completado · Download/Cryogenic</string>
-    <string name="cryo_wardrobe_freeze">Detener</string>
+    <string name="cryo_discord_app_id_summary">Optional. By default the Launcher uses the configured Discord app. Only paste another Application ID if you want to use your own app.</string>
+    
+
+
+
+
+
+
+
+
+
+
+<string name="cryo_wardrobe_freeze">Detener</string>
     <string name="cryo_wardrobe_animate">Animar</string>
     <string name="cryo_credit_elyby">Inicio de sesión de cuentas Ely.by mediante el servidor oficial de autenticación (authlib-injector)</string>
     <string name="cryo_update_kicker">SISTEMA // ACTUALIZACIONES</string>
     <string name="cryo_update_title">Actualizaciones del Launcher</string>
-    <string name="cryo_update_summary">El Launcher consulta las releases de GitHub de Cryogenic Launcher y avisa cuando hay una versión nueva.</string>
+    <string name="cryo_update_summary">Check for Ellen Joe Launcher updates from the project repository.</string>
     <string name="cryo_update_auto">Comprobar automáticamente al abrir el Launcher</string>
     <string name="cryo_update_check">Buscar actualizaciones</string>
     <string name="cryo_update_releases">Ver releases en GitHub</string>
@@ -1745,7 +1745,7 @@
     <string name="cryo_shortcut_favorites">Favoritos</string>
     <string name="cryo_hero_wallpaper_title">Fondo del panel de inicio</string>
     <string name="cryo_hero_wallpaper_summary">Imagen, GIF o video solo para este panel. Los videos siempre están silenciados y la opacidad de aquí es independiente de la opacidad del fondo del Launcher.</string>
-    <string name="cryo_hero_wallpaper_state_default">Usando la imagen predeterminada de Cryogenic</string>
+    <string name="cryo_hero_wallpaper_state_default">Using the default Ellen Joe image</string>
     <string name="cryo_hero_wallpaper_state_video">Fondo actual: video (silenciado)</string>
     <string name="cryo_hero_wallpaper_restore">Usar predeterminado</string>
     <string name="cryo_hero_wallpaper_opacity">Opacidad del fondo</string>
@@ -1753,10 +1753,10 @@
     <string name="cryo_discord_summary">Muestra en tu perfil de Discord cuando estás en el Launcher o jugando, con versión y loader. Usa la app de Discord instalada en este teléfono, sin pedir inicio de sesión ni contraseña.</string>
     <string name="cryo_discord_not_installed">No se encontró la app de Discord en este teléfono. Instala Discord para mostrar tu actividad.</string>
     <string name="cryo_discord_app_id_title">ID de la aplicación de Discord (opcional)</string>
-    <string name="cryo_discord_in_launcher">En Cryogenic Launcher</string>
+    <string name="cryo_discord_in_launcher">In Ellen Joe Launcher</string>
     <string name="cryo_discord_state_menu">Eligiendo a qué jugar</string>
     <string name="cryo_discord_playing_details">Jugando Minecraft %1$s</string>
-    <string name="cryo_discord_playing_state">%1$s · %2$s · vía Cryogenic Launcher</string>
+    <string name="cryo_discord_playing_state">%1$s · %2$s · via Ellen Joe Launcher</string>
     <string name="cryo_discord_state_server">En el servidor: %1$s</string>
     <string name="cryo_discord_state_singleplayer">Un jugador</string>
     <string name="cryo_discord_server_lan">Servidor LAN</string>
@@ -1764,8 +1764,8 @@
     <string name="cryo_discord_show_server_title">Mostrar servidor</string>
     <string name="cryo_discord_show_server_summary">Muestra en Discord el servidor en el que estás jugando. Las IP y los servidores de red local aparecen como privados.</string>
     <string name="cryo_credits_title">Créditos y colaboradores</string>
-    <string name="cryo_credits_summary">Cryogenic Launcher existe gracias a estos proyectos de código abierto. Toca una tarjeta para abrir el proyecto.</string>
-    <string name="cryo_credit_zl2">Base de Cryogenic: interfaz, gestión de versiones, descargas y sistema de controles</string>
+    <string name="cryo_credits_summary">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher. Thanks to the original author RussoViller and these open source projects. Tap a card to open the project.</string>
+    <string name="cryo_credit_zl2">Base project (Zalith Launcher 2 / Ellen Joe Launcher base): interface, version management, downloads and control system</string>
     <string name="cryo_credit_pojav">Backend de inicio de Minecraft Java en Android</string>
     <string name="cryo_credit_fcl">Código incorporado y referencias de implementación</string>
     <string name="cryo_credit_hmcl">Código incorporado y referencias de implementación</string>
@@ -1818,9 +1818,9 @@
     <string name="cryo_tiktok_russo">TikToks de RussoViller:</string>
     <string name="cryo_tiktok_partners">TikToks de socios de la comunidad:</string>
     <string name="cryo_tiktok_open">Abrir perfil</string>
-    <string name="cryo_mouse_get_setas">Descargar cursores de RussoViller</string>
-    <string name="cryo_web_downloading">Descargando %1$s en Download/Cryogenic</string>
-    <string name="cryo_home_welcome">Bienvenido de nuevo</string>
+    
+
+<string name="cryo_home_welcome">Bienvenido de nuevo</string>
     <string name="cryo_home_guest">Viajero del hielo</string>
     <string name="cryo_home_play">JUGAR</string>
     <string name="cryo_home_ready">Listo para jugar</string>
@@ -1964,8 +1964,8 @@
     <string name="cryo_ysm_folder_items">%s elementos</string>
     <string name="cryo_mouse_studio_title">Estilo del ratón virtual</string>
     <string name="cryo_mouse_studio_summary">Cambia cada tipo de cursor del ratón virtual con una guía paso a paso y ejemplos animados.</string>
-    <string name="cryo_nick_title">Icono de Cryogenic en el nick</string>
-    <string name="cryo_nick_summary">Muestra el icono del launcher junto al nick de quien juega con Cryogenic Launcher</string>
+    <string name="cryo_nick_title">Ellen Joe icon on the nick</string>
+    <string name="cryo_nick_summary">Shows the launcher icon next to the nick of everyone who plays with Ellen Joe Launcher</string>
     <string name="cryo_nick_own">Ver mi propio nick</string>
     <string name="cryo_nick_own_summary">Muestra tu nick en tercera persona. Ambas opciones se aplican la próxima vez que se abra el juego.</string>
     <string name="cryo_touch_auto">Automático</string>
@@ -2137,24 +2137,24 @@
     <string name="cryo_presets_exported">¡Preajuste exportado como archivo .cryo!</string>
     <string name="cryo_presets_imported">¡Preajuste importado! Toca Aplicar preajuste para usarlo.</string>
     <string name="cryo_presets_import_invalid">Este archivo no es un preajuste de Cryogenic (.cryo).</string>
-    <string name="cryo_nav_donate">Donar</string>
-    <string name="cryo_donate_title">Apoya a Cryogenic</string>
-    <string name="cryo_donate_summary">Tu donación ayuda a mantener Cryogenic Launcher gratis y mejorando. ¡Gracias! ❤</string>
-    <string name="cryo_donate_step1">Elige el monto y escribe tu mensaje en la página de al lado.</string>
-    <string name="cryo_donate_step2">Genera el Pix y toca copiar: el código va directo al portapapeles.</string>
-    <string name="cryo_donate_step3">Abre la app de tu banco, elige Pix Copia y Pega, pega el código y confirma.</string>
-    <string name="cryo_donate_note">Todo ocurre aquí mismo, dentro del Launcher. El pago lo procesa PixGG.</string>
-    <string name="cryo_donate_copied">¡Código Pix copiado! Pégalo en la app de tu banco (Pix Copia y Pega).</string>
-    <string name="cryo_donate_offline">No se pudo abrir la página de donación. Revisa tu internet e inténtalo de nuevo.</string>
-    <string name="cryo_discord_state_home">En la pantalla de inicio</string>
+    
+
+
+
+
+
+
+
+
+<string name="cryo_discord_state_home">En la pantalla de inicio</string>
     <string name="cryo_discord_state_versions">Viendo las versiones instaladas</string>
     <string name="cryo_discord_state_version_settings">Configurando una versión</string>
     <string name="cryo_discord_state_download">Buscando algo para descargar</string>
     <string name="cryo_discord_state_accounts">Gestionando cuentas</string>
     <string name="cryo_discord_state_settings">Ajustando la configuración</string>
-    <string name="cryo_discord_state_webpage">Navegando en la página web</string>
-    <string name="cryo_discord_state_donate">En la página de donación ❤</string>
-    <string name="cryo_ram_used">En uso</string>
+    
+
+<string name="cryo_ram_used">En uso</string>
     <string name="cryo_ram_free">Libre</string>
     <string name="cryo_ram_game">Para el juego</string>
     <string name="cryo_ram_total">Total</string>
@@ -2211,10 +2211,10 @@
     <string name="cryo_stream_crop_all">Mostrar todo</string>
     <string name="cryo_stream_page_size">Tamaño de página:</string>
     <string name="cryo_license_title">Licencia y autoría</string>
-    <string name="cryo_license_owner">Cryogenic Launcher fue creado por RussoViller. Cualquier copia, modificada o no, debe mantener los créditos del creador; nadie puede decir que es su creador o dueño.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">Usa Zalith Launcher 2 como base (GNU GPL v3), por eso se identifica como una versión modificada no oficial de él. No está afiliado a sus desarrolladores.</string>
     <string name="cryo_license_read">Leer licencia RVCL</string>
-    <string name="cryo_unofficial_build">Copia no oficial: el Cryogenic Launcher original fue creado por RussoViller. Toca para descargarlo desde el GitHub oficial.</string>
+    <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>
     <string name="cryo_mcskins_source_all">Todo</string>
     <string name="cryo_mods_update_summary">%1$d con actualización · %2$d sin</string>
     <string name="cryo_mods_update_select_all">Seleccionar todos (%1$d)</string>
@@ -2627,7 +2627,7 @@
     <string name="cryo_gamepad_test_hint">Pulsa los botones y mueve los sticks: todo lo que Android recibe del mando aparece aquí</string>
     <string name="cryo_gamepad_test_pressed">Pulsados: %1$s</string>
     <string name="cryo_gamepad_test_last">Última señal: %1$s</string>
-    <string name="cryo_is_permission">Esta es la versión IS de Cryogenic Launcher: los archivos del juego (versiones, mods, mundos, paquetes de recursos) se guardan en la carpeta CryogenicLauncher del almacenamiento interno. Permite el acceso a todos los archivos para que el launcher use esa carpeta. Sin él, los archivos quedan en la carpeta de la app (Android/data).</string>
+    <string name="cryo_is_permission">Esta es la versión IS de Ellen Joe Launcher: los archivos del juego (versiones, mods, mundos, paquetes de recursos) se guardan en la carpeta CryogenicLauncher del almacenamiento interno. Permite el acceso a todos los archivos para que el launcher use esa carpeta. Sin él, los archivos quedan en la carpeta de la app (Android/data).</string>
     <string name="cryo_chunks_tool_shapes">Formas</string>
     <string name="cryo_chunks_shape_rect">Cuadrado</string>
     <string name="cryo_chunks_shape_circle">Círculo</string>
@@ -2886,18 +2886,18 @@
     <string name="cryo_cmods_enable">Activar</string>
     <string name="cryo_cmods_disable">Desactivar</string>
     <string name="cryo_cmods_delete_confirm">¿Eliminar “%1$s” y sus datos?</string>
-    <string name="cryo_cmods_open_screen">Abrir CryoMods</string>
-    <string name="cryo_cmods_warning">⚠ Los Mods del Launcher ejecutan código dentro del launcher y del juego. Instala solo archivos .cmod de personas en las que confíes.</string>
+    
+<string name="cryo_cmods_warning">⚠ Los Mods del Launcher ejecutan código dentro del launcher y del juego. Instala solo archivos .cmod de personas en las que confíes.</string>
     <string name="cryo_cmods_api_version">CryoMod API v%1$d</string>
-    <string name="cryo_cmods_screen_summary">Funciones añadidas por tus Mods del Launcher.</string>
-    <string name="cryo_cmods_empty">Vacío, no hay nada aquí</string>
-    <string name="cryo_cmods_empty_hint">Instala y activa un Mod del Launcher para ver sus funciones aquí.</string>
-    <string name="cryo_cmods_pick">Elige una función a la izquierda</string>
-    <string name="cryo_shortcut_wallpapers">Fondos del Launcher</string>
+    
+
+
+
+<string name="cryo_shortcut_wallpapers">Fondos del Launcher</string>
     <string name="cryo_shortcut_theme">Tema de colores</string>
-    <string name="cryo_cmods_search">Buscar funciones…</string>
-    <string name="cryo_cmods_search_empty">No se encontró ninguna función.</string>
-    <string name="cryo_cmods_search_mods">Buscar mods…</string>
+    
+
+<string name="cryo_cmods_search_mods">Buscar mods…</string>
     <string name="cryo_cmods_search_empty_mods">No se encontró ningún mod.</string>
     <string name="cryo_cmods_filter_all">Todos</string>
     <string name="cryo_cmods_cap_launcher">Launcher</string>
@@ -3299,7 +3299,7 @@
     <string name="cryo_logs_error">No se pudo abrir este archivo</string>
     <string name="cryo_logs_view_hint">Toca Ver para leer el log aquí</string>
     <string name="cryo_logs_lines">%1$d líneas</string>
-    <string name="cryo_companion_title">Hyoka</string>
+    <string name="cryo_companion_title">Ellen Joe</string>
     <string name="cryo_companion_3d_failed">No se pudo iniciar el 3D en este dispositivo.</string>
     <string name="cryo_companion_downloading">Descargando el modelo de IA… %1$d%%</string>
     <string name="cryo_companion_input_hint">Habla con %1$s…</string>
@@ -3333,10 +3333,10 @@
     <string name="cryo_companion_clear">Borrar chat</string>
     <string name="cryo_companion_save">Guardar</string>
     <string name="cryo_companion_voice">Voz</string>
-    <string name="cryo_companion_voice_label">Voz natural de Hyoka</string>
+    <string name="cryo_companion_voice_label">Voz natural de Ellen Joe</string>
     <string name="cryo_companion_voice_hint">Voz neuronal que funciona sin conexión en el dispositivo, mucho menos robótica. Habla portugués con el Launcher en portugués e inglés en los demás idiomas.</string>
     <string name="cryo_companion_voice_ready">Instalada</string>
-    <string name="cryo_companion_voice_title">¿Descargar la voz natural de Hyoka?</string>
+    <string name="cryo_companion_voice_title">¿Descargar la voz natural de Ellen Joe?</string>
     <string name="cryo_companion_voice_body">Su voz natural (neuronal, sin conexión) se descarga una sola vez (%1$s). Usa Wi-Fi si puedes. Mientras tanto usa la voz del sistema.</string>
     <string name="cryo_companion_cloud_voice">Voz realista en la nube</string>
     <string name="cryo_companion_cloud_voice_hint">Una voz de personaje de verdad (mucho mejor que la del dispositivo). Elige el servicio, pega tu clave (hay planes gratis) y, si quieres, el ID de la voz. Fish Audio tiene miles de voces de anime; la clave queda solo en este dispositivo.</string>
@@ -3350,7 +3350,7 @@
     <string name="cryo_companion_fish_tut_2">En la página de claves de API, toca \"Crear clave de API\".</string>
     <string name="cryo_companion_fish_tut_3">Escribe el nombre que quieras para la clave y toca \"Crear\".</string>
     <string name="cryo_companion_fish_tut_4">Toca \"Copiar clave de API\" y luego \"Guardé mi clave\". La clave solo aparece una vez: no se la muestres a nadie.</string>
-    <string name="cryo_companion_fish_tut_5">Pega la clave en el campo marcado y toca \"Probar voz\". Espera unos segundos: si Hyoka habla con su nueva voz, está funcionando.</string>
+    <string name="cryo_companion_fish_tut_5">Pega la clave en el campo marcado y toca \"Probar voz\". Espera unos segundos: si Ellen Joe habla con su nueva voz, está funcionando.</string>
     <string name="cryo_companion_get_key">Obtener clave</string>
     <string name="cryo_companion_test_voice">Probar voz</string>
     <string name="hude_act_special_mouse">Mouse especial (activa/desactiva el mouse virtual)</string>

@@ -5,7 +5,6 @@
 **Project:** Cryogenic Launcher  
 **Creator and owner:** RussoViller  
 **Official repository:** https://github.com/RussoViller/Cryogenic-Launcher  
-**Official website:** https://russoviller.github.io  
 **Date:** November 12, 2026
 
 > **Resumo em português:** o Cryogenic Launcher foi criado por **RussoViller**. Qualquer cópia, modificada ou não, feita à mão ou com ferramentas de IA, deve manter os créditos do criador visíveis no Launcher. Ninguém pode se dizer criador ou dono do Cryogenic Launcher, apresentar uma cópia como a versão oficial, nem republicar o Launcher com outro nome apagando os créditos de RussoViller. Quem descumprir estes termos perde o direito de distribuir o Launcher.
@@ -102,7 +101,6 @@ If these terms conflict with a third-party license for a specific component, the
 
 ## 11. Contact
 
-https://russoviller.github.io
 
 ---
 

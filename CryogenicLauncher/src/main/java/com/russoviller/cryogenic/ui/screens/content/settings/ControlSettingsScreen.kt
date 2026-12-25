@@ -461,7 +461,6 @@ internal fun MouseStyleStudioDialog(
     val spec = specs[selectedIndex]
     var refresh by remember { mutableIntStateOf(0) }
     var operation by remember { mutableStateOf<MousePointerOperation>(MousePointerOperation.None) }
-    var showSetas by remember { mutableStateOf(false) }
     //setas salvas: segurar um tipo abre a lista das setas guardadas dele
     var libraryIndex by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(Unit) {
@@ -536,13 +535,6 @@ internal fun MouseStyleStudioDialog(
                 applySetasNow(map)
             },
             onDismiss = { setasEntries = null }
-        )
-    }
-    if (showSetas) {
-        com.russoviller.cryogenic.ui.screens.content.web.CryoWebDialog(
-            anchor = "setas",
-            title = stringResource(R.string.cryo_mouse_get_setas),
-            onDismiss = { showSetas = false }
         )
     }
     val fileExists by produceState(false, spec, refresh, CursorLibrary.revision) {
@@ -688,18 +680,6 @@ internal fun MouseStyleStudioDialog(
                     }
                 }
                 Spacer(Modifier.height(8.dp))
-                CryoButton(
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = { showSetas = true }
-                ) {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        painter = painterResource(R.drawable.ic_download_2_filled),
-                        contentDescription = null
-                    )
-                    Text(text = stringResource(R.string.cryo_mouse_get_setas), maxLines = 1)
-                }
-                Spacer(Modifier.height(6.dp))
                 CryoTonalButton(
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onDismiss

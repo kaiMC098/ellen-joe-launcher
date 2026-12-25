@@ -45,21 +45,11 @@ sealed interface NormalNavKey : TitledNavKey {
     }
     /** Web屏幕 */
     @Serializable data class WebScreen(val url: String) : NormalNavKey
-    @Serializable data object RvWebPage : NormalNavKey {
-        @Contextual override val title: AndroidStringText = androidText(R.string.cryo_nav_webpage)
-    }
-    /** Doação (Pix) dentro do Launcher */
-    @Serializable data object Donation : NormalNavKey {
-        @Contextual override val title: AndroidStringText = androidText(R.string.cryo_nav_donate)
-    }
     /** ChunkBase: biomas e estruturas a partir da seed do mapa */
     @Serializable data object ChunkBase : NormalNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.cryo_nav_chunkbase)
     }
     /** Live do TikTok (Painel da Live) */
-    @Serializable data object CryoMods : NormalNavKey {
-        @Contextual override val title: AndroidStringText = androidText(R.string.cryo_cmods_title)
-    }
     @Serializable data object TikTokLive : NormalNavKey {
         @Contextual override val title: AndroidStringText = androidText(R.string.cryo_nav_live)
     }

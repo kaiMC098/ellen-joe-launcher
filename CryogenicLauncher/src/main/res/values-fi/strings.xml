@@ -1517,15 +1517,15 @@
     <string name="guide_tip_blank">Napauta tyhjää kohtaa jatkaaksesi</string>
     <string name="guide_tip_finish">Napauta tyhjää kohtaa lopettaaksesi oppaan</string>
     <string name="about_cryogenic_author_text">Kehittäjä: RussoViller</string>
-    <string name="theme_color_cryogenic">Cryogenic</string>
+    <string name="theme_color_cryogenic">Ellen Joe</string>
     <string name="cryo_nav_home">Koti</string>
     <string name="cryo_nav_versions">Versiot</string>
     <string name="cryo_nav_download">Lataa</string>
     <string name="cryo_nav_settings">Asetukset</string>
     <string name="cryo_nav_files">Tiedostot</string>
     <string name="cryo_nav_accounts">Tilit</string>
-    <string name="cryo_nav_webpage">Verkkosivu</string>
-    <string name="cryo_xmode_keyboard">Näppäimistö</string>
+    
+<string name="cryo_xmode_keyboard">Näppäimistö</string>
     <string name="cryo_keyboard_kicker">NÄPPÄIMISTÖ // LÄHETÄ NÄPPÄIMIÄ</string>
     <string name="cryo_keyboard_tab_main">Näppäimistö</string>
     <string name="cryo_keyboard_tab_nav">Navigointi</string>
@@ -1585,24 +1585,24 @@
     <string name="cryo_gradient_custom_title">Oma liukuväri</string>
     <string name="cryo_gradient_custom_summary">Valitse enintään 5 väriä käynnistimen liukuväreihin. Napauta väriä muokataksesi sitä, ▼ avaa paletin.</string>
     <string name="cryo_gradient_presets">VALMIIT LIUKUVÄRIT</string>
-    <string name="cryo_discord_app_id_summary">Valinnainen. Oletuksena käynnistin käyttää Cryogenic Launcherin virallista Discord-sovellusta. Liitä toinen Application ID vain, jos haluat käyttää omaa sovellustasi.</string>
-    <string name="cryo_web_home">Koti</string>
-    <string name="cryo_web_downloads">Lataukset</string>
-    <string name="cryo_web_arrows">Cryogenic-nuolipaketti</string>
-    <string name="cryo_web_wallpapers">CryogenicLauncher-esiasetukset</string>
-    <string name="cryo_web_launchers">Cryogenic ja muut</string>
-    <string name="cryo_web_projects">Muut</string>
-    <string name="cryo_web_discord">Discord</string>
-    <string name="cryo_web_social">Sosiaalinen media</string>
-    <string name="cryo_web_downloads_panel">LATAUKSET // JONO</string>
-    <string name="cryo_web_download_failed">Epäonnistui</string>
-    <string name="cryo_web_download_done">Valmis · Download/Cryogenic</string>
-    <string name="cryo_wardrobe_freeze">Pysäytä</string>
+    <string name="cryo_discord_app_id_summary">Optional. By default the Launcher uses the configured Discord app. Only paste another Application ID if you want to use your own app.</string>
+    
+
+
+
+
+
+
+
+
+
+
+<string name="cryo_wardrobe_freeze">Pysäytä</string>
     <string name="cryo_wardrobe_animate">Animoi</string>
     <string name="cryo_credit_elyby">Ely.by-tilillä kirjautuminen virallisen tunnistuspalvelimen kautta (authlib-injector)</string>
     <string name="cryo_update_kicker">JÄRJESTELMÄ // PÄIVITYKSET</string>
     <string name="cryo_update_title">Käynnistimen päivitykset</string>
-    <string name="cryo_update_summary">Käynnistin tarkistaa Cryogenic Launcherin julkaisut GitHubista ja ilmoittaa, kun uusi versio on saatavilla.</string>
+    <string name="cryo_update_summary">Check for Ellen Joe Launcher updates from the project repository.</string>
     <string name="cryo_update_auto">Tarkista automaattisesti, kun käynnistin avataan</string>
     <string name="cryo_update_check">Tarkista päivitykset</string>
     <string name="cryo_update_releases">Näytä julkaisut GitHubissa</string>
@@ -1746,7 +1746,7 @@
     <string name="cryo_shortcut_favorites">Suosikit</string>
     <string name="cryo_hero_wallpaper_title">Aloituspaneelin taustakuva</string>
     <string name="cryo_hero_wallpaper_summary">Kuva, GIF tai video vain tälle paneelille. Videot ovat aina mykistettyjä, ja tämän peittävyys on erillinen käynnistimen taustan peittävyydestä.</string>
-    <string name="cryo_hero_wallpaper_state_default">Käytössä Cryogenicin oletuskuva</string>
+    <string name="cryo_hero_wallpaper_state_default">Using the default Ellen Joe image</string>
     <string name="cryo_hero_wallpaper_state_video">Nykyinen taustakuva: video (mykistetty)</string>
     <string name="cryo_hero_wallpaper_restore">Käytä oletusta</string>
     <string name="cryo_hero_wallpaper_opacity">Taustakuvan peittävyys</string>
@@ -1754,10 +1754,10 @@
     <string name="cryo_discord_summary">Näyttää Discord-profiilissasi, kun olet käynnistimessä tai pelaat, version ja lataajan kera. Käyttää tähän puhelimeen asennettua Discord-sovellusta pyytämättä kirjautumista tai salasanaa.</string>
     <string name="cryo_discord_not_installed">Discord-sovellusta ei löytynyt tästä puhelimesta. Asenna Discord näyttääksesi toimintasi.</string>
     <string name="cryo_discord_app_id_title">Discord-sovelluksen ID (valinnainen)</string>
-    <string name="cryo_discord_in_launcher">Cryogenic Launcherissa</string>
+    <string name="cryo_discord_in_launcher">In Ellen Joe Launcher</string>
     <string name="cryo_discord_state_menu">Valitsee, mitä pelata</string>
     <string name="cryo_discord_playing_details">Pelaa Minecraft %1$s</string>
-    <string name="cryo_discord_playing_state">%1$s · %2$s · Cryogenic Launcherilla</string>
+    <string name="cryo_discord_playing_state">%1$s · %2$s · via Ellen Joe Launcher</string>
     <string name="cryo_discord_state_server">Palvelimella: %1$s</string>
     <string name="cryo_discord_state_singleplayer">Yksinpeli</string>
     <string name="cryo_discord_server_lan">LAN-palvelin</string>
@@ -1765,8 +1765,8 @@
     <string name="cryo_discord_show_server_title">Näytä palvelin</string>
     <string name="cryo_discord_show_server_summary">Näyttää Discordissa palvelimen, jolla pelaat. IP-osoitteet ja lähiverkon palvelimet näkyvät yksityisinä.</string>
     <string name="cryo_credits_title">Tekijät ja osallistujat</string>
-    <string name="cryo_credits_summary">Cryogenic Launcher on olemassa näiden avoimen lähdekoodin projektien ansiosta. Napauta korttia avataksesi projektin.</string>
-    <string name="cryo_credit_zl2">Cryogenicin pohja: käyttöliittymä, versioiden hallinta, lataukset ja ohjausjärjestelmä</string>
+    <string name="cryo_credits_summary">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher. Thanks to the original author RussoViller and these open source projects. Tap a card to open the project.</string>
+    <string name="cryo_credit_zl2">Base project (Zalith Launcher 2 / Ellen Joe Launcher base): interface, version management, downloads and control system</string>
     <string name="cryo_credit_pojav">Minecraft Javan käynnistysmoottori Androidille</string>
     <string name="cryo_credit_fcl">Sisällytetty koodi ja toteutusviitteet</string>
     <string name="cryo_credit_hmcl">Sisällytetty koodi ja toteutusviitteet</string>
@@ -1819,9 +1819,9 @@
     <string name="cryo_tiktok_russo">RussoVillerin TikTokit:</string>
     <string name="cryo_tiktok_partners">Yhteisökumppaneiden TikTokit:</string>
     <string name="cryo_tiktok_open">Avaa profiili</string>
-    <string name="cryo_mouse_get_setas">Lataa RussoVillerin osoittimet</string>
-    <string name="cryo_web_downloading">Ladataan %1$s kansioon Download/Cryogenic</string>
-    <string name="cryo_home_welcome">Tervetuloa takaisin</string>
+    
+
+<string name="cryo_home_welcome">Tervetuloa takaisin</string>
     <string name="cryo_home_guest">Jäämatkaaja</string>
     <string name="cryo_home_play">PELAA</string>
     <string name="cryo_home_ready">Valmis pelaamaan</string>
@@ -1965,8 +1965,8 @@
     <string name="cryo_ysm_folder_items">%s kohdetta</string>
     <string name="cryo_mouse_studio_title">Virtuaalisen hiiren tyyli</string>
     <string name="cryo_mouse_studio_summary">Vaihda virtuaalisen hiiren jokainen osoitintyyppi vaiheittaisen oppaan ja animoitujen esimerkkien avulla.</string>
-    <string name="cryo_nick_title">Cryogenic-kuvake nimen vieressä</string>
-    <string name="cryo_nick_summary">Näyttää käynnistimen kuvakkeen kaikkien Cryogenic Launcherilla pelaavien nimen vieressä</string>
+    <string name="cryo_nick_title">Ellen Joe icon on the nick</string>
+    <string name="cryo_nick_summary">Shows the launcher icon next to the nick of everyone who plays with Ellen Joe Launcher</string>
     <string name="cryo_nick_own">Näe oma nimeni</string>
     <string name="cryo_nick_own_summary">Näyttää nimesi kolmannessa persoonassa. Molemmat tulevat voimaan, kun peli avataan seuraavan kerran.</string>
     <string name="cryo_touch_auto">Automaattinen</string>
@@ -2138,24 +2138,24 @@
     <string name="cryo_presets_exported">Esiasetus viety .cryo-tiedostona!</string>
     <string name="cryo_presets_imported">Esiasetus tuotu! Napauta Käytä esiasetusta ottaaksesi sen käyttöön.</string>
     <string name="cryo_presets_import_invalid">Tämä tiedosto ei ole Cryogenic-esiasetus (.cryo).</string>
-    <string name="cryo_nav_donate">Lahjoita</string>
-    <string name="cryo_donate_title">Tue Cryogenicia</string>
-    <string name="cryo_donate_summary">Lahjoituksesi auttaa pitämään Cryogenic Launcherin ilmaisena ja parantamaan sitä. Kiitos! ❤</string>
-    <string name="cryo_donate_step1">Valitse summa ja kirjoita viestisi viereiselle sivulle.</string>
-    <string name="cryo_donate_step2">Luo Pix ja napauta kopioi: koodi menee suoraan leikepöydälle.</string>
-    <string name="cryo_donate_step3">Avaa pankkisovelluksesi, valitse Pix Copia e Cola, liitä koodi ja vahvista.</string>
-    <string name="cryo_donate_note">Kaikki tapahtuu tässä käynnistimessä. Maksun käsittelee PixGG.</string>
-    <string name="cryo_donate_copied">Pix-koodi kopioitu! Liitä se pankkisovellukseesi (Pix Copia e Cola).</string>
-    <string name="cryo_donate_offline">Lahjoitussivua ei voitu avata. Tarkista internetyhteys ja yritä uudelleen.</string>
-    <string name="cryo_discord_state_home">Aloitusnäytöllä</string>
+    
+
+
+
+
+
+
+
+
+<string name="cryo_discord_state_home">Aloitusnäytöllä</string>
     <string name="cryo_discord_state_versions">Selaa asennettuja versioita</string>
     <string name="cryo_discord_state_version_settings">Määrittää versiota</string>
     <string name="cryo_discord_state_download">Etsii ladattavaa</string>
     <string name="cryo_discord_state_accounts">Hallitsee tilejä</string>
     <string name="cryo_discord_state_settings">Säätää asetuksia</string>
-    <string name="cryo_discord_state_webpage">Selaa verkkosivua</string>
-    <string name="cryo_discord_state_donate">Lahjoitussivulla ❤</string>
-    <string name="cryo_ram_used">Käytössä</string>
+    
+
+<string name="cryo_ram_used">Käytössä</string>
     <string name="cryo_ram_free">Vapaana</string>
     <string name="cryo_ram_game">Pelille</string>
     <string name="cryo_ram_total">Yhteensä</string>
@@ -2212,10 +2212,10 @@
     <string name="cryo_stream_crop_all">Näytä kaikki</string>
     <string name="cryo_stream_page_size">Sivun koko:</string>
     <string name="cryo_license_title">Lisenssi ja tekijyys</string>
-    <string name="cryo_license_owner">Cryogenic Launcherin on luonut RussoViller. Jokaisessa kopiossa, muokatussa tai ei, on säilytettävä tekijän maininnat; kukaan ei saa väittää olevansa sen tekijä tai omistaja.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">Perustuu Zalith Launcher 2:een (GNU GPL v3), joten se tunnistetaan sen epäviralliseksi muokatuksi versioksi. Ei sidoksissa sen kehittäjiin.</string>
     <string name="cryo_license_read">Lue RVCL-lisenssi</string>
-    <string name="cryo_unofficial_build">Epävirallinen kopio: alkuperäisen Cryogenic Launcherin on luonut RussoViller. Napauta hakeaksesi sen virallisesta GitHubista.</string>
+    <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>
     <string name="cryo_mcskins_source_all">Kaikki</string>
     <string name="cryo_mods_update_summary">%1$d päivityksellä · %2$d ilman</string>
     <string name="cryo_mods_update_select_all">Valitse kaikki (%1$d)</string>
@@ -2628,7 +2628,7 @@
     <string name="cryo_gamepad_test_hint">Paina painikkeita ja liikuta sauvoja: kaikki, mitä Android saa ohjaimelta, näkyy tässä</string>
     <string name="cryo_gamepad_test_pressed">Painettu: %1$s</string>
     <string name="cryo_gamepad_test_last">Viimeisin signaali: %1$s</string>
-    <string name="cryo_is_permission">Tämä on Cryogenic Launcherin IS-versio: pelitiedostot (versiot, modit, maailmat, resurssipaketit) tallennetaan sisäisen tallennustilan CryogenicLauncher-kansioon. Salli pääsy kaikkiin tiedostoihin, jotta käynnistin voi käyttää kansiota. Ilman sitä tiedostot jäävät sovelluksen kansioon (Android/data).</string>
+    <string name="cryo_is_permission">Tämä on Ellen Joe Launcherin IS-versio: pelitiedostot (versiot, modit, maailmat, resurssipaketit) tallennetaan sisäisen tallennustilan CryogenicLauncher-kansioon. Salli pääsy kaikkiin tiedostoihin, jotta käynnistin voi käyttää kansiota. Ilman sitä tiedostot jäävät sovelluksen kansioon (Android/data).</string>
     <string name="cryo_chunks_tool_shapes">Muodot</string>
     <string name="cryo_chunks_shape_rect">Neliö</string>
     <string name="cryo_chunks_shape_circle">Ympyrä</string>
@@ -2887,18 +2887,18 @@
     <string name="cryo_cmods_enable">Ota käyttöön</string>
     <string name="cryo_cmods_disable">Poista käytöstä</string>
     <string name="cryo_cmods_delete_confirm">Poistetaanko ”%1$s” ja sen tiedot?</string>
-    <string name="cryo_cmods_open_screen">Avaa CryoMods</string>
-    <string name="cryo_cmods_warning">⚠ Käynnistimen modit suorittavat koodia käynnistimessä ja pelissä. Asenna .cmod-tiedostoja vain ihmisiltä, joihin luotat.</string>
+    
+<string name="cryo_cmods_warning">⚠ Käynnistimen modit suorittavat koodia käynnistimessä ja pelissä. Asenna .cmod-tiedostoja vain ihmisiltä, joihin luotat.</string>
     <string name="cryo_cmods_api_version">CryoMod API v%1$d</string>
-    <string name="cryo_cmods_screen_summary">Käynnistimen modiesi lisäämät toiminnot.</string>
-    <string name="cryo_cmods_empty">Tyhjä, täällä ei ole mitään</string>
-    <string name="cryo_cmods_empty_hint">Asenna ja ota käyttöön käynnistimen modi nähdäksesi sen toiminnot täällä.</string>
-    <string name="cryo_cmods_pick">Valitse toiminto vasemmalta</string>
-    <string name="cryo_shortcut_wallpapers">Käynnistimen taustakuvat</string>
+    
+
+
+
+<string name="cryo_shortcut_wallpapers">Käynnistimen taustakuvat</string>
     <string name="cryo_shortcut_theme">Väriteema</string>
-    <string name="cryo_cmods_search">Hae toimintoja…</string>
-    <string name="cryo_cmods_search_empty">Toimintoa ei löytynyt.</string>
-    <string name="cryo_cmods_search_mods">Hae modeja…</string>
+    
+
+<string name="cryo_cmods_search_mods">Hae modeja…</string>
     <string name="cryo_cmods_search_empty_mods">Modia ei löytynyt.</string>
     <string name="cryo_cmods_filter_all">Kaikki</string>
     <string name="cryo_cmods_cap_launcher">Käynnistin</string>

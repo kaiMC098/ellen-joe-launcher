@@ -1516,15 +1516,15 @@
     <string name="guide_tip_blank">Tippe auf eine freie Stelle, um zum nächsten Schritt zu gehen</string>
     <string name="guide_tip_finish">Tippe auf eine freie Stelle, um die Anleitung zu beenden</string>
     <string name="about_cryogenic_author_text">Entwickelt von RussoViller</string>
-    <string name="theme_color_cryogenic">Cryogenic</string>
+    <string name="theme_color_cryogenic">Ellen Joe</string>
     <string name="cryo_nav_home">Start</string>
     <string name="cryo_nav_versions">Versionen</string>
     <string name="cryo_nav_download">Downloads</string>
     <string name="cryo_nav_settings">Einstellungen</string>
     <string name="cryo_nav_files">Dateien</string>
     <string name="cryo_nav_accounts">Konten</string>
-    <string name="cryo_nav_webpage">Webseite</string>
-    <string name="cryo_xmode_keyboard">Tastatur</string>
+    
+<string name="cryo_xmode_keyboard">Tastatur</string>
     <string name="cryo_keyboard_kicker">TASTATUR // TASTEN SENDEN</string>
     <string name="cryo_keyboard_tab_main">Tastatur</string>
     <string name="cryo_keyboard_tab_nav">Navigation</string>
@@ -1584,24 +1584,24 @@
     <string name="cryo_gradient_custom_title">Eigener Verlauf</string>
     <string name="cryo_gradient_custom_summary">Wähle bis zu 5 Farben für die Verläufe des Launchers. Tippe auf eine Farbe zum Bearbeiten; ▼ öffnet die Palette.</string>
     <string name="cryo_gradient_presets">FERTIGE VERLÄUFE</string>
-    <string name="cryo_discord_app_id_summary">Optional. Standardmäßig nutzt der Launcher die offizielle Discord-App des Cryogenic Launcher. Füge nur dann eine andere Application ID ein, wenn du deine eigene App verwenden möchtest.</string>
-    <string name="cryo_web_home">Start</string>
-    <string name="cryo_web_downloads">Downloads</string>
-    <string name="cryo_web_arrows">Cryogenic Pfeil-Pack</string>
-    <string name="cryo_web_wallpapers">CryogenicLauncher-Voreinstellungen</string>
-    <string name="cryo_web_launchers">Cryogenic &amp; Sonstiges</string>
-    <string name="cryo_web_projects">Sonstiges</string>
-    <string name="cryo_web_discord">Discord</string>
-    <string name="cryo_web_social">Soziale Medien</string>
-    <string name="cryo_web_downloads_panel">DOWNLOADS // WARTESCHLANGE</string>
-    <string name="cryo_web_download_failed">Fehlgeschlagen</string>
-    <string name="cryo_web_download_done">Fertig · Download/Cryogenic</string>
-    <string name="cryo_wardrobe_freeze">Stoppen</string>
+    <string name="cryo_discord_app_id_summary">Optional. By default the Launcher uses the configured Discord app. Only paste another Application ID if you want to use your own app.</string>
+    
+
+
+
+
+
+
+
+
+
+
+<string name="cryo_wardrobe_freeze">Stoppen</string>
     <string name="cryo_wardrobe_animate">Animieren</string>
     <string name="cryo_credit_elyby">Anmeldung mit Ely.by-Konto über den offiziellen Authentifizierungsserver (authlib-injector)</string>
     <string name="cryo_update_kicker">SYSTEM // UPDATES</string>
     <string name="cryo_update_title">Launcher-Updates</string>
-    <string name="cryo_update_summary">Der Launcher prüft die GitHub-Releases des Cryogenic Launcher und benachrichtigt dich, wenn eine neue Version verfügbar ist.</string>
+    <string name="cryo_update_summary">Check for Ellen Joe Launcher updates from the project repository.</string>
     <string name="cryo_update_auto">Beim Öffnen des Launchers automatisch prüfen</string>
     <string name="cryo_update_check">Nach Updates suchen</string>
     <string name="cryo_update_releases">Releases auf GitHub ansehen</string>
@@ -1745,7 +1745,7 @@
     <string name="cryo_shortcut_favorites">Favoriten</string>
     <string name="cryo_hero_wallpaper_title">Hintergrund des Startbereichs</string>
     <string name="cryo_hero_wallpaper_summary">Bild, GIF oder Video nur für diesen Bereich. Videos sind immer stumm, und die Deckkraft hier ist unabhängig von der Deckkraft des Launcher-Hintergrunds.</string>
-    <string name="cryo_hero_wallpaper_state_default">Das Standardbild von Cryogenic wird verwendet</string>
+    <string name="cryo_hero_wallpaper_state_default">Using the default Ellen Joe image</string>
     <string name="cryo_hero_wallpaper_state_video">Aktueller Hintergrund: Video (stumm)</string>
     <string name="cryo_hero_wallpaper_restore">Standard verwenden</string>
     <string name="cryo_hero_wallpaper_opacity">Deckkraft des Hintergrunds</string>
@@ -1753,10 +1753,10 @@
     <string name="cryo_discord_summary">Zeigt in deinem Discord-Profil an, wenn du im Launcher bist oder spielst, mit Version und Loader. Nutzt die auf diesem Telefon installierte Discord-App, ohne nach Anmeldung oder Passwort zu fragen.</string>
     <string name="cryo_discord_not_installed">Die Discord-App wurde auf diesem Telefon nicht gefunden. Installiere Discord, um deine Aktivität anzuzeigen.</string>
     <string name="cryo_discord_app_id_title">Discord-Application-ID (optional)</string>
-    <string name="cryo_discord_in_launcher">Im Cryogenic Launcher</string>
+    <string name="cryo_discord_in_launcher">In Ellen Joe Launcher</string>
     <string name="cryo_discord_state_menu">Wählt aus, was gespielt wird</string>
     <string name="cryo_discord_playing_details">Spielt Minecraft %1$s</string>
-    <string name="cryo_discord_playing_state">%1$s · %2$s · über Cryogenic Launcher</string>
+    <string name="cryo_discord_playing_state">%1$s · %2$s · via Ellen Joe Launcher</string>
     <string name="cryo_discord_state_server">Auf Server: %1$s</string>
     <string name="cryo_discord_state_singleplayer">Einzelspieler</string>
     <string name="cryo_discord_server_lan">LAN-Server</string>
@@ -1764,8 +1764,8 @@
     <string name="cryo_discord_show_server_title">Server anzeigen</string>
     <string name="cryo_discord_show_server_summary">Zeigt auf Discord den Server, auf dem du spielst. IP-Adressen und Server im lokalen Netzwerk werden als privat angezeigt.</string>
     <string name="cryo_credits_title">Credits und Mitwirkende</string>
-    <string name="cryo_credits_summary">Den Cryogenic Launcher gibt es dank dieser Open-Source-Projekte. Tippe auf eine Karte, um das Projekt zu öffnen.</string>
-    <string name="cryo_credit_zl2">Basis von Cryogenic: Oberfläche, Versionsverwaltung, Downloads und Steuerungssystem</string>
+    <string name="cryo_credits_summary">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher. Thanks to the original author RussoViller and these open source projects. Tap a card to open the project.</string>
+    <string name="cryo_credit_zl2">Base project (Zalith Launcher 2 / Ellen Joe Launcher base): interface, version management, downloads and control system</string>
     <string name="cryo_credit_pojav">Start-Backend für Minecraft Java auf Android</string>
     <string name="cryo_credit_fcl">Übernommener Code und Umsetzungsreferenzen</string>
     <string name="cryo_credit_hmcl">Übernommener Code und Umsetzungsreferenzen</string>
@@ -1818,9 +1818,9 @@
     <string name="cryo_tiktok_russo">TikToks von RussoViller:</string>
     <string name="cryo_tiktok_partners">TikToks der Community-Partner:</string>
     <string name="cryo_tiktok_open">Profil öffnen</string>
-    <string name="cryo_mouse_get_setas">RussoViller-Cursor herunterladen</string>
-    <string name="cryo_web_downloading">%1$s wird nach Download/Cryogenic heruntergeladen</string>
-    <string name="cryo_home_welcome">Willkommen zurück</string>
+    
+
+<string name="cryo_home_welcome">Willkommen zurück</string>
     <string name="cryo_home_guest">Eisreisender</string>
     <string name="cryo_home_play">SPIELEN</string>
     <string name="cryo_home_ready">Bereit zum Spielen</string>
@@ -1964,8 +1964,8 @@
     <string name="cryo_ysm_folder_items">%s Elemente</string>
     <string name="cryo_mouse_studio_title">Stil der virtuellen Maus</string>
     <string name="cryo_mouse_studio_summary">Ändere jeden Cursortyp der virtuellen Maus mit einer Schritt-für-Schritt-Anleitung und animierten Beispielen.</string>
-    <string name="cryo_nick_title">Cryogenic-Symbol am Namen</string>
-    <string name="cryo_nick_summary">Zeigt das Launcher-Symbol neben dem Namen aller, die mit Cryogenic Launcher spielen</string>
+    <string name="cryo_nick_title">Ellen Joe icon on the nick</string>
+    <string name="cryo_nick_summary">Shows the launcher icon next to the nick of everyone who plays with Ellen Joe Launcher</string>
     <string name="cryo_nick_own">Meinen eigenen Namen sehen</string>
     <string name="cryo_nick_own_summary">Zeigt deinen Namen in der dritten Person. Beides gilt ab dem nächsten Start des Spiels.</string>
     <string name="cryo_touch_auto">Automatisch</string>
@@ -2137,24 +2137,24 @@
     <string name="cryo_presets_exported">Vorlage als .cryo-Datei exportiert!</string>
     <string name="cryo_presets_imported">Vorlage importiert! Tippe auf Vorlage anwenden.</string>
     <string name="cryo_presets_import_invalid">Diese Datei ist keine Cryogenic-Vorlage (.cryo).</string>
-    <string name="cryo_nav_donate">Spenden</string>
-    <string name="cryo_donate_title">Cryogenic unterstützen</string>
-    <string name="cryo_donate_summary">Deine Spende hilft, Cryogenic Launcher kostenlos zu halten und weiter zu verbessern. Danke! ❤</string>
-    <string name="cryo_donate_step1">Wähle einen Betrag und schreibe deine Nachricht auf der Seite daneben.</string>
-    <string name="cryo_donate_step2">Erzeuge den Pix und tippe auf Kopieren: Der Code landet direkt in der Zwischenablage.</string>
-    <string name="cryo_donate_step3">Öffne deine Bank-App, wähle Pix Copia e Cola, füge den Code ein und bestätige.</string>
-    <string name="cryo_donate_note">Alles passiert hier im Launcher. Die Zahlung wird von PixGG abgewickelt.</string>
-    <string name="cryo_donate_copied">Pix-Code kopiert! Füge ihn in deiner Bank-App ein (Pix Copia e Cola).</string>
-    <string name="cryo_donate_offline">Die Spendenseite konnte nicht geöffnet werden. Prüfe dein Internet und versuche es erneut.</string>
-    <string name="cryo_discord_state_home">Auf dem Startbildschirm</string>
+    
+
+
+
+
+
+
+
+
+<string name="cryo_discord_state_home">Auf dem Startbildschirm</string>
     <string name="cryo_discord_state_versions">Sieht sich installierte Versionen an</string>
     <string name="cryo_discord_state_version_settings">Richtet eine Version ein</string>
     <string name="cryo_discord_state_download">Sucht nach Downloads</string>
     <string name="cryo_discord_state_accounts">Verwaltet Konten</string>
     <string name="cryo_discord_state_settings">Passt Einstellungen an</string>
-    <string name="cryo_discord_state_webpage">Auf der Webseite</string>
-    <string name="cryo_discord_state_donate">Auf der Spendenseite ❤</string>
-    <string name="cryo_ram_used">Belegt</string>
+    
+
+<string name="cryo_ram_used">Belegt</string>
     <string name="cryo_ram_free">Frei</string>
     <string name="cryo_ram_game">Fürs Spiel</string>
     <string name="cryo_ram_total">Gesamt</string>
@@ -2211,10 +2211,10 @@
     <string name="cryo_stream_crop_all">Alles zeigen</string>
     <string name="cryo_stream_page_size">Seitengröße:</string>
     <string name="cryo_license_title">Lizenz und Urheberschaft</string>
-    <string name="cryo_license_owner">Cryogenic Launcher wurde von RussoViller erstellt. Jede Kopie, verändert oder nicht, muss die Credits des Erstellers behalten; niemand darf sich als Ersteller oder Eigentümer ausgeben.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">Basiert auf Zalith Launcher 2 (GNU GPL v3) und gilt daher als inoffizielle modifizierte Version davon. Nicht mit dessen Entwicklern verbunden.</string>
     <string name="cryo_license_read">RVCL-Lizenz lesen</string>
-    <string name="cryo_unofficial_build">Inoffizielle Kopie: Der originale Cryogenic Launcher wurde von RussoViller erstellt. Tippe, um ihn vom offiziellen GitHub zu laden.</string>
+    <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>
     <string name="cryo_mcskins_source_all">Alle</string>
     <string name="cryo_mods_update_summary">%1$d mit Update · %2$d ohne</string>
     <string name="cryo_mods_update_select_all">Alle auswählen (%1$d)</string>
@@ -2627,7 +2627,7 @@
     <string name="cryo_gamepad_test_hint">Drücke Tasten und bewege die Sticks: alles, was Android vom Controller empfängt, erscheint hier</string>
     <string name="cryo_gamepad_test_pressed">Gedrückt: %1$s</string>
     <string name="cryo_gamepad_test_last">Letztes Signal: %1$s</string>
-    <string name="cryo_is_permission">Dies ist die IS-Version von Cryogenic Launcher: Spieldateien (Versionen, Mods, Welten, Ressourcenpakete) liegen im Ordner CryogenicLauncher im internen Speicher. Erlaube den Zugriff auf alle Dateien, damit der Launcher diesen Ordner nutzen kann. Ohne ihn bleiben die Dateien im App-Ordner (Android/data).</string>
+    <string name="cryo_is_permission">Dies ist die IS-Version von Ellen Joe Launcher: Spieldateien (Versionen, Mods, Welten, Ressourcenpakete) liegen im Ordner CryogenicLauncher im internen Speicher. Erlaube den Zugriff auf alle Dateien, damit der Launcher diesen Ordner nutzen kann. Ohne ihn bleiben die Dateien im App-Ordner (Android/data).</string>
     <string name="cryo_chunks_tool_shapes">Formen</string>
     <string name="cryo_chunks_shape_rect">Quadrat</string>
     <string name="cryo_chunks_shape_circle">Kreis</string>
@@ -2886,18 +2886,18 @@
     <string name="cryo_cmods_enable">Aktivieren</string>
     <string name="cryo_cmods_disable">Deaktivieren</string>
     <string name="cryo_cmods_delete_confirm">„%1$s“ und seine Daten löschen?</string>
-    <string name="cryo_cmods_open_screen">CryoMods öffnen</string>
-    <string name="cryo_cmods_warning">⚠ Launcher-Mods führen Code im Launcher und im Spiel aus. Installiere nur .cmod-Dateien von Personen, denen du vertraust.</string>
+    
+<string name="cryo_cmods_warning">⚠ Launcher-Mods führen Code im Launcher und im Spiel aus. Installiere nur .cmod-Dateien von Personen, denen du vertraust.</string>
     <string name="cryo_cmods_api_version">CryoMod API v%1$d</string>
-    <string name="cryo_cmods_screen_summary">Funktionen deiner Launcher-Mods.</string>
-    <string name="cryo_cmods_empty">Leer, hier ist nichts</string>
-    <string name="cryo_cmods_empty_hint">Installiere und aktiviere einen Launcher-Mod, um seine Funktionen hier zu sehen.</string>
-    <string name="cryo_cmods_pick">Wähle links eine Funktion</string>
-    <string name="cryo_shortcut_wallpapers">Launcher-Hintergründe</string>
+    
+
+
+
+<string name="cryo_shortcut_wallpapers">Launcher-Hintergründe</string>
     <string name="cryo_shortcut_theme">Farbthema</string>
-    <string name="cryo_cmods_search">Funktionen suchen…</string>
-    <string name="cryo_cmods_search_empty">Keine Funktion gefunden.</string>
-    <string name="cryo_cmods_search_mods">Mods suchen…</string>
+    
+
+<string name="cryo_cmods_search_mods">Mods suchen…</string>
     <string name="cryo_cmods_search_empty_mods">Kein Mod gefunden.</string>
     <string name="cryo_cmods_filter_all">Alle</string>
     <string name="cryo_cmods_cap_launcher">Launcher</string>

@@ -40,7 +40,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="${launcher_name}"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:theme="@style/AppTheme.Cryogenic"
+        android:theme="@style/AppTheme.EllenJoe"
         android:appCategory="game"
         android:supportsRtl="true"
         android:isGame="true"
@@ -120,7 +120,7 @@
             android:name=".ui.activities.MicrosoftLoginActivity"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
-            android:theme="@style/AppTheme.Cryogenic"
+            android:theme="@style/AppTheme.EllenJoe"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode" />
         <!-- Login da Microsoft no processo do jogo (conta só da tela secundária) -->
         <activity
@@ -128,7 +128,7 @@
             android:process=":game"
             android:exported="false"
             android:screenOrientation="sensorLandscape"
-            android:theme="@style/AppTheme.Cryogenic"
+            android:theme="@style/AppTheme.EllenJoe"
             android:configChanges="keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode" />
 
         <activity

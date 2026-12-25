@@ -1516,15 +1516,15 @@
     <string name="guide_tip_blank">Ketuk area kosong mana pun untuk lanjut ke langkah berikutnya</string>
     <string name="guide_tip_finish">Ketuk area kosong mana pun untuk mengakhiri panduan</string>
     <string name="about_cryogenic_author_text">Dikembangkan oleh RussoViller</string>
-    <string name="theme_color_cryogenic">Cryogenic</string>
+    <string name="theme_color_cryogenic">Ellen Joe</string>
     <string name="cryo_nav_home">Beranda</string>
     <string name="cryo_nav_versions">Versi</string>
     <string name="cryo_nav_download">Unduh</string>
     <string name="cryo_nav_settings">Pengaturan</string>
     <string name="cryo_nav_files">File</string>
     <string name="cryo_nav_accounts">Akun</string>
-    <string name="cryo_nav_webpage">Halaman Web</string>
-    <string name="cryo_xmode_keyboard">Keyboard</string>
+    
+<string name="cryo_xmode_keyboard">Keyboard</string>
     <string name="cryo_keyboard_kicker">KEYBOARD // KIRIM TOMBOL</string>
     <string name="cryo_keyboard_tab_main">Keyboard</string>
     <string name="cryo_keyboard_tab_nav">Navigasi</string>
@@ -1584,24 +1584,24 @@
     <string name="cryo_gradient_custom_title">Gradien kustom</string>
     <string name="cryo_gradient_custom_summary">Pilih hingga 5 warna untuk gradien launcher. Ketuk warna untuk mengedit; ▼ membuka palet.</string>
     <string name="cryo_gradient_presets">GRADIEN SIAP PAKAI</string>
-    <string name="cryo_discord_app_id_summary">Opsional. Secara bawaan Launcher menggunakan aplikasi Discord resmi Cryogenic Launcher. Tempel Application ID lain hanya jika kamu ingin menggunakan aplikasimu sendiri.</string>
-    <string name="cryo_web_home">Beranda</string>
-    <string name="cryo_web_downloads">Unduhan</string>
-    <string name="cryo_web_arrows">Paket Panah Cryogenic</string>
-    <string name="cryo_web_wallpapers">Preset CryogenicLauncher</string>
-    <string name="cryo_web_launchers">Cryogenic dan lainnya</string>
-    <string name="cryo_web_projects">Lainnya</string>
-    <string name="cryo_web_discord">Discord</string>
-    <string name="cryo_web_social">Media sosial</string>
-    <string name="cryo_web_downloads_panel">UNDUHAN // ANTREAN</string>
-    <string name="cryo_web_download_failed">Gagal</string>
-    <string name="cryo_web_download_done">Selesai · Download/Cryogenic</string>
-    <string name="cryo_wardrobe_freeze">Hentikan</string>
+    <string name="cryo_discord_app_id_summary">Optional. By default the Launcher uses the configured Discord app. Only paste another Application ID if you want to use your own app.</string>
+    
+
+
+
+
+
+
+
+
+
+
+<string name="cryo_wardrobe_freeze">Hentikan</string>
     <string name="cryo_wardrobe_animate">Animasikan</string>
     <string name="cryo_credit_elyby">Login akun Ely.by melalui server autentikasi resmi (authlib-injector)</string>
     <string name="cryo_update_kicker">SISTEM // PEMBARUAN</string>
     <string name="cryo_update_title">Pembaruan Launcher</string>
-    <string name="cryo_update_summary">Launcher memeriksa rilis Cryogenic Launcher di GitHub dan memberi tahu kamu saat versi baru tersedia.</string>
+    <string name="cryo_update_summary">Check for Ellen Joe Launcher updates from the project repository.</string>
     <string name="cryo_update_auto">Periksa otomatis saat Launcher dibuka</string>
     <string name="cryo_update_check">Periksa pembaruan</string>
     <string name="cryo_update_releases">Lihat rilis di GitHub</string>
@@ -1745,7 +1745,7 @@
     <string name="cryo_shortcut_favorites">Favorit</string>
     <string name="cryo_hero_wallpaper_title">Wallpaper panel beranda</string>
     <string name="cryo_hero_wallpaper_summary">Gambar, GIF, atau video khusus untuk panel ini. Video selalu tanpa suara, dan opasitas di sini terpisah dari opasitas latar Launcher.</string>
-    <string name="cryo_hero_wallpaper_state_default">Menggunakan gambar bawaan Cryogenic</string>
+    <string name="cryo_hero_wallpaper_state_default">Using the default Ellen Joe image</string>
     <string name="cryo_hero_wallpaper_state_video">Wallpaper saat ini: video (tanpa suara)</string>
     <string name="cryo_hero_wallpaper_restore">Gunakan bawaan</string>
     <string name="cryo_hero_wallpaper_opacity">Opasitas wallpaper</string>
@@ -1753,10 +1753,10 @@
     <string name="cryo_discord_summary">Menampilkan di profil Discord kamu saat berada di Launcher atau sedang bermain, beserta versi dan loader. Menggunakan aplikasi Discord yang terpasang di ponsel ini, tanpa meminta login atau kata sandi.</string>
     <string name="cryo_discord_not_installed">Aplikasi Discord tidak ditemukan di ponsel ini. Pasang Discord untuk menampilkan aktivitas kamu.</string>
     <string name="cryo_discord_app_id_title">ID aplikasi Discord (opsional)</string>
-    <string name="cryo_discord_in_launcher">Di Cryogenic Launcher</string>
+    <string name="cryo_discord_in_launcher">In Ellen Joe Launcher</string>
     <string name="cryo_discord_state_menu">Memilih yang akan dimainkan</string>
     <string name="cryo_discord_playing_details">Bermain Minecraft %1$s</string>
-    <string name="cryo_discord_playing_state">%1$s · %2$s · via Cryogenic Launcher</string>
+    <string name="cryo_discord_playing_state">%1$s · %2$s · via Ellen Joe Launcher</string>
     <string name="cryo_discord_state_server">Di server: %1$s</string>
     <string name="cryo_discord_state_singleplayer">Pemain tunggal</string>
     <string name="cryo_discord_server_lan">Server LAN</string>
@@ -1764,8 +1764,8 @@
     <string name="cryo_discord_show_server_title">Tampilkan server</string>
     <string name="cryo_discord_show_server_summary">Menampilkan di Discord server tempat kamu bermain. Alamat IP dan server jaringan lokal ditampilkan sebagai pribadi.</string>
     <string name="cryo_credits_title">Kredit dan kontributor</string>
-    <string name="cryo_credits_summary">Cryogenic Launcher ada berkat proyek open source berikut. Ketuk kartu untuk membuka proyeknya.</string>
-    <string name="cryo_credit_zl2">Dasar Cryogenic: antarmuka, manajemen versi, unduhan, dan sistem kontrol</string>
+    <string name="cryo_credits_summary">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher. Thanks to the original author RussoViller and these open source projects. Tap a card to open the project.</string>
+    <string name="cryo_credit_zl2">Base project (Zalith Launcher 2 / Ellen Joe Launcher base): interface, version management, downloads and control system</string>
     <string name="cryo_credit_pojav">Backend peluncuran Minecraft Java di Android</string>
     <string name="cryo_credit_fcl">Kode yang digabungkan dan referensi implementasi</string>
     <string name="cryo_credit_hmcl">Kode yang digabungkan dan referensi implementasi</string>
@@ -1818,9 +1818,9 @@
     <string name="cryo_tiktok_russo">TikTok RussoViller:</string>
     <string name="cryo_tiktok_partners">TikTok mitra komunitas:</string>
     <string name="cryo_tiktok_open">Buka profil</string>
-    <string name="cryo_mouse_get_setas">Unduh kursor RussoViller</string>
-    <string name="cryo_web_downloading">Mengunduh %1$s ke Download/Cryogenic</string>
-    <string name="cryo_home_welcome">Selamat datang kembali</string>
+    
+
+<string name="cryo_home_welcome">Selamat datang kembali</string>
     <string name="cryo_home_guest">Penjelajah es</string>
     <string name="cryo_home_play">MAIN</string>
     <string name="cryo_home_ready">Siap bermain</string>
@@ -1964,8 +1964,8 @@
     <string name="cryo_ysm_folder_items">%s item</string>
     <string name="cryo_mouse_studio_title">Gaya mouse virtual</string>
     <string name="cryo_mouse_studio_summary">Ubah setiap jenis kursor mouse virtual dengan panduan langkah demi langkah dan contoh animasi.</string>
-    <string name="cryo_nick_title">Ikon Cryogenic di nama</string>
-    <string name="cryo_nick_summary">Menampilkan ikon launcher di samping nama semua orang yang bermain dengan Cryogenic Launcher</string>
+    <string name="cryo_nick_title">Ellen Joe icon on the nick</string>
+    <string name="cryo_nick_summary">Shows the launcher icon next to the nick of everyone who plays with Ellen Joe Launcher</string>
     <string name="cryo_nick_own">Lihat namaku sendiri</string>
     <string name="cryo_nick_own_summary">Menampilkan namamu dalam sudut pandang orang ketiga. Keduanya berlaku saat game dibuka berikutnya.</string>
     <string name="cryo_touch_auto">Otomatis</string>
@@ -2137,24 +2137,24 @@
     <string name="cryo_presets_exported">Preset diekspor sebagai file .cryo!</string>
     <string name="cryo_presets_imported">Preset diimpor! Ketuk Terapkan preset untuk memakai.</string>
     <string name="cryo_presets_import_invalid">File ini bukan preset Cryogenic (.cryo).</string>
-    <string name="cryo_nav_donate">Donasi</string>
-    <string name="cryo_donate_title">Dukung Cryogenic</string>
-    <string name="cryo_donate_summary">Donasimu membantu Cryogenic Launcher tetap gratis dan terus berkembang. Terima kasih! ❤</string>
-    <string name="cryo_donate_step1">Pilih jumlah dan tulis pesanmu di halaman di sebelah.</string>
-    <string name="cryo_donate_step2">Buat Pix lalu ketuk salin: kodenya langsung masuk ke papan klip.</string>
-    <string name="cryo_donate_step3">Buka aplikasi bankmu, pilih Pix Copia e Cola, tempel kodenya dan konfirmasi.</string>
-    <string name="cryo_donate_note">Semua terjadi di sini, di dalam Launcher. Pembayaran diproses oleh PixGG.</string>
-    <string name="cryo_donate_copied">Kode Pix disalin! Tempel di aplikasi bankmu (Pix Copia e Cola).</string>
-    <string name="cryo_donate_offline">Halaman donasi tidak bisa dibuka. Periksa internetmu dan coba lagi.</string>
-    <string name="cryo_discord_state_home">Di layar beranda</string>
+    
+
+
+
+
+
+
+
+
+<string name="cryo_discord_state_home">Di layar beranda</string>
     <string name="cryo_discord_state_versions">Melihat versi terpasang</string>
     <string name="cryo_discord_state_version_settings">Mengatur sebuah versi</string>
     <string name="cryo_discord_state_download">Mencari sesuatu untuk diunduh</string>
     <string name="cryo_discord_state_accounts">Mengelola akun</string>
     <string name="cryo_discord_state_settings">Mengubah pengaturan</string>
-    <string name="cryo_discord_state_webpage">Menjelajah Halaman Web</string>
-    <string name="cryo_discord_state_donate">Di halaman donasi ❤</string>
-    <string name="cryo_ram_used">Dipakai</string>
+    
+
+<string name="cryo_ram_used">Dipakai</string>
     <string name="cryo_ram_free">Bebas</string>
     <string name="cryo_ram_game">Untuk game</string>
     <string name="cryo_ram_total">Total</string>
@@ -2211,10 +2211,10 @@
     <string name="cryo_stream_crop_all">Tampilkan semua</string>
     <string name="cryo_stream_page_size">Ukuran halaman:</string>
     <string name="cryo_license_title">Lisensi dan kepemilikan</string>
-    <string name="cryo_license_owner">Cryogenic Launcher dibuat oleh RussoViller. Setiap salinan, diubah atau tidak, wajib mempertahankan kredit pembuatnya; tidak ada yang boleh mengaku sebagai pembuat atau pemiliknya.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">Menggunakan Zalith Launcher 2 sebagai dasar (GNU GPL v3), sehingga diidentifikasi sebagai versi modifikasi tidak resmi darinya. Tidak berafiliasi dengan pengembangnya.</string>
     <string name="cryo_license_read">Baca lisensi RVCL</string>
-    <string name="cryo_unofficial_build">Salinan tidak resmi: Cryogenic Launcher asli dibuat oleh RussoViller. Ketuk untuk mengunduh dari GitHub resmi.</string>
+    <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>
     <string name="cryo_mcskins_source_all">Semua</string>
     <string name="cryo_mods_update_summary">%1$d ada pembaruan · %2$d tidak</string>
     <string name="cryo_mods_update_select_all">Pilih semua (%1$d)</string>
@@ -2627,7 +2627,7 @@
     <string name="cryo_gamepad_test_hint">Tekan tombol dan gerakkan stik: semua yang diterima Android dari kontroler muncul di sini</string>
     <string name="cryo_gamepad_test_pressed">Ditekan: %1$s</string>
     <string name="cryo_gamepad_test_last">Sinyal terakhir: %1$s</string>
-    <string name="cryo_is_permission">Ini adalah versi IS dari Cryogenic Launcher: file game (versi, mod, dunia, resource pack) disimpan di folder CryogenicLauncher di penyimpanan internal. Izinkan akses ke semua file agar launcher bisa memakai folder itu. Tanpa izin, file tetap di folder aplikasi (Android/data).</string>
+    <string name="cryo_is_permission">Ini adalah versi IS dari Ellen Joe Launcher: file game (versi, mod, dunia, resource pack) disimpan di folder CryogenicLauncher di penyimpanan internal. Izinkan akses ke semua file agar launcher bisa memakai folder itu. Tanpa izin, file tetap di folder aplikasi (Android/data).</string>
     <string name="cryo_chunks_tool_shapes">Bentuk</string>
     <string name="cryo_chunks_shape_rect">Kotak</string>
     <string name="cryo_chunks_shape_circle">Lingkaran</string>
@@ -2886,18 +2886,18 @@
     <string name="cryo_cmods_enable">Aktifkan</string>
     <string name="cryo_cmods_disable">Nonaktifkan</string>
     <string name="cryo_cmods_delete_confirm">Hapus “%1$s” beserta datanya?</string>
-    <string name="cryo_cmods_open_screen">Buka CryoMods</string>
-    <string name="cryo_cmods_warning">⚠ Mod Launcher menjalankan kode di dalam launcher dan game. Pasang file .cmod hanya dari orang yang kamu percaya.</string>
+    
+<string name="cryo_cmods_warning">⚠ Mod Launcher menjalankan kode di dalam launcher dan game. Pasang file .cmod hanya dari orang yang kamu percaya.</string>
     <string name="cryo_cmods_api_version">CryoMod API v%1$d</string>
-    <string name="cryo_cmods_screen_summary">Fitur yang ditambahkan Mod Launcher-mu.</string>
-    <string name="cryo_cmods_empty">Kosong, tidak ada apa-apa di sini</string>
-    <string name="cryo_cmods_empty_hint">Pasang dan aktifkan Mod Launcher untuk melihat fiturnya di sini.</string>
-    <string name="cryo_cmods_pick">Pilih fitur di kiri</string>
-    <string name="cryo_shortcut_wallpapers">Wallpaper Launcher</string>
+    
+
+
+
+<string name="cryo_shortcut_wallpapers">Wallpaper Launcher</string>
     <string name="cryo_shortcut_theme">Tema Warna</string>
-    <string name="cryo_cmods_search">Cari fitur…</string>
-    <string name="cryo_cmods_search_empty">Fitur tidak ditemukan.</string>
-    <string name="cryo_cmods_search_mods">Cari mod…</string>
+    
+
+<string name="cryo_cmods_search_mods">Cari mod…</string>
     <string name="cryo_cmods_search_empty_mods">Mod tidak ditemukan.</string>
     <string name="cryo_cmods_filter_all">Semua</string>
     <string name="cryo_cmods_cap_launcher">Launcher</string>

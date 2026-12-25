@@ -1516,15 +1516,15 @@
     <string name="guide_tip_blank">Sonraki adıma geçmek için boş bir yere dokunun</string>
     <string name="guide_tip_finish">Rehberi tamamlamak için boş bir yere dokunun</string>
     <string name="about_cryogenic_author_text">RussoViller tarafından geliştirildi</string>
-    <string name="theme_color_cryogenic">Cryogenic</string>
+    <string name="theme_color_cryogenic">Ellen Joe</string>
     <string name="cryo_nav_home">Ana sayfa</string>
     <string name="cryo_nav_versions">Sürümler</string>
     <string name="cryo_nav_download">İndir</string>
     <string name="cryo_nav_settings">Ayarlar</string>
     <string name="cryo_nav_files">Dosyalar</string>
     <string name="cryo_nav_accounts">Hesaplar</string>
-    <string name="cryo_nav_webpage">Web Sayfası</string>
-    <string name="cryo_xmode_keyboard">Klavye</string>
+    
+<string name="cryo_xmode_keyboard">Klavye</string>
     <string name="cryo_keyboard_kicker">KLAVYE // TUŞ GÖNDER</string>
     <string name="cryo_keyboard_tab_main">Klavye</string>
     <string name="cryo_keyboard_tab_nav">Gezinme</string>
@@ -1584,24 +1584,24 @@
     <string name="cryo_gradient_custom_title">Özel gradyan</string>
     <string name="cryo_gradient_custom_summary">Başlatıcının gradyanları için en fazla 5 renk seç. Düzenlemek için bir renge dokun; ▼ paleti açar.</string>
     <string name="cryo_gradient_presets">HAZIR GRADYANLAR</string>
-    <string name="cryo_discord_app_id_summary">İsteğe bağlı. Varsayılan olarak Başlatıcı, Cryogenic Launcher\'ın resmi Discord uygulamasını kullanır. Yalnızca kendi uygulamanızı kullanmak istiyorsanız başka bir Application ID yapıştırın.</string>
-    <string name="cryo_web_home">Ana sayfa</string>
-    <string name="cryo_web_downloads">İndirmeler</string>
-    <string name="cryo_web_arrows">Cryogenic Ok Paketi</string>
-    <string name="cryo_web_wallpapers">CryogenicLauncher Ön Ayarları</string>
-    <string name="cryo_web_launchers">Cryogenic ve diğerleri</string>
-    <string name="cryo_web_projects">Diğerleri</string>
-    <string name="cryo_web_discord">Discord</string>
-    <string name="cryo_web_social">Sosyal medya</string>
-    <string name="cryo_web_downloads_panel">İNDİRMELER // KUYRUK</string>
-    <string name="cryo_web_download_failed">Başarısız</string>
-    <string name="cryo_web_download_done">Tamamlandı · Download/Cryogenic</string>
-    <string name="cryo_wardrobe_freeze">Durdur</string>
+    <string name="cryo_discord_app_id_summary">Optional. By default the Launcher uses the configured Discord app. Only paste another Application ID if you want to use your own app.</string>
+    
+
+
+
+
+
+
+
+
+
+
+<string name="cryo_wardrobe_freeze">Durdur</string>
     <string name="cryo_wardrobe_animate">Canlandır</string>
     <string name="cryo_credit_elyby">Resmi kimlik doğrulama sunucusu (authlib-injector) üzerinden Ely.by hesabı girişi</string>
     <string name="cryo_update_kicker">SİSTEM // GÜNCELLEMELER</string>
     <string name="cryo_update_title">Başlatıcı güncellemeleri</string>
-    <string name="cryo_update_summary">Başlatıcı, Cryogenic Launcher\'ın GitHub sürümlerini kontrol eder ve yeni bir sürüm çıktığında sizi bilgilendirir.</string>
+    <string name="cryo_update_summary">Check for Ellen Joe Launcher updates from the project repository.</string>
     <string name="cryo_update_auto">Başlatıcı açıldığında otomatik kontrol et</string>
     <string name="cryo_update_check">Güncellemeleri kontrol et</string>
     <string name="cryo_update_releases">GitHub\'da sürümleri gör</string>
@@ -1745,7 +1745,7 @@
     <string name="cryo_shortcut_favorites">Favoriler</string>
     <string name="cryo_hero_wallpaper_title">Ana panel duvar kağıdı</string>
     <string name="cryo_hero_wallpaper_summary">Yalnızca bu panel için resim, GIF veya video. Videolar her zaman sessizdir ve buradaki opaklık Başlatıcı arka plan opaklığından ayrıdır.</string>
-    <string name="cryo_hero_wallpaper_state_default">Varsayılan Cryogenic resmi kullanılıyor</string>
+    <string name="cryo_hero_wallpaper_state_default">Using the default Ellen Joe image</string>
     <string name="cryo_hero_wallpaper_state_video">Mevcut duvar kağıdı: video (sessiz)</string>
     <string name="cryo_hero_wallpaper_restore">Varsayılanı kullan</string>
     <string name="cryo_hero_wallpaper_opacity">Duvar kağıdı opaklığı</string>
@@ -1753,10 +1753,10 @@
     <string name="cryo_discord_summary">Başlatıcıdayken veya oynarken Discord profilinizde sürüm ve yükleyiciyle birlikte gösterir. Bu telefonda yüklü Discord uygulamasını kullanır; giriş veya şifre istemez.</string>
     <string name="cryo_discord_not_installed">Bu telefonda Discord uygulaması bulunamadı. Etkinliğinizi göstermek için Discord\'u yükleyin.</string>
     <string name="cryo_discord_app_id_title">Discord uygulama kimliği (isteğe bağlı)</string>
-    <string name="cryo_discord_in_launcher">Cryogenic Launcher\'da</string>
+    <string name="cryo_discord_in_launcher">In Ellen Joe Launcher</string>
     <string name="cryo_discord_state_menu">Ne oynayacağını seçiyor</string>
     <string name="cryo_discord_playing_details">Minecraft %1$s oynuyor</string>
-    <string name="cryo_discord_playing_state">%1$s · %2$s · Cryogenic Launcher ile</string>
+    <string name="cryo_discord_playing_state">%1$s · %2$s · via Ellen Joe Launcher</string>
     <string name="cryo_discord_state_server">Sunucuda: %1$s</string>
     <string name="cryo_discord_state_singleplayer">Tek oyunculu</string>
     <string name="cryo_discord_server_lan">LAN sunucusu</string>
@@ -1764,8 +1764,8 @@
     <string name="cryo_discord_show_server_title">Sunucuyu göster</string>
     <string name="cryo_discord_show_server_summary">Discord\'da oynadığın sunucuyu gösterir. IP adresleri ve yerel ağ sunucuları özel olarak görünür.</string>
     <string name="cryo_credits_title">Emeği geçenler ve katkıda bulunanlar</string>
-    <string name="cryo_credits_summary">Cryogenic Launcher bu açık kaynak projeler sayesinde var. Projeyi açmak için bir karta dokunun.</string>
-    <string name="cryo_credit_zl2">Cryogenic\'in temeli: arayüz, sürüm yönetimi, indirmeler ve kontrol sistemi</string>
+    <string name="cryo_credits_summary">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher. Thanks to the original author RussoViller and these open source projects. Tap a card to open the project.</string>
+    <string name="cryo_credit_zl2">Base project (Zalith Launcher 2 / Ellen Joe Launcher base): interface, version management, downloads and control system</string>
     <string name="cryo_credit_pojav">Android\'de Minecraft Java başlatma altyapısı</string>
     <string name="cryo_credit_fcl">Dahil edilen kod ve uygulama referansları</string>
     <string name="cryo_credit_hmcl">Dahil edilen kod ve uygulama referansları</string>
@@ -1818,9 +1818,9 @@
     <string name="cryo_tiktok_russo">RussoViller\'ın TikTok hesapları:</string>
     <string name="cryo_tiktok_partners">Topluluk ortaklarının TikTok hesapları:</string>
     <string name="cryo_tiktok_open">Profili aç</string>
-    <string name="cryo_mouse_get_setas">RussoViller imleçlerini indir</string>
-    <string name="cryo_web_downloading">%1$s, Download/Cryogenic klasörüne indiriliyor</string>
-    <string name="cryo_home_welcome">Tekrar hoş geldin</string>
+    
+
+<string name="cryo_home_welcome">Tekrar hoş geldin</string>
     <string name="cryo_home_guest">Buz gezgini</string>
     <string name="cryo_home_play">OYNA</string>
     <string name="cryo_home_ready">Oynamaya hazır</string>
@@ -1964,8 +1964,8 @@
     <string name="cryo_ysm_folder_items">%s öğe</string>
     <string name="cryo_mouse_studio_title">Sanal fare stili</string>
     <string name="cryo_mouse_studio_summary">Adım adım rehber ve hareketli örneklerle sanal fare imlecinin her türünü değiştirin.</string>
-    <string name="cryo_nick_title">Takma adda Cryogenic simgesi</string>
-    <string name="cryo_nick_summary">Cryogenic Launcher ile oynayan herkesin takma adının yanında başlatıcının simgesini gösterir</string>
+    <string name="cryo_nick_title">Ellen Joe icon on the nick</string>
+    <string name="cryo_nick_summary">Shows the launcher icon next to the nick of everyone who plays with Ellen Joe Launcher</string>
     <string name="cryo_nick_own">Kendi adımı gör</string>
     <string name="cryo_nick_own_summary">Üçüncü şahıs görünümünde adını gösterir. İkisi de oyunun bir sonraki açılışında geçerli olur.</string>
     <string name="cryo_touch_auto">Otomatik</string>
@@ -2137,24 +2137,24 @@
     <string name="cryo_presets_exported">Hazır ayar .cryo dosyası olarak dışa aktarıldı!</string>
     <string name="cryo_presets_imported">Hazır ayar içe aktarıldı! Kullanmak için Hazır ayarı uygula\'ya dokun.</string>
     <string name="cryo_presets_import_invalid">Bu dosya bir Cryogenic hazır ayarı (.cryo) değil.</string>
-    <string name="cryo_nav_donate">Bağış</string>
-    <string name="cryo_donate_title">Cryogenic\'i destekle</string>
-    <string name="cryo_donate_summary">Bağışın Cryogenic Launcher\'ın ücretsiz kalmasına ve gelişmesine yardım eder. Teşekkürler! ❤</string>
-    <string name="cryo_donate_step1">Yandaki sayfada tutarı seç ve mesajını yaz.</string>
-    <string name="cryo_donate_step2">Pix oluştur ve kopyala\'ya dokun: kod doğrudan panoya gider.</string>
-    <string name="cryo_donate_step3">Banka uygulamanı aç, Pix Copia e Cola\'yı seç, kodu yapıştır ve onayla.</string>
-    <string name="cryo_donate_note">Her şey burada, Launcher içinde olur. Ödemeyi PixGG işler.</string>
-    <string name="cryo_donate_copied">Pix kodu kopyalandı! Banka uygulamana yapıştır (Pix Copia e Cola).</string>
-    <string name="cryo_donate_offline">Bağış sayfası açılamadı. İnternetini kontrol edip tekrar dene.</string>
-    <string name="cryo_discord_state_home">Ana ekranda</string>
+    
+
+
+
+
+
+
+
+
+<string name="cryo_discord_state_home">Ana ekranda</string>
     <string name="cryo_discord_state_versions">Yüklü sürümlere bakıyor</string>
     <string name="cryo_discord_state_version_settings">Bir sürümü ayarlıyor</string>
     <string name="cryo_discord_state_download">İndirecek bir şey arıyor</string>
     <string name="cryo_discord_state_accounts">Hesapları yönetiyor</string>
     <string name="cryo_discord_state_settings">Ayarlarla uğraşıyor</string>
-    <string name="cryo_discord_state_webpage">Web Sayfasında geziniyor</string>
-    <string name="cryo_discord_state_donate">Bağış sayfasında ❤</string>
-    <string name="cryo_ram_used">Kullanılan</string>
+    
+
+<string name="cryo_ram_used">Kullanılan</string>
     <string name="cryo_ram_free">Boş</string>
     <string name="cryo_ram_game">Oyun için</string>
     <string name="cryo_ram_total">Toplam</string>
@@ -2211,10 +2211,10 @@
     <string name="cryo_stream_crop_all">Tümünü göster</string>
     <string name="cryo_stream_page_size">Sayfa boyutu:</string>
     <string name="cryo_license_title">Lisans ve yazarlık</string>
-    <string name="cryo_license_owner">Cryogenic Launcher, RussoViller tarafından oluşturuldu. Değiştirilmiş olsun ya da olmasın her kopya, yaratıcının emeğini belirten bilgileri korumalıdır; kimse yaratıcısı veya sahibi olduğunu iddia edemez.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">Zalith Launcher 2\'yi temel alır (GNU GPL v3), bu yüzden onun resmî olmayan değiştirilmiş bir sürümü olarak tanımlanır. Geliştiricileriyle bağlantısı yoktur.</string>
     <string name="cryo_license_read">RVCL lisansını oku</string>
-    <string name="cryo_unofficial_build">Resmî olmayan kopya: Orijinal Cryogenic Launcher, RussoViller tarafından oluşturuldu. Resmî GitHub\'dan indirmek için dokun.</string>
+    <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>
     <string name="cryo_mcskins_source_all">Tümü</string>
     <string name="cryo_mods_update_summary">%1$d güncellemeli · %2$d güncellemesiz</string>
     <string name="cryo_mods_update_select_all">Tümünü seç (%1$d)</string>
@@ -2627,7 +2627,7 @@
     <string name="cryo_gamepad_test_hint">Düğmelere bas ve analogları oynat: Android\'in kontrolcüden aldığı her şey burada görünür</string>
     <string name="cryo_gamepad_test_pressed">Basılı: %1$s</string>
     <string name="cryo_gamepad_test_last">Son sinyal: %1$s</string>
-    <string name="cryo_is_permission">Bu, Cryogenic Launcher\'ın IS sürümüdür: oyun dosyaları (sürümler, modlar, dünyalar, kaynak paketleri) dahili depolamadaki CryogenicLauncher klasöründe tutulur. Başlatıcının bu klasörü kullanabilmesi için tüm dosyalara erişime izin ver. İzin yoksa dosyalar uygulama klasöründe (Android/data) kalır.</string>
+    <string name="cryo_is_permission">Bu, Ellen Joe Launcher\'ın IS sürümüdür: oyun dosyaları (sürümler, modlar, dünyalar, kaynak paketleri) dahili depolamadaki CryogenicLauncher klasöründe tutulur. Başlatıcının bu klasörü kullanabilmesi için tüm dosyalara erişime izin ver. İzin yoksa dosyalar uygulama klasöründe (Android/data) kalır.</string>
     <string name="cryo_chunks_tool_shapes">Şekiller</string>
     <string name="cryo_chunks_shape_rect">Kare</string>
     <string name="cryo_chunks_shape_circle">Daire</string>
@@ -2886,18 +2886,18 @@
     <string name="cryo_cmods_enable">Etkinleştir</string>
     <string name="cryo_cmods_disable">Devre dışı bırak</string>
     <string name="cryo_cmods_delete_confirm">“%1$s” ve verileri silinsin mi?</string>
-    <string name="cryo_cmods_open_screen">CryoMods\'u aç</string>
-    <string name="cryo_cmods_warning">⚠ Başlatıcı Modları başlatıcının ve oyunun içinde kod çalıştırır. Yalnızca güvendiğiniz kişilerin .cmod dosyalarını yükleyin.</string>
+    
+<string name="cryo_cmods_warning">⚠ Başlatıcı Modları başlatıcının ve oyunun içinde kod çalıştırır. Yalnızca güvendiğiniz kişilerin .cmod dosyalarını yükleyin.</string>
     <string name="cryo_cmods_api_version">CryoMod API v%1$d</string>
-    <string name="cryo_cmods_screen_summary">Başlatıcı Modlarının eklediği özellikler.</string>
-    <string name="cryo_cmods_empty">Boş, burada hiçbir şey yok</string>
-    <string name="cryo_cmods_empty_hint">Özelliklerini burada görmek için bir Başlatıcı Modu yükle ve etkinleştir.</string>
-    <string name="cryo_cmods_pick">Soldan bir özellik seç</string>
-    <string name="cryo_shortcut_wallpapers">Başlatıcı Duvar Kağıtları</string>
+    
+
+
+
+<string name="cryo_shortcut_wallpapers">Başlatıcı Duvar Kağıtları</string>
     <string name="cryo_shortcut_theme">Renk Teması</string>
-    <string name="cryo_cmods_search">Özellik ara…</string>
-    <string name="cryo_cmods_search_empty">Özellik bulunamadı.</string>
-    <string name="cryo_cmods_search_mods">Mod ara…</string>
+    
+
+<string name="cryo_cmods_search_mods">Mod ara…</string>
     <string name="cryo_cmods_search_empty_mods">Mod bulunamadı.</string>
     <string name="cryo_cmods_filter_all">Tümü</string>
     <string name="cryo_cmods_cap_launcher">Başlatıcı</string>

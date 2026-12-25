@@ -1517,15 +1517,15 @@
     <string name="guide_tip_blank">Ýttu á autt svæði til að halda áfram</string>
     <string name="guide_tip_finish">Ýttu á autt svæði til að ljúka leiðsögninni</string>
     <string name="about_cryogenic_author_text">Þróað af RussoViller</string>
-    <string name="theme_color_cryogenic">Cryogenic</string>
+    <string name="theme_color_cryogenic">Ellen Joe</string>
     <string name="cryo_nav_home">Heim</string>
     <string name="cryo_nav_versions">Útgáfur</string>
     <string name="cryo_nav_download">Sækja</string>
     <string name="cryo_nav_settings">Stillingar</string>
     <string name="cryo_nav_files">Skrár</string>
     <string name="cryo_nav_accounts">Reikningar</string>
-    <string name="cryo_nav_webpage">Vefsíða</string>
-    <string name="cryo_xmode_keyboard">Lyklaborð</string>
+    
+<string name="cryo_xmode_keyboard">Lyklaborð</string>
     <string name="cryo_keyboard_kicker">LYKLABORÐ // SENDA LYKLA</string>
     <string name="cryo_keyboard_tab_main">Lyklaborð</string>
     <string name="cryo_keyboard_tab_nav">Leiðsögn</string>
@@ -1585,24 +1585,24 @@
     <string name="cryo_gradient_custom_title">Sérsniðinn litastigull</string>
     <string name="cryo_gradient_custom_summary">Veldu allt að 5 liti fyrir litastigla ræsiforritsins. Ýttu á lit til að breyta honum, ▼ opnar litaspjaldið.</string>
     <string name="cryo_gradient_presets">TILBÚNIR LITASTIGLAR</string>
-    <string name="cryo_discord_app_id_summary">Valfrjálst. Sjálfgefið notar ræsiforritið opinbera Discord-forrit Cryogenic Launcher. Límdu aðeins inn annað Application ID ef þú vilt nota þitt eigið forrit.</string>
-    <string name="cryo_web_home">Heim</string>
-    <string name="cryo_web_downloads">Niðurhal</string>
-    <string name="cryo_web_arrows">Cryogenic örvapakki</string>
-    <string name="cryo_web_wallpapers">CryogenicLauncher forstillingar</string>
-    <string name="cryo_web_launchers">Cryogenic og annað</string>
-    <string name="cryo_web_projects">Annað</string>
-    <string name="cryo_web_discord">Discord</string>
-    <string name="cryo_web_social">Samfélagsmiðlar</string>
-    <string name="cryo_web_downloads_panel">NIÐURHAL // RÖÐ</string>
-    <string name="cryo_web_download_failed">Mistókst</string>
-    <string name="cryo_web_download_done">Lokið · Download/Cryogenic</string>
-    <string name="cryo_wardrobe_freeze">Stöðva</string>
+    <string name="cryo_discord_app_id_summary">Optional. By default the Launcher uses the configured Discord app. Only paste another Application ID if you want to use your own app.</string>
+    
+
+
+
+
+
+
+
+
+
+
+<string name="cryo_wardrobe_freeze">Stöðva</string>
     <string name="cryo_wardrobe_animate">Hreyfa</string>
     <string name="cryo_credit_elyby">Innskráning með Ely.by-reikningi gegnum opinberan auðkenningarþjón (authlib-injector)</string>
     <string name="cryo_update_kicker">KERFI // UPPFÆRSLUR</string>
     <string name="cryo_update_title">Uppfærslur ræsiforrits</string>
-    <string name="cryo_update_summary">Ræsiforritið athugar útgáfur Cryogenic Launcher á GitHub og lætur þig vita þegar ný útgáfa er tiltæk.</string>
+    <string name="cryo_update_summary">Check for Ellen Joe Launcher updates from the project repository.</string>
     <string name="cryo_update_auto">Athuga sjálfkrafa þegar ræsiforritið opnast</string>
     <string name="cryo_update_check">Leita að uppfærslum</string>
     <string name="cryo_update_releases">Skoða útgáfur á GitHub</string>
@@ -1746,7 +1746,7 @@
     <string name="cryo_shortcut_favorites">Eftirlæti</string>
     <string name="cryo_hero_wallpaper_title">Bakgrunnur heimaspjalds</string>
     <string name="cryo_hero_wallpaper_summary">Mynd, GIF eða myndband aðeins fyrir þetta spjald. Myndbönd eru alltaf hljóðlaus og ógegnsæið hér er aðskilið frá ógegnsæi bakgrunns ræsiforritsins.</string>
-    <string name="cryo_hero_wallpaper_state_default">Notar sjálfgefna mynd Cryogenic</string>
+    <string name="cryo_hero_wallpaper_state_default">Using the default Ellen Joe image</string>
     <string name="cryo_hero_wallpaper_state_video">Núverandi bakgrunnur: myndband (hljóðlaust)</string>
     <string name="cryo_hero_wallpaper_restore">Nota sjálfgefið</string>
     <string name="cryo_hero_wallpaper_opacity">Ógegnsæi bakgrunns</string>
@@ -1754,10 +1754,10 @@
     <string name="cryo_discord_summary">Sýnir á Discord-prófílnum þínum þegar þú ert í ræsiforritinu eða að spila, með útgáfu og hleðsla. Notar Discord-forritið í þessum síma, án þess að biðja um innskráningu eða lykilorð.</string>
     <string name="cryo_discord_not_installed">Discord-forritið fannst ekki í þessum síma. Settu upp Discord til að sýna virknina þína.</string>
     <string name="cryo_discord_app_id_title">Auðkenni Discord-forrits (valfrjálst)</string>
-    <string name="cryo_discord_in_launcher">Í Cryogenic Launcher</string>
+    <string name="cryo_discord_in_launcher">In Ellen Joe Launcher</string>
     <string name="cryo_discord_state_menu">Velur hvað á að spila</string>
     <string name="cryo_discord_playing_details">Spilar Minecraft %1$s</string>
-    <string name="cryo_discord_playing_state">%1$s · %2$s · gegnum Cryogenic Launcher</string>
+    <string name="cryo_discord_playing_state">%1$s · %2$s · via Ellen Joe Launcher</string>
     <string name="cryo_discord_state_server">Á þjóni: %1$s</string>
     <string name="cryo_discord_state_singleplayer">Einspilun</string>
     <string name="cryo_discord_server_lan">LAN-þjónn</string>
@@ -1765,8 +1765,8 @@
     <string name="cryo_discord_show_server_title">Sýna þjón</string>
     <string name="cryo_discord_show_server_summary">Sýnir á Discord þjóninn sem þú spilar á. IP-tölur og þjónar á staðarneti birtast sem einkaþjónar.</string>
     <string name="cryo_credits_title">Þakkir og framlög</string>
-    <string name="cryo_credits_summary">Cryogenic Launcher er til þökk sé þessum opna hugbúnaðarverkefnum. Ýttu á kort til að opna verkefnið.</string>
-    <string name="cryo_credit_zl2">Grunnur Cryogenic: viðmót, útgáfustjórnun, niðurhal og stýrikerfi</string>
+    <string name="cryo_credits_summary">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher. Thanks to the original author RussoViller and these open source projects. Tap a card to open the project.</string>
+    <string name="cryo_credit_zl2">Base project (Zalith Launcher 2 / Ellen Joe Launcher base): interface, version management, downloads and control system</string>
     <string name="cryo_credit_pojav">Ræsikerfi Minecraft Java á Android</string>
     <string name="cryo_credit_fcl">Innbyggður kóði og viðmið útfærslu</string>
     <string name="cryo_credit_hmcl">Innbyggður kóði og viðmið útfærslu</string>
@@ -1819,9 +1819,9 @@
     <string name="cryo_tiktok_russo">TikTok RussoViller:</string>
     <string name="cryo_tiktok_partners">TikTok samstarfsaðila samfélagsins:</string>
     <string name="cryo_tiktok_open">Opna prófíl</string>
-    <string name="cryo_mouse_get_setas">Sækja bendla RussoViller</string>
-    <string name="cryo_web_downloading">Sækir %1$s í Download/Cryogenic</string>
-    <string name="cryo_home_welcome">Velkomin(n) aftur</string>
+    
+
+<string name="cryo_home_welcome">Velkomin(n) aftur</string>
     <string name="cryo_home_guest">Ísferðalangur</string>
     <string name="cryo_home_play">SPILA</string>
     <string name="cryo_home_ready">Tilbúið til spilunar</string>
@@ -1965,8 +1965,8 @@
     <string name="cryo_ysm_folder_items">%s atriði</string>
     <string name="cryo_mouse_studio_title">Stíll sýndarmúsar</string>
     <string name="cryo_mouse_studio_summary">Breyttu hverri gerð bendils sýndarmúsarinnar með leiðsögn skref fyrir skref og hreyfðum dæmum.</string>
-    <string name="cryo_nick_title">Cryogenic-tákn við nafnið</string>
-    <string name="cryo_nick_summary">Sýnir tákn ræsisins við nafn allra sem spila með Cryogenic Launcher</string>
+    <string name="cryo_nick_title">Ellen Joe icon on the nick</string>
+    <string name="cryo_nick_summary">Shows the launcher icon next to the nick of everyone who plays with Ellen Joe Launcher</string>
     <string name="cryo_nick_own">Sjá mitt eigið nafn</string>
     <string name="cryo_nick_own_summary">Sýnir nafnið þitt í þriðju persónu. Hvort tveggja gildir næst þegar leikurinn opnast.</string>
     <string name="cryo_touch_auto">Sjálfvirkt</string>
@@ -2138,24 +2138,24 @@
     <string name="cryo_presets_exported">Forstilling flutt út sem .cryo-skrá!</string>
     <string name="cryo_presets_imported">Forstilling flutt inn! Ýttu á Nota forstillingu til að nota hana.</string>
     <string name="cryo_presets_import_invalid">Þessi skrá er ekki Cryogenic-forstilling (.cryo).</string>
-    <string name="cryo_nav_donate">Styrkja</string>
-    <string name="cryo_donate_title">Styrktu Cryogenic</string>
-    <string name="cryo_donate_summary">Framlag þitt hjálpar Cryogenic Launcher að vera ókeypis og verða betra. Takk! ❤</string>
-    <string name="cryo_donate_step1">Veldu upphæð og skrifaðu skilaboðin þín á síðunni hér við hliðina.</string>
-    <string name="cryo_donate_step2">Búðu til Pix og ýttu á afrita: kóðinn fer beint á klippiborðið.</string>
-    <string name="cryo_donate_step3">Opnaðu bankaforritið þitt, veldu Pix Copia e Cola, límdu kóðann og staðfestu.</string>
-    <string name="cryo_donate_note">Allt gerist hér í ræsiforritinu. Greiðslan er afgreidd af PixGG.</string>
-    <string name="cryo_donate_copied">Pix-kóði afritaður! Límdu hann í bankaforritið (Pix Copia e Cola).</string>
-    <string name="cryo_donate_offline">Ekki tókst að opna styrktarsíðuna. Athugaðu netið og reyndu aftur.</string>
-    <string name="cryo_discord_state_home">Á heimaskjánum</string>
+    
+
+
+
+
+
+
+
+
+<string name="cryo_discord_state_home">Á heimaskjánum</string>
     <string name="cryo_discord_state_versions">Skoðar uppsettar útgáfur</string>
     <string name="cryo_discord_state_version_settings">Stillir útgáfu</string>
     <string name="cryo_discord_state_download">Leitar að einhverju til að sækja</string>
     <string name="cryo_discord_state_accounts">Stjórnar reikningum</string>
     <string name="cryo_discord_state_settings">Fiktar í stillingum</string>
-    <string name="cryo_discord_state_webpage">Skoðar vefsíðuna</string>
-    <string name="cryo_discord_state_donate">Á styrktarsíðunni ❤</string>
-    <string name="cryo_ram_used">Í notkun</string>
+    
+
+<string name="cryo_ram_used">Í notkun</string>
     <string name="cryo_ram_free">Laust</string>
     <string name="cryo_ram_game">Fyrir leikinn</string>
     <string name="cryo_ram_total">Samtals</string>
@@ -2212,10 +2212,10 @@
     <string name="cryo_stream_crop_all">Sýna allt</string>
     <string name="cryo_stream_page_size">Stærð síðu:</string>
     <string name="cryo_license_title">Leyfi og höfundarréttur</string>
-    <string name="cryo_license_owner">Cryogenic Launcher var búið til af RussoViller. Hvert afrit, breytt eða ekki, verður að halda viðurkenningu höfundar; enginn má segjast vera höfundur þess eða eigandi.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">Byggir á Zalith Launcher 2 (GNU GPL v3) og er því auðkennt sem óopinber breytt útgáfa af því. Ekki tengt hönnuðum þess.</string>
     <string name="cryo_license_read">Lesa RVCL-leyfið</string>
-    <string name="cryo_unofficial_build">Óopinbert afrit: upprunalega Cryogenic Launcher var búið til af RussoViller. Ýttu til að sækja það af opinbera GitHub.</string>
+    <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>
     <string name="cryo_mcskins_source_all">Allt</string>
     <string name="cryo_mods_update_summary">%1$d með uppfærslu · %2$d án</string>
     <string name="cryo_mods_update_select_all">Velja allt (%1$d)</string>
@@ -2628,7 +2628,7 @@
     <string name="cryo_gamepad_test_hint">Ýttu á hnappana og hreyfðu pinnana: allt sem Android fær frá stýringunni birtist hér</string>
     <string name="cryo_gamepad_test_pressed">Ýtt á: %1$s</string>
     <string name="cryo_gamepad_test_last">Síðasta merki: %1$s</string>
-    <string name="cryo_is_permission">Þetta er IS-útgáfa Cryogenic Launcher: leikjaskrár (útgáfur, mods, heimar, auðlindapakkar) eru geymdar í CryogenicLauncher-möppu innri geymslu. Leyfðu aðgang að öllum skrám svo ræsiforritið geti notað þá möppu. Án þess verða skrárnar áfram í möppu forritsins (Android/data).</string>
+    <string name="cryo_is_permission">Þetta er IS-útgáfa Ellen Joe Launcher: leikjaskrár (útgáfur, mods, heimar, auðlindapakkar) eru geymdar í CryogenicLauncher-möppu innri geymslu. Leyfðu aðgang að öllum skrám svo ræsiforritið geti notað þá möppu. Án þess verða skrárnar áfram í möppu forritsins (Android/data).</string>
     <string name="cryo_chunks_tool_shapes">Form</string>
     <string name="cryo_chunks_shape_rect">Ferningur</string>
     <string name="cryo_chunks_shape_circle">Hringur</string>
@@ -2887,18 +2887,18 @@
     <string name="cryo_cmods_enable">Virkja</string>
     <string name="cryo_cmods_disable">Gera óvirka</string>
     <string name="cryo_cmods_delete_confirm">Eyða „%1$s“ og gögnum hennar?</string>
-    <string name="cryo_cmods_open_screen">Opna CryoMods</string>
-    <string name="cryo_cmods_warning">⚠ Viðbætur ræsiforrits keyra kóða inni í ræsinum og leiknum. Settu aðeins upp .cmod-skrár frá fólki sem þú treystir.</string>
+    
+<string name="cryo_cmods_warning">⚠ Viðbætur ræsiforrits keyra kóða inni í ræsinum og leiknum. Settu aðeins upp .cmod-skrár frá fólki sem þú treystir.</string>
     <string name="cryo_cmods_api_version">CryoMod API v%1$d</string>
-    <string name="cryo_cmods_screen_summary">Aðgerðir sem viðbæturnar þínar bættu við.</string>
-    <string name="cryo_cmods_empty">Tómt, hér er ekkert</string>
-    <string name="cryo_cmods_empty_hint">Settu upp og virkjaðu viðbót ræsiforrits til að sjá aðgerðir hennar hér.</string>
-    <string name="cryo_cmods_pick">Veldu aðgerð til vinstri</string>
-    <string name="cryo_shortcut_wallpapers">Bakgrunnsmyndir ræsiforrits</string>
+    
+
+
+
+<string name="cryo_shortcut_wallpapers">Bakgrunnsmyndir ræsiforrits</string>
     <string name="cryo_shortcut_theme">Litaþema</string>
-    <string name="cryo_cmods_search">Leita að aðgerðum…</string>
-    <string name="cryo_cmods_search_empty">Engin aðgerð fannst.</string>
-    <string name="cryo_cmods_search_mods">Leita að viðbótum…</string>
+    
+
+<string name="cryo_cmods_search_mods">Leita að viðbótum…</string>
     <string name="cryo_cmods_search_empty_mods">Engin viðbót fannst.</string>
     <string name="cryo_cmods_filter_all">Allar</string>
     <string name="cryo_cmods_cap_launcher">Ræsiforrit</string>

@@ -179,7 +179,6 @@ fun LauncherScreen(
                 openAbout = { openSettingsTab(NormalNavKey.Settings.AboutInfo) },
                 downloadSaves = { backStackViewModel.navigateToDownload(backStackViewModel.downloadSavesScreen) },
                 openFiles = openFileManager,
-                openWebPage = { backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.RvWebPage) },
                 openWardrobe = {
                     backStackViewModel.mainScreen.navigateTo(
                         screenKey = NormalNavKey.AccountManager(FirstLoginMenu.NONE, openWardrobe = true)
@@ -188,7 +187,6 @@ fun LauncherScreen(
                 openChunkEraser = { backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.ChunkEraser) },
                 openChunkBase = { backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.ChunkBase) },
                 openTikTokLive = { backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.TikTokLive) },
-                openCryoMods = { backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.CryoMods) },
                 openMultiplayer = { backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.Multiplayer) },
                 openGamepadSettings = { openSettingsTab(NormalNavKey.Settings.Gamepad) },
                 openLauncherExtras = { openSettingsTab(NormalNavKey.Settings.LauncherExtras) }

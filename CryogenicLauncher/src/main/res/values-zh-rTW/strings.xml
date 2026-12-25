@@ -1516,15 +1516,15 @@
     <string name="guide_tip_blank">點擊空白處以進入下一步</string>
     <string name="guide_tip_finish">點擊空白處以完成引導</string>
     <string name="about_cryogenic_author_text">由 RussoViller 開發</string>
-    <string name="theme_color_cryogenic">極寒</string>
+    <string name="theme_color_cryogenic">Ellen Joe</string>
     <string name="cryo_nav_home">首頁</string>
     <string name="cryo_nav_versions">版本</string>
     <string name="cryo_nav_download">下載</string>
     <string name="cryo_nav_settings">設定</string>
     <string name="cryo_nav_files">檔案</string>
     <string name="cryo_nav_accounts">帳戶</string>
-    <string name="cryo_nav_webpage">網頁</string>
-    <string name="cryo_xmode_keyboard">鍵盤</string>
+    
+<string name="cryo_xmode_keyboard">鍵盤</string>
     <string name="cryo_keyboard_kicker">鍵盤 // 傳送按鍵</string>
     <string name="cryo_keyboard_tab_main">鍵盤</string>
     <string name="cryo_keyboard_tab_nav">導覽</string>
@@ -1584,24 +1584,24 @@
     <string name="cryo_gradient_custom_title">自訂漸層</string>
     <string name="cryo_gradient_custom_summary">為啟動器的漸層選擇最多 5 種顏色。點選顏色即可編輯，▼ 開啟色盤。</string>
     <string name="cryo_gradient_presets">現成漸層</string>
-    <string name="cryo_discord_app_id_summary">可選。預設使用 Cryogenic Launcher 官方 Discord 應用。僅在想使用自己的應用時才貼上其他 Application ID。</string>
-    <string name="cryo_web_home">首頁</string>
-    <string name="cryo_web_downloads">下載</string>
-    <string name="cryo_web_arrows">Cryogenic 箭頭包</string>
-    <string name="cryo_web_wallpapers">CryogenicLauncher 預設</string>
-    <string name="cryo_web_launchers">Cryogenic 及其他</string>
-    <string name="cryo_web_projects">其他</string>
-    <string name="cryo_web_discord">Discord</string>
-    <string name="cryo_web_social">社交媒體</string>
-    <string name="cryo_web_downloads_panel">下載 // 佇列</string>
-    <string name="cryo_web_download_failed">失敗</string>
-    <string name="cryo_web_download_done">完成 · Download/Cryogenic</string>
-    <string name="cryo_wardrobe_freeze">停止</string>
+    <string name="cryo_discord_app_id_summary">Optional. By default the Launcher uses the configured Discord app. Only paste another Application ID if you want to use your own app.</string>
+    
+
+
+
+
+
+
+
+
+
+
+<string name="cryo_wardrobe_freeze">停止</string>
     <string name="cryo_wardrobe_animate">動畫</string>
     <string name="cryo_credit_elyby">透過官方認證伺服器（authlib-injector）登入 Ely.by 帳戶</string>
     <string name="cryo_update_kicker">系統 // 更新</string>
     <string name="cryo_update_title">啟動器更新</string>
-    <string name="cryo_update_summary">啟動器會檢查 Cryogenic Launcher 在 GitHub 上的釋出，並在有新版本時提醒你。</string>
+    <string name="cryo_update_summary">Check for Ellen Joe Launcher updates from the project repository.</string>
     <string name="cryo_update_auto">開啟啟動器時自動檢查</string>
     <string name="cryo_update_check">檢查更新</string>
     <string name="cryo_update_releases">在 GitHub 檢視釋出</string>
@@ -1745,7 +1745,7 @@
     <string name="cryo_shortcut_favorites">收藏</string>
     <string name="cryo_hero_wallpaper_title">首頁面板桌布</string>
     <string name="cryo_hero_wallpaper_summary">僅用於此面板的圖片、GIF 或影片。影片始終靜音，此處的不透明度與啟動器背景的不透明度相互獨立。</string>
-    <string name="cryo_hero_wallpaper_state_default">正在使用 Cryogenic 預設圖片</string>
+    <string name="cryo_hero_wallpaper_state_default">Using the default Ellen Joe image</string>
     <string name="cryo_hero_wallpaper_state_video">當前桌布：影片（靜音）</string>
     <string name="cryo_hero_wallpaper_restore">使用預設</string>
     <string name="cryo_hero_wallpaper_opacity">桌布不透明度</string>
@@ -1753,10 +1753,10 @@
     <string name="cryo_discord_summary">在你的 Discord 個人資料中顯示你正在使用啟動器或正在遊戲，並附帶版本和載入器。使用此手機上已安裝的 Discord 應用，無需登入或密碼。</string>
     <string name="cryo_discord_not_installed">此手機上未找到 Discord 應用。請安裝 Discord 以顯示你的活動。</string>
     <string name="cryo_discord_app_id_title">Discord 應用 ID（可選）</string>
-    <string name="cryo_discord_in_launcher">在 Cryogenic Launcher 中</string>
+    <string name="cryo_discord_in_launcher">In Ellen Joe Launcher</string>
     <string name="cryo_discord_state_menu">正在挑選要玩的內容</string>
     <string name="cryo_discord_playing_details">正在玩 Minecraft %1$s</string>
-    <string name="cryo_discord_playing_state">%1$s · %2$s · 透過 Cryogenic Launcher</string>
+    <string name="cryo_discord_playing_state">%1$s · %2$s · via Ellen Joe Launcher</string>
     <string name="cryo_discord_state_server">伺服器：%1$s</string>
     <string name="cryo_discord_state_singleplayer">單人遊戲</string>
     <string name="cryo_discord_server_lan">區域網路伺服器</string>
@@ -1764,8 +1764,8 @@
     <string name="cryo_discord_show_server_title">顯示伺服器</string>
     <string name="cryo_discord_show_server_summary">在 Discord 顯示你正在遊玩的伺服器。IP 位址與區域網路伺服器會顯示為私人。</string>
     <string name="cryo_credits_title">致謝與貢獻者</string>
-    <string name="cryo_credits_summary">Cryogenic Launcher 的存在離不開這些開源專案。點選卡片即可開啟專案。</string>
-    <string name="cryo_credit_zl2">Cryogenic 的基礎：介面、版本管理、下載和控制系統</string>
+    <string name="cryo_credits_summary">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher. Thanks to the original author RussoViller and these open source projects. Tap a card to open the project.</string>
+    <string name="cryo_credit_zl2">Base project (Zalith Launcher 2 / Ellen Joe Launcher base): interface, version management, downloads and control system</string>
     <string name="cryo_credit_pojav">Android 上的 Minecraft Java 啟動後端</string>
     <string name="cryo_credit_fcl">引用的程式碼與實現參考</string>
     <string name="cryo_credit_hmcl">引用的程式碼與實現參考</string>
@@ -1818,9 +1818,9 @@
     <string name="cryo_tiktok_russo">RussoViller 的 TikTok：</string>
     <string name="cryo_tiktok_partners">社群合作伙伴的 TikTok：</string>
     <string name="cryo_tiktok_open">開啟首頁</string>
-    <string name="cryo_mouse_get_setas">下載 RussoViller 的游標</string>
-    <string name="cryo_web_downloading">正在下載 %1$s 到 Download/Cryogenic</string>
-    <string name="cryo_home_welcome">歡迎回來</string>
+    
+
+<string name="cryo_home_welcome">歡迎回來</string>
     <string name="cryo_home_guest">冰原旅人</string>
     <string name="cryo_home_play">開始遊戲</string>
     <string name="cryo_home_ready">準備就緒</string>
@@ -1964,8 +1964,8 @@
     <string name="cryo_ysm_folder_items">%s 項</string>
     <string name="cryo_mouse_studio_title">虛擬滑鼠樣式</string>
     <string name="cryo_mouse_studio_summary">透過分步指南和動畫示例更換虛擬滑鼠的每種游標。</string>
-    <string name="cryo_nick_title">名稱旁的 Cryogenic 圖示</string>
-    <string name="cryo_nick_summary">在使用 Cryogenic Launcher 遊玩的玩家名稱旁顯示啟動器圖示</string>
+    <string name="cryo_nick_title">Ellen Joe icon on the nick</string>
+    <string name="cryo_nick_summary">Shows the launcher icon next to the nick of everyone who plays with Ellen Joe Launcher</string>
     <string name="cryo_nick_own">顯示自己的名稱</string>
     <string name="cryo_nick_own_summary">第三人稱視角下顯示你的名稱。兩個選項都在下次開啟遊戲時生效。</string>
     <string name="cryo_touch_auto">自動</string>
@@ -2137,24 +2137,24 @@
     <string name="cryo_presets_exported">預設已匯出為 .cryo 檔案！</string>
     <string name="cryo_presets_imported">預設已匯入！點擊「套用預設」來使用。</string>
     <string name="cryo_presets_import_invalid">此檔案不是 Cryogenic 預設 (.cryo)。</string>
-    <string name="cryo_nav_donate">贊助</string>
-    <string name="cryo_donate_title">支持 Cryogenic</string>
-    <string name="cryo_donate_summary">你的贊助能讓 Cryogenic Launcher 保持免費並持續改進。謝謝！❤</string>
-    <string name="cryo_donate_step1">在旁邊的頁面選擇金額並寫下留言。</string>
-    <string name="cryo_donate_step2">產生 Pix 後點擊複製：代碼會直接進入剪貼簿。</string>
-    <string name="cryo_donate_step3">打開銀行應用程式，選擇 Pix Copia e Cola，貼上代碼並確認。</string>
-    <string name="cryo_donate_note">一切都在啟動器內完成。付款由 PixGG 處理。</string>
-    <string name="cryo_donate_copied">Pix 代碼已複製！請貼到銀行應用程式（Pix Copia e Cola）。</string>
-    <string name="cryo_donate_offline">無法開啟贊助頁面。請檢查網路後重試。</string>
-    <string name="cryo_discord_state_home">在主頁</string>
+    
+
+
+
+
+
+
+
+
+<string name="cryo_discord_state_home">在主頁</string>
     <string name="cryo_discord_state_versions">正在瀏覽已安裝版本</string>
     <string name="cryo_discord_state_version_settings">正在設定版本</string>
     <string name="cryo_discord_state_download">正在找東西下載</string>
     <string name="cryo_discord_state_accounts">正在管理帳戶</string>
     <string name="cryo_discord_state_settings">正在調整設定</string>
-    <string name="cryo_discord_state_webpage">正在瀏覽網頁</string>
-    <string name="cryo_discord_state_donate">在贊助頁面 ❤</string>
-    <string name="cryo_ram_used">已用</string>
+    
+
+<string name="cryo_ram_used">已用</string>
     <string name="cryo_ram_free">可用</string>
     <string name="cryo_ram_game">給遊戲</string>
     <string name="cryo_ram_total">總計</string>
@@ -2211,10 +2211,10 @@
     <string name="cryo_stream_crop_all">顯示全部</string>
     <string name="cryo_stream_page_size">頁面大小：</string>
     <string name="cryo_license_title">授權與作者</string>
-    <string name="cryo_license_owner">Cryogenic Launcher 由 RussoViller 創作。任何副本，無論是否修改，都必須保留創作者的署名；任何人都不得自稱是其創作者或擁有者。</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">以 Zalith Launcher 2 為基礎（GNU GPL v3），因此被視為其非官方修改版本。與其開發者無關。</string>
     <string name="cryo_license_read">閱讀 RVCL 授權</string>
-    <string name="cryo_unofficial_build">非官方副本：原版 Cryogenic Launcher 由 RussoViller 創作。點擊從官方 GitHub 下載。</string>
+    <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>
     <string name="cryo_mcskins_source_all">全部</string>
     <string name="cryo_mods_update_summary">%1$d 個可更新 · %2$d 個無更新</string>
     <string name="cryo_mods_update_select_all">全選 (%1$d)</string>
@@ -2627,7 +2627,7 @@
     <string name="cryo_gamepad_test_hint">按下按鍵、推動搖桿：Android 從手把收到的一切都會顯示在這裡</string>
     <string name="cryo_gamepad_test_pressed">按下：%1$s</string>
     <string name="cryo_gamepad_test_last">最後訊號：%1$s</string>
-    <string name="cryo_is_permission">這是 Cryogenic Launcher 的 IS 版本：遊戲檔案（版本、模組、世界、資源包）儲存在內部儲存空間的 CryogenicLauncher 資料夾中。請允許存取所有檔案，讓啟動器使用該資料夾。否則檔案會留在應用程式資料夾（Android/data）中。</string>
+    <string name="cryo_is_permission">這是 Ellen Joe Launcher 的 IS 版本：遊戲檔案（版本、模組、世界、資源包）儲存在內部儲存空間的 CryogenicLauncher 資料夾中。請允許存取所有檔案，讓啟動器使用該資料夾。否則檔案會留在應用程式資料夾（Android/data）中。</string>
     <string name="cryo_chunks_tool_shapes">形狀</string>
     <string name="cryo_chunks_shape_rect">方形</string>
     <string name="cryo_chunks_shape_circle">圓形</string>
@@ -2886,18 +2886,18 @@
     <string name="cryo_cmods_enable">啟用</string>
     <string name="cryo_cmods_disable">停用</string>
     <string name="cryo_cmods_delete_confirm">刪除「%1$s」及其資料？</string>
-    <string name="cryo_cmods_open_screen">開啟Cryo 模組</string>
-    <string name="cryo_cmods_warning">⚠ 啟動器模組會在啟動器和遊戲中執行程式碼。請只安裝你信任的人提供的 .cmod 檔案。</string>
+    
+<string name="cryo_cmods_warning">⚠ 啟動器模組會在啟動器和遊戲中執行程式碼。請只安裝你信任的人提供的 .cmod 檔案。</string>
     <string name="cryo_cmods_api_version">CryoMod API v%1$d</string>
-    <string name="cryo_cmods_screen_summary">你的啟動器模組加入的功能。</string>
-    <string name="cryo_cmods_empty">空空如也，這裡什麼都沒有</string>
-    <string name="cryo_cmods_empty_hint">安裝並啟用啟動器模組後，即可在這裡看到它的功能。</string>
-    <string name="cryo_cmods_pick">在左側選擇一個功能</string>
-    <string name="cryo_shortcut_wallpapers">啟動器桌布</string>
+    
+
+
+
+<string name="cryo_shortcut_wallpapers">啟動器桌布</string>
     <string name="cryo_shortcut_theme">顏色主題</string>
-    <string name="cryo_cmods_search">搜尋功能…</string>
-    <string name="cryo_cmods_search_empty">找不到功能。</string>
-    <string name="cryo_cmods_search_mods">搜尋模組…</string>
+    
+
+<string name="cryo_cmods_search_mods">搜尋模組…</string>
     <string name="cryo_cmods_search_empty_mods">找不到模組。</string>
     <string name="cryo_cmods_filter_all">全部</string>
     <string name="cryo_cmods_cap_launcher">啟動器</string>
@@ -3309,7 +3309,7 @@
     <string name="cryo_auth_too_many">嘗試次數過多，請等待幾分鐘後再試。</string>
     <string name="cryo_auth_no_profile">此帳號在驗證伺服器上還沒有角色。請先在其網站建立暱稱後再試。</string>
     <string name="cryo_auth_tls_failed">無法建立安全連線。請檢查手機的日期和時間，或嘗試其他網路。</string>
-    <string name="cryo_companion_title">Hyoka</string>
+    <string name="cryo_companion_title">Ellen Joe</string>
     <string name="cryo_companion_3d_failed">無法在此裝置上啟動 3D。</string>
     <string name="cryo_companion_downloading">正在下載 AI 模型… %1$d%%</string>
     <string name="cryo_companion_input_hint">和 %1$s 說點什麼…</string>
@@ -3343,10 +3343,10 @@
     <string name="cryo_companion_clear">清空聊天</string>
     <string name="cryo_companion_save">儲存</string>
     <string name="cryo_companion_voice">語音</string>
-    <string name="cryo_companion_voice_label">Hyoka 的自然語音</string>
+    <string name="cryo_companion_voice_label">Ellen Joe 的自然語音</string>
     <string name="cryo_companion_voice_hint">在裝置上離線執行的神經網路語音，沒有那麼機械。啟動器是中文（簡體或繁體）時她說國語，是葡萄牙語時說葡萄牙語，其他語言時說英語。</string>
     <string name="cryo_companion_voice_ready">已安裝</string>
-    <string name="cryo_companion_voice_title">下載 Hyoka 的自然語音？</string>
+    <string name="cryo_companion_voice_title">下載 Ellen Joe 的自然語音？</string>
     <string name="cryo_companion_voice_body">她的自然語音（神經網路、離線）只需下載一次，大小為 %1$s。建議使用 Wi-Fi。</string>
     <string name="cryo_companion_cloud_voice">逼真的雲端語音</string>
     <string name="cryo_companion_cloud_voice_hint">真正的角色語音（比裝置語音好得多）。選擇一個服務，貼上你自己的金鑰（有免費方案），需要的話再填語音 ID。Fish Audio 有成千上萬種動漫聲音；金鑰只儲存在此裝置上。</string>
@@ -3360,7 +3360,7 @@
     <string name="cryo_companion_fish_tut_2">在 API Keys 頁面點擊“Create API key”。</string>
     <string name="cryo_companion_fish_tut_3">給金鑰隨便起個名字，然後點擊“Create”。</string>
     <string name="cryo_companion_fish_tut_4">點擊“Copy API key”，再點擊“I saved my key”。金鑰只顯示一次：千萬不要給任何人看。</string>
-    <string name="cryo_companion_fish_tut_5">把金鑰貼到標出的輸入框，點擊“測試語音”。等幾秒鐘：如果 Hyoka 用新的聲音說話，就說明成功了。</string>
+    <string name="cryo_companion_fish_tut_5">把金鑰貼到標出的輸入框，點擊“測試語音”。等幾秒鐘：如果 Ellen Joe 用新的聲音說話，就說明成功了。</string>
     <string name="cryo_companion_get_key">獲取金鑰</string>
     <string name="cryo_companion_test_voice">測試語音</string>
     <string name="cryo_companion_ai_tip_title">最適合你裝置的 AI</string>
