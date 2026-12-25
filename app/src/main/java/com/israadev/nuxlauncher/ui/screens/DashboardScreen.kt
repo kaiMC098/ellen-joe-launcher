@@ -4141,7 +4141,7 @@ private fun EllenTopGlassBar(
             // HP sempit hanya menampilkan segmen terakhir agar nama layar tidak terpotong.
             val shownCrumbs = if (compact) crumbs.takeLast(1) else crumbs
             Text(
-                text = Tr.t(breadcrumbText(shownCrumbs)),
+                text = breadcrumbText(shownCrumbs),
                 color = AmberUi.Text,
                 style = NuxType.Label,
                 maxLines = 1,
@@ -4194,7 +4194,7 @@ private fun breadcrumbText(crumbs: List<String>) = buildAnnotatedString {
                 fontWeight = if (index == crumbs.lastIndex) FontWeight.SemiBold else FontWeight.Medium
             )
         ) {
-            append(part)
+            append(Tr.t(part))
         }
     }
 }
