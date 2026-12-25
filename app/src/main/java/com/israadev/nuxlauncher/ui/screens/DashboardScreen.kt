@@ -4140,7 +4140,7 @@ private fun EllenTopGlassBar(
             Spacer(Modifier.width(8.dp))
             // HP sempit hanya menampilkan segmen terakhir agar nama layar tidak terpotong.
             val shownCrumbs = if (compact) crumbs.takeLast(1) else crumbs
-            Text(
+            androidx.compose.material3.Text(
                 text = breadcrumbText(shownCrumbs),
                 color = AmberUi.Text,
                 style = NuxType.Label,
