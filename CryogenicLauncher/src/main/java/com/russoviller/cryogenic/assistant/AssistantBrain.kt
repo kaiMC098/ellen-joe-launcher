@@ -39,7 +39,7 @@ object AssistantBrain {
     private const val PREFS = "cryo_assistant"
 
     /** Nome da personagem. */
-    var name by mutableStateOf("Hyoka")
+    var name by mutableStateOf("Ellen Joe")
 
     private lateinit var app: Context
     /** o idioma dela agora (o do Launcher) */

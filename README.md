@@ -51,3 +51,7 @@ See [`BUILDING.md`](BUILDING.md).
 - Install identity (`applicationId`): `com.ellenjoe.launcher`.
 - Java/Kotlin package/namespace remains `com.russoviller.cryogenic` for JNI/native binding compatibility.
 - Native JNI-bound classes kept unchanged: `com.russoviller.cryogenic.bridge.ZLBridge`, `com.russoviller.cryogenic.bridge.ZLNativeInvoker`, `com.russoviller.cryogenic.bridge.FliteTts`, `com.russoviller.cryogenic.game.seedmap.SeedNative`.
+
+
+## Community
+- Discord: https://discord.gg/MkAPbjuBhR

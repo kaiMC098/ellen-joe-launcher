@@ -790,11 +790,6 @@ private fun <E: TitledNavKey> TopBar(
                 }
             }
 
-            if (!idle) {
-                com.russoviller.cryogenic.ui.components.Interface2Button(modifier = Modifier.padding(end = 8.dp))
-                //Aba da personagem (sofá); o Multiplayer foi para o cartão da versão na tela inicial
-                CompanionTopButton(selected = inCompanionScreen, onClick = toCompanionScreen)
-            }
             //O olho para entrar no modo descanso fica no cartão principal da tela inicial;
             //aqui só aparece a pílula para sair do modo descanso.
             if (idle) {
@@ -806,41 +801,41 @@ private fun <E: TitledNavKey> TopBar(
                 enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
                 exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)
             ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-            Row(
-                modifier = Modifier
-                    .padding(start = 8.dp, end = 8.dp)
-                    .height(38.dp)
-                    .cryoGlass(shape = cryoGlassShape(19.dp), glow = false, cornerRadius = 19.dp)
-                    .clickable(onClick = openFileManager)
-                    .padding(start = 4.dp, end = 14.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Box(
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Botão Beta (companheiro) + Tệp được đưa sang phía phải top bar.
+                CompanionTopButton(selected = inCompanionScreen, onClick = toCompanionScreen)
+                Row(
                     modifier = Modifier
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .cryoBackground(cryoGradient()),
-                    contentAlignment = Alignment.Center
+                        .padding(end = 8.dp)
+                        .height(38.dp)
+                        .cryoGlass(shape = cryoGlassShape(19.dp), glow = false, cornerRadius = 19.dp)
+                        .clickable(onClick = openFileManager)
+                        .padding(start = 4.dp, end = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(
-                        modifier = Modifier.size(17.dp),
-                        painter = painterResource(R.drawable.ic_folder_filled),
-                        contentDescription = null,
-                        tint = CryoGlassColors.Deep
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .cryoBackground(cryoGradient()),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(17.dp),
+                            painter = painterResource(R.drawable.ic_folder_filled),
+                            contentDescription = null,
+                            tint = CryoGlassColors.Deep
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.cryo_nav_files),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White,
+                        maxLines = 1
                     )
                 }
-                Text(
-                    text = stringResource(R.string.cryo_nav_files),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 1
-                )
-            }
-            //Hora do aparelho (fuso que o celular segue), no lugar da conta
-            TopBarClock()
             }
             }
         }
@@ -902,9 +897,8 @@ private fun TopBarClock() {
 @Composable
 private fun CompanionTopButton(selected: Boolean, onClick: () -> Unit) {
     val label = stringResource(R.string.cryo_companion_title)
-    //botão do tamanho dos outros (sofá) com o "Beta" dourado por cima, na parte de cima do botão
-    //(a sala da Hyoka ainda está em desenvolvimento)
-    Box(contentAlignment = Alignment.TopCenter) {
+    // Nút trợ lý AI (đã bỏ nhãn Beta, dùng chữ AI).
+    Box(contentAlignment = Alignment.Center) {
         Box(
             modifier = Modifier
                 .size(38.dp)
@@ -921,28 +915,18 @@ private fun CompanionTopButton(selected: Boolean, onClick: () -> Unit) {
                     .cryoBackground(cryoGradient()),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    modifier = Modifier.size(20.dp),
-                    painter = painterResource(R.drawable.ic_cryo_sofa),
-                    contentDescription = label,
-                    tint = CryoGlassColors.Deep
+                Text(
+                    text = "AI",
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
+                        fontSize = 13.sp,
+                        lineHeight = 13.sp
+                    ),
+                    color = CryoGlassColors.Deep,
+                    maxLines = 1
                 )
             }
         }
-        Text(
-            modifier = Modifier.offset(y = (-6).dp),
-            text = "Beta",
-            style = MaterialTheme.typography.labelSmall.copy(
-                fontSize = 10.sp,
-                lineHeight = 10.sp,
-                fontWeight = androidx.compose.ui.text.font.FontWeight.Black,
-                brush = androidx.compose.ui.graphics.Brush.linearGradient(
-                    listOf(androidx.compose.ui.graphics.Color(0xFFFFE27A), androidx.compose.ui.graphics.Color(0xFFFFB300), androidx.compose.ui.graphics.Color(0xFFE09A00))
-                ),
-                shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color(0xE6000000), blurRadius = 5f)
-            ),
-            maxLines = 1
-        )
     }
 }
 
