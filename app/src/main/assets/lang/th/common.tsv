@@ -282,3 +282,139 @@ Skin	皮肤
 Cursor	光标
 Hotspot	热点
 Taskbar	任务栏
+
+Aksi tidak dikenal	ไม่มี hành độngที่ được công nhận
+
+Aktifkan asisten	เปิดใช้งานผู้ช่วย
+
+Animasi antarmuka	แอนิเมชันของเจอาหลัก
+
+Balik atas-bawah	สลับ lên/ xuống
+
+Belum ada elemen	ยังไม่มีเอนีม
+
+Belum ada favorit	ยังไม่มีรายการดัง
+
+Belum ada instance	ยังไม่มี instance
+
+Belum ada model YSM	ยังไม่มีโมเดล YSM
+
+Belum ada profil	ยังไม่มีโปรไฟล์
+
+Belum ada world	ยังไม่มี world
+
+Bersihkan chunk	ล้าง chunk
+
+Buka alat konten	เปิดเครื่องมือเนื้อหา
+
+Buka daftar versi	เปิดรายการเวอร์ชัน
+
+Buka folder instance	เปิดโฟลเดอร์ instance
+
+Buy me a coffee	Buy me a coffee
+
+Coba lagi semua	Coba de nuevo todo
+
+Compile mod Rust	คอมไพล์ mod Rust
+
+Contoh siap pakai	ตัวอย่างที่พร้อมใช้
+
+Desktop masih kosong	หน้าจอยังว่าง
+
+Efek di beranda	เอฟเฟกต์ในหน้า Home
+
+Gabung dengan kode	เข้าร่วมด้วยรหัส
+
+Gagal memuat model	ไม่สามารถโหลดโมเดลได้
+
+Gagal memuat profil HUD	ไม่สามารถโหลดโปรไฟล์ HUD
+
+Hapus instance?	ลบ instance?
+
+Hapus model YSM?	ลบโมเดล YSM?
+
+Hapus profil HUD?	ลบโปรไฟล์ HUD?
+
+Hindari poni layar	หลีกเลี่ยง notch ของหน้าจอ
+
+Impor dari GitHub	นำเข้าจาก GitHub
+
+Impor layout kontrol?	นำเข้า layout การควบคุม?
+
+Impor profil HUD	นำเข้าโปรไฟล์ HUD
+
+KEMBALI KE BAWAAN	Kembalikan ke bawaan
+
+KONFIGURASI RENDERER	การกำหนดค่า renderer
+
+LWJGL - Lightweight Java Game Library	LWJGL - Lightweight Java Game Library
+
+Lapor di GitHub	Báo cáo trên GitHub
+
+Mode mouse di menu	โหมดเมาส์ในเมนู
+
+Nyalakan Mode Hemat	เปิดใช้งานโหมดประหยัดแบตเตอร์
+
+Opasitas tombol	ความโปร่งใสของปุ่ม
+
+Opasitas tombol layar	ความโปร่งใสของปุ่มหน้าจอ
+
+PASANG SEKARANG	Pasang sekarang
+
+Pakai crash terakhir	ใช้ crash ล่าสุด
+
+Pakai mesin bawaan	ใช้เครื่องมาตรฐาน
+
+Pakai preset ini?	ใช้ preset นี้?
+
+Pasang mod launcher	ติดตั้ง mod launcher
+
+Pembaruan gagal	อัปเดตล้มเหลว
+
+Pembaruan tersedia	อัปเดตที่มี
+
+Pembersihan selesai	การ bersihkanเสร็จ
+
+Pemindahan dibatalkan	ยกเลิกการย้าย
+
+Pemindahan gagal	ย้ายไม่สำเร็จ
+
+Pemindahan selesai	การย้ายเสร็จ
+
+Penafian Minecraft	ข้อยอมรับ Minecraft
+
+Pengelola tugas	จัดการงาน
+
+Penyimpanan bebas	เอกสารอัจฉา
+
+Perangkat input	อุปกรณ์ป้อนข้อมูล
+
+Periksa otomatis	ตรวจสอบอัตโนมัติ
+
+Pratinjau layar	ตัวอย่างหน้าจอ
+
+Pratinjau skin di Home	ตัวอย่าง skin หน้า Home
+
+Pustaka open source	โปรเจกต์ open source
+
+Release & snapshot	Release & snapshot
+
+Resolusi render	ความละเอียดของ render
+
+Resource & shader pack	Resource & shader pack
+
+Room belum tersambung	Room chưaถูกเข้าร่วม
+
+Room lewat kode	เข้าร่วมด้วยรหัส
+
+Salin log untuk AI	คัดลอก log สำหรับ IA
+
+Semua elemen nonaktif	ทุกเอนีมไม่ใช้งาน
+
+Sumber daya game	ทรัพย์สำหรับเกม
+
+Sudah terpasang	Sudah terpasang
+
+Slot sebelumnya	ช่องก่อนหน้า
+
+Slot berikutnya	ช่องถัดไป
