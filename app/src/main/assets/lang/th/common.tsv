@@ -418,3 +418,703 @@ Sudah terpasang	Sudah terpasang
 Slot sebelumnya	ช่องก่อนหน้า
 
 Slot berikutnya	ช่องถัดไป
+
+.ejmod adalah ZIP berisi manifest.json, tema, dan/atau widget HUD.	.ejmod เป็น ZIP ที่ chứa manifest.json, theme, และ/hoặc widget HUD.
+
+30 fps jauh lebih ringan. 60 fps hanya untuk HP yang kuat.	30 fps เบาเร็วมาก. 60 fps เฉพาะสำหรับ HP ที่ mạnh.
+
+Akses pengaturan driver native, benchmark, dan preferensi aplikasi	การเข้าถึงการตั้งค่า driver native, benchmark และ การตั้งค่าของแอป.
+
+Aksi dijalankan berurutan dari atas ke bawah.	การดำเนินการจะทำใน thứ tự từ trên xuống dưới.
+
+Aksi ini tersimpan sebagai tombol kursor virtual on/off;	การดำเนินการนี้จะถูกบันทึกเป็นปุ่ม cursor ảo on/off;
+
+Aktifkan asisten AI	เปิดใช้งานผู้ช่วย AI
+
+Akun Microsoft Anda belum memiliki jubah resmi di Minecraft.net.	บัญชี Microsoft ของคุณยังไม่มีบัญชีอย่างเป็นทางการใน Minecraft.net.
+
+Akun aktif untuk bermain	บัญชีที่ใช้งานอยู่สำหรับการเล่น
+
+Alamat ini terlalu panjang untuk kode QR, jadi hanya tulisannya yang tampil.	ที่อยู่นี้ยาวเกินไปสำหรับรูป QR ดังนั้นจะแสดงเฉพาะข้อความของมัน
+
+Alamat tidak ditulis di bawah kode QR supaya tidak terbaca di layar.	ที่อยู่ไม่ถูกเขียนใต้รูป QR เพื่อให้ไม่สามารถอ่านได้บนหน้าจอ
+
+Android akan membuka halaman pengaturan. Nyalakan izin akses ke semua file untuk AmberLauncher,	Android จะเปิดหน้าการตั้งค่า. เปิดใช้งานการเข้าถึงไฟล์ทั้งหมดสำหรับ AmberLauncher,
+
+Android akan meminta konfirmasi pemasangan. Launcher tertutup selama pemasangan; buka lagi setelah selesai.	Android จะขอยืนยันการติดตั้ง. Launcher จะถูกปิดระหว่างการติดตั้ง; เปิดใหม่หลังจากเสร็จ
+
+Android perlu izin agar AmberLauncher bisa memasang pembaruannya sendiri.	Android จำเป็นต้องมีอนุญาตสำหรับ AmberLauncher ที่ต้องการติดตั้งอัปเดตของตนเอง
+
+Angka FPS dan pemakaian RAM di sudut layar game	ตัวเลข FPS และการใช้ RAM ที่มุมของหน้าจอเกม
+
+Angka FPS dan pemakaian RAM di sudut layar game. Ketuk angkanya di dalam game untuk membuka menu dan mematikannya.	ตัวเลข FPS และการใช้ RAM ที่มุมของหน้าจอเกม. แตะตัวเลขนั้นในเกมเพื่อเปิดเมนูและปิดมัน
+
+Arah layar saat bermain. Bawaannya landscape.	ทิศทางของหน้าจอระหว่างการเล่น. ทิศทางของมันคือ landscape.
+
+Argumen JVM tambahan	อ่านพารามิเตอร์ JVM เพิ่มเติม
+
+Atur API grafis yang dipakai Minecraft modern 26.2+.	ตั้งค่า API เทคนิคที่ใช้ใน Minecraft ใหม่ 26.2+
+
+Baca teks lisensi lengkap	อ่านข้อความใบอนุญาตทั้งหมด.
+
+Bagikan laporan performa	แชร์รายงานผลการทำงาน.
+
+Bahasa teks di launcher. Berlaku langsung tanpa memulai ulang.	ภาษาข้อความใน launcher. มีผลทันทีโดยไม่ต้องรีเริ่มตัว
+
+Batas pekerja chunk	ขีดจำกัด worker chunk
+
+Batas pekerja yang membuat dan merakit chunk, bukan semua utas aplikasi. Nilai kecil mengurangi beban CPU tetapi memuat dunia lebih lambat.	ขีดจำกัด worker สำหรับการสร้างและสร้าง chunk ไม่ใช่ทุก task ของแอป. ค่าที่เล็กจะลด load CPU แต่ให้เวลาโหลด world ช้ากว่า
+
+Bawaan mati. Otomatis bisu bila aplikasi lain sedang memutar musik.	การตั้งค่าปิดอยู่. ปิดเสียงอัตโนมัติเมื่อแอปอื่นกำลังเล่นเพลง
+
+Belum ada catatan perubahan untuk versi ini.	ยังไม่มีบันทึกการเปลี่ยนแปลงสำหรับเวอร์ชันนี้.
+
+Belum ada instance. Buat yang pertama di bawah.	ยังไม่มี instance ใด ๆ  สร้าง instance แรกก่อนลงไป
+
+Belum ada log. Mainkan game sekali lalu keluar; log tersimpan otomatis.	ยังไม่มี log. เล่นเกมครั้งเดียวแล้วออก; log จะถูกบันทึกอัตโนมัติ
+
+Belum ada makro. Ketuk Tambah untuk membuat yang pertama.	ยังไม่มี macro กด Add เพื่อสร้างอันแรก
+
+Belum ada overlay.	ยังไม่มี overlay.
+
+Belum ada overlay. Ketuk Tambah untuk membuatnya.	ยังไม่มี overlay. กด Add เพื่อสร้างมัน
+
+Belum ada plugin terpasang	ยังไม่มี plugin ที่ติดตั้ง
+
+Belum ada preset. Simpan layout saat ini, atau impor berkas dari Amber, Pojav, Zalith, atau Mojo.	ยังไม่มี preset. บันทึกเลย์เอาต์ปัจจุบัน หรือนำเข้าไฟล์จาก Amber, Pojav, Zalith หรือ Mojo
+
+Belum ada tombol. Tambahkan lewat tombol di bawah.	ยังไม่มีปุ่ม. เพิ่มโดยใช้ปุ่มด้านล่าง
+
+Belum diunduh. Klik 2x untuk mengunduh lalu main.	ยังไม่ได้ดาวน์โหลด. กด 2 ครั้งเพื่อดาวน์โหลดแล้วเล่น
+
+Berapa kali urutan dijalankan setiap ketukan.	กี่ครั้งที่ลำดับนี้ถูกเรียกใช้สำหรับทุกการกด
+
+Berapa lama ditahan?	อยู่ได้นานแค่ไหน
+
+Berapa lama menunggu?	อยู่ได้นานแค่ไหน
+
+Berhenti menunggu	หยุดรอ
+
+Berlaku saat game dijalankan berikutnya. Dimatikan kembali, setelan sebelumnya dipulihkan.	มีผลกับการรันเกมครั้งถัดไป. จะถูกปิดอีกครั้ง และการตั้งค่าเดิมจะถูกเรียกคืน
+
+Berlaku untuk instance Rust	มีผลกับ instance ของ Rust
+
+Buat atau kelola preset di Pengaturan > Kontrol > Preset.	สร้างหรือจัดการ preset ใน Settings > Control > Presets
+
+Buat instance Minecraft pertamamu untuk mulai bermain.	สร้าง instance Minecraft ของคุณแรก เพื่อเริ่มเล่น
+
+Buka halaman kunci CurseForge	เปิดหน้าหมาย CurseForge
+
+Cadangan & bagikan layout	สำรองและแชร์เลย์เอาต์
+
+Cadangan .zip world dibuat otomatis sebelum menghapus.	สำรอง .zip world จะถูกสร้างอัตโนมัติก่อนที่จะลบ
+
+Cara mendeteksi lagu	วิธีตรวจสอบ lag
+
+Chunk yang dihapus dibuat ulang oleh game saat dimainkan lagi, tetapi isinya hilang.	chunk ที่ถูกลบจะถูกสร้างใหม่โดยเกมเมื่อเล่นใหม่ แต่เนื้อหาของมันหายไป
+
+Chưa có ghi chú cho phiên bản này.	ยังไม่มีบันทึกสำหรับเวอร์ชันนี้.
+
+Chỉ mở mạng khi bạn bấm nút bên dưới. ChunkBase là trang bên thứ ba; seed số được gửi trong liên kết, không gửi tên world hay dữ liệu cá nhân.	เปิดเครือข่ายเฉพาะเมื่อคุณกดปุ่มด้านล่าง. ChunkBase เป็นเว็บของบุคคลที่สาม; seed ถูกส่งผ่านลิงก์ ไม่ใช่ชื่อ world หรือข้อมูลส่วนตัว
+
+Coba kata kunci lain.	ลองใช้คำสำคัญอื่น
+
+Condongkan HP ke atas untuk melihat ke bawah.	เอา HP ขึ้นเพื่อดูข้างล่าง
+
+Daftar versi dan catatan perubahannya di GitHub.	แสดงเวอร์ชันและบันทึกการเปลี่ยนแปลงของมันใน GitHub.
+
+Data AmberLauncher kamu masih di folder lama pada penyimpanan HP, dan membacanya butuh izin akses	ข้อมูล AmberLauncher ของคุณยังอยู่ใน folder เก่าในพื้นที่จำเก็บ HP และการอ่านข้อมูลนั้นต้องการ permission
+
+Data lama tetap utuh. Kamu bisa memindahkannya lagi kapan saja dari Pengaturan, bagian Penyimpanan data.	ข้อมูลเดิมยังอยู่อย่างปลอดภัย. คุณสามารถย้ายกลับได้ตลอดเวลา จาก Settings, ส่วนการจัดเก็บข้อมูล
+
+Data lama tidak diubah.	ข้อมูลเดิมไม่ถูกแก้ไข.
+
+Data sekarang disimpan di folder AmberLauncher sendiri. Instance, dunia, dan modmu langsung bisa dipakai.	ข้อมูลตอนนี้ถูกบันทึกใน folder ของ AmberLauncher. Instance, world และ mod ของคุณสามารถใช้งานได้โดยตรง
+
+Diawali / untuk perintah, tanpa / untuk pesan chat biasa.	เริ่มด้วย / สำหรับคำสั่ง โดยไม่ใช้ / สำหรับข้อความ chat ปกติ
+
+Discord Rich Presence saat bermain	Discord Rich Presence เมื่อเล่น
+
+Diulang berapa kali?	ทวนกี่ครั้ง?
+
+Diunduh lewat tombol UNDUH, sekitar 500 MiB.	ได้นำเข้าโดยใช้ปุ่ม UNDUH ประมาณ 500 MiB
+
+Dukungan TouchController	รองรับ TouchController
+
+Dunia dan mod tidak pernah dihapus dari sini. Yang dihapus hanya log lama dan laporan crash; latest.log tetap ada.	world และ mod ไม่ถูกลบจากนี้. เฉพาะ log เก่าและรายงาน crash ที่ถูกลบ latest.log ยังคงอยู่
+
+Dunia, mod, instance, dan file game akan dipindahkan dari folder lama ke folder milik	world, mod, instance และไฟล์เกม จะถูกย้ายออกจาก folder เก่าไปที่ folder ของตัวเอง
+
+ELLEN ASSISTANT	ELLEN ASSISTANT
+
+ELLEN JOE LAUNCHER	ELLEN JOE LAUNCHER
+
+Eksperimental. Bila mod TouchController terpasang dan tersambung, sentuhan saat bermain juga diteruskan ke mod. Tombol dan mouse virtual launcher tetap aktif, jadi keduanya bisa dipakai bersamaan.	Experimental. เมื่อ mod TouchController ถูกติดตั้งและเชื่อมต่อ การสัมผัสในการเล่นก็ถูกส่งต่อไปยัง mod. ปุ่มและ mouse ของ launcher แบบเสมือนยังใช้งานได้ ดังนั้นทั้งสองใช้งานได้พร้อมกัน
+
+Ellen Joe Launcher	Ellen Joe Launcher
+
+Email atau username Ely.by	อีเมล หรือชื่อผู้ใช้ Ely.by
+
+Figur skin diam di kanan Home. Geser kiri-kanan untuk memutarnya. Matikan bila HP terasa berat.	รูป skin คงอยู่ทางด้านขวาของ Home. ใช้การสไกดตอนซ้าย-ขวาเพื่อหมุนมัน ปิดถ้า HP ดูหนัก
+
+Foto, GIF, atau video	รูปภาพ, GIF หรือวิดีโอ
+
+GIF dan video berhenti otomatis selama mode Hemat Baterai HP menyala.	สลิปและวิดีโอจะหยุดอัตโนมัติในโหมดประหยัดแบตเตอรี่ขณะแสดงผลแสง HP เปิด
+
+Gagal memuat daftar jubah dari Minecraft.net. Periksa koneksi internet, lalu coba lagi.	ไม่สามารถโหลดรายการ mod จาก Minecraft.net ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต แล้วลองอีกครั้ง
+
+Gagal memuat daftar versi Minecraft	ไม่สามารถโหลดรายการเวอร์ชัน Minecraft ได้
+
+Gandakan instance	สร้างอินสตาน์คัดลอก
+
+Ganti nama profil	เปลี่ยนชื่อโปรไฟล์
+
+Garis tepi memakai warna aksen, bukan putih tipis.	ขอบใช้สี accent ไม่ใช่สีขาวสวย
+
+Garis tipis di sekeliling panel, kartu, dan tombol. Matikan untuk tampilan yang lebih polos.	เส้นบางๆ รอบพื้น,การ์ด และปุ่ม ปิดไปเพื่อให้ดูเรียบเชิง
+
+Gerak halus saat pindah layar, membuka dialog, dan menekan tombol. Matiin kalo kamu merasa lag atau patah-patah.	การเคลื่อนไหวลื่นเมื่อสลับหน้าจอ เปิด dialog และกดปุ่ม ปิดไปถ้ารู้สึก lag หรือจุดขาด
+
+Gerakkan GIF dan video	สร้างเคลื่อนไหวสำหรับ GIF และวิดีโอ
+
+Geser antar tombol	สลับระหว่างปุ่ม
+
+Geser jari dari W ke D untuk menekan tombol yang dilewati tanpa mengangkat jari.	สลับนิ้วจาก W ไป D เพื่อกดปุ่มที่คุณข้ามโดยไม่ยกนิ้ว
+
+Geser kamera dari tombol	สลับกล้องจากปุ่ม
+
+Geser ke kiri untuk abu-abu netral, ke kanan untuk warna yang lebih kuat.	สลับซ้ายเพื่อสีเทาโปรสิกส์ ขวาเพื่อสีที่เข้มขึ้น
+
+Geser ke kiri untuk sudut tajam, ke kanan untuk sudut membulat.	สลับซ้ายเพื่อมุมแข็ง ขวาเพื่อมุมกลม
+
+Geser waktu tunggu dan tahan sedikit secara acak supaya terasa lebih alami.	ลากเวลาหยุดและจับไว้ชั่วครึ่งครื่นสุ่มเพื่อให้รู้สึกเป็นธรรมชาติขึ้น
+
+Getaran singkat saat tombol di layar disentuh.	สั่นไหวสั้นๆ เมื่อกดปุ่มบนหน้าจอ
+
+Giấy phép áp dụng cho Ellen Joe Launcher.	อนุญาตให้ใช้กับ Ellen Joe Launcher.
+
+Giới thiệu Ellen Joe Launcher	แนะนำ Ellen Joe Launcher
+
+Gunakan driver Vulkan sistem	ใช้ไดรฟ์ระบบของ Vulkan
+
+Gunakan setelah memasang atau menghapus plugin. Plugin juga dipindai otomatis tiap game dijalankan.	ใช้หลังการติดตั้งหรือลบ plugin โดย plugin ก็ถูกสแกนอัตโนมัติสำหรับทุกเกมที่รัน
+
+HP ini tidak punya gyro asli, jadi gerakannya dihitung dari sensor lain dan bisa terasa sedikit tertunda. Kehalusan tinggi meredam goyangan; turunkan bila terasa berat.	HP นี้ไม่มี gyro จริง ดังนั้นการเคลื่อนไหวของมันคำนวณจาก sensor อื่น และอาจรู้สึกล่าช้าลงเล็กน้อย ค่าความแตกต่างสูงทำให้ลดการสั่น ลดลงถ้ารู้สึกหนัก
+
+HP ini tidak punya sensor gyro, jadi fitur ini tidak bisa dipakai.	HP นี้ไม่มี sensor gyro ดังนั้นฟีเจอร์นี้ไม่สามารถใช้ได้
+
+HTTPS untuk server mana pun; HTTP hanya untuk server lokal 127.0.0.1/localhost.	HTTPS สำหรับเครื่องรันอื่น ๆ ทั้งหมด; HTTP เฉพาะสำหรับเครื่องรันท้องถิ่น 127.0.0.1/localhost.
+
+HUD butuh instance aktif.	HUD ต้องการ instance ที่ใช้งานอยู่
+
+Hanya alamat https yang bisa jadi overlay web.	เฉพาะที่อยู่ (URL) https เท่านั้นที่สามารถทำเป็น overlay web
+
+Hapus chunk dari world?	ลบ chunk จาก world?
+
+Hapus semua log	ลบทั้งหมด log
+
+Hentikan rekaman saat HP terlalu panas	หยุดบันทึกการเมื่อ HP อาจร้อนเกินไป
+
+Hàng đợi tải xuống	รอการดาวน์โหลด
+
+Ikuti konfirmasi dari Android. Launcher tertutup otomatis saat pemasangan selesai.	ทำตามการยืนยันจาก Android โดย launcher จะปิดอัตโนมัติเมื่อการติดตั้งเสร็จ
+
+Impor arsip .zip atau folder model Yes Steve Model dari perangkat.	นำเข้าไฟล์ .zip หรือโฟลเดอร์ model Yes Steve Model จากอุปกรณ์
+
+Impor, ganti nama, hapus, dan bagikan schematic; kelola model YSM dan bersihkan chunk	นำเข้า เปลี่ยนชื่อ ลบ และแชร์ schematic; จัดการ model YSM และทำความสะอาด chunk
+
+Informasi aplikasi, lisensi GPL-3.0, dan kredit.	ข้อมูลแอป ใบอนุญาต GPL-3.0 และเครดิต
+
+Izin pemasangan diperlukan	ต้องใช้สิทธิ์การติดตั้ง
+
+Izin penyimpanan	ต้องใช้สิทธิ์การเก็บ
+
+Jalankan game sekali supaya folder saves/<world>/region muncul.	รัน game หนึ่งครั้งเพื่อให้โฟลเดอร์ saves/<world>/region ปรากฏขึ้น
+
+Jalankan link overlay dari Saweria, Sociabuzz, Trakteer, StreamElements, Streamlabs, dan lainnya	รันลิงก์ overlay จาก Saweria, Sociabuzz, Trakteer, StreamElements, Streamlabs และอื่น ๆ
+
+Jangan tutup AmberLauncher sampai selesai. Kalau terputus, data lama tetap utuh.	อย่าปิด AmberLauncher จนกระทบงานเสร็จ หากตัดการเชื่อมต่อ ข้อมูลเดิมจะยังอยู่ครบถ้วน
+
+Jeda antar putaran	ข้ามระหว่างเทิร์น
+
+Jeda saat Hemat Baterai	ข้ามในโหมดประหยัดแบตเตอรี่
+
+Jetpack Compose & Material 3	Jetpack Compose & Material 3
+
+Kalau game gagal dibuka, bisa jadi penyebabnya HP atau versi game ini, bukan launchernya. Coba ganti renderer di Pengaturan, atau pakai Minecraft 1.21.x.	ถ้่า game ไม่สามารถเปิดได้ อาจเป็นเพราะ HP หรือ version ของ game นี้ ไม่ใช่ launcher ลองเปลี่ยน renderer ใน Settings หรือใช้ Minecraft 1.21.x
+
+Kalau memilih Nanti, game tetap bisa dipakai. Datanya disimpan di folder privat aplikasi	ถ้าคุณเลือกภายหลัง  game ยังใช้งานได้ ข้อมูลจะถูกบันทึกในโฟลเดอร์ส่วนตัวของแอป
+
+Kamera dengan gyro	กล้องด้วย gyro
+
+Kamu sedang memakai data seluler, unduhan ini memakai kuota.	คุณกำลังใช้ข้อมูลเคลื่อนขนาด (cellular), การดาวน์โหลดนี้จะใช้จำนวนค่าช่องทาง
+
+Kamu yang menentukan kapan data dikirim	คุณตัดสินใจเมื่อข้อมูลจะถูกส่ง
+
+Kapan makro berjalan?	เมื่อ macro จะรัน?
+
+Karakter melompat sendiri saat menabrak satu blok.	ตัวละครกระโดดเองเมื่อชนกับบล็อกหนึ่งหน้า
+
+Kecepatan kamera	ความเร็วของกล้อง
+
+Kecepatan kamera mouse	ความเร็วของกล้อง (เมาส์)
+
+Kecepatan kursor	ความเร็วของ cursor
+
+Kecepatan kursor mouse	ความเร็วของ cursor (เมาส์)
+
+Kecepatan kursor saat berada di menu Minecraft.	ความเร็วของ cursor เมื่ออยู่ในเมนู Minecraft
+
+Kecepatan memutar pandangan di dalam game.	ความเร็วของการหมุนมุมส่วนตัวในเกม
+
+Kecepatan stick	ความเร็วของ stick
+
+Kejadian di dalam launcher di luar game, misalnya unduhan, login, dan pesan galat.	เหตุการณ์ใน launcher นอกเกม เช่น การดาวน์โหลด การเข้าสู่ระบบ และข้อความผิดพลาด
+
+Keluar dari game	ออกจากเกม
+
+Keluar dari game?	ออกจากเกม?
+
+Kemampuan aman v1	โหมดปลอดภัย v1
+
+Kembali ke launcher	กลับไปที่ launcher
+
+Kembali ke pengaturan	กลับไปที่ Settings
+
+Kembalikan layout sebelumnya	คืน layout เดิม
+
+Kembalikan semua ke global	คืนทุกอย่างกลับเป็น global
+
+Kepekatan panel	ความแข็งของ panel
+
+Kepekatan warna	ความเข้มของสี
+
+Kesalahan tak terduga di dalam aplikasi	ข้อผิดพลาดที่ไม่คาดการณ์ในแอป
+
+Ketik nama, misalnya Lompat	พิมพ์ชื่อ ตัวอย่าง Lompat
+
+Ketuk atau tahan area kosong layar untuk memukul. Matikan supaya menggeser kamera tidak ikut memukul.	กดหรือจับพื้นที่ว่างบนหน้าจอเพื่อตี สปิ่นไปเพื่อให้การสั่นกล้องไม่ตีด้วย
+
+Ketuk atau tahan di area kosong layar untuk memukul. Matikan supaya menggeser kamera tidak ikut memukul; pakai tombol pukul.	กดหรือจับพื้นที่ว่างบนหน้าจอเพื่อตี สปิ่นไปเพื่อให้การสั่นกล้องไม่ตีด้วย; ใช้ปุ่มตี
+
+Ketuk contoh untuk memakainya, lalu ubah sesukamu.	กดที่ตัวอย่างเพื่อใช้ แล้วปรับตามตัวคุณ
+
+Ketuk hotbar di bagian bawah layar untuk memilih slot, seperti di Minecraft Bedrock. Posisi slot mengikuti GUI scale game.	กด hotbar ที่ส่วนล่างของจอ เพื่อเลือกช่องวาง เหมือนใน Minecraft Bedrock ตำแหน่งช่องวางตามสัดส่วน GUI ของเกม
+
+Ketuk hotbar di bagian bawah layar untuk memilih slot.	กด hotbar ที่ส่วนล่างของจอเพื่อเลือกช่องวาง
+
+Ketuk salah satu profil di kiri untuk mengubah elemennya.	กดที่ไหนหนึ่งจากโปรไฟล์ทางซ้ายเพื่อเปลี่ยนสิ่งที่ปรากฏของมัน
+
+Ketuk untuk membuka halaman proyeknya.	กดเพื่อเปิดหน้าโครงการของมัน
+
+Ketuk untuk menampilkan atau menyembunyikan.	กดเพื่อแสดงหรือซ่อน
+
+Ketuk untuk mengganti, + untuk kombinasi	กดเพื่อสลับ, + สำหรับการรวม
+
+Khusus instance ini	สำหรับ instance นี้แท้
+
+Không có tác vụ tải xuống.	ไม่มีงานดาวน์โหลด.
+
+Kirim lewat WhatsApp, Telegram, atau Google Drive dari tombol Bagikan, atau ambil langsung dari folder itu lewat pengelola berkas.	ส่งผ่าน WhatsApp, Telegram หรือ Google Drive จากปุ่มแชร์ หรือดึงข้อความโดยตรงจากโฟลเดอร์นั้นผ่านจัดการไฟล์
+
+Kode sudah disalin. Bila kolom kode di browser masih kosong, tempel lalu pilih Lanjutkan.	โค้ดถูกคัดลอกแล้ว ถ้า คอลัมน์โค้ดในเบราว์เซอร์ยังว่าง ให้วางแล้วเลือก Continue
+
+Kompatibel paling aman untuk semua HP. Vulkan cepat memakai batching GPU. OpenGL ES masih eksperimental.	เป็นตัวเลือกที่เข้ากันได้ดีที่สุดสำหรับทุก HP Vulkan เร็วขึ้นด้วย batching GPU OpenGL ES ยังเป็นเพียงเบื้องต้น
+
+Koneksi seluler	เชื่อมต่อเคลื่อนที่
+
+Konfigurasi renderer	การตั้งค่า renderer
+
+Kontrol instance	การควบคุม instance
+
+Kosongkan untuk bermain di dunia sendiri. Bila diisi, PLAY langsung masuk ke server ini.	เอาให้ว่าง เพื่อเล่นในโลกของตัวเอง ถ้ากรอก PLAY จะเข้าหาเซิร์ฟเวอร์นี้ทันที
+
+Kotak di belakang tulisan. Matikan supaya tulisannya polos.	ตัวคอกกำลังหลังข้อความ ปิดมันเพื่อให้ข้อความเป็นเรื่องง่าย
+
+Kualitas rekaman layar	คุณภาพการบันทึกการแสดงผล
+
+Kunci API CurseForge	คีย์ API ของ CurseForge
+
+Kunci layar 60 Hz	คีย์หน้าจอ 60 Hz
+
+Kurangi animasi game	ลดการเคลื่อนไหวของเกม
+
+Kustomisasi kontrol virtual	การปรับแต่งการควบคุมเสมือน
+
+LOGIN AKUN MICROSOFT	ล็อกอินบัญชี MICROSOFT
+
+Langsung bisa dipakai	ใช้งานได้ทันที
+
+Launcher Minecraft Java cho Android, gọn nhẹ và tùy biến mạnh mẽ.	Launcher ของ Minecraft Java สำหรับ Android ที่เบาและปรับแต้งได้มาก
+
+Launcher ini belum membawa mesin room. Kamu tetap bisa menyiapkan nama dan kode;	Launcher นี้ยังไม่รวมเครื่อง room คุณยังตั้งชื่อและโค้ดได้
+
+Launcher mendeteksi perangkatmu menggunakan GPU Adreno. Mengaktifkan opsi ini dapat menyebabkan perender Zink tidak berfungsi atau crash. Apakah Anda yakin ingin mengaktifkannya?	Launcher ตรวจพบอุปกรณ์ของคุณโดยใช้ GPU Adreno การเปิดตัวเลือกนี้อาจทำให้ renderer Zink ไม่ทำงานหรือเกิดปัญหา คุณแน่ใจหรือไม่ว่าต้องการเปิดมัน
+
+Layar 90/120 Hz dikunci 60 Hz saat main supaya gerak lebih rata dan sedikit lebih hemat panas. Cocok bila game jarang mencapai 90 FPS. HUD FPS menampilkan Hz yang aktif.	จอถูกล็อกไว้ที่ 60 Hz ระหว่างเล่น เพื่อให้การเคลื่อนไหวสม่ำเสมอและประหยัดไปเล็กน้อย เหมาะสำหรับเกมที่ rarely เคยไม่ถึง 90 FPS HUD FPS แสดงค่า Hz ที่ใช้งานได้
+
+Layar game diperluas sampai ke bawah notch. Matikan kalau sebagian game tertutup notch.	ขยายจอเกมจนถึงส่วนล่างของ notch ปิดหากบางส่วนของเกมถูก notch ปิด
+
+Layar penuh imersif	จอ immersive เต็มรูปแบบ
+
+Lebih kecil = FPS lebih tinggi, gambar lebih buram.	ขนาดน้อยกว่า = FPS สูงกว่า รูปภาพมันเลว
+
+Lihat contoh siap pakai	ดูตัวอย่างที่พร้อมใช้
+
+Log & laporan crash	Log & รายงาน crash
+
+Lompat otomatis	โผล่อัตโนมัติ
+
+MINECRAFT 26.X KE ATAS	MINECRAFT 26.X ขึ้น
+
+Makin kecil angkanya, klik makin cepat.	ทำให้จำนวนน้อยลง คลิกเร็วขึ้น
+
+Makin kecil makin ringan untuk HP. Hemat 540p, Ringan 720p, Tajam 1080p.	ยิ่งเล็กยิ่งเบาเร็วสำหรับ HP ประหยัด 540p น้อย 720p เจาะจง 1080p
+
+Makro mouse dan keyboard	Macro ของ mouse และ keyboard
+
+Matikan untuk menampilkan gambar diam saja. Paling hemat baterai dan RAM.	ปิดเพื่อแสดงเฉพาะรูปภาพคงที่ เหมาะกับประหยัดพลังงานและ RAM สูงสุด
+
+Memasang pembaruan	กำลังติดตั้งอัปเดต
+
+Mematikan awan dan bayangan secara otomatis supaya FPS lebih tinggi.	ปิดหมายเงาและภาพส่วนบนอัตโนมัติเพื่อให้ FPS เพิ่ม
+
+Mematikan tekstur beranimasi, fade chunk, goyangan kamera saat berjalan, dan blur menu. Lebih ringan di HP lemah.	ปิด textur แบบ animate fade chunk การสั่นของกล้องตอนเคลื่อน และ blur ของ menu จะเบาขึ้นใน HP ที่แข็งน้อย
+
+Membatasi tampilan game ke rasio tertentu. Asli mengikuti rasio layar HP.	จำกัดการแสดงเกมไปที่อัตราที่กำหนด ต้นฉบับจะตามอัตราจอของ HP
+
+Memberi tahu Android bahwa game butuh performa stabil. Hanya berguna di HP yang mendukungnya.	แจ้งให้ Android ว่าต้องการประสิทธิภาพที่มั่นคง ใช้เฉพาะ HP ที่สนับสนุน
+
+Memindahkan data	กำลังย้ายข้อมูล
+
+Menaikkan jatah unggah mesh chunk ke GPU menjadi 4 MiB per frame, dibuat untuk mengurangi tersendat saat bergerak dan memuat dunia. Menyala secara bawaan. Matikan bila game malah terasa patah-patah. Berlaku di PLAY berikutnya.	เพิ่มการอัปโหลด mesh chunk ให้ GPU เป็น 4 MiB ต่อ frame เพื่อลดการหน่วงตอนเคลื่อนและโหลดโลก เปิดโดยค่าเริ่มต้น ปิดถ้าเกมช่วงหนึ่ง ใช้ใน PLAY ต่อไป
+
+Menambahkan suara dari mikrofon ke rekaman. Suara game belum ikut terekam.	เพิ่มเสียงจากไมโครโฟนลงไปในการบันทึก เสียงของเกมยังไม่ถูกบันทึก
+
+Mengalikan kepekatan semua tombol layar di atas pengaturan tiap tombol di editor. Pil menu dan FPS tidak ikut. Bisa juga diatur dari menu dalam game.	เพิ่มความแข็งของปุ่มทั้งหมดบนหน้าจอ เหนือการตั้งค่าของแต่ละปุ่มใน editor ปุ่ม menu และ FPS ไม่ถูกรวม ตั้งค่าจาก menu ในเกมได้
+
+Mengembalikan semua pilihan di tab ini ke bawaan mesin. Instance dan dunia tidak disentuh.	คืนการตั้งค่าทั้งหมดใน tab นี้ไปยังค่าเริ่มต้นของเครื่อง ไม่มีผลกับ instance และโลก
+
+Mengganti urutan yang sekarang. Lanjutkan?	เปลี่ยนลำดับปัจจุบัน? ดำเนินต่อไป
+
+Menggeser jari ke atas menunduk, ke bawah menengadah.	เลื่อนปลายนิ้วขึ้นเพื่อมองลง ลงเพื่อมองขึ้น
+
+Menggeser tampilan game agar tidak tertutup lubang kamera atau poni.	เลื่อนวิสัยทัศน์เกม เพื่อไม่ให้บังคับหน้าจอกล้องหรือโครงป้าย
+
+Mengirim laporan rekaman terakhir lewat aplikasi pilihanmu, misalnya untuk dilampirkan saat melaporkan game yang lambat.	ส่งรายงานบันทึกล่าสุด ผ่านแอปที่เลือก โดยตัวอย่างสำหรับแนบเมื่อแจ้งเกมที่ช้า
+
+Mengunduh pembaruan	กำลังดาวน์โหลดอัปเดต
+
+Menu garis tiga	เมนูสามบรรทัด
+
+Menukar sisi kiri dan kanan tombol di layar.	สลับด้านซ้ายและขวามุมของปุ่มบนจอน์เตอร์
+
+Menurunkan resolusi render membuat game lebih ringan, gambar jadi lebih buram.	การลด resolusi render ทำให้เกมเบา และรูปภาพจะไม่คม
+
+Menyederhanakan dedaunan yang rapat agar lebih ringan. Tampilan daun berubah dan fitur ini masih eksperimental. Berlaku di PLAY berikutnya.	ทำให้ dedaunan ที่แน่นอนให้เบา ภาพดอกไม้เปลี่ยนแปลง และฟีเจอร์นี้ยังเป็นเพียงเบื้องต้น ใช้ใน PLAY ต่อไป
+
+Menyimpan rekaman dan berhenti otomatis supaya game tidak ikut melambat karena panas.	บันทึกการบันทึกและหยุดอัตโนมัติเพื่อไม่ให้เกมช่วงหนึ่ง เมื่อเกิดความร้อน
+
+Minecraft 1.13.2 ke bawah memakai Legacy Fabric. Banyak mod di sana butuh mod Legacy Fabric API.	Minecraft ต่ำกว่า 1.13.2 ใช้ Legacy Fabric หลาย mod อยู่แถ่ต้องใช้ Legacy Fabric API mod
+
+Minecraft akan dihentikan dan kamu kembali ke launcher. Dunia yang belum tersimpan bisa hilang.	Minecraft จะหยุดและคุณกลับไปที่ launcher โลกที่ยังไม่ได้บันทึกอาจหาย
+
+Minecraft resmi	Minecraft ทางการ
+
+Minta penjelasan AI	ขอคำอธิบายจาก AI
+
+Mod sudah terpasang	Mod ถูกติดตั้งแล้ว
+
+Mode ini memakai transport yang dipasang launcher; tanpa transport, room tidak bisa dibuat.	โมดนี้ใช้ transport ที่ติดตั้งโดย launcher หากไม่มี transport ก็ไม่สามารถสร้าง room ได้
+
+Modpack ini lebih dari 50 MB. Mengunduh dan memasangnya bisa memakan kuota data seluler.	โมดแพ็กเกจนี้เกิน 50 MB การดาวน์โหลดและติดตั้งอาจใช้ quota ข้อมูลโทรศัพท์
+
+Normal memakai bawaan mesin. Super hemat menurunkan jarak render, partikel, awan, dan bayangan. Hemat baterai membatasi 60 FPS dengan VSync. FPS maksimum melepas batas FPS dan mematikan VSync. Mode ini mengubah pengaturan video game saat PLAY.	Normal ใช้ค่าเริ่มต้นของเครื่อง Super hemat ลด jarak render อนุภาค particle มีอนาคต และ shadow โหมดประหยัด battery จะจำกัด FPS ที่ 60 ด้วย VSync FPS ขั้นสูงปลดล็อก FPS และปิด VSync โมดนี้จะเปลี่ยนค่า video ของเกมตอน PLAY
+
+Opsional, untuk pengguna mahir. Salah isi bisa membuat game gagal jalan.	Optional สำหรับผู้ใช้ที่ชำนาญ ข้อมูลที่ไม่ถูกต้องอาจทำให้เกมไม่สามารถรันได้
+
+Optimasi HP RAM kecil	การเพิ่มประสิทธิภาพสำหรับ HP และ RAM เล็ก
+
+Optimasi otomatis options.txt	การเพิ่มประสิทธิภาพอัตโนมัติของ options.txt
+
+Otomatis memilih sendiri antara layar sentuh, keyboard dan mouse, atau gamepad sesuai yang terpasang.	เลือกอัตโนมัติระหว่าง touchscreen ปุ่ม keyboard และ mouse หรือ gamepad ตามที่ติดตั้ง
+
+PASANG ADDON EKSTERNAL	ติดตั้ง Addon ภายนอก
+
+PENGATURAN ENVIRONMENT VARIABLES	ตัวแปรสภาพแวดล้อม
+
+PERINGATAN DRIVER ADRENO	เตือน driver Adreno
+
+PILIH FOTO / GIF / VIDEO	เลือก รูปภาพ / GIF / วิดีโอ
+
+PILIH RENDERER GRAFIK	เลือก เครื่องมือเรนเดอร์แบบกราฟ
+
+Pakai kursor sistem Android	ใช้เครื่องหมายเมาส์ระบบใน Android
+
+Pasang berkas .ejmod untuk menambah tema atau widget HUD. Mod bawaan tidak diubah.	ติดตั้งไฟล์ .ejmod เพื่อเพิ่มธีมหรือ widget HUD โดย mods ที่เป็นค่าเริ่มต้นไม่เปลี่ยนแปลง
+
+Pasang dari modpack	ติดตั้งจาก modpack
+
+Pasang lewat menu Mod di sidebar.	ติดตั้งผ่านเมนู Mod ในแถบข้างข้าง
+
+Password hanya dikirim ke server Ely.by dan tidak disimpan di launcher. Yang disimpan hanya token login.	รหัสผ่านจะถูกส่งเฉพาะไปที่เซิร์ฟเวอร์ Ely.by และไม่ถูกบันทึกใน launcher โดยที่เฉพาะ token เข้าสู่ระบบเท่านั้นที่ถูกบันทึก
+
+Pembaruan diunduh dan dipasang dari dalam launcher. Android tetap meminta satu kali konfirmasi pemasangan, dan game harus ditutup dulu.	อัปเดตจะถูกดาวน์โหลดและติดตั้งจากภายใน launcher โดย Android ยังขอให้ยืนยันการติดตั้งครั้งเดียว และเกมต้องปิดก่อน
+
+Pemutar yang didukung	ผู้เล่นที่รองรับได้
+
+Pengaturan instance	การตั้งค่าของ instance
+
+Pengaturan khusus untuk renderer yang sedang dipakai.	การตั้งค่าสำหรับเครื่องมือเรนเดอร์ที่กำลังใช้งาน
+
+Pengaturan lanjutan	การตั้งค่าของขั้นสูง
+
+Pengaturan sekarang sudah sesuai untuk HP ini. Tidak ada yang perlu diubah.	การตั้งค่าตอนนี้ถูกต้องสำหรับอุปกรณ์นี้แล้ว ไม่จำเป็นต้องเปลี่ยนแปลงอะไร
+
+Penonton bisa memindainya langsung dari layar.	ผู้ชมสามารถย้ายมันโดยตรงจากหน้าจอ
+
+Penyimpanan instance	การบันทึกค่าของ instance
+
+Perbarui dengan isi berkas baru? Setelan aktif/tidaknya mod tetap dipertahankan.	อัปเดตด้วยเนื้อหาไฟล์ใหม่? การตั้งค่าที่เปิด/ปิดของ mod ยังคงอยู่
+
+Perender tidak cocok	เรนเดอร์ไม่เข้ากัน
+
+Perlihatkan aktivitas di launcher	แสดงกิจกรรมใน launcher
+
+Permintaan ke Android, bukan batas FPS game. Laju yang tidak didukung layar bisa diabaikan.	คำขอสำหรับ Android ไม่ใช่การจำกัด FPS ของเกม อัตราการอัปเดตของเครื่องที่ไม่รองรับสามารถถูกตีความได้
+
+Permukaan game TextureView	หน้าจอของเกม TextureView
+
+Pertanyaan yang sering muncul	คำถามที่โดดเด่น
+
+Perubahan tema berlaku di seluruh launcher.	การเปลี่ยนแปลงธีมจะใช้กับ launcher ทั้งหมด
+
+Petunjuk performa	คำแนะนำประสิทธิภาพ
+
+Phát hiện xung đột mod	การตรวจจับความขัดแย้งของ mod
+
+Pilih akun untuk bermain	เลือกบัญชีเพื่อเล่น
+
+Pilih atau buat instance di Beranda untuk memakai saran optimasi.	เลือกหรือสร้าง instance ในหน้า Home เพื่อใช้คำแนะนำการเพิ่มประสิทธิภาพ
+
+Pilih atau buat instance di Home dulu, lalu atur HUD-nya di sini.	เลือกหรือสร้าง instance ในหน้า Home ก่อน แล้วกำหนด HUD ของมันที่นี่
+
+Pilih atau buat instance di Home dulu, lalu buka alat kontennya.	เลือกหรือสร้าง instance ในหน้า Home ก่อน แล้วเปิดเครื่องมือเนื้อหาของมัน
+
+Pilih atau buat instance di Home untuk mulai memasang mod.	เลือกหรือสร้าง instance ในหน้า Home เพื่อเริ่มติดตั้ง mod
+
+Pilih berkas JSON	เลือกไฟล์ JSON
+
+Pilih cara masuk ke Minecraft	เลือกวิธีการเข้าสู่ Minecraft
+
+Pilih cara tombol ini dipakai.	เลือกวิธีใช้งานปุ่มนี้
+
+Pilih file modpack, lalu game, loader, dan semua mod-nya langsung terpasang sekaligus.	เลือกไฟล์ modpack แล้ว เกม โหลเดอร์ และทุก mod จะถูกติดตั้งพร้อมกัน
+
+Pilih implementasi driver Vulkan yang dipakai sistem/game.	เลือกการสืบเสาะของ driver Vulkan ที่ใช้งานในระบบ/เกม
+
+Pilih nomor slot hotbar yang dituju	เลือกหมดเลข slot hotbar ที่ต้องการ
+
+Pilih tombol keyboard atau mouse untuk tiap tombol controller.	เลือกปุ่มคีย์บอร์ดหรือเมาส์สำหรับทุกปุ่มของ controller
+
+Pilih yang cocok dengan wallpaper-mu. Sakura dan daun cocok untuk pemandangan, kunang-kunang dan kilau bintang untuk wallpaper gelap, hujan dan gelembung untuk suasana sejuk.	เลือกที่ตรงกับ wallpaper ของคุณ  Sakura และ ใบไม้เขียวสะอาดสำหรับภาพ landscape, ราวกับดวงดาวสำหรับ wallpaper มืด, ฝนและฟอง bubbles สำหรับบรรยากาศเย็น
+
+Pilihan di tab ini dipakai instance Rust saja dan berlaku pada PLAY berikutnya. Instance Vanilla, Fabric, dan Forge tidak terpengaruh.	ตัวเลือกในแท็บนี้ใช้ได้เฉพาะกับ instance Rust และใช้กับ PLAY ต่อไป โดย instance Vanilla, Fabric และ Forge ไม่ได้รับผล
+
+Pin FPS di layar	ปิ๊ก FPS บนหน้าจอ
+
+Pindahkan data game	ย้ายข้อมูลเกม
+
+Pindai ulang plugin	สแกนใหม่ plugins
+
+Posisi mendatar	แนวนอน
+
+Posisi, ukuran, dan tombol layar mengikuti editor kontrol Amber, jadi hanya ada satu set kontrol. Matikan untuk memakai kontrol bawaan mesin. Berlaku di PLAY berikutnya.	ตำแหน่ง ขนาด และปุ่มของหน้าจอตาม editor การควบคุม Amber ดังนั้นจะมีเพียงชุดการควบคุมเดียว ปิดไปใช้การควบคุมเดิมของเครื่อง ใช้ได้กับ PLAY ต่อไป
+
+Preset ini memakai tombol panah. Atur tombol gerak di opsi Kontrol Minecraft ke tombol panah supaya karakter bergerak.	Preset นี้ใช้ปุ่มลูกศร กำหนดปุ่มการเคลื่อนที่ในตัวเลือก การควบคุม Minecraft เป็นปุ่มลูกศร เพื่อให้ตัวละครเคลื่อนที่
+
+Profil HUD baru	โปรไฟล์ HUD ใหม่
+
+Proyek ini dilisensikan di bawah ketentuan GNU General Public License versi 3.0.	โปรเจกต์นี้ได้รับอนุญาตาพิจารณาผ่าน GNU General Public License เวอร์ชัน 3.0
+
+Pukul lewat layar	แตะหน้าจอ
+
+Pulihkan preset bawaan	กู้คืน preset ของค่าเริ่มต้น
+
+Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu.	หมุนกล้องด้วยการเคลื่อนที่อุปกรณ์ ใช้งานได้เฉพาะตอนเล่น ไม่ใช่ในเมนู
+
+Rekam suara mikrofon	บันทึกเสียงจากไมโครโฟน
+
+Rust memakai sebagian pilihan	Rust ใช้ตัวเลือกบางตัว
+
+SDL3 & sdl2-compat	SDL3 & sdl2-compat
+
+Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Getting ready to play. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	เมื่อ launcher เปิดและยังไม่ได้เล่น โปรไฟล์ Discord แสดง AmberLauncher พร้อมข้อความ Getting ready to play ใช้ได้เมื่อ launcher ถูกเปิดใหม่ ใช้ร่วมกับแอป Discord ที่ล็อกอินแล้ว ไม่ใช้สำหรับผู้ใช้ที่มีอายุน้อยกว่า 13 ปี
+
+Salju, pohon Natal, dan lampu berkelip di semua tampilan.	หิมะ ต้นคริสต์ และ ไฟส่องสว่าง ในทุกหน้าจอ
+
+Satu-satunya versi yang dikerjakan mesin ini.	เพียงเวอร์ชันเดียวที่ถูกรันบนอุปกรณ์นี้
+
+Schematic & alat konten	Schematic และเครื่องมือเนื้อหา
+
+Sebagian file lama belum bisa dihapus dan akan dibersihkan otomatis nanti.	บางไฟล์เก่ายังไม่สามารถลบได้ และจะถูกเคลียร์อัตโนมัติในภายหลัง
+
+Seberapa gelap latar di layar selain Home.	ความเข้มของพื้นหลังในหน้าจอ ยกเว้น Home
+
+Selesaikan login di browser, lalu kembali ke sini	ทำการล็อกอินในเบราวเซอร์ แล้วกลับมาที่นี่
+
+Semua dunia, mod, savegame, dan konfigurasi di instance ini akan dihapus permanen dan tidak bisa dikembalikan.	ทุกโลก  mod  savegame และการกำหนดการของ instance นี้จะถูกลบถิ่นโดยไม่สามารถกู้คืนได้
+
+Semua pengaturan kembali ke bawaan. Perubahan lain tersimpan otomatis.	การตั้งค่าทั้งหมดถูกคืนค่าพื้นฐาน การเปลี่ยนแปลงอื่นจะถูกบันทึกอัตโนมัติ
+
+Semua posisi tombol dan kustomisasi akan dikembalikan ke tata letak awal standar AmberLauncher.	ตำแหน่งของปุ่มและการปรับแต่งทั้งหมดจะถูกคืนค่า layout มาตรฐานของ AmberLauncher
+
+Semua world, mod, dan file instance dihapus permanen.	ทุกโลก  mod และไฟล์ของ instance จะถูกลบถิ่นโดยไม่สามารถกู้คืนได้
+
+Sensitivitas gyro	ความไวของ gyro
+
+Sensitivitas kamera	ความไวของกล้อง
+
+Sensitivitas kursor virtual	ความไวของเครื่องหมายเสมือน
+
+Seret overlay untuk memindahkan, cubit untuk mengubah ukuran.	ลาก overlay เพื่อย้าย แตะสองป้อนเพื่อเปลี่ยนขนาด
+
+Server otomatis	เซิร์ฟเวอร์อัตโนมัติ
+
+Sesuaikan backend grafis dengan Minecraft & GPU perangkat	จับคู่ backend กราฟิกกับ Minecraft & GPU ของอุปกรณ์
+
+Setel ulang pengaturan Rust	ตั้งค่า Rust ใหม่
+
+Shader di mesin Rust masih tahap uji dan bisa memberatkan HP.	Shader บนเครื่อง Rust ยังอยู่ในขั้นการทดสอบและอาจลด HP
+
+Simpan beberapa layout kontrol, lalu ganti kapan saja dengan satu ketukan. Layout yang sedang dipakai disimpan otomatis sebelum diganti.	บันทึกการวางแผนควบคุมหลายเอา แล้วสลับด้วยการกดเดียว การวางแผนที่ใช้งานอยู่จะถูกบันทึกอัตโนมัติก่อนเปลี่ยนแผน
+
+Simpan perubahan	บันทึกการเปลี่ยนแปลง
+
+Simpan tata letak tombol ke berkas .json untuk dicadangkan atau dibagikan, atau muat dari berkas milik orang lain.	บันทึกเลย์เอาต์ปุ่มลงในไฟล์ .json เพื่อสร้างหรือแชร์ หรือโหลดจากไฟล์ของคนอื่น
+
+Sinkronisasi vertikal untuk renderer Kopper Zink lewat antarmuka sistem.	ซินโคไลต์แบบตั้งฉากสำหรับ renderer Kopper Zink ผ่านอินเทอร์เฟซระบบ
+
+Sistem Skin & Cape Ely.by	ระบบ Skin & Cape Ely.by
+
+Sistem Skin & Jubah Ely.by	ระบบ Skin & Jubah Ely.by
+
+Skala resolusi Rust	ขนาดสเกลความละเอียดของ Rust
+
+Skala resolusi layar	ขนาดสเกลความละเอียดของภาพหน้าจอ
+
+Skala semua tombol di layar Rust. Ikut berubah bila diubah dari sidebar di dalam game.	ขนาดสเกลปุ่มทั้งหมดบนภาพหน้าจอ Rust ตามการเปลี่ยนแปลงหากเปลี่ยนจากแถบข้างในเกม
+
+Stick memakai Sensitivitas kamera dan Sensitivitas kursor virtual yang diatur di tab Sentuh.	Stick ใช้ความโตดตัวของกล้อง และความโตดตัวของเจอร์แม่นำล้อ ที่ตั้งค่าในแท็บ สัมผัส
+
+Susun aksi, lalu pilih kapan makro dijalankan	จัดโครงสร้างเคลื่อนที่ แล้วเลือกเวลาที่ macro ทำงาน
+
+TAMBAH INSTANCE	เพิ่ม INSTANCE
+
+TARGET INSTANCE MINECRAFT	เป้าหมาย INSTANCE MINECRAFT
+
+Tahan tombol pukul atau lompat lalu geser jari untuk memutar kamera. Matikan untuk PvP.	จับปุ่มกดหรือสไสก์ แล้วลากนิ้วเพื่อหมุนกล้อง ปิดสำหรับ PvP
+
+Tambahkan FPS, crosshair, koordinat, atau aksi Virtual Mouse on/off.	เพิ่มการทำงาน FPS, crosshair, พิกัด หรือ Virtual Mouse on/off.
+
+Tambahkan aksi lewat kotak di bawah, atau mulai cepat dari contoh siap pakai.	เพิ่มการทำงานผ่านกล่องด้านล่าง หรือเริ่มเร็วจากตัวอย่างที่พร้อมใช้งาน
+
+Tambahkan akun Offline, Microsoft, atau Ely.by.	เพิ่มบัญชี Offline, Microsoft หรือ Ely.by
+
+Tampil saat game mulai	แสดงเมื่อเกมเริ่มทำงาน
+
+Tampilkan FPS dan RAM	แสดง FPS และ RAM
+
+Tampilkan baterai	แสดงตัวเร่งลดแบต
+
+Tampilkan kode QR	แสดงรูป QR
+
+Tampilkan server yang dimainkan	แสดงเซิร์ฟเวอร์ที่กำลังทำงาน
+
+Tanya cara memakai launcher	ถามวิธีใช้ launcher
+
+Taskbar melayang	Taskbar ที่ลอย
+
+Tekan Install untuk memasang game, loader, dan semua mod-nya.	กด Install เพื่อติดตั้งเกม การโหลดเต็ม และทุก mod ของมัน
+
+Tekan bintang pada hasil pencarian atau item terpasang untuk menyimpannya di sini.	กดดาวบนผลการค้นหา หรือไอเทมที่ติดตั้ง เพื่อบันทึกที่นี่
+
+Teks hanya dikirim ke penyedia yang kamu pilih saat kamu menekan tombol Kirim.	ข้อความจะถูกส่งเฉพาะถึงผู้ให้บริการที่คุณเลือกเมื่อคุณกดปุ่มส่ง
+
+Teks, gambar, link dengan kode QR, dan timer yang tampil di atas game.	ข้อความ รูปภาพ ลิงก์ รูป QR และเวลาผ่านที่แสดงด้านบนเกม
+
+Tema baru terbuka	มีธีมใหม่ที่เปิดขึ้น
+
+Tempel JSON hasil ekspor, atau pilih berkasnya.	เข็ม JSON ที่ส่งออก หรือเลือกไฟล์ของมัน
+
+Tempel kunci API di sini	เข็มคีย์ APIที่นี่
+
+Tempel kunci di sini	เข็มคีย์ที่นี่
+
+Tepi ikut warna aksen	ขอบจะตามสีเอเค
+
+Tetap tampil saat tombol layar disembunyikan	แสดงต่อเนื่องเมื่อปุ่มจอถูกซ่อน
+
+Tidak ada environment variable yang dapat dikonfigurasi untuk renderer ini.	ไม่มีตัวแปรสภาพแวดล้อมที่ตั้งค่าได้สำหรับ renderer นี้
+
+Tidak ada favorit yang cocok	ไม่มีรายการโปรดที่ตรงกัน
+
+Tidak ada region	ไม่มี vùng
+
+Tidak ada versi yang cocok	ไม่มีเวอร์ชันที่ตรงกัน
+
+Tidak ada versi yang didukung	ไม่มีเวอร์ชันที่รองรับ
+
+Tidak berlaku bila controller dipakai langsung oleh mod seperti Controlify.	ไม่ใช้เมื่อ controller ถูกใช้โดยตรงโดย mod เช่น Controlify
+
+Tombol controller	ปุ่ม controller
+
+Tombol yang masih tertahan otomatis dilepas saat makro berhenti.	ปุ่มที่กดทับจะถูกปล่อยอัตโนมัติเมื่อ macro หยุดทำงาน
+
+Tulis teks overlay	เขียนข้อความ overlay
+
+UNOFFICIAL MODIFIED VERSION	เวอร์ชันที่ไม่ใช่ของทางการ ที่แก้ไขแลบ
+
+Ubah tata letak tombol, ukuran, transparansi, scroll hotbar, dan pemetaan tombol Minecraft.	เปลี่ยนเลย์เอาต์ปุ่ม ขนาด ความโปร่งใส การเลื่อน scroll ของ hotbar และการจับคู่ปุ่ม Minecraft
+
+Ukuran kursor virtual	ขนาดเจอร์แม่นำล้อ
+
+Ukuran skin di Home	ขนาด skin ใน Home
+
+Unduhan berjalan selama launcher terbuka. Kalau terputus, ketuk Unduh lagi; lanjut dari bagian yang sudah ada.	การดาวน์โหลดจะทำงานต่อไปตั้งแต่ launcher เปิดอยู่ ถ้หยุด กด Download อีกครั้ง; ดำเนินต่อจากส่วนที่มีอยู่
+
+Unggah chunk cepat	อัปโหลด chunk อย่างเร็ว
+
+Unofficial Modified Version	เวอร์ชันที่ไม่เป็นทางการที่แก้ไขแลบ
+
+Untuk HP yang cepat panas atau baterainya cepat habis.	สำหรับ HP ที่ร้อนเร็ว หรือ battery ที่อ่อนเพลือเร็ว
+
+Verifikasi & perbaiki	ตรวจสอบและแก้ไข
+
+Versi Minecraft	เวอร์ชัน Minecraft
+
+Versi ini memakai Java 25 dan mesin grafis baru. Belum semua HP bisa menjalankannya, terutama yang driver Vulkan-nya lama atau kurang lengkap.	เวอร์ชันนี้ใช้ Java 25 และเครื่องมือแสง ใหม่ ไม่ทุก HP รันได้ โดยเฉพาะที่มี driver Vulkan เก่า หรือไม่สมบูรณ์
+
+Versi terbaru dipilih otomatis. Ketuk versi lain bila butuh loader yang lebih lama.	เวอร์ชันล่าสุดจะถูกเลือกอัตโนมัติ กดเวอร์ชันอื่น หากต้องการ loader ยาวกว่า
+
+Versi terpasang	เวอร์ชันที่ติดตั้ง
+
+Waktu istirahat sebelum urutan diulang lagi.	ระยะเวลาพักก่อนที่ลำดับจะทำซ้ำอีกครั้ง
+
+Warna panel, tepi, dan kartu. Hitam adalah tampilan bawaan; ketuk + untuk memilih warna sendiri.	สีของ panel, ขอบ และการ์ด ดำเป็นมุมมองเริ่มต้น กด + เพื่อเลือกสีของคุณเอง
+
+Warna tema cepat	สีธีมเร็ว
+
+Warna tombol dan penanda terpilih di seluruh launcher. Ketuk + untuk memilih warna sendiri.	สีของปุ่มและเจอร์แม่นำล้อที่เลือกใช้ทั้ง launcher กด + เพื่อเลือกสีของคุณเอง
+
+World ini belum punya berkas .mca di folder region.	โลกนี้ยังไม่มีไฟล์ .mca ในโฟลเดอร์ region
+
+Yang terasa biasanya waktu memuat dunia, mod, dan aset, bukan FPS saat bermain. Besarnya beda di tiap HP.	สิ่งที่น่าคิดว่ามักจะเป็นเวลาที่โหลดโลก ม็อด และ assets ไม่ใช่ FPS ขณะเล่น ความแตกต่างแต่ละ HP
+
+Zalith Launcher 2	Zalith Launcher 2
+
+Đọc seed thật từ world, mở ChunkBase khi bạn chọn	อ่าน seed จริงจาก world และเปิด ChunkBase เมื่อคุณเลือก
+
+⚠️ Belum ada instance Minecraft yang dibuat! Buat instance terlebih dahulu di Dashboard.	⚠️ ยังไม่มี instance Minecraft ที่ถูกสร้าง! สร้าง instance ก่อนใน Dashboard
+
+🕹 Joystick untuk berjalan	🕹 Joystick สำหรับการเดิน

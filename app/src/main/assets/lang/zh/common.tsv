@@ -418,3 +418,703 @@ Sudah terpasang	已安装
 Slot sebelumnya	上一项
 
 Slot berikutnya	下一项
+
+.ejmod adalah ZIP berisi manifest.json, tema, dan/atau widget HUD.	.ejmod 是一个 ZIP 文件，包含 manifest.json、主题 和/或 HUD 小部件。
+
+30 fps jauh lebih ringan. 60 fps hanya untuk HP yang kuat.	30 fps 要轻得多。60 fps 仅适用于强大的 HP。
+
+Akses pengaturan driver native, benchmark, dan preferensi aplikasi	访问原生驱动设置、基准测试和应用偏好设置。
+
+Aksi dijalankan berurutan dari atas ke bawah.	操作将从顶部到底部按顺序执行。
+
+Aksi ini tersimpan sebagai tombol kursor virtual on/off;	此操作将保存为虚拟光标 on/off 按钮；
+
+Aktifkan asisten AI	启用 AI 助手
+
+Akun Microsoft Anda belum memiliki jubah resmi di Minecraft.net.	你的 Microsoft 账户尚未在 Minecraft.net 上拥有官方账户。
+
+Akun aktif untuk bermain	已激活的账户，用于游玩
+
+Alamat ini terlalu panjang untuk kode QR, jadi hanya tulisannya yang tampil.	该地址太长，无法放入二维码，因此仅显示其文本。
+
+Alamat tidak ditulis di bawah kode QR supaya tidak terbaca di layar.	地址不会写在二维码下方，以免在屏幕上被读取。
+
+Android akan membuka halaman pengaturan. Nyalakan izin akses ke semua file untuk AmberLauncher,	Android 将打开设置页面。请为 AmberLauncher 授予访问所有文件的权限，
+
+Android akan meminta konfirmasi pemasangan. Launcher tertutup selama pemasangan; buka lagi setelah selesai.	Android 将请求确认安装。启动器在安装过程中关闭；完成后再打开。
+
+Android perlu izin agar AmberLauncher bisa memasang pembaruannya sendiri.	Android 需要权限，以便 AmberLauncher 自行安装其更新。
+
+Angka FPS dan pemakaian RAM di sudut layar game	游戏屏幕角落中的 FPS 和 RAM 用量。
+
+Angka FPS dan pemakaian RAM di sudut layar game. Ketuk angkanya di dalam game untuk membuka menu dan mematikannya.	游戏屏幕角落中的 FPS 和 RAM 用量。在游戏内点击其数字，以打开菜单并将其关闭。
+
+Arah layar saat bermain. Bawaannya landscape.	游戏中的屏幕方向。方向为横屏（landscape）。
+
+Argumen JVM tambahan	额外 JVM 参数
+
+Atur API grafis yang dipakai Minecraft modern 26.2+.	设置 Minecraft 现代版（26.2+）所使用的图形 API。
+
+Baca teks lisensi lengkap	阅读完整许可文本。
+
+Bagikan laporan performa	共享性能报告。
+
+Bahasa teks di launcher. Berlaku langsung tanpa memulai ulang.	launcher 中的文本语言。无需重启即可生效。
+
+Batas pekerja chunk	Chunk 工人上限
+
+Batas pekerja yang membuat dan merakit chunk, bukan semua utas aplikasi. Nilai kecil mengurangi beban CPU tetapi memuat dunia lebih lambat.	用于创建和构建 chunk 的 worker 限制，而非所有应用任务。数值越小，CPU 负载越低，但世界加载越慢。
+
+Bawaan mati. Otomatis bisu bila aplikasi lain sedang memutar musik.	设置已关闭。当另一个应用在播放音乐时，自动静音。
+
+Belum ada catatan perubahan untuk versi ini.	此版本尚未记录任何更改。
+
+Belum ada instance. Buat yang pertama di bawah.	还没有实例。请在下方创建第一个实例。
+
+Belum ada log. Mainkan game sekali lalu keluar; log tersimpan otomatis.	还没有日志。请运行游戏一次然后退出；日志会自动保存。
+
+Belum ada makro. Ketuk Tambah untuk membuat yang pertama.	还没有宏。点击“添加”来创建第一个。
+
+Belum ada overlay.	还没有覆盖层。
+
+Belum ada overlay. Ketuk Tambah untuk membuatnya.	还没有覆盖层。点击“添加”来创建它。
+
+Belum ada plugin terpasang	尚未安装任何插件。
+
+Belum ada preset. Simpan layout saat ini, atau impor berkas dari Amber, Pojav, Zalith, atau Mojo.	还没有预设。保存当前布局，或从 Amber、Pojav、Zalith 或 Mojo 导入文件。
+
+Belum ada tombol. Tambahkan lewat tombol di bawah.	还没有按钮。通过下面的按钮添加。
+
+Belum diunduh. Klik 2x untuk mengunduh lalu main.	尚未下载。点击 2 次以下载并游玩。
+
+Berapa kali urutan dijalankan setiap ketukan.	每个按键都会执行多少次序列？
+
+Berapa lama ditahan?	按住多久？
+
+Berapa lama menunggu?	要等多久？
+
+Berhenti menunggu	停止等待
+
+Berlaku saat game dijalankan berikutnya. Dimatikan kembali, setelan sebelumnya dipulihkan.	在下次运行游戏时生效。将再次关闭，并恢复之前的参数设置。
+
+Berlaku untuk instance Rust	适用于 Rust 实例。
+
+Buat atau kelola preset di Pengaturan > Kontrol > Preset.	在 设置 > 控制 > 预设 中创建或管理预设。
+
+Buat instance Minecraft pertamamu untuk mulai bermain.	为你创建第一个 Minecraft 实例，开始游玩。
+
+Buka halaman kunci CurseForge	打开 CurseForge 密钥页面
+
+Cadangan & bagikan layout	备份并共享布局
+
+Cadangan .zip world dibuat otomatis sebelum menghapus.	世界 .zip 备份会在删除前自动创建。
+
+Cara mendeteksi lagu	如何检测卡顿（lag）
+
+Chunk yang dihapus dibuat ulang oleh game saat dimainkan lagi, tetapi isinya hilang.	删除的 chunk 将在游戏再次运行时重新生成，但其内容会丢失。
+
+Chưa có ghi chú cho phiên bản này.	此版本没有备注。
+
+Chỉ mở mạng khi bạn bấm nút bên dưới. ChunkBase là trang bên thứ ba; seed số được gửi trong liên kết, không gửi tên world hay dữ liệu cá nhân.	仅在按下下方按钮时才打开网络。ChunkBase 是第三方网站；种子数字通过链接发送，而不是发送世界名称或个人数据。
+
+Coba kata kunci lain.	试试其他关键词。
+
+Condongkan HP ke atas untuk melihat ke bawah.	将 HP 向上倾斜以查看下方。
+
+Daftar versi dan catatan perubahannya di GitHub.	在 GitHub 上列出版本及其更改。
+
+Data AmberLauncher kamu masih di folder lama pada penyimpanan HP, dan membacanya butuh izin akses	你的 AmberLauncher 数据仍位于 HP 存储中的旧文件夹中，读取它需要访问权限。
+
+Data lama tetap utuh. Kamu bisa memindahkannya lagi kapan saja dari Pengaturan, bagian Penyimpanan data.	旧数据仍然完好无损。你可以随时从设置 > 数据存储 部分将其移动。
+
+Data lama tidak diubah.	旧数据未被更改。
+
+Data sekarang disimpan di folder AmberLauncher sendiri. Instance, dunia, dan modmu langsung bisa dipakai.	数据现在保存在 AmberLauncher 文件夹本身。实例、世界和你的 mod 可以直接使用。
+
+Diawali / untuk perintah, tanpa / untuk pesan chat biasa.	以 / 开头表示命令，不以 / 开头表示普通聊天消息。
+
+Discord Rich Presence saat bermain	玩耍时 Discord Rich Presence
+
+Diulang berapa kali?	重复多少次？
+
+Diunduh lewat tombol UNDUH, sekitar 500 MiB.	通过 UNDUH 按钮下载，约 500 MiB。
+
+Dukungan TouchController	TouchController 支持
+
+Dunia dan mod tidak pernah dihapus dari sini. Yang dihapus hanya log lama dan laporan crash; latest.log tetap ada.	世界和 mod 永远不会从这里被删除。只删除旧日志和崩溃报告；latest.log 仍然存在。
+
+Dunia, mod, instance, dan file game akan dipindahkan dari folder lama ke folder milik	世界、mod、实例和游戏文件将从旧文件夹移动到它们所属的文件夹。
+
+ELLEN ASSISTANT	ELLEN ASSISTANT
+
+ELLEN JOE LAUNCHER	ELLEN JOE LAUNCHER
+
+Eksperimental. Bila mod TouchController terpasang dan tersambung, sentuhan saat bermain juga diteruskan ke mod. Tombol dan mouse virtual launcher tetap aktif, jadi keduanya bisa dipakai bersamaan.	实验性。当 TouchController 模组安装并连接时，游戏期间的触摸输入也会传递给该模组。虚拟启动器按钮和鼠标保持激活状态，因此两者可以同时使用。
+
+Ellen Joe Launcher	Ellen Joe Launcher
+
+Email atau username Ely.by	电子邮件或用户名 Ely.by
+
+Figur skin diam di kanan Home. Geser kiri-kanan untuk memutarnya. Matikan bila HP terasa berat.	皮肤图案固定在 Home 的右侧。左右滑动以旋转它。如果 HP 感觉沉重，请关闭它。
+
+Foto, GIF, atau video	照片、GIF 或视频
+
+GIF dan video berhenti otomatis selama mode Hemat Baterai HP menyala.	GIF 和视频在高电池模式且 HP 指示开启时会自动停止。
+
+Gagal memuat daftar jubah dari Minecraft.net. Periksa koneksi internet, lalu coba lagi.	无法从 Minecraft.net 加载模组列表。请检查网络连接，然后重试。
+
+Gagal memuat daftar versi Minecraft	无法加载 Minecraft 版本列表
+
+Gandakan instance	创建实例副本
+
+Ganti nama profil	更改个人资料名称
+
+Garis tepi memakai warna aksen, bukan putih tipis.	边框使用强调色，而不是浅白色。
+
+Garis tipis di sekeliling panel, kartu, dan tombol. Matikan untuk tampilan yang lebih polos.	在面板、卡片和按钮周围绘制细线。关闭以获得更简洁的显示。
+
+Gerak halus saat pindah layar, membuka dialog, dan menekan tombol. Matiin kalo kamu merasa lag atau patah-patah.	在切换屏幕、打开对话框和按下按钮时呈现平滑移动。如果感觉卡顿或出现故障，请关闭它。
+
+Gerakkan GIF dan video	为 GIF 和视频添加动画
+
+Geser antar tombol	在按钮之间滑动
+
+Geser jari dari W ke D untuk menekan tombol yang dilewati tanpa mengangkat jari.	从 W 滑动到 D，按压经过的按钮，而不抬起手指。
+
+Geser kamera dari tombol	从按钮滑动相机
+
+Geser ke kiri untuk abu-abu netral, ke kanan untuk warna yang lebih kuat.	向左滑动以获得中性灰色，向右滑动以获得更鲜艳的颜色。
+
+Geser ke kiri untuk sudut tajam, ke kanan untuk sudut membulat.	向左滑动以获得尖锐的角，向右滑动以获得圆润的角。
+
+Geser waktu tunggu dan tahan sedikit secara acak supaya terasa lebih alami.	拖动计时器并随机按住几秒，使其更自然。
+
+Getaran singkat saat tombol di layar disentuh.	屏幕上的按钮被触摸时产生短振动。
+
+Giấy phép áp dụng cho Ellen Joe Launcher.	适用于 Ellen Joe Launcher 的权限。
+
+Giới thiệu Ellen Joe Launcher	介绍 Ellen Joe Launcher
+
+Gunakan driver Vulkan sistem	使用系统 Vulkan 驱动程序
+
+Gunakan setelah memasang atau menghapus plugin. Plugin juga dipindai otomatis tiap game dijalankan.	安装或删除插件后使用。插件也会自动扫描每个已运行的游戏。
+
+HP ini tidak punya gyro asli, jadi gerakannya dihitung dari sensor lain dan bisa terasa sedikit tertunda. Kehalusan tinggi meredam goyangan; turunkan bila terasa berat.	这台 HP 没有真正的陀螺仪，因此其移动会根据其他传感器计算，可能会感觉略微延迟。高灵敏度可以抑制抖动；如果感觉沉重，请降低灵敏度。
+
+HP ini tidak punya sensor gyro, jadi fitur ini tidak bisa dipakai.	这台 HP 没有陀螺仪传感器，因此此功能无法使用。
+
+HTTPS untuk server mana pun; HTTP hanya untuk server lokal 127.0.0.1/localhost.	适用于任何服务器；仅适用于本地服务器 127.0.0.1/localhost。
+
+HUD butuh instance aktif.	HUD 需要活动实例。
+
+Hanya alamat https yang bisa jadi overlay web.	只有 https 地址可以成为 Web 叠加层。
+
+Hapus chunk dari world?	从世界中移除该区块？
+
+Hapus semua log	删除所有日志
+
+Hentikan rekaman saat HP terlalu panas	当 HP 变得太热时停止录制
+
+Hàng đợi tải xuống	等待下载中
+
+Ikuti konfirmasi dari Android. Launcher tertutup otomatis saat pemasangan selesai.	遵循 Android 的确认。安装完成后，启动器会自动关闭。
+
+Impor arsip .zip atau folder model Yes Steve Model dari perangkat.	从设备导入 .zip 归档文件或 Yes Steve Model 模型文件夹。
+
+Impor, ganti nama, hapus, dan bagikan schematic; kelola model YSM dan bersihkan chunk	导入、重命名、删除并共享 schematic；管理 YSM 模型并清理区块。
+
+Informasi aplikasi, lisensi GPL-3.0, dan kredit.	应用信息、GPL-3.0 许可证和致谢。
+
+Izin pemasangan diperlukan	需要安装权限
+
+Izin penyimpanan	需要存储权限
+
+Jalankan game sekali supaya folder saves/<world>/region muncul.	运行游戏一次，以便 saves/<world>/region 文件夹出现。
+
+Jalankan link overlay dari Saweria, Sociabuzz, Trakteer, StreamElements, Streamlabs, dan lainnya	运行来自 Saweria、Sociabuzz、Trakteer、StreamElements、Streamlabs 的叠加链接，以及其他
+
+Jangan tutup AmberLauncher sampai selesai. Kalau terputus, data lama tetap utuh.	不要在完成前关闭 AmberLauncher。如果断开连接，旧数据仍保持完整。
+
+Jeda antar putaran	在轮次之间跳过
+
+Jeda saat Hemat Baterai	在省电模式下跳过
+
+Jetpack Compose & Material 3	Jetpack Compose & Material 3
+
+Kalau game gagal dibuka, bisa jadi penyebabnya HP atau versi game ini, bukan launchernya. Coba ganti renderer di Pengaturan, atau pakai Minecraft 1.21.x.	如果游戏无法打开，原因可能是 HP 或该游戏版本，而非启动器。请在设置中更改渲染器，或使用 Minecraft 1.21.x。
+
+Kalau memilih Nanti, game tetap bisa dipakai. Datanya disimpan di folder privat aplikasi	若选择稍后，游戏仍然可以使用。数据将保存在应用的私有文件夹中。
+
+Kamera dengan gyro	带陀螺仪的相机
+
+Kamu sedang memakai data seluler, unduhan ini memakai kuota.	你正在使用移动数据；此下载将消耗额度。
+
+Kamu yang menentukan kapan data dikirim	由你决定数据发送的时间
+
+Kapan makro berjalan?	宏运行的时间是什么时候？
+
+Karakter melompat sendiri saat menabrak satu blok.	当撞到一块方块时，角色会自动跳跃。
+
+Kecepatan kamera	相机速度
+
+Kecepatan kamera mouse	相机速度（鼠标）
+
+Kecepatan kursor	光标速度
+
+Kecepatan kursor mouse	光标速度（鼠标）
+
+Kecepatan kursor saat berada di menu Minecraft.	在 Minecraft 菜单中光标速度
+
+Kecepatan memutar pandangan di dalam game.	游戏内视角旋转速度
+
+Kecepatan stick	手柄速度
+
+Kejadian di dalam launcher di luar game, misalnya unduhan, login, dan pesan galat.	启动器内（游戏外）的事件，例如下载、登录和错误消息。
+
+Keluar dari game	退出游戏
+
+Keluar dari game?	退出游戏？
+
+Kemampuan aman v1	安全模式 v1
+
+Kembali ke launcher	返回启动器
+
+Kembali ke pengaturan	返回设置
+
+Kembalikan layout sebelumnya	恢复之前的布局
+
+Kembalikan semua ke global	将所有内容恢复为全局
+
+Kepekatan panel	面板强度
+
+Kepekatan warna	颜色强度
+
+Kesalahan tak terduga di dalam aplikasi	应用中的意外错误
+
+Ketik nama, misalnya Lompat	输入名称，例如 Lompat
+
+Ketuk atau tahan area kosong layar untuk memukul. Matikan supaya menggeser kamera tidak ikut memukul.	在屏幕空白处点击或按住来击打。关闭此功能，这样移动相机不会同时击打。
+
+Ketuk atau tahan di area kosong layar untuk memukul. Matikan supaya menggeser kamera tidak ikut memukul; pakai tombol pukul.	在屏幕空白处点击或按住来击打。关闭此功能，这样移动相机不会同时击打；使用击打按钮。
+
+Ketuk contoh untuk memakainya, lalu ubah sesukamu.	点击示例来使用它，然后按你的喜好调整。
+
+Ketuk hotbar di bagian bawah layar untuk memilih slot, seperti di Minecraft Bedrock. Posisi slot mengikuti GUI scale game.	点击屏幕底部的操作栏以选择栏位，就像 Minecraft Bedrock 中一样。栏位位置遵循游戏 GUI 比例。
+
+Ketuk hotbar di bagian bawah layar untuk memilih slot.	点击屏幕底部的操作栏以选择栏位。
+
+Ketuk salah satu profil di kiri untuk mengubah elemennya.	点击左侧的一个个人资料以更改其内容。
+
+Ketuk untuk membuka halaman proyeknya.	点击以打开其项目页面。
+
+Ketuk untuk menampilkan atau menyembunyikan.	点击以显示或隐藏。
+
+Ketuk untuk mengganti, + untuk kombinasi	点击切换，+ 用于组合
+
+Khusus instance ini	仅适用于此实例
+
+Không có tác vụ tải xuống.	没有下载任务。
+
+Kirim lewat WhatsApp, Telegram, atau Google Drive dari tombol Bagikan, atau ambil langsung dari folder itu lewat pengelola berkas.	从分享按钮通过 WhatsApp、Telegram 或 Google Drive 发送，或者直接从该文件夹通过文件管理器获取。
+
+Kode sudah disalin. Bila kolom kode di browser masih kosong, tempel lalu pilih Lanjutkan.	代码已复制。如果浏览器中的代码列仍为空，请粘贴后选择继续。
+
+Kompatibel paling aman untuk semua HP. Vulkan cepat memakai batching GPU. OpenGL ES masih eksperimental.	对所有 HP 最兼容的选项。Vulkan 通过 GPU 批处理加速。OpenGL ES 仍处于实验阶段。
+
+Koneksi seluler	移动连接
+
+Konfigurasi renderer	渲染器配置
+
+Kontrol instance	实例控制
+
+Kosongkan untuk bermain di dunia sendiri. Bila diisi, PLAY langsung masuk ke server ini.	留空以在自己的世界中游玩。如果填写，PLAY 将直接进入此服务器。
+
+Kotak di belakang tulisan. Matikan supaya tulisannya polos.	文本后面有一个复选框。取消勾选，以便文本保持纯净。
+
+Kualitas rekaman layar	屏幕录制质量
+
+Kunci API CurseForge	CurseForge API 密钥
+
+Kunci layar 60 Hz	屏幕 60 Hz 的按键
+
+Kurangi animasi game	减少游戏动画
+
+Kustomisasi kontrol virtual	虚拟控制自定义
+
+LOGIN AKUN MICROSOFT	微软账户登录
+
+Langsung bisa dipakai	立即可用
+
+Launcher Minecraft Java cho Android, gọn nhẹ và tùy biến mạnh mẽ.	适用于 Android 的 Minecraft Java 启动器，轻量且可高度自定义。
+
+Launcher ini belum membawa mesin room. Kamu tetap bisa menyiapkan nama dan kode;	此启动器尚未包含房间机器。你仍然可以设置名称和代码；
+
+Launcher mendeteksi perangkatmu menggunakan GPU Adreno. Mengaktifkan opsi ini dapat menyebabkan perender Zink tidak berfungsi atau crash. Apakah Anda yakin ingin mengaktifkannya?	启动器使用 Adreno GPU 检测您的设备。启用此选项可能导致 Zink 渲染器无法工作或崩溃。您确定要启用吗？
+
+Layar 90/120 Hz dikunci 60 Hz saat main supaya gerak lebih rata dan sedikit lebih hemat panas. Cocok bila game jarang mencapai 90 FPS. HUD FPS menampilkan Hz yang aktif.	屏幕在玩游戏时锁定为 60 Hz，以使动作更均匀且略微减少发热。适合很少达到 90 FPS 的游戏。HUD FPS 显示当前 Hz。
+
+Layar game diperluas sampai ke bawah notch. Matikan kalau sebagian game tertutup notch.	将游戏屏幕延伸到 notch 下方。如果部分游戏被 notch 遮挡，请关闭。
+
+Layar penuh imersif	全屏沉浸
+
+Lebih kecil = FPS lebih tinggi, gambar lebih buram.	尺寸更小 = FPS 更高，图像更模糊。
+
+Lihat contoh siap pakai	查看预设示例
+
+Log & laporan crash	日志与崩溃报告
+
+Lompat otomatis	自动跳过
+
+MINECRAFT 26.X KE ATAS	MINECRAFT 26.X 向上
+
+Makin kecil angkanya, klik makin cepat.	使数量更少，点击更快。
+
+Makin kecil makin ringan untuk HP. Hemat 540p, Ringan 720p, Tajam 1080p.	越小越轻盈，节省 540p、轻 720p、清晰 1080p。
+
+Makro mouse dan keyboard	鼠标和键盘宏
+
+Matikan untuk menampilkan gambar diam saja. Paling hemat baterai dan RAM.	关闭以仅显示静态图像。对电池和 RAM 节省最多。
+
+Memasang pembaruan	正在安装更新
+
+Mematikan awan dan bayangan secara otomatis supaya FPS lebih tinggi.	自动关闭云和阴影，以提高 FPS。
+
+Mematikan tekstur beranimasi, fade chunk, goyangan kamera saat berjalan, dan blur menu. Lebih ringan di HP lemah.	关闭动态纹理、chunk 淡入淡出、移动时的相机震动和菜单模糊。在弱 HP 上更轻量。
+
+Membatasi tampilan game ke rasio tertentu. Asli mengikuti rasio layar HP.	将游戏显示限制为特定比例。原版遵循 HP 屏幕比例。
+
+Memberi tahu Android bahwa game butuh performa stabil. Hanya berguna di HP yang mendukungnya.	告知 Android 游戏需要稳定的性能。仅在支持它的 HP 上有用。
+
+Memindahkan data	正在移动数据
+
+Menaikkan jatah unggah mesh chunk ke GPU menjadi 4 MiB per frame, dibuat untuk mengurangi tersendat saat bergerak dan memuat dunia. Menyala secara bawaan. Matikan bila game malah terasa patah-patah. Berlaku di PLAY berikutnya.	将 mesh chunk 上传到 GPU 增加到每帧 4 MiB，以减少移动和加载世界时的卡顿。默认开启。如果游戏卡顿，请关闭。适用于下一次 PLAY。
+
+Menambahkan suara dari mikrofon ke rekaman. Suara game belum ikut terekam.	将麦克风声音添加到录音中。游戏声音未被录制。
+
+Mengalikan kepekatan semua tombol layar di atas pengaturan tiap tombol di editor. Pil menu dan FPS tidak ikut. Bisa juga diatur dari menu dalam game.	增加所有在屏幕上、位于编辑器中每个按钮设置之上的按钮强度。菜单和 FPS 不包含在内。也可以在游戏内的菜单中设置。
+
+Mengembalikan semua pilihan di tab ini ke bawaan mesin. Instance dan dunia tidak disentuh.	将此选项卡的所有设置恢复为机器默认值。实例和世界不受影响。
+
+Mengganti urutan yang sekarang. Lanjutkan?	更改当前顺序？继续？
+
+Menggeser jari ke atas menunduk, ke bawah menengadah.	向上移动手指查看向下，向下移动查看向上。
+
+Menggeser tampilan game agar tidak tertutup lubang kamera atau poni.	移动游戏视图，使摄像机缺口或杆杆不被遮挡。
+
+Mengirim laporan rekaman terakhir lewat aplikasi pilihanmu, misalnya untuk dilampirkan saat melaporkan game yang lambat.	通过你选择的应用发送最新录制报告，例如在报告慢速游戏时附上。
+
+Mengunduh pembaruan	正在下载更新
+
+Menu garis tiga	三行菜单
+
+Menukar sisi kiri dan kanan tombol di layar.	交换屏幕上按钮的左右两侧。
+
+Menurunkan resolusi render membuat game lebih ringan, gambar jadi lebih buram.	降低渲染分辨率会让游戏更轻量，图像更模糊。
+
+Menyederhanakan dedaunan yang rapat agar lebih ringan. Tampilan daun berubah dan fitur ini masih eksperimental. Berlaku di PLAY berikutnya.	简化紧密排列的装饰以使其更轻。树叶外观会改变，且此功能仍处于实验阶段。适用于下一次 PLAY。
+
+Menyimpan rekaman dan berhenti otomatis supaya game tidak ikut melambat karena panas.	保存录制并自动停止，以便游戏不会因发热而变慢。
+
+Minecraft 1.13.2 ke bawah memakai Legacy Fabric. Banyak mod di sana butuh mod Legacy Fabric API.	1.13.2 以下的 Minecraft 使用 Legacy Fabric。其中许多 mod 需要 Legacy Fabric API mod。
+
+Minecraft akan dihentikan dan kamu kembali ke launcher. Dunia yang belum tersimpan bisa hilang.	Minecraft 将被停止，并返回启动器。未保存的世界可能会丢失。
+
+Minecraft resmi	官方 Minecraft
+
+Minta penjelasan AI	请 AI 解释
+
+Mod sudah terpasang	Mod 已安装
+
+Mode ini memakai transport yang dipasang launcher; tanpa transport, room tidak bisa dibuat.	此模式使用启动器已安装的传输方式；没有它，无法创建房间。
+
+Modpack ini lebih dari 50 MB. Mengunduh dan memasangnya bisa memakan kuota data seluler.	此 modpack 超过 50 MB。下载并安装它可能消耗移动数据配额。
+
+Normal memakai bawaan mesin. Super hemat menurunkan jarak render, partikel, awan, dan bayangan. Hemat baterai membatasi 60 FPS dengan VSync. FPS maksimum melepas batas FPS dan mematikan VSync. Mode ini mengubah pengaturan video game saat PLAY.	标准使用机器默认值。超级节省会减少渲染距离、粒子、云和阴影。节省电池将 FPS 限制为 60，并与 VSync 配合。最大 FPS 移除 FPS 上限并关闭 VSync。此模式在 PLAY 时会更改游戏的视频设置。
+
+Opsional, untuk pengguna mahir. Salah isi bisa membuat game gagal jalan.	可选，用于高级用户。输入错误可能导致游戏无法运行。
+
+Optimasi HP RAM kecil	针对小 HP 和 RAM 的优化
+
+Optimasi otomatis options.txt	options.txt 的自动优化
+
+Otomatis memilih sendiri antara layar sentuh, keyboard dan mouse, atau gamepad sesuai yang terpasang.	自动在触摸屏、键盘和鼠标之间选择，或选择已安装的游戏手柄。
+
+PASANG ADDON EKSTERNAL	安装外部插件
+
+PENGATURAN ENVIRONMENT VARIABLES	环境变量
+
+PERINGATAN DRIVER ADRENO	Adreno 驱动程序警告
+
+PILIH FOTO / GIF / VIDEO	选择图片 / GIF / 视频
+
+PILIH RENDERER GRAFIK	选择图形渲染器
+
+Pakai kursor sistem Android	在 Android 上使用系统光标
+
+Pasang berkas .ejmod untuk menambah tema atau widget HUD. Mod bawaan tidak diubah.	安装 .ejmod 文件以添加主题或 HUD 小部件。默认 mod 保持不变。
+
+Pasang dari modpack	从 modpack 安装
+
+Pasang lewat menu Mod di sidebar.	通过侧边栏中的 Mod 菜单安装。
+
+Password hanya dikirim ke server Ely.by dan tidak disimpan di launcher. Yang disimpan hanya token login.	密码仅会发送到 Ely.by 服务器，不会保存在启动器中。保存的只有登录 token。
+
+Pembaruan diunduh dan dipasang dari dalam launcher. Android tetap meminta satu kali konfirmasi pemasangan, dan game harus ditutup dulu.	更新会从启动器内下载并安装。Android 仍然会要求一次安装确认，并且游戏必须先关闭。
+
+Pemutar yang didukung	受支持的玩家
+
+Pengaturan instance	实例设置
+
+Pengaturan khusus untuk renderer yang sedang dipakai.	特定于当前渲染器的设置。
+
+Pengaturan lanjutan	高级设置
+
+Pengaturan sekarang sudah sesuai untuk HP ini. Tidak ada yang perlu diubah.	当前设置已适用于此设备。无需更改。
+
+Penonton bisa memindainya langsung dari layar.	观察者可以直接从屏幕移动它。
+
+Penyimpanan instance	实例存储
+
+Perbarui dengan isi berkas baru? Setelan aktif/tidaknya mod tetap dipertahankan.	使用新文件内容更新？mod 的开启/关闭设置将保留。
+
+Perender tidak cocok	渲染器不兼容
+
+Perlihatkan aktivitas di launcher	在启动器中显示活动
+
+Permintaan ke Android, bukan batas FPS game. Laju yang tidak didukung layar bisa diabaikan.	这是一个针对 Android 的请求，而不是游戏 FPS 的限制。不支持的屏幕刷新率可以忽略。
+
+Permukaan game TextureView	游戏屏幕 TextureView
+
+Pertanyaan yang sering muncul	常见问题
+
+Perubahan tema berlaku di seluruh launcher.	主题更改适用于整个启动器。
+
+Petunjuk performa	性能提示
+
+Phát hiện xung đột mod	Mod 冲突检测
+
+Pilih akun untuk bermain	选择要游玩的账户
+
+Pilih atau buat instance di Beranda untuk memakai saran optimasi.	选择或在主页创建实例以使用优化建议。
+
+Pilih atau buat instance di Home dulu, lalu atur HUD-nya di sini.	请先在主页选择或创建实例，然后在此设置其 HUD。
+
+Pilih atau buat instance di Home dulu, lalu buka alat kontennya.	请先在主页选择或创建实例，然后打开其内容工具。
+
+Pilih atau buat instance di Home untuk mulai memasang mod.	选择或在主页创建实例，开始安装 mod。
+
+Pilih berkas JSON	选择 JSON 文件
+
+Pilih cara masuk ke Minecraft	选择进入 Minecraft 的途径
+
+Pilih cara tombol ini dipakai.	选择此按钮的使用方式。
+
+Pilih file modpack, lalu game, loader, dan semua mod-nya langsung terpasang sekaligus.	选择 modpack 文件，然后游戏、加载器及其所有 mod 会一次性安装。
+
+Pilih implementasi driver Vulkan yang dipakai sistem/game.	选择系统/游戏使用的 Vulkan 驱动实现。
+
+Pilih nomor slot hotbar yang dituju	选择目标热栏槽编号
+
+Pilih tombol keyboard atau mouse untuk tiap tombol controller.	为每个控制器按钮选择键盘或鼠标按钮。
+
+Pilih yang cocok dengan wallpaper-mu. Sakura dan daun cocok untuk pemandangan, kunang-kunang dan kilau bintang untuk wallpaper gelap, hujan dan gelembung untuk suasana sejuk.	请选择与你的壁纸匹配的选项。樱花和叶子适合风景，夜晚和星星光斑适合深色壁纸，雨和气泡适合清冷氛围。
+
+Pilihan di tab ini dipakai instance Rust saja dan berlaku pada PLAY berikutnya. Instance Vanilla, Fabric, dan Forge tidak terpengaruh.	此选项仅适用于 Rust 实例，并适用于下一次 PLAY。Vanilla、Fabric 和 Forge 实例不受影响。
+
+Pin FPS di layar	在屏幕上固定 FPS
+
+Pindahkan data game	移动游戏数据
+
+Pindai ulang plugin	重新扫描插件
+
+Posisi mendatar	横向
+
+Posisi, ukuran, dan tombol layar mengikuti editor kontrol Amber, jadi hanya ada satu set kontrol. Matikan untuk memakai kontrol bawaan mesin. Berlaku di PLAY berikutnya.	屏幕的位置、大小和按钮遵循 Amber 控制编辑器，因此只有一个一组控件。禁用以使用机器的默认控件。适用于下一次 PLAY。
+
+Preset ini memakai tombol panah. Atur tombol gerak di opsi Kontrol Minecraft ke tombol panah supaya karakter bergerak.	此预设使用箭头按钮。将 Minecraft 控制选项中的移动按钮设置为箭头按钮，以便角色移动。
+
+Profil HUD baru	新的 HUD 配置
+
+Proyek ini dilisensikan di bawah ketentuan GNU General Public License versi 3.0.	本项目根据 GNU General Public License 版本 3.0 授权。
+
+Pukul lewat layar	在屏幕上点击
+
+Pulihkan preset bawaan	恢复默认预设
+
+Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu.	通过移动设备旋转相机。仅在玩游戏时激活，而不是在菜单中。
+
+Rekam suara mikrofon	录制麦克风
+
+Rust memakai sebagian pilihan	Rust 使用部分选项
+
+SDL3 & sdl2-compat	SDL3 & sdl2-compat
+
+Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Getting ready to play. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	当启动器打开且你尚未开始游戏时，Discord 个人资料会显示 AmberLauncher 并附带说明 Getting ready to play。此设置在再次打开启动器时生效。它与已登录的 Discord 应用一起使用；不适用于 13 岁以下的用户。
+
+Salju, pohon Natal, dan lampu berkelip di semua tampilan.	所有屏幕上都有雪、圣诞树和闪烁的灯光。
+
+Satu-satunya versi yang dikerjakan mesin ini.	这是唯一在当前设备上运行的版本。
+
+Schematic & alat konten	草图与内容工具
+
+Sebagian file lama belum bisa dihapus dan akan dibersihkan otomatis nanti.	一些旧文件无法删除，稍后将被自动清理。
+
+Seberapa gelap latar di layar selain Home.	屏幕背景之外的黑暗程度。
+
+Selesaikan login di browser, lalu kembali ke sini	在浏览器中完成登录，然后返回此处。
+
+Semua dunia, mod, savegame, dan konfigurasi di instance ini akan dihapus permanen dan tidak bisa dikembalikan.	此实例中的所有世界、mod、存档和配置将被永久删除，无法恢复。
+
+Semua pengaturan kembali ke bawaan. Perubahan lain tersimpan otomatis.	所有设置已恢复为默认值。其他更改会自动保存。
+
+Semua posisi tombol dan kustomisasi akan dikembalikan ke tata letak awal standar AmberLauncher.	所有按钮位置和自定义将被恢复为 AmberLauncher 的默认布局。
+
+Semua world, mod, dan file instance dihapus permanen.	所有世界、mod 和实例文件将被永久删除。
+
+Sensitivitas gyro	陀螺仪灵敏度
+
+Sensitivitas kamera	相机灵敏度
+
+Sensitivitas kursor virtual	虚拟光标灵敏度
+
+Seret overlay untuk memindahkan, cubit untuk mengubah ukuran.	拖动 overlay 移动，捏合调整大小。
+
+Server otomatis	自动服务器
+
+Sesuaikan backend grafis dengan Minecraft & GPU perangkat	将图形后端与 Minecraft & 设备 GPU 匹配
+
+Setel ulang pengaturan Rust	重置 Rust 设置
+
+Shader di mesin Rust masih tahap uji dan bisa memberatkan HP.	Rust 机器上的着色器仍处于测试阶段，可能会导致 HP 下降。
+
+Simpan beberapa layout kontrol, lalu ganti kapan saja dengan satu ketukan. Layout yang sedang dipakai disimpan otomatis sebelum diganti.	保存多个控制布局，然后用一次点击切换到其中一个。当前使用的布局会在切换前自动保存。
+
+Simpan perubahan	保存更改
+
+Simpan tata letak tombol ke berkas .json untuk dicadangkan atau dibagikan, atau muat dari berkas milik orang lain.	将按钮布局保存到 .json 文件以创建或共享，或从其他人的文件中加载。
+
+Sinkronisasi vertikal untuk renderer Kopper Zink lewat antarmuka sistem.	通过系统界面实现 Kopper Zink 渲染器的垂直同步。
+
+Sistem Skin & Cape Ely.by	Skin & Cape Ely.by 系统
+
+Sistem Skin & Jubah Ely.by	Skin & Jubah Ely.by 系统
+
+Skala resolusi Rust	Rust 分辨率缩放
+
+Skala resolusi layar	屏幕分辨率缩放
+
+Skala semua tombol di layar Rust. Ikut berubah bila diubah dari sidebar di dalam game.	缩放 Rust 屏幕上的所有按钮。如果从游戏内的侧边栏更改，则跟随。
+
+Stick memakai Sensitivitas kamera dan Sensitivitas kursor virtual yang diatur di tab Sentuh.	Stick 使用相机灵敏度和虚拟光标灵敏度，在“触摸”选项卡中设置。
+
+Susun aksi, lalu pilih kapan makro dijalankan	排列操作，然后选择宏何时运行。
+
+TAMBAH INSTANCE	添加实例
+
+TARGET INSTANCE MINECRAFT	目标：实例 Minecraft
+
+Tahan tombol pukul atau lompat lalu geser jari untuk memutar kamera. Matikan untuk PvP.	按住轻点或滑动按钮，然后拖动手指旋转相机。PvP 模式下关闭。
+
+Tambahkan FPS, crosshair, koordinat, atau aksi Virtual Mouse on/off.	添加 FPS、十字准线、坐标或 Virtual Mouse 开/关操作。
+
+Tambahkan aksi lewat kotak di bawah, atau mulai cepat dari contoh siap pakai.	通过下面的框添加操作，或从示例开始快速运行。
+
+Tambahkan akun Offline, Microsoft, atau Ely.by.	添加 Offline、Microsoft 或 Ely.by 账户。
+
+Tampil saat game mulai	游戏启动时显示
+
+Tampilkan FPS dan RAM	显示 FPS 和 RAM
+
+Tampilkan baterai	显示电池
+
+Tampilkan kode QR	显示二维码
+
+Tampilkan server yang dimainkan	显示已运行的服务器
+
+Tanya cara memakai launcher	询问如何使用启动器
+
+Taskbar melayang	浮动任务栏
+
+Tekan Install untuk memasang game, loader, dan semua mod-nya.	按 Install 安装游戏、加载器及其所有 mod。
+
+Tekan bintang pada hasil pencarian atau item terpasang untuk menyimpannya di sini.	在搜索结果或已安装的项目上按星号，将其保存到此处。
+
+Teks hanya dikirim ke penyedia yang kamu pilih saat kamu menekan tombol Kirim.	文本仅在按“发送”按钮时发送给你选择的提供商。
+
+Teks, gambar, link dengan kode QR, dan timer yang tampil di atas game.	文本、图片、带二维码的链接以及显示在游戏上方的计时器。
+
+Tema baru terbuka	新主题已打开
+
+Tempel JSON hasil ekspor, atau pilih berkasnya.	固定导出的 JSON，或选择其文件。
+
+Tempel kunci API di sini	将 API 密钥固定到此处。
+
+Tempel kunci di sini	将密钥固定到此处。
+
+Tepi ikut warna aksen	边缘跟随强调色
+
+Tetap tampil saat tombol layar disembunyikan	屏幕按钮隐藏时保持显示
+
+Tidak ada environment variable yang dapat dikonfigurasi untuk renderer ini.	没有可配置此渲染器环境变量。
+
+Tidak ada favorit yang cocok	没有匹配的收藏
+
+Tidak ada region	没有区域
+
+Tidak ada versi yang cocok	没有匹配的版本
+
+Tidak ada versi yang didukung	没有受支持的版本
+
+Tidak berlaku bila controller dipakai langsung oleh mod seperti Controlify.	当控制器被 mod 如 Controlify 直接使用时不适用。
+
+Tombol controller	控制器按钮
+
+Tombol yang masih tertahan otomatis dilepas saat makro berhenti.	仍按下的按钮会在宏停止时自动释放。
+
+Tulis teks overlay	编写覆盖层文本
+
+UNOFFICIAL MODIFIED VERSION	非官方已修改版本
+
+Ubah tata letak tombol, ukuran, transparansi, scroll hotbar, dan pemetaan tombol Minecraft.	更改按钮布局、大小、透明度、滚动热键栏和 Minecraft 按钮映射。
+
+Ukuran kursor virtual	虚拟光标大小
+
+Ukuran skin di Home	Home 中的皮肤大小
+
+Unduhan berjalan selama launcher terbuka. Kalau terputus, ketuk Unduh lagi; lanjut dari bagian yang sudah ada.	下载在启动器打开时继续进行。如果停止，再次点击下载；从现有部分继续。
+
+Unggah chunk cepat	快速上传 chunk
+
+Unofficial Modified Version	非官方已修改版本
+
+Untuk HP yang cepat panas atau baterainya cepat habis.	对于运行很快变热或电量很快耗尽的 HP。
+
+Verifikasi & perbaiki	验证并修复
+
+Versi Minecraft	Minecraft 版本
+
+Versi ini memakai Java 25 dan mesin grafis baru. Belum semua HP bisa menjalankannya, terutama yang driver Vulkan-nya lama atau kurang lengkap.	该版本使用 Java 25 和新的图形引擎。并非所有 HP 都能运行它，尤其是那些 Vulkan 驱动过旧或不完整的。
+
+Versi terbaru dipilih otomatis. Ketuk versi lain bila butuh loader yang lebih lama.	最新版本会自动选择。如果你需要更长的加载器，点击其他版本。
+
+Versi terpasang	已安装版本
+
+Waktu istirahat sebelum urutan diulang lagi.	重复序列前的休息时间。
+
+Warna panel, tepi, dan kartu. Hitam adalah tampilan bawaan; ketuk + untuk memilih warna sendiri.	面板、边缘和卡片的颜色。黑色是默认外观；按 + 选择你自己的颜色。
+
+Warna tema cepat	快速主题颜色
+
+Warna tombol dan penanda terpilih di seluruh launcher. Ketuk + untuk memilih warna sendiri.	在整个启动器中选定的按钮和标记颜色。按 + 选择你自己的颜色。
+
+World ini belum punya berkas .mca di folder region.	此世界在区域文件夹中没有 .mca 文件。
+
+Yang terasa biasanya waktu memuat dunia, mod, dan aset, bukan FPS saat bermain. Besarnya beda di tiap HP.	通常感觉是加载世界、Mod 和资源的时间，而不是玩游戏时的 FPS。差异因 HP 而异。
+
+Zalith Launcher 2	Zalith Launcher 2
+
+Đọc seed thật từ world, mở ChunkBase khi bạn chọn	从 world 读取真实 seed，选择 ChunkBase 时打开
+
+⚠️ Belum ada instance Minecraft yang dibuat! Buat instance terlebih dahulu di Dashboard.	⚠️ 尚未创建 Minecraft 实例！请在 Dashboard 中先创建一个实例。
+
+🕹 Joystick untuk berjalan	🕹️ 用于行走的操纵杆

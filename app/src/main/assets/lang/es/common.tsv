@@ -418,3 +418,703 @@ Sudah terpasang	Ya instalado
 Slot sebelumnya	Slot anterior
 
 Slot berikutnya	Próximo slot
+
+.ejmod adalah ZIP berisi manifest.json, tema, dan/atau widget HUD.	.ejmod es un ZIP que contiene manifest.json, tema y/o widget HUD.
+
+30 fps jauh lebih ringan. 60 fps hanya untuk HP yang kuat.	30 fps es mucho más ligero. 60 fps solo para HP fuertes.
+
+Akses pengaturan driver native, benchmark, dan preferensi aplikasi	Acceso a la configuración de controladores nativos, benchmark y preferencias de la aplicación.
+
+Aksi dijalankan berurutan dari atas ke bawah.	Las acciones se ejecutan en orden de arriba hacia abajo.
+
+Aksi ini tersimpan sebagai tombol kursor virtual on/off;	Esta acción se guarda como un botón de cursor virtual on/off;
+
+Aktifkan asisten AI	Activar asistente de IA
+
+Akun Microsoft Anda belum memiliki jubah resmi di Minecraft.net.	Tu cuenta de Microsoft aún no tiene una cuenta oficial en Minecraft.net.
+
+Akun aktif untuk bermain	Cuenta activa para jugar
+
+Alamat ini terlalu panjang untuk kode QR, jadi hanya tulisannya yang tampil.	Esta dirección es demasiado larga para un código QR, por lo que solo se muestra su texto.
+
+Alamat tidak ditulis di bawah kode QR supaya tidak terbaca di layar.	La dirección no se escribe debajo del código QR para que no se lea en la pantalla.
+
+Android akan membuka halaman pengaturan. Nyalakan izin akses ke semua file untuk AmberLauncher,	Android abrirá la página de configuración. Habilita el permiso de acceso a todos los archivos para AmberLauncher,
+
+Android akan meminta konfirmasi pemasangan. Launcher tertutup selama pemasangan; buka lagi setelah selesai.	Android pedirá confirmación para instalar. El launcher se cerrará durante la instalación; vuelve a abrirlo después de que termine.
+
+Android perlu izin agar AmberLauncher bisa memasang pembaruannya sendiri.	Android necesita permiso para que AmberLauncher pueda instalar sus actualizaciones por sí solo.
+
+Angka FPS dan pemakaian RAM di sudut layar game	Valores de FPS y uso de RAM en la esquina de la pantalla del juego.
+
+Angka FPS dan pemakaian RAM di sudut layar game. Ketuk angkanya di dalam game untuk membuka menu dan mematikannya.	Valores de FPS y uso de RAM en la esquina de la pantalla del juego. Toca su número dentro del juego para abrir el menú y cerrarlo.
+
+Arah layar saat bermain. Bawaannya landscape.	Orientación de pantalla al jugar. La orientación es landscape.
+
+Argumen JVM tambahan	Argumentos JVM adicionales
+
+Atur API grafis yang dipakai Minecraft modern 26.2+.	Configura la API gráfica utilizada por Minecraft moderno 26.2+.
+
+Baca teks lisensi lengkap	Leer el texto completo de la licencia.
+
+Bagikan laporan performa	Compartir el informe de rendimiento.
+
+Bahasa teks di launcher. Berlaku langsung tanpa memulai ulang.	Idioma del texto en el launcher. Se aplica de inmediato sin reiniciar.
+
+Batas pekerja chunk	Límite de workers de chunk
+
+Batas pekerja yang membuat dan merakit chunk, bukan semua utas aplikasi. Nilai kecil mengurangi beban CPU tetapi memuat dunia lebih lambat.	El límite de workers para crear y construir chunks, no todas las tareas de la aplicación. Valores más pequeños reducen la carga de CPU pero hacen que el mundo cargue más lentamente.
+
+Bawaan mati. Otomatis bisu bila aplikasi lain sedang memutar musik.	La configuración está desactivada. Silencioso automáticamente cuando otra aplicación reproduce música.
+
+Belum ada catatan perubahan untuk versi ini.	Aún no hay cambios registrados para esta versión.
+
+Belum ada instance. Buat yang pertama di bawah.	Aún no hay ninguna instance. Crea la primera debajo.
+
+Belum ada log. Mainkan game sekali lalu keluar; log tersimpan otomatis.	Aún no hay registro. Jue el juego una vez y salga; el registro se guarda automáticamente.
+
+Belum ada makro. Ketuk Tambah untuk membuat yang pertama.	Aún no hay macro. Toca Añadir para crear el primero.
+
+Belum ada overlay.	Aún no hay overlay.
+
+Belum ada overlay. Ketuk Tambah untuk membuatnya.	Aún no hay overlay. Toca Añadir para crearlo.
+
+Belum ada plugin terpasang	Aún no hay plugins instalados
+
+Belum ada preset. Simpan layout saat ini, atau impor berkas dari Amber, Pojav, Zalith, atau Mojo.	Aún no hay preset. Guarda el diseño actual, o importa un archivo de Amber, Pojav, Zalith o Mojo.
+
+Belum ada tombol. Tambahkan lewat tombol di bawah.	Aún no hay ningún botón. Añádelo mediante el botón de abajo.
+
+Belum diunduh. Klik 2x untuk mengunduh lalu main.	Aún no está descargado. Haz clic 2 veces para descargarlo y jugar.
+
+Berapa kali urutan dijalankan setiap ketukan.	¿Cuántas veces se ejecuta la secuencia por cada toque?
+
+Berapa lama ditahan?	¿Cuánto tiempo se mantiene presionado?
+
+Berapa lama menunggu?	¿Cuánto tiempo esperar?
+
+Berhenti menunggu	Deja de esperar
+
+Berlaku saat game dijalankan berikutnya. Dimatikan kembali, setelan sebelumnya dipulihkan.	Se aplica la próxima vez que se ejecute el juego. Se desactiva de nuevo, y se restauran la configuración anterior.
+
+Berlaku untuk instance Rust	Se aplica a la instance de Rust
+
+Buat atau kelola preset di Pengaturan > Kontrol > Preset.	Crea o gestiona presets en Ajustes > Control > Presets.
+
+Buat instance Minecraft pertamamu untuk mulai bermain.	Crea tu primera instance de Minecraft para comenzar a jugar.
+
+Buka halaman kunci CurseForge	Abrir la página de clave de CurseForge
+
+Cadangan & bagikan layout	Copia de seguridad y compartir diseño
+
+Cadangan .zip world dibuat otomatis sebelum menghapus.	La copia de seguridad .zip del mundo se crea automáticamente antes de eliminar.
+
+Cara mendeteksi lagu	¿Cómo detectar el lag?
+
+Chunk yang dihapus dibuat ulang oleh game saat dimainkan lagi, tetapi isinya hilang.	El chunk eliminado se regenera el juego al volver a ejecutarlo, pero su contenido se pierde.
+
+Chưa có ghi chú cho phiên bản này.	Aún no hay notas para esta versión.
+
+Chỉ mở mạng khi bạn bấm nút bên dưới. ChunkBase là trang bên thứ ba; seed số được gửi trong liên kết, không gửi tên world hay dữ liệu cá nhân.	Solo abre la red cuando pulses el botón de abajo. ChunkBase es un sitio de terceros; el seed numérico se envía en el enlace, no el nombre del mundo ni datos personales.
+
+Coba kata kunci lain.	Prueba con otra palabra clave.
+
+Condongkan HP ke atas untuk melihat ke bawah.	Inclina el HP hacia arriba para ver abajo.
+
+Daftar versi dan catatan perubahannya di GitHub.	Lista la versión y sus cambios en GitHub.
+
+Data AmberLauncher kamu masih di folder lama pada penyimpanan HP, dan membacanya butuh izin akses	Tus datos de AmberLauncher aún están en la carpeta antigua en el almacenamiento HP, y leerlos requiere permiso de acceso.
+
+Data lama tetap utuh. Kamu bisa memindahkannya lagi kapan saja dari Pengaturan, bagian Penyimpanan data.	Los datos antiguos permanecen intactos. Puedes moverlos de nuevo en cualquier momento desde Ajustes, en la sección Almacenamiento de datos.
+
+Data lama tidak diubah.	Los datos antiguos no se han modificado.
+
+Data sekarang disimpan di folder AmberLauncher sendiri. Instance, dunia, dan modmu langsung bisa dipakai.	Los datos ahora se guardan en la carpeta de AmberLauncher. Las instances, mundos y tus mods se pueden usar directamente.
+
+Diawali / untuk perintah, tanpa / untuk pesan chat biasa.	Se inicia con / para comandos, sin / para mensajes de chat normales.
+
+Discord Rich Presence saat bermain	Discord Rich Presence al jugar
+
+Diulang berapa kali?	¿Cuántas veces repetir?
+
+Diunduh lewat tombol UNDUH, sekitar 500 MiB.	Descargado mediante el botón UNDUH, alrededor de 500 MiB.
+
+Dukungan TouchController	Soporte de TouchController
+
+Dunia dan mod tidak pernah dihapus dari sini. Yang dihapus hanya log lama dan laporan crash; latest.log tetap ada.	El mundo y los mods nunca se eliminan de aquí. Solo se eliminan el log antiguo y el informe de crash; latest.log sigue presente.
+
+Dunia, mod, instance, dan file game akan dipindahkan dari folder lama ke folder milik	El mundo, los mods, las instances y los archivos del juego se moverán de la carpeta antigua a la carpeta de los suyos.
+
+ELLEN ASSISTANT	ELLEN ASSISTANT
+
+ELLEN JOE LAUNCHER	ELLEN JOE LAUNCHER
+
+Eksperimental. Bila mod TouchController terpasang dan tersambung, sentuhan saat bermain juga diteruskan ke mod. Tombol dan mouse virtual launcher tetap aktif, jadi keduanya bisa dipakai bersamaan.	Experimental. Cuando un mod de TouchController está instalado y conectado, la entrada táctil al jugar también se pasa al mod. El botón y el mouse del launcher virtual siguen activos, así que ambos se pueden usar a la vez.
+
+Ellen Joe Launcher	Ellen Joe Launcher
+
+Email atau username Ely.by	Correo electrónico o nombre de usuario Ely.by
+
+Figur skin diam di kanan Home. Geser kiri-kanan untuk memutarnya. Matikan bila HP terasa berat.	La figura skin está fija en el lado derecho de Home. Desliza de izquierda a derecha para girarla. Desactívala si el HP se siente pesado.
+
+Foto, GIF, atau video	Fotos, GIF o video
+
+GIF dan video berhenti otomatis selama mode Hemat Baterai HP menyala.	Las GIF y los videos se detienen automáticamente en el modo Ahorro de batería mientras esté activada la indicación de HP.
+
+Gagal memuat daftar jubah dari Minecraft.net. Periksa koneksi internet, lalu coba lagi.	No se pudo cargar la lista de mods desde Minecraft.net. Comprueba la conexión a internet y vuelve a intentarlo.
+
+Gagal memuat daftar versi Minecraft	No se pudo cargar la lista de versiones de Minecraft
+
+Gandakan instance	Duplicar instancia
+
+Ganti nama profil	Cambiar el nombre del perfil
+
+Garis tepi memakai warna aksen, bukan putih tipis.	El borde usa el color de acento, no el blanco claro.
+
+Garis tipis di sekeliling panel, kartu, dan tombol. Matikan untuk tampilan yang lebih polos.	Líneas finas alrededor del panel, tarjetas y botones. Desactiva para un aspecto más limpio.
+
+Gerak halus saat pindah layar, membuka dialog, dan menekan tombol. Matiin kalo kamu merasa lag atau patah-patah.	Movimiento suave al cambiar de pantalla, abrir diálogos y pulsar botones. Desactívalo si sientes lag o fallos.
+
+Gerakkan GIF dan video	Animar GIF y videos
+
+Geser antar tombol	Desliza entre botones
+
+Geser jari dari W ke D untuk menekan tombol yang dilewati tanpa mengangkat jari.	Desliza el dedo de W a D para pulsar el botón que pasas sin levantar el dedo.
+
+Geser kamera dari tombol	Desliza la cámara desde el botón
+
+Geser ke kiri untuk abu-abu netral, ke kanan untuk warna yang lebih kuat.	Desliza a la izquierda para gris neutro, a la derecha para un color más fuerte.
+
+Geser ke kiri untuk sudut tajam, ke kanan untuk sudut membulat.	Desliza a la izquierda para esquinas afiladas, a la derecha para esquinas redondeadas.
+
+Geser waktu tunggu dan tahan sedikit secara acak supaya terasa lebih alami.	Arrastra el temporizador y mantenlo brevemente al azar para que se sienta más natural.
+
+Getaran singkat saat tombol di layar disentuh.	Una vibración corta al tocar un botón en la pantalla.
+
+Giấy phép áp dụng cho Ellen Joe Launcher.	Permiso para aplicar a Ellen Joe Launcher.
+
+Giới thiệu Ellen Joe Launcher	Presentando Ellen Joe Launcher
+
+Gunakan driver Vulkan sistem	Usa el controlador del sistema de Vulkan
+
+Gunakan setelah memasang atau menghapus plugin. Plugin juga dipindai otomatis tiap game dijalankan.	Úsalo después de instalar o eliminar el plugin. El plugin también se escanea automáticamente para cada juego que se ejecuta.
+
+HP ini tidak punya gyro asli, jadi gerakannya dihitung dari sensor lain dan bisa terasa sedikit tertunda. Kehalusan tinggi meredam goyangan; turunkan bila terasa berat.	Esta HP no tiene un giroscopio real, por lo que su movimiento se calcula con otros sensores y puede sentirse un poco retrasado. La sensibilidad alta suprime el temblor; bájala si se siente pesado.
+
+HP ini tidak punya sensor gyro, jadi fitur ini tidak bisa dipakai.	Esta HP no tiene sensor de giroscopio, por lo que esta función no se puede usar.
+
+HTTPS untuk server mana pun; HTTP hanya untuk server lokal 127.0.0.1/localhost.	HTTPS para cualquier servidor; HTTP solo para servidores locales 127.0.0.1/localhost.
+
+HUD butuh instance aktif.	El HUD requiere una instancia activa.
+
+Hanya alamat https yang bisa jadi overlay web.	Solo la dirección https puede convertirse en una overlay web.
+
+Hapus chunk dari world?	¿Eliminar el chunk del mundo?
+
+Hapus semua log	Eliminar todos los registros
+
+Hentikan rekaman saat HP terlalu panas	Detener la grabación cuando la HP esté demasiado caliente
+
+Hàng đợi tải xuống	Esperando la descarga
+
+Ikuti konfirmasi dari Android. Launcher tertutup otomatis saat pemasangan selesai.	Sigue la confirmación de Android. El launcher se cierra automáticamente cuando la instalación se complete.
+
+Impor arsip .zip atau folder model Yes Steve Model dari perangkat.	Importa un archivo .zip o una carpeta de modelos Yes Steve Model desde un dispositivo.
+
+Impor, ganti nama, hapus, dan bagikan schematic; kelola model YSM dan bersihkan chunk	Importa, renombra, elimina y comparte esquemas; gestiona modelos YSM y limpia chunks.
+
+Informasi aplikasi, lisensi GPL-3.0, dan kredit.	Información de la aplicación, licencia GPL-3.0 y créditos.
+
+Izin pemasangan diperlukan	Se requiere permiso de instalación
+
+Izin penyimpanan	Se requiere permiso de almacenamiento
+
+Jalankan game sekali supaya folder saves/<world>/region muncul.	Ejecuta el juego una vez para que aparezca la carpeta saves/<world>/region.
+
+Jalankan link overlay dari Saweria, Sociabuzz, Trakteer, StreamElements, Streamlabs, dan lainnya	Ejecuta el enlace de overlay de Saweria, Sociabuzz, Trakteer, StreamElements, Streamlabs y otros
+
+Jangan tutup AmberLauncher sampai selesai. Kalau terputus, data lama tetap utuh.	No cierres AmberLauncher hasta que termine. Si se desconecta, los datos antiguos permanecen intactos.
+
+Jeda antar putaran	Salta entre turnos
+
+Jeda saat Hemat Baterai	Ignorar en el modo Ahorro de batería
+
+Jetpack Compose & Material 3	Jetpack Compose & Material 3
+
+Kalau game gagal dibuka, bisa jadi penyebabnya HP atau versi game ini, bukan launchernya. Coba ganti renderer di Pengaturan, atau pakai Minecraft 1.21.x.	Si el juego no se abre, puede deberse a la HP o a la versión de este juego, no al launcher. Prueba a cambiar el renderer en Configuración, o usa Minecraft 1.21.x.
+
+Kalau memilih Nanti, game tetap bisa dipakai. Datanya disimpan di folder privat aplikasi	Si eliges Más tarde, el juego sigue siendo utilizable. Los datos se guardan en la carpeta privada de la aplicación.
+
+Kamera dengan gyro	Cámara con giroscopio
+
+Kamu sedang memakai data seluler, unduhan ini memakai kuota.	Estás usando datos móviles; esta descarga usa la cuota.
+
+Kamu yang menentukan kapan data dikirim	Tú decides cuándo se envían los datos
+
+Kapan makro berjalan?	¿Cuándo se ejecuta la macro?
+
+Karakter melompat sendiri saat menabrak satu blok.	El personaje salta solo al golpear un bloque.
+
+Kecepatan kamera	Velocidad de la cámara
+
+Kecepatan kamera mouse	Velocidad de la cámara (ratón)
+
+Kecepatan kursor	Velocidad del cursor
+
+Kecepatan kursor mouse	Velocidad del cursor (ratón)
+
+Kecepatan kursor saat berada di menu Minecraft.	Velocidad del cursor al estar en el menú de Minecraft.
+
+Kecepatan memutar pandangan di dalam game.	Velocidad de rotar la vista dentro del juego.
+
+Kecepatan stick	Velocidad del stick
+
+Kejadian di dalam launcher di luar game, misalnya unduhan, login, dan pesan galat.	Eventos dentro del launcher fuera del juego, por ejemplo descargas, inicio de sesión y mensajes de error.
+
+Keluar dari game	Salir del juego
+
+Keluar dari game?	¿Salir del juego?
+
+Kemampuan aman v1	Modo seguro v1
+
+Kembali ke launcher	Volver al launcher
+
+Kembali ke pengaturan	Volver a la configuración
+
+Kembalikan layout sebelumnya	Restaurar el diseño anterior
+
+Kembalikan semua ke global	Restaurar todo a global
+
+Kepekatan panel	Fuerza del panel
+
+Kepekatan warna	Fuerza del color
+
+Kesalahan tak terduga di dalam aplikasi	Error inesperado en la aplicación
+
+Ketik nama, misalnya Lompat	Escribe un nombre, por ejemplo Lompat
+
+Ketuk atau tahan area kosong layar untuk memukul. Matikan supaya menggeser kamera tidak ikut memukul.	Toca o mantén un área vacía de la pantalla para golpear. Desactívalo para que mover la cámara no golpee también.
+
+Ketuk atau tahan di area kosong layar untuk memukul. Matikan supaya menggeser kamera tidak ikut memukul; pakai tombol pukul.	Toca o mantén un área vacía de la pantalla para golpear. Desactívalo para que mover la cámara no golpee también; usa el botón de golpear.
+
+Ketuk contoh untuk memakainya, lalu ubah sesukamu.	Toca el ejemplo para usarlo, luego ajústalo como prefieras.
+
+Ketuk hotbar di bagian bawah layar untuk memilih slot, seperti di Minecraft Bedrock. Posisi slot mengikuti GUI scale game.	Toca la hotbar en la parte inferior de la pantalla para seleccionar un espacio, como en Minecraft Bedrock. La posición del espacio sigue la escala de GUI del juego.
+
+Ketuk hotbar di bagian bawah layar untuk memilih slot.	Toca la hotbar en la parte inferior de la pantalla para seleccionar un espacio.
+
+Ketuk salah satu profil di kiri untuk mengubah elemennya.	Toca uno de los perfiles a la izquierda para cambiar su elemento.
+
+Ketuk untuk membuka halaman proyeknya.	Toca para abrir su página de proyecto.
+
+Ketuk untuk menampilkan atau menyembunyikan.	Toca para mostrar o ocultar.
+
+Ketuk untuk mengganti, + untuk kombinasi	Toca para cambiar, + para combinaciones
+
+Khusus instance ini	Solo para esta instancia
+
+Không có tác vụ tải xuống.	No hay tarea de descarga.
+
+Kirim lewat WhatsApp, Telegram, atau Google Drive dari tombol Bagikan, atau ambil langsung dari folder itu lewat pengelola berkas.	Envía mediante WhatsApp, Telegram o Google Drive desde el botón Compartir, o consigue directamente de esa carpeta mediante el administrador de archivos.
+
+Kode sudah disalin. Bila kolom kode di browser masih kosong, tempel lalu pilih Lanjutkan.	El código se ha copiado. Si la columna de código en el navegador sigue vacía, pégalo y luego selecciona Continuar.
+
+Kompatibel paling aman untuk semua HP. Vulkan cepat memakai batching GPU. OpenGL ES masih eksperimental.	La opción más compatible para todos los HP. Vulkan se ejecuta rápido usando batching de GPU. OpenGL ES todavía es experimental.
+
+Koneksi seluler	Conexión móvil
+
+Konfigurasi renderer	Configuración del renderer
+
+Kontrol instance	Control de instancia
+
+Kosongkan untuk bermain di dunia sendiri. Bila diisi, PLAY langsung masuk ke server ini.	Déjalo vacío para jugar en tu propio mundo. Si lo completas, PLAY entra directamente en este servidor.
+
+Kotak di belakang tulisan. Matikan supaya tulisannya polos.	Una casilla al lado del texto. Desmárcala para que el texto quede limpio.
+
+Kualitas rekaman layar	Calidad de grabación de pantalla
+
+Kunci API CurseForge	Clave API de CurseForge
+
+Kunci layar 60 Hz	Tecla de pantalla 60 Hz
+
+Kurangi animasi game	Reduce la animación del juego
+
+Kustomisasi kontrol virtual	Personalización del control virtual
+
+LOGIN AKUN MICROSOFT	INICIO DE SESIÓN DE CUENTA MICROSOFT
+
+Langsung bisa dipakai	Inmediatamente utilizable
+
+Launcher Minecraft Java cho Android, gọn nhẹ và tùy biến mạnh mẽ.	Launcher de Minecraft Java para Android, ligero y altamente personalizable.
+
+Launcher ini belum membawa mesin room. Kamu tetap bisa menyiapkan nama dan kode;	Este launcher aún no incluye una máquina de sala. Puedes seguir configurando nombre y código;
+
+Launcher mendeteksi perangkatmu menggunakan GPU Adreno. Mengaktifkan opsi ini dapat menyebabkan perender Zink tidak berfungsi atau crash. Apakah Anda yakin ingin mengaktifkannya?	El launcher detecta tu dispositivo usando la GPU Adreno. Activar esta opción puede hacer que el renderer de Zink deje de funcionar o se bloquee. ¿Estás seguro de que quieres activarlo?
+
+Layar 90/120 Hz dikunci 60 Hz saat main supaya gerak lebih rata dan sedikit lebih hemat panas. Cocok bila game jarang mencapai 90 FPS. HUD FPS menampilkan Hz yang aktif.	La pantalla está bloqueada a 60 Hz mientras juegas para que los movimientos sean más uniformes y consuman un poco menos de energía. Es adecuado para juegos que rara vez alcancen 90 FPS. El HUD FPS muestra el Hz activo.
+
+Layar game diperluas sampai ke bawah notch. Matikan kalau sebagian game tertutup notch.	Amplía la pantalla del juego hasta la parte inferior del notch. Desactívalo si parte del juego está cubierta por el notch.
+
+Layar penuh imersif	Pantalla inmersiva completa
+
+Lebih kecil = FPS lebih tinggi, gambar lebih buram.	Un tamaño menor = mayor FPS, menor calidad de imagen.
+
+Lihat contoh siap pakai	Ver ejemplos listos para usar
+
+Log & laporan crash	Registro y reporte de fallos
+
+Lompat otomatis	Saltar automáticamente
+
+MINECRAFT 26.X KE ATAS	MINECRAFT 26.X ARRIBA
+
+Makin kecil angkanya, klik makin cepat.	Reduce su cuenta, haz clic más rápido.
+
+Makin kecil makin ringan untuk HP. Hemat 540p, Ringan 720p, Tajam 1080p.	Cuanto más pequeño, más ligero para los HP. Ahorra 540p, Ligero 720p, Nítido 1080p.
+
+Makro mouse dan keyboard	Macro de ratón y teclado
+
+Matikan untuk menampilkan gambar diam saja. Paling hemat baterai dan RAM.	Desactívalo para mostrar solo una imagen estática. Ahorra más batería y RAM.
+
+Memasang pembaruan	Instalando actualización
+
+Mematikan awan dan bayangan secara otomatis supaya FPS lebih tinggi.	Desactiva la nube y las sombras automáticamente para aumentar el FPS.
+
+Mematikan tekstur beranimasi, fade chunk, goyangan kamera saat berjalan, dan blur menu. Lebih ringan di HP lemah.	Desactiva texturas animadas, fade de chunks, sacudida de cámara al moverte y el desenfoque del menú. Más ligero en HP débiles.
+
+Membatasi tampilan game ke rasio tertentu. Asli mengikuti rasio layar HP.	Limita la visualización del juego a una proporción concreta. El original sigue la proporción de pantalla del HP.
+
+Memberi tahu Android bahwa game butuh performa stabil. Hanya berguna di HP yang mendukungnya.	Avisa a Android que el juego necesita un rendimiento estable. Solo útil en HP que lo soportan.
+
+Memindahkan data	Moviendo datos
+
+Menaikkan jatah unggah mesh chunk ke GPU menjadi 4 MiB per frame, dibuat untuk mengurangi tersendat saat bergerak dan memuat dunia. Menyala secara bawaan. Matikan bila game malah terasa patah-patah. Berlaku di PLAY berikutnya.	Aumenta la carga de mesh chunk a la GPU a 4 MiB por frame, para reducir los tirones al moverse y cargar el mundo. Se activa de forma predeterminada. Desactívalo si el juego se siente entrecortado. Se aplica en el siguiente PLAY.
+
+Menambahkan suara dari mikrofon ke rekaman. Suara game belum ikut terekam.	Añade el sonido del micrófono a la grabación. El sonido del juego no se grabó.
+
+Mengalikan kepekatan semua tombol layar di atas pengaturan tiap tombol di editor. Pil menu dan FPS tidak ikut. Bisa juga diatur dari menu dalam game.	Aumenta la fuerza de todos los botones de pantalla por encima de la configuración de cada botón en el editor. El menú y FPS no se incluyen. También se puede configurar desde el menú del juego.
+
+Mengembalikan semua pilihan di tab ini ke bawaan mesin. Instance dan dunia tidak disentuh.	Restaura todas las opciones de esta pestaña a los valores predeterminados de la máquina. Las instancias y mundos no se ven afectados.
+
+Mengganti urutan yang sekarang. Lanjutkan?	¿Cambiar el orden actual? Continuar?
+
+Menggeser jari ke atas menunduk, ke bawah menengadah.	Desliza el dedo hacia arriba para mirar hacia abajo, hacia abajo para mirar hacia arriba.
+
+Menggeser tampilan game agar tidak tertutup lubang kamera atau poni.	Mueve la vista del juego para que no se bloquee la abertura de la cámara ni la poya.
+
+Mengirim laporan rekaman terakhir lewat aplikasi pilihanmu, misalnya untuk dilampirkan saat melaporkan game yang lambat.	Envía el informe de la última grabación mediante tu aplicación elegida, por ejemplo para adjuntarlo al informar de un juego lento.
+
+Mengunduh pembaruan	Descargando actualización
+
+Menu garis tiga	Menú de tres líneas
+
+Menukar sisi kiri dan kanan tombol di layar.	Intercambia los lados izquierdo y derecho del botón en la pantalla.
+
+Menurunkan resolusi render membuat game lebih ringan, gambar jadi lebih buram.	Reducir la resolución de render hace que el juego sea más ligero, pero la imagen se vuelve más borrosa.
+
+Menyederhanakan dedaunan yang rapat agar lebih ringan. Tampilan daun berubah dan fitur ini masih eksperimental. Berlaku di PLAY berikutnya.	Simplifica las decoraciones empaquetadas para que sea más ligero. La apariencia de la vegetación cambia y esta función sigue siendo experimental. Se aplica en el siguiente PLAY.
+
+Menyimpan rekaman dan berhenti otomatis supaya game tidak ikut melambat karena panas.	Guarda la grabación y detente automáticamente para que el juego no se ralentice por el calor.
+
+Minecraft 1.13.2 ke bawah memakai Legacy Fabric. Banyak mod di sana butuh mod Legacy Fabric API.	Las versiones de Minecraft por debajo de 1.13.2 usan Legacy Fabric. Muchos mods allí requieren el mod Legacy Fabric API.
+
+Minecraft akan dihentikan dan kamu kembali ke launcher. Dunia yang belum tersimpan bisa hilang.	Minecraft se detendrá y volverás al launcher. Los mundos no guardados pueden perderse.
+
+Minecraft resmi	Minecraft oficial
+
+Minta penjelasan AI	Pide una explicación de la IA
+
+Mod sudah terpasang	Mod está instalado
+
+Mode ini memakai transport yang dipasang launcher; tanpa transport, room tidak bisa dibuat.	Este modo usa el transport instalado por el launcher; sin él, la sala no se puede crear.
+
+Modpack ini lebih dari 50 MB. Mengunduh dan memasangnya bisa memakan kuota data seluler.	Este modpack supera los 50 MB. Descargarlo e instalarlo puede consumir la cuota de datos móviles.
+
+Normal memakai bawaan mesin. Super hemat menurunkan jarak render, partikel, awan, dan bayangan. Hemat baterai membatasi 60 FPS dengan VSync. FPS maksimum melepas batas FPS dan mematikan VSync. Mode ini mengubah pengaturan video game saat PLAY.	Normal usa los valores predeterminados de la máquina. Super ahorro reduce la distancia de render, partículas, nubes y sombras. Ahorro de batería limita el FPS a 60 con VSync. FPS máximo elimina el límite de FPS y desactiva VSync. Este modo cambia la configuración de video del juego durante el PLAY.
+
+Opsional, untuk pengguna mahir. Salah isi bisa membuat game gagal jalan.	Opcional, para usuarios avanzados. Entradas incorrectas pueden hacer que el juego falle al ejecutarse.
+
+Optimasi HP RAM kecil	Optimización para HP y RAM pequeños
+
+Optimasi otomatis options.txt	Optimización automática de options.txt
+
+Otomatis memilih sendiri antara layar sentuh, keyboard dan mouse, atau gamepad sesuai yang terpasang.	Elige automáticamente entre pantalla táctil, teclado y ratón, o gamepad, según lo instalado.
+
+PASANG ADDON EKSTERNAL	Instalar Addon externo
+
+PENGATURAN ENVIRONMENT VARIABLES	Variables de entorno
+
+PERINGATAN DRIVER ADRENO	Advertencia del controlador Adreno
+
+PILIH FOTO / GIF / VIDEO	Seleccionar Foto / GIF / Video
+
+PILIH RENDERER GRAFIK	Seleccionar el renderer gráfico
+
+Pakai kursor sistem Android	Usar el cursor del sistema en Android
+
+Pasang berkas .ejmod untuk menambah tema atau widget HUD. Mod bawaan tidak diubah.	Instalar archivos .ejmod para añadir un tema o widget HUD. Los mods predeterminados no cambian.
+
+Pasang dari modpack	Instalar desde un modpack
+
+Pasang lewat menu Mod di sidebar.	Instalar a través del menú Mod en la barra lateral.
+
+Password hanya dikirim ke server Ely.by dan tidak disimpan di launcher. Yang disimpan hanya token login.	La contraseña solo se envía al servidor Ely.by y no se guarda en el launcher. Solo se guarda el token de inicio de sesión.
+
+Pembaruan diunduh dan dipasang dari dalam launcher. Android tetap meminta satu kali konfirmasi pemasangan, dan game harus ditutup dulu.	Las actualizaciones se descargan e instalan desde el launcher. Android aún solicita una confirmación de instalación, y el juego debe estar cerrado primero.
+
+Pemutar yang didukung	Jugador compatible
+
+Pengaturan instance	Configuración de instancia
+
+Pengaturan khusus untuk renderer yang sedang dipakai.	Ajustes específicos para el renderer en uso.
+
+Pengaturan lanjutan	Ajustes avanzados
+
+Pengaturan sekarang sudah sesuai untuk HP ini. Tidak ada yang perlu diubah.	Los ajustes ya son correctos para este dispositivo. No hay nada que cambiar.
+
+Penonton bisa memindainya langsung dari layar.	El espectador puede moverlo directamente desde la pantalla.
+
+Penyimpanan instance	Almacenamiento de instancia
+
+Perbarui dengan isi berkas baru? Setelan aktif/tidaknya mod tetap dipertahankan.	¿Actualizar con el nuevo contenido del archivo? La configuración de activado/desactivado del mod se conserva.
+
+Perender tidak cocok	Renderer incompatible
+
+Perlihatkan aktivitas di launcher	Mostrar actividad en el launcher
+
+Permintaan ke Android, bukan batas FPS game. Laju yang tidak didukung layar bisa diabaikan.	Una solicitud para Android, no un límite del FPS del juego. Las frecuencias de actualización no compatibles con la pantalla se pueden ignorar.
+
+Permukaan game TextureView	Pantalla del juego TextureView
+
+Pertanyaan yang sering muncul	Preguntas frecuentes
+
+Perubahan tema berlaku di seluruh launcher.	Los cambios de tema se aplican a todo el launcher.
+
+Petunjuk performa	Consejos de rendimiento
+
+Phát hiện xung đột mod	Detección de conflictos de mods
+
+Pilih akun untuk bermain	Seleccionar una cuenta para jugar
+
+Pilih atau buat instance di Beranda untuk memakai saran optimasi.	Seleccionar o crear una instancia en Inicio para usar sugerencias de optimización.
+
+Pilih atau buat instance di Home dulu, lalu atur HUD-nya di sini.	Seleccionar o crear una instancia en Inicio primero, luego configura su HUD aquí.
+
+Pilih atau buat instance di Home dulu, lalu buka alat kontennya.	Seleccionar o crear una instancia en Inicio primero, luego abre sus herramientas de contenido.
+
+Pilih atau buat instance di Home untuk mulai memasang mod.	Seleccionar o crear una instancia en Inicio para comenzar a instalar mods.
+
+Pilih berkas JSON	Seleccionar un archivo JSON
+
+Pilih cara masuk ke Minecraft	Seleccionar cómo entrar a Minecraft
+
+Pilih cara tombol ini dipakai.	Seleccionar cómo se usa este botón.
+
+Pilih file modpack, lalu game, loader, dan semua mod-nya langsung terpasang sekaligus.	Seleccionar un archivo de modpack, luego el juego, el loader y todos sus mods se instalan a la vez.
+
+Pilih implementasi driver Vulkan yang dipakai sistem/game.	Seleccionar la implementación del controlador Vulkan utilizada por el sistema/juego.
+
+Pilih nomor slot hotbar yang dituju	Seleccionar el número de slot de hotbar objetivo
+
+Pilih tombol keyboard atau mouse untuk tiap tombol controller.	Seleccionar el botón de teclado o ratón para cada botón del mando.
+
+Pilih yang cocok dengan wallpaper-mu. Sakura dan daun cocok untuk pemandangan, kunang-kunang dan kilau bintang untuk wallpaper gelap, hujan dan gelembung untuk suasana sejuk.	Selecciona el que coincida con tu fondo. Sakura y hojas son adecuadas para paisajes, noche y destellos de estrellas para fondos oscuros, lluvia y burbujas para atmósferas frescas.
+
+Pilihan di tab ini dipakai instance Rust saja dan berlaku pada PLAY berikutnya. Instance Vanilla, Fabric, dan Forge tidak terpengaruh.	La opción de esta pestaña solo se aplica a la instancia Rust y se aplica a la siguiente PLAY. Las instancias Vanilla, Fabric y Forge no se ven afectadas.
+
+Pin FPS di layar	Fijar FPS en la pantalla
+
+Pindahkan data game	Mover datos del juego
+
+Pindai ulang plugin	Volver a escanear plugins
+
+Posisi mendatar	Horizontal
+
+Posisi, ukuran, dan tombol layar mengikuti editor kontrol Amber, jadi hanya ada satu set kontrol. Matikan untuk memakai kontrol bawaan mesin. Berlaku di PLAY berikutnya.	Las posiciones, tamaños y botones de la pantalla siguen al editor de controles Amber, por lo que solo hay un conjunto de controles. Desactívalo para usar los controles predeterminados de la máquina. Se aplica a la siguiente PLAY.
+
+Preset ini memakai tombol panah. Atur tombol gerak di opsi Kontrol Minecraft ke tombol panah supaya karakter bergerak.	Este preset usa botones de flecha. Configura los botones de movimiento en la opción de Control de Minecraft para que sean de flecha, de modo que el personaje se mueva.
+
+Profil HUD baru	Nuevo perfil de HUD
+
+Proyek ini dilisensikan di bawah ketentuan GNU General Public License versi 3.0.	Este proyecto está licenciado bajo la GNU General Public License versión 3.0.
+
+Pukul lewat layar	Tocar en la pantalla
+
+Pulihkan preset bawaan	Restaurar preset predeterminado
+
+Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu.	Gira la cámara al mover el dispositivo. Solo está activa mientras se juega, no en el menú.
+
+Rekam suara mikrofon	Grabar micrófono
+
+Rust memakai sebagian pilihan	Rust usa algunas opciones
+
+SDL3 & sdl2-compat	SDL3 & sdl2-compat
+
+Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Getting ready to play. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	Cuando se abre el launcher y aún no has empezado a jugar, el perfil de Discord muestra AmberLauncher con la nota Getting ready to play. Se aplica cuando el launcher se abre de nuevo. Se usa junto con la aplicación de Discord ya iniciada; no se usa para usuarios menores de 13 años.
+
+Salju, pohon Natal, dan lampu berkelip di semua tampilan.	Nieve, un árbol de Navidad y luces titilantes en todas las pantallas.
+
+Satu-satunya versi yang dikerjakan mesin ini.	La única versión que se ejecuta en esta máquina.
+
+Schematic & alat konten	Esquema y herramientas de contenido
+
+Sebagian file lama belum bisa dihapus dan akan dibersihkan otomatis nanti.	Algunos archivos antiguos no se pueden eliminar y se limpiarán automáticamente más tarde.
+
+Seberapa gelap latar di layar selain Home.	El nivel de oscuridad del fondo en la pantalla, aparte de Home.
+
+Selesaikan login di browser, lalu kembali ke sini	Completa el inicio de sesión en el navegador y luego vuelve aquí.
+
+Semua dunia, mod, savegame, dan konfigurasi di instance ini akan dihapus permanen dan tidak bisa dikembalikan.	Todos los mundos, mods, partidas guardadas y configuraciones de esta instancia se eliminarán permanentemente y no se podrán restaurar.
+
+Semua pengaturan kembali ke bawaan. Perubahan lain tersimpan otomatis.	Todos los ajustes vuelven a los valores predeterminados. Otros cambios se guardan automáticamente.
+
+Semua posisi tombol dan kustomisasi akan dikembalikan ke tata letak awal standar AmberLauncher.	Todas las posiciones de los botones y personalizaciones volverán al diseño predeterminado de AmberLauncher.
+
+Semua world, mod, dan file instance dihapus permanen.	Todos los mundos, mods y archivos de instancia se eliminarán permanentemente.
+
+Sensitivitas gyro	Sensibilidad del giroscopio
+
+Sensitivitas kamera	Sensibilidad de la cámara
+
+Sensitivitas kursor virtual	Sensibilidad del cursor virtual
+
+Seret overlay untuk memindahkan, cubit untuk mengubah ukuran.	Arrastra el overlay para moverlo y pellizca para cambiar el tamaño.
+
+Server otomatis	Servidor automático
+
+Sesuaikan backend grafis dengan Minecraft & GPU perangkat	Alinear el backend gráfico con Minecraft & GPU del dispositivo
+
+Setel ulang pengaturan Rust	Restablecer la configuración de Rust
+
+Shader di mesin Rust masih tahap uji dan bisa memberatkan HP.	El shader en la máquina Rust sigue en fase de prueba y puede reducir el HP.
+
+Simpan beberapa layout kontrol, lalu ganti kapan saja dengan satu ketukan. Layout yang sedang dipakai disimpan otomatis sebelum diganti.	Guarda varios diseños de control y luego cambia a uno con un solo toque. El diseño activo se guarda automáticamente antes de cambiar.
+
+Simpan perubahan	Guardar cambios
+
+Simpan tata letak tombol ke berkas .json untuk dicadangkan atau dibagikan, atau muat dari berkas milik orang lain.	Guarda la disposición de los botones en un archivo .json para crear o compartirlo, o cárgalo desde el archivo de otra persona.
+
+Sinkronisasi vertikal untuk renderer Kopper Zink lewat antarmuka sistem.	Sincronización vertical para el renderizador Kopper Zink a través de la interfaz del sistema.
+
+Sistem Skin & Cape Ely.by	Sistema Skin & Cape Ely.by
+
+Sistem Skin & Jubah Ely.by	Sistema Skin & Jubah Ely.by
+
+Skala resolusi Rust	Escala de resolución de Rust
+
+Skala resolusi layar	Escala de resolución de pantalla
+
+Skala semua tombol di layar Rust. Ikut berubah bila diubah dari sidebar di dalam game.	Escala todos los botones en la pantalla de Rust. Sigue el cambio si se modifica desde la barra lateral dentro del juego.
+
+Stick memakai Sensitivitas kamera dan Sensitivitas kursor virtual yang diatur di tab Sentuh.	Stick usa la sensibilidad de la cámara y la sensibilidad del cursor virtual, configurada en la pestaña Tocar.
+
+Susun aksi, lalu pilih kapan makro dijalankan	Organiza las acciones y luego elige cuándo se ejecuta la macro.
+
+TAMBAH INSTANCE	AÑADIR INSTANCIA
+
+TARGET INSTANCE MINECRAFT	OBJETIVO: INSTANCIA MINECRAFT
+
+Tahan tombol pukul atau lompat lalu geser jari untuk memutar kamera. Matikan untuk PvP.	Mantén el botón de toque o deslizar y luego arrastra el dedo para girar la cámara. Desactívalo para PvP.
+
+Tambahkan FPS, crosshair, koordinat, atau aksi Virtual Mouse on/off.	Añade acciones de FPS, crosshair, coordenadas o Virtual Mouse on/off.
+
+Tambahkan aksi lewat kotak di bawah, atau mulai cepat dari contoh siap pakai.	Añade acciones mediante la caja de abajo, o comienza rápido desde el ejemplo listo.
+
+Tambahkan akun Offline, Microsoft, atau Ely.by.	Añade cuentas Offline, Microsoft o Ely.by.
+
+Tampil saat game mulai	Mostrar cuando el juego comienza
+
+Tampilkan FPS dan RAM	Mostrar FPS y RAM
+
+Tampilkan baterai	Mostrar batería
+
+Tampilkan kode QR	Mostrar código QR
+
+Tampilkan server yang dimainkan	Mostrar los servidores en ejecución
+
+Tanya cara memakai launcher	Preguntar cómo usar el launcher
+
+Taskbar melayang	Barra de tareas flotante
+
+Tekan Install untuk memasang game, loader, dan semua mod-nya.	Pulsa Install para instalar el juego, el loader y todos sus mods.
+
+Tekan bintang pada hasil pencarian atau item terpasang untuk menyimpannya di sini.	Pulsa la estrella en los resultados de búsqueda o en un elemento instalado para guardarlo aquí.
+
+Teks hanya dikirim ke penyedia yang kamu pilih saat kamu menekan tombol Kirim.	El texto solo se envía al proveedor que eliges cuando pulsas el botón Enviar.
+
+Teks, gambar, link dengan kode QR, dan timer yang tampil di atas game.	Texto, imágenes, enlaces con código QR y un temporizador que se muestra arriba del juego.
+
+Tema baru terbuka	Se abre un nuevo tema
+
+Tempel JSON hasil ekspor, atau pilih berkasnya.	Fija el JSON exportado, o selecciona su archivo.
+
+Tempel kunci API di sini	Fija las claves API aquí.
+
+Tempel kunci di sini	Fija las claves aquí.
+
+Tepi ikut warna aksen	Los bordes siguen el color de acento
+
+Tetap tampil saat tombol layar disembunyikan	Mantener visible cuando se ocultan los botones de la pantalla
+
+Tidak ada environment variable yang dapat dikonfigurasi untuk renderer ini.	No hay ninguna variable de entorno que se pueda configurar para este renderer.
+
+Tidak ada favorit yang cocok	No hay favoritos coincidentes
+
+Tidak ada region	No hay región
+
+Tidak ada versi yang cocok	No hay ninguna versión que coincida
+
+Tidak ada versi yang didukung	No hay ninguna versión compatible
+
+Tidak berlaku bila controller dipakai langsung oleh mod seperti Controlify.	Esto no se aplica cuando un controlador se usa directamente por un mod como Controlify.
+
+Tombol controller	Botón del controlador
+
+Tombol yang masih tertahan otomatis dilepas saat makro berhenti.	El botón que sigue pulsado se libera automáticamente cuando la macro se detiene.
+
+Tulis teks overlay	Escribe el texto de la superposición
+
+UNOFFICIAL MODIFIED VERSION	VERSI NO OFICIAL MODIFICADA
+
+Ubah tata letak tombol, ukuran, transparansi, scroll hotbar, dan pemetaan tombol Minecraft.	Cambia el diseño de los botones, el tamaño, la transparencia, la barra de desplazamiento de la hotbar y el mapeo de los botones de Minecraft.
+
+Ukuran kursor virtual	Tamaño del cursor virtual
+
+Ukuran skin di Home	Tamaño del skin en Home
+
+Unduhan berjalan selama launcher terbuka. Kalau terputus, ketuk Unduh lagi; lanjut dari bagian yang sudah ada.	La descarga continúa mientras el launcher está abierto. Si se detiene, pulsa Descargar de nuevo; continúa desde la parte existente.
+
+Unggah chunk cepat	Subir rápidamente el chunk
+
+Unofficial Modified Version	Versión no oficial modificada
+
+Untuk HP yang cepat panas atau baterainya cepat habis.	Para HP que se calientan rápido o cuya batería se agota rápido.
+
+Verifikasi & perbaiki	Verificar y corregir
+
+Versi Minecraft	Versión de Minecraft
+
+Versi ini memakai Java 25 dan mesin grafis baru. Belum semua HP bisa menjalankannya, terutama yang driver Vulkan-nya lama atau kurang lengkap.	Esta versión usa Java 25 y un nuevo motor gráfico. No todos los HP pueden ejecutarlo, sobre todo los que tienen drivers de Vulkan antiguos o incompletos.
+
+Versi terbaru dipilih otomatis. Ketuk versi lain bila butuh loader yang lebih lama.	La última versión se selecciona automáticamente. Pulsa otra versión si necesitas un loader más largo.
+
+Versi terpasang	Versión instalada
+
+Waktu istirahat sebelum urutan diulang lagi.	Período de descanso antes de que la secuencia se repita.
+
+Warna panel, tepi, dan kartu. Hitam adalah tampilan bawaan; ketuk + untuk memilih warna sendiri.	Colores del panel, los bordes y las tarjetas. Negro es la apariencia predeterminada; pulsa + para elegir tu propio color.
+
+Warna tema cepat	Color de tema rápido
+
+Warna tombol dan penanda terpilih di seluruh launcher. Ketuk + untuk memilih warna sendiri.	Colores de los botones y los marcadores seleccionados en todo el launcher. Pulsa + para elegir tu propio color.
+
+World ini belum punya berkas .mca di folder region.	Este mundo no tiene archivo .mca en la carpeta de regiones.
+
+Yang terasa biasanya waktu memuat dunia, mod, dan aset, bukan FPS saat bermain. Besarnya beda di tiap HP.	Lo que más se percibe es el tiempo de carga del mundo, los mods y los recursos, no el FPS mientras juegas. La diferencia varía por HP.
+
+Zalith Launcher 2	Zalith Launcher 2
+
+Đọc seed thật từ world, mở ChunkBase khi bạn chọn	Leer la semilla real del mundo y abrir ChunkBase cuando elijas
+
+⚠️ Belum ada instance Minecraft yang dibuat! Buat instance terlebih dahulu di Dashboard.	⚠️ ¡Aún no hay ninguna instancia de Minecraft creada! Crea una instancia primero en Dashboard.
+
+🕹 Joystick untuk berjalan	Joystick para caminar
