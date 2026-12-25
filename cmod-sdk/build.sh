@@ -31,8 +31,8 @@ BUILD_TOOLS="$(ls -d "$ANDROID_SDK"/build-tools/* | sort -V | tail -1)"
 ANDROID_JAR="$PLATFORM/android.jar"
 D8="$BUILD_TOOLS/d8"
 
-API_SRC="$SDK_DIR/../CryogenicLauncher/src/main/java/com/russoviller/cryogenic/cmod/api"
-[ -d "$API_SRC" ] || { echo "API not found: run build.sh from inside the Cryogenic Launcher repository"; exit 1; }
+API_SRC="$SDK_DIR/../EllenJoeLauncher/src/main/java/com/russoviller/cryogenic/cmod/api"
+[ -d "$API_SRC" ] || { echo "API not found: run build.sh from inside the Ellen Joe Launcher repository"; exit 1; }
 [ -f "$MOD_DIR/cmod.json" ] || { echo "Missing cmod.json in $MOD_DIR"; exit 1; }
 
 ID="$(sed -n 's/.*"id"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$MOD_DIR/cmod.json" | head -1)"
@@ -69,8 +69,8 @@ fi
 
 # 3b) API 4: client side (plain Java 8 bytecode, runs inside Minecraft Java through the CryoBridge)
 if [ -d "$MOD_DIR/client-src" ]; then
-    CLIENT_API="$SDK_DIR/../CryogenicLauncher/bridge-src/src/com/russoviller/cryogenic/client/api"
-    [ -d "$CLIENT_API" ] || { echo "Client API not found: run build.sh from inside the Cryogenic Launcher repository"; exit 1; }
+    CLIENT_API="$SDK_DIR/../EllenJoeLauncher/bridge-src/src/com/russoviller/cryogenic/client/api"
+    [ -d "$CLIENT_API" ] || { echo "Client API not found: run build.sh from inside the Ellen Joe Launcher repository"; exit 1; }
     mkdir -p "$WORK/capi" "$WORK/cclasses" "$WORK/pkg/client"
     javac --release 8 -nowarn -Xlint:-options -encoding UTF-8 -d "$WORK/capi" $(find "$CLIENT_API" -name '*.java')
     CLIENT_LIBS=()

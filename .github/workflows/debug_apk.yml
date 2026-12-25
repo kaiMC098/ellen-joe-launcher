@@ -1,7 +1,7 @@
 name: Debug APKs
 
-# Gera os APKs debug (arm64-v8a, armeabi-v7a e as versões IS) sempre que o código-fonte é atualizado.
-# Os APKs ficam em Actions > (execução) > Artifacts.
+# Builds 2 debug APKs (64-bit arm64-v8a and 32-bit armeabi-v7a) on push or manual dispatch.
+# Artifacts are available under Actions > (workflow run) > Artifacts.
 
 on:
   push:
@@ -16,9 +16,6 @@ on:
       - 'cmod-sdk/**'
       - 'LICENSE'
       - 'NOTICE'
-      - 'sponsors/**'
-      - '.github/workflows/sponsors.yml'
-      - '.github/scripts/**'
   workflow_dispatch:
 
 concurrency:
@@ -30,14 +27,13 @@ permissions:
 
 jobs:
   build:
-    name: Debug ${{ matrix.arch }}${{ matrix.storage == 'is' && ' IS' || '' }}
+    name: Debug ${{ matrix.arch == 'arm64' && 'arm64-v8a (64-bit)' || 'armeabi-v7a (32-bit)' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         arch: [arm64, arm]
-        storage: ['', is]
 
     steps:
       - name: Checkout
@@ -84,8 +80,6 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/25.2.9519653" >> "$GITHUB_ENV"
 
       - name: Use the CI debug key
-        # chave só para debug (pública, não é a chave oficial): mantém a mesma assinatura entre builds,
-        # então um APK debug novo atualiza o anterior sem precisar desinstalar
         run: |
           mkdir -p "$HOME/.android"
           cp .github/ci/debug.keystore "$HOME/.android/debug.keystore"
@@ -93,12 +87,12 @@ jobs:
       - name: Build
         run: |
           chmod +x gradlew
-          ./gradlew :CryogenicLauncher:assembleDebug -Darch=${{ matrix.arch }} ${{ matrix.storage == 'is' && '-Dstorage=is' || '' }} --stacktrace
+          ./gradlew :EllenJoeLauncher:assembleDebug -Darch=${{ matrix.arch }} --stacktrace
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: EllenJoeLauncher-debug-${{ matrix.arch == 'arm64' && 'arm64-v8a' || 'armeabi-v7a' }}${{ matrix.storage == 'is' && '-IS' || '' }}
-          path: CryogenicLauncher/build/outputs/apk/debug/*.apk
+          name: EllenJoeLauncher-debug-${{ matrix.arch == 'arm64' && 'arm64-v8a' || 'armeabi-v7a' }}
+          path: EllenJoeLauncher/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 30

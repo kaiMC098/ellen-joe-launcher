@@ -3,7 +3,7 @@ https://github.com/RussoViller/Cryogenic-Launcher
 Copyright (C) 2026 RussoViller
 
 This program is licensed under the GNU General Public License v3.0 (see LICENSE)
-with the additional terms of RVCLapk1.1 (see CryogenicLauncher/src/main/assets/legal/RVCL.md),
+with the additional terms of RVCLapk1.1 (see EllenJoeLauncher/src/main/assets/legal/RVCL.md),
 given under Section 7 of GPL-3.0. In short:
 
   - Every copy, modified or not, must keep visible in the app:
@@ -27,7 +27,7 @@ affiliated with or endorsed by the Zalith Launcher 2 developers. Code from other
 keeps its own copyright notices and licenses.
 
 The ChunkBase tab uses cubiomes (Copyright (c) 2020 Cubitect, MIT License,
-https://github.com/Cubitect/cubiomes), included in CryogenicLauncher/src/main/jni/cryoseed/cubiomes
+https://github.com/Cubitect/cubiomes), included in EllenJoeLauncher/src/main/jni/cryoseed/cubiomes
 with its LICENSE file.
 
 The Miuix scroll effect (top/yukonga/miuix/kmp/utils) comes from compose-miuix-ui

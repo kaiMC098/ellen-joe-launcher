@@ -32,8 +32,8 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "CryogenicLauncher"
-include(":CryogenicLauncher")
+rootProject.name = "EllenJoeLauncher"
+include(":EllenJoeLauncher")
 include(":LWJGL")
 include(":LWJGL:patches")
 project(":LWJGL:patches").projectDir = file("LWJGL/patches")

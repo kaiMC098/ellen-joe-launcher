@@ -2,7 +2,7 @@
 
 # Ellen Joe Launcher
 
-### A modern, Liquid Glass-styled Minecraft Java Edition launcher for Android.
+### An Ellen Joe-themed Liquid Glass Minecraft: Java Edition launcher for Android.
 
 **Platform:** Android · **Package:** `com.ellenjoe.launcher`
 
@@ -12,46 +12,40 @@
 
 ## About
 
-**Ellen Joe Launcher** is a modified Android launcher build based on [RussoViller/Cryogenic-Launcher](https://github.com/RussoViller/Cryogenic-Launcher) (original author: **RussoViller**). It keeps the core launcher logic (version/mod/asset loading, JVM, renderer) while applying Ellen Joe rebranding and a charcoal + icy blue Liquid Glass UI.
+**Ellen Joe Launcher** is a modified Android Minecraft Java Edition launcher featuring an obsidian-charcoal, shark-crimson, and silver Liquid Glass interface along with an interactive 3D Ellen Joe assistant.
 
-> This project is a modified build, not the official Cryogenic Launcher release. Original creator credits for RussoViller are preserved.
+> This project is an independent modified fork. Full credits and thanks go to the original upstream source and authors listed below.
 
 ## Features
 
-- Minecraft: Java Edition version management, downloads, and launch on Android.
-- Liquid Glass-inspired interface with Ellen Joe charcoal / icy blue / cyan-teal theme.
-- Skins/wardrobe, resource downloads (mods, shaders, modpacks, textures, saves, schematics).
-- ChunkBase and chunk management tools.
-- Multiplayer (Terracotta).
-- In-game menu, HUD systems, gamepad support, file manager.
-- Launcher Mods (`.cmod`) support (core mod system kept).
-- Save/import launcher settings and launcher logs.
+- Minecraft: Java Edition version management, modloaders, downloads, and launch on Android.
+- Ellen Joe Liquid Glass interface (Obsidian Charcoal / Shark Crimson / Frost Silver).
+- Interactive 3D Ellen Joe AI assistant (on-device LiteRT-LM, Ollama, or cloud LLM + Kokoro/cloud voice).
+- Skins/wardrobe, resource downloads (mods, shaders, modpacks, resource packs, saves, schematics).
+- ChunkBase and chunk management tools, multiplayer (Terracotta), gamepad & HUD layout editor.
+- Save/import launcher presets & configs and launcher logs.
 
-## Base project and acknowledgements
+## Acknowledgements & Original Authors
 
-This project is based on:
+Thanks to the original open-source projects and authors that made this launcher possible:
 
-- **[RussoViller/Cryogenic-Launcher](https://github.com/RussoViller/Cryogenic-Launcher)** — original source and original author **RussoViller** (credits preserved).
-- Upstream base code includes **[Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)** parts credited to their original authors.
+- **[RussoViller/Cryogenic-Launcher](https://github.com/RussoViller/Cryogenic-Launcher)** — original Cryogenic Launcher source and author **RussoViller**.
+- **[Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)** — upstream base by **MovTery and contributors**.
+- **3D Assistant Model** — *"Ellen Joe praying in headphones"* by **[XxDeafYesxx](https://sketchfab.com/XxDeafYesxx)** ([CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/)).
 
-Ellen Joe Launcher modifications by **@ellenjoe023**.
+Ellen Joe Launcher customizations by **@ellenjoe023**.
 
-### License / third-party notices
+### License / Third-Party Notices
 
-Parts derived from Zalith Launcher 2 / Cryogenic Launcher remain under their applicable licenses (including GPL-3.0 for inherited code). Keep original copyright and license notices.
+Code inherited from Zalith Launcher 2 and Cryogenic Launcher remains under **GNU GPL v3.0** (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)). Keep original copyright and license notices intact.
 
-Third-party components used by the upstream project include (non-exhaustive): cubiomes (MIT), sherpa-onnx (Apache-2.0), Kokoro-82M (Apache-2.0), espeak-ng (GPL-3.0), OpenCC dictionaries (Apache-2.0), Filament (Apache-2.0), LiteRT-LM (Apache-2.0), Oxanium font (OFL-1.1), RootEncoder (Apache-2.0), Miuix (Apache-2.0), Terracotta (AGPL-3.0), Fold Craft Launcher HUD parts (GPL-3.0), PojaRush assets (permission from author as noted upstream).
+Third-party components include (non-exhaustive): cubiomes (MIT), sherpa-onnx (Apache-2.0), Kokoro-82M (Apache-2.0), espeak-ng (GPL-3.0), OpenCC dictionaries (Apache-2.0), Filament (Apache-2.0), LiteRT-LM (Apache-2.0), Oxanium font (OFL-1.1), RootEncoder (Apache-2.0), Miuix (Apache-2.0), Terracotta (AGPL-3.0), Fold Craft Launcher HUD parts (GPL-3.0).
 
 ## Build
 
 See [`BUILDING.md`](BUILDING.md).
 
-## Notes
+## Technical Notes
 
 - Install identity (`applicationId`): `com.ellenjoe.launcher`.
-- Java/Kotlin package/namespace remains `com.russoviller.cryogenic` for JNI/native binding compatibility.
-- Native JNI-bound classes kept unchanged: `com.russoviller.cryogenic.bridge.ZLBridge`, `com.russoviller.cryogenic.bridge.ZLNativeInvoker`, `com.russoviller.cryogenic.bridge.FliteTts`, `com.russoviller.cryogenic.game.seedmap.SeedNative`.
-
-
-## Community
-- Discord: https://discord.gg/MkAPbjuBhR
+- Java/Kotlin package/namespace remains `com.russoviller.cryogenic` for JNI/native `.so` binding compatibility (`ZLBridge`, `ZLNativeInvoker`, `FliteTts`, `SeedNative`).
