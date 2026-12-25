@@ -116,7 +116,7 @@ fun SettingsScreen(
     embedded: Boolean = false,
     // Hanya berlaku bila embedded dan jendelanya sempit: kategori menjadi baris chip di atas isi, bukan kolom di kiri.
     compactNav: Boolean = false,
-    // Sub-tab yang dibuka dari pintasan cepat Home (0..8); null = tab 01 Antarmuka.
+    // Tab mở từ lối tắt Trang chủ (0..6); null = tab 01 Giao diện.
     initialTab: Int? = null,
     modifier: Modifier = Modifier
 ) {
@@ -420,7 +420,7 @@ fun SettingsScreen(
                 AmberSearchPill(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = "Cari pengaturan...",
+                    placeholder = "Tìm cài đặt...",
                     modifier = Modifier
                         .weight(1f)
                         .height(40.dp)
@@ -428,7 +428,7 @@ fun SettingsScreen(
             } else {
                 AmberNavPill(
                     active = "settings",
-                    activeLabel = "Pengaturan",
+                    activeLabel = "Cài đặt launcher",
                     onBack = onNavigateBack,
                     onMods = onOpenMods,
                     onAccounts = onOpenAccounts,
@@ -479,7 +479,7 @@ fun SettingsScreen(
                         LocalSettingsFilter provides (if (searching) SettingsFilter(query) else null)
                     ) {
                         // ===================== GAME =====================
-                        SettingsPage("02 Game › Performa", searching || settingsTab == 1) {
+                        SettingsPage("02 Game › Hiệu năng", searching || settingsTab == 1) {
                             // Profil khusus perangkat: hanya muncul di HP yang terdaftar, di HP lain tidak menggambar apa pun.
                             if (!searching) DeviceProfileCard()
 
@@ -573,7 +573,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("04 Grafis › Renderer", searching || settingsTab == 3) {
+                        SettingsPage("03 Đồ họa › Renderer", searching || settingsTab == 2) {
                             SettingsGroup("Renderer") {
                                 val activeRendererInfo = remember(selectedRenderer) {
                                     NuxRendererRegistry.findRendererById(selectedRenderer)
@@ -772,7 +772,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("08 Java", searching || settingsTab == 7) {
+                        SettingsPage("05 Java", searching || settingsTab == 4) {
                             // Pengaturan untuk pengguna mahir: tidak perlu disentuh untuk bermain.
                             SettingsGroup("Memori") {
                             val ramTooBig = ramMb > (totalRamMb * 0.5f)
@@ -921,7 +921,7 @@ fun SettingsScreen(
                         // ===================== RUST =====================
                         // Pengaturan mesin Rust (Starling). Hanya tampil bila mesin Rust terpasang di build ini.
                         if (hasRustEngine) {
-                            if (searching || settingsTab == 1 || settingsTab == 3) {
+                            if (searching || settingsTab == 1 || settingsTab == 2) {
                                 RustSettingsLoader()
                             }
                             SettingsPage("02 Game › Mesin Rust", searching || settingsTab == 1) {
@@ -930,7 +930,7 @@ fun SettingsScreen(
                                 SettingsGroup("Layar") { RustScreenRows() }
                             }
 
-                            SettingsPage("04 Grafis › Rust", searching || settingsTab == 3) {
+                            SettingsPage("03 Đồ họa › Rust", searching || settingsTab == 2) {
                                 SettingsGroup("Grafis") { RustGraphicsRows() }
                                 SettingsGroup("Performa") { RustPerformanceRows() }
                             }
@@ -943,7 +943,7 @@ fun SettingsScreen(
                         }
 
                         // ===================== TATA LETAK HUD =====================
-                        SettingsPage("07 Tata Letak HUD", searching || settingsTab == 6) {
+                        SettingsPage("04 Cảm ứng › Bố cục HUD", searching || settingsTab == 3) {
                             if (!searching) SettingsGroup("Tata letak kontrol") {
                             Row(
                                 modifier = Modifier
@@ -1076,7 +1076,7 @@ fun SettingsScreen(
                         }
 
                         // ===================== KONTROL =====================
-                        SettingsPage("05 Sentuh › Kontrol layar", searching || settingsTab == 4) {
+                        SettingsPage("04 Cảm ứng › Kontrol layar", searching || settingsTab == 3) {
                             SettingsGroup("Kontrol sentuh") {
                             SettingSwitchRow(
                                 title = "Pukul lewat layar",
@@ -1261,7 +1261,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("05 Sentuh › Mouse & keyboard", searching || settingsTab == 4) {
+                        SettingsPage("04 Cảm ứng › Mouse & keyboard", searching || settingsTab == 3) {
                             SettingsGroup("Mouse dan keyboard") {
                                 SettingFrame(
                                     "Langsung bisa dipakai",
@@ -1339,7 +1339,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("06 Gamepad › Controller", searching || settingsTab == 5) {
+                        SettingsPage("04 Cảm ứng › Gamepad", searching || settingsTab == 3) {
                             // Tidak ada sakelar: controller langsung bekerja begitu dipakai.
                             SettingsGroup("Controller") {
                                 SettingFrame(
@@ -1375,7 +1375,7 @@ fun SettingsScreen(
                         }
 
                         // ===================== TAMPILAN =====================
-                        SettingsPage("03 Launcher › Umum", searching || settingsTab == 2) {
+                        SettingsPage("06 Launcher › Umum", searching || settingsTab == 5) {
                             SettingsGroup("Bahasa") {
                                 SettingValueRow(
                                     title = "Bahasa",
@@ -1453,7 +1453,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("01 Antarmuka › Warna & gaya", searching || settingsTab == 0) {
+                        SettingsPage("01 Giao diện › Màu & phong cách", searching || settingsTab == 0) {
                             SettingsGroup("Tema") {
                                 SettingChoiceRow(
                                     title = "Tema antarmuka",
@@ -1676,7 +1676,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("01 Antarmuka › Latar & efek", searching || settingsTab == 0) {
+                        SettingsPage("01 Giao diện › Nền & hiệu ứng", searching || settingsTab == 0) {
                             SettingsGroup("Latar") {
                                 SettingBackgroundRow(onChange = onChangeBackground)
                                 SettingDivider()
@@ -1845,7 +1845,7 @@ fun SettingsScreen(
 
                         // ===================== TENTANG =====================
                         // Mod launcher dan asisten adalah fitur launcher, jadi tinggal di 03 Launcher.
-                        SettingsPage("03 Launcher › Ekstensi", searching || settingsTab == 2) {
+                        SettingsPage("06 Launcher › Ekstensi", searching || settingsTab == 5) {
                             SettingsGroup("Ekstensi") {
                                 SettingActionRow(
                                     title = "Launcher Mods",
@@ -1864,7 +1864,7 @@ fun SettingsScreen(
                             }
                         }
 
-                        SettingsPage("09 Info", searching || settingsTab == 8) {
+                        SettingsPage("07 Nhật ký / Thông tin", searching || settingsTab == 6) {
                             if (!searching) {
                                 Text(
                                     text = "${totalRamMb / 1024} GB RAM · $cpuCores inti CPU",
@@ -2585,15 +2585,13 @@ private data class SettingsTabSpec(
 
 /** Sembilan tab Pengaturan, berurutan. Isinya halaman pengaturan lama yang dikelompokkan ulang. */
 private val SETTINGS_TAB_SPECS = listOf(
-    SettingsTabSpec("01", "Antarmuka", "Tema, warna, latar, efek"),
-    SettingsTabSpec("02", "Game", "Performa, rekaman, Rust"),
-    SettingsTabSpec("03", "Launcher", "Bahasa, desktop, mod"),
-    SettingsTabSpec("04", "Grafis", "Renderer, Vulkan, Zink"),
-    SettingsTabSpec("05", "Sentuh", "Kontrol layar, kamera, gyro"),
-    SettingsTabSpec("06", "Gamepad", "Controller dan tombol"),
-    SettingsTabSpec("07", "Tata Letak HUD", "Editor tombol dan HUD"),
-    SettingsTabSpec("08", "Java", "Memori, JVM, plugin"),
-    SettingsTabSpec("09", "Info", "Pembaruan, bantuan, data")
+    SettingsTabSpec("01", "Giao diện", "Chủ đề, màu, nền, hiệu ứng"),
+    SettingsTabSpec("02", "Game", "Hiệu năng, ghi hình, Rust"),
+    SettingsTabSpec("03", "Đồ họa", "Renderer, Vulkan, Zink"),
+    SettingsTabSpec("04", "Cảm ứng", "Điều khiển, camera, gyro, gamepad"),
+    SettingsTabSpec("05", "Java", "Bộ nhớ, JVM, plugin"),
+    SettingsTabSpec("06", "Launcher", "Ngôn ngữ, desktop, mod"),
+    SettingsTabSpec("07", "Nhật ký", "Cập nhật, trợ giúp, dữ liệu")
 )
 
 /**

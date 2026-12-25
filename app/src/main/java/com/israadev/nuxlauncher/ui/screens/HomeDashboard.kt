@@ -300,9 +300,9 @@ private fun LaunchColumn(
     )
     BackgroundDimCard(settings = settings)
     QuickSettingsGrid(
-        onOpenGraphics = { onOpenSettingsTab(3) },
+        onOpenGraphics = { onOpenSettingsTab(2) },
         onOpenGame = { onOpenSettingsTab(1) },
-        onOpenTouch = { onOpenSettingsTab(4) },
+        onOpenTouch = { onOpenSettingsTab(3) },
         onOpenHud = onOpenHudEditor
     )
 }
