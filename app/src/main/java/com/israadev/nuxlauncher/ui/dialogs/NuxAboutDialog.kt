@@ -615,7 +615,7 @@ private fun AssistantAboutPanel(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "Asisten AI · 2D",
+                    text = "Trợ lý AI · 2D",
                     color = AmberUi.Text,
                     style = NuxType.Title,
                     maxLines = 1,
@@ -1135,7 +1135,7 @@ private fun BrandCard(version: String) {
             }
         }
         Spacer(modifier = Modifier.height(10.dp))
-        // Pemberitahuan versi modifikasi tidak resmi (dulu tampil di Home, kini cukup di sini).
+        // Thông báo versi modifikasi tidak resmi (dulu tampil di Home, kini cukup di sini).
         // Deretannya bisa digeser supaya label panjang tidak terpotong di layar sempit.
         Row(
             modifier = Modifier

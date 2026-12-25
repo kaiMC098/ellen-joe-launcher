@@ -65,7 +65,7 @@ private const val INTRO_LAUNCHER =
     "Launcher berhenti mendadak karena kesalahan tak terduga. Kirim log-nya ke pengembang supaya bisa diperbaiki."
 
 private const val AI_BODY =
-    "Salin log beserta pertanyaannya, lalu tempel di chat AI. Biasanya AI bisa menunjukkan penyebab dan " +
+    "Salin log beserta pertanyaannya, lalu tempel di chat AI. Thường AI có thể chỉ ra nguyên nhân dan " +
         "cara memperbaikinya. Kirim teks log, bukan screenshot."
 
 private const val REPORT_BODY_GAME =
@@ -669,7 +669,7 @@ private fun sourceDetail(source: CrashSource): String = when (source) {
             "kurangi mod, dan tutup aplikasi lain."
     CrashSource.JAVA_MEMORY ->
         "Log menunjukkan memori yang dijatahkan untuk game sudah habis. Ini bukan berarti RAM HP kurang. " +
-            "Biasanya karena jarak render terlalu jauh, terlalu banyak mod, atau shader. Coba kurangi " +
+            "Thường do tầm nhìn quá xa, quá nhiều mod hoặc shader. Hãy thử giảm " +
             "jarak render, kurangi mod, atau matikan shader. Kalau RAM HP masih lega, alokasi RAM game " +
             "boleh dinaikkan sedikit di Pengaturan > Game > Performa."
     CrashSource.KILLED ->
@@ -684,7 +684,7 @@ private fun sourceDetail(source: CrashSource): String = when (source) {
     CrashSource.GAME_OR_MODS ->
         "Game mengalami error saat berjalan. Paling sering karena mod yang tidak cocok dengan versi game " +
             "atau loader, mod yang kekurangan pendukung (dependency), atau versi Java yang tidak sesuai. " +
-            "Biasanya bukan kerusakan launcher."
+            "Thường không phải lỗi của launcher."
     CrashSource.UNKNOWN ->
         "Penyebabnya baru kelihatan dari isi log. AI bisa membantu membacanya untukmu."
 }

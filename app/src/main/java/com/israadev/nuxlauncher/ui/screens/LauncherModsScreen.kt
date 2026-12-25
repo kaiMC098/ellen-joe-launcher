@@ -318,7 +318,7 @@ fun LauncherModsScreen(
                 item(key = "empty") {
                     ToolMessage(
                         icon = Icons.Outlined.Extension,
-                        title = "Belum ada mod",
+                        title = "Chưa có mod",
                         subtitle = "Pasang berkas .ejmod untuk menambah tema atau widget HUD. Mod bawaan tidak diubah."
                     )
                 }
@@ -413,7 +413,7 @@ private fun ModsTopBar(onNavigateBack: () -> Unit, count: Int) {
                     maxLines = 1
                 )
                 Text(
-                    text = if (count == 0) "Belum ada mod terpasang" else "$count mod terpasang",
+                    text = if (count == 0) "Chưa có mod nào được cài" else "$count mod terpasang",
                     color = AmberUi.TextDim,
                     fontSize = 11.sp,
                     maxLines = 1

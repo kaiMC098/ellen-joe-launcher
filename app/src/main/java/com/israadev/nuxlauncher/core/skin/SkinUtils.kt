@@ -43,7 +43,7 @@ object SkinUtils {
         CapePreset("none", "Tanpa Cape", "Reset / Lepas cape", 0xFF6B7280),
         CapePreset("mojang_red", "Mojang Studios", "Klasik merah resmi Mojang", 0xFFEF4444),
         CapePreset("anniversary_15", "15th Anniversary", "Creeper emas peringatan 15 tahun", 0xFF10B981),
-        CapePreset("migrator", "Migrator Cape", "Jubah biru kehormatan migrasi", 0xFF3B82F6),
+        CapePreset("migrator", "Migrator Cape", "Áo choàng xanh di cư", 0xFF3B82F6),
         CapePreset("cherry_blossom", "Cherry Blossom", "Motif sakura edisi 1.20", 0xFFEC4899),
         CapePreset("founders", "Founder's Cape", "Edisi emas pencipta", 0xFFF59E0B),
         CapePreset("vanilla", "Vanilla Cape", "Edisi Java & Bedrock bundle", 0xFF8B5CF6)
@@ -515,7 +515,7 @@ object SkinUtils {
     fun cachedMojangSkin(context: Context, account: UserAccount): File? =
         cachedTexture(mojangSkinFile(context, account.id))
 
-    /** Jubah Microsoft yang sudah tersimpan di perangkat, tanpa menyentuh jaringan. */
+    /** Áo choàng Microsoft đã lưu trên thiết bị, không cần mạng. */
     fun cachedMojangCape(context: Context, account: UserAccount): File? =
         cachedTexture(mojangCapeFile(context, account.id))
 
@@ -530,7 +530,7 @@ object SkinUtils {
         val capeFile = mojangCapeFile(context, account.id)
         val capeMarker = mojangCapeMarker(context, account.id)
 
-        // Jubah yang baru saja diganti dari aplikasi ini lebih tepercaya daripada Session Server yang bisa tertinggal
+        // Áo choàng vừa đổi trong ứng dụng này đáng tin hơn Session Server có thể bị trễ
         val justChanged = mojangCapes[account.id]?.takeIf { System.currentTimeMillis() < it.validUntil }
 
         when (val session = MicrosoftWardrobeService.lookupSessionTextures(account.uuid)) {

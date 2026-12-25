@@ -222,7 +222,7 @@ fun AccountsScreen(
         val ready = wardrobeUi as? WardrobeUi.Ready ?: return
         val next = wardrobeStore.selectCape(ready.state, capeId)
         if (next == null) {
-            Toast.makeText(context, "Jubah tidak dikenal", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Áo choàng tidak dikenal", Toast.LENGTH_SHORT).show()
             return
         }
         persistWardrobe(next)
@@ -237,13 +237,13 @@ fun AccountsScreen(
 
             "microsoft" -> Toast.makeText(
                 context,
-                "Jubah resmi Microsoft diatur lewat Wardrobe (Minecraft.net)",
+                "Áo choàng resmi Microsoft diatur lewat Wardrobe (Minecraft.net)",
                 Toast.LENGTH_SHORT
             ).show()
 
             "elyby" -> Toast.makeText(
                 context,
-                "Jubah Ely.by diatur di account.ely.by",
+                "Áo choàng Ely.by diatur di account.ely.by",
                 Toast.LENGTH_SHORT
             ).show()
         }
@@ -256,7 +256,7 @@ fun AccountsScreen(
         } else {
             Toast.makeText(
                 context,
-                "Skin & Jubah akun Ely.by dikelola langsung di https://account.ely.by",
+                "Skin & Áo choàng akun Ely.by dikelola langsung di https://account.ely.by",
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -802,7 +802,7 @@ private fun WardrobeDetailSection(
         Spacer(modifier = Modifier.height(6.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SettingChip(
-                text = Tr.t("Impor skin"),
+                text = Tr.t("Nhập skin"),
                 selected = false,
                 onClick = onOpenWardrobe,
                 modifier = if (canEdit) Modifier.weight(1f) else Modifier.fillMaxWidth()
@@ -882,7 +882,7 @@ private fun WardrobeDetailSection(
         }
 
         Spacer(modifier = Modifier.height(6.dp))
-        Text(text = Tr.t("Jubah"), color = AmberUi.TextDim, fontSize = 11.sp, maxLines = 1)
+        Text(text = Tr.t("Áo choàng"), color = AmberUi.TextDim, fontSize = 11.sp, maxLines = 1)
         Spacer(modifier = Modifier.height(4.dp))
         // Dua kolom terbungkus: semua preset terlihat tanpa geser buta di layar sempit.
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -902,7 +902,7 @@ private fun WardrobeDetailSection(
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "Jubah preset hanya pratinjau lokal. Di server, jubah pihak ketiga tampil hanya bila akun atau proxy/server mendukungnya (mis. Ely.by atau skin proxy). Akun Microsoft resmi memakai jubah Minecraft.net lewat Wardrobe.",
+            text = "Áo choàng preset hanya pratinjau lokal. Di server, jubah pihak ketiga tampil hanya bila akun atau proxy/server mendukungnya (mis. Ely.by atau skin proxy). Akun Microsoft resmi memakai jubah Minecraft.net lewat Wardrobe.",
             color = AmberUi.TextDim,
             fontSize = 10.5.sp,
             lineHeight = 14.sp
@@ -1045,7 +1045,7 @@ private suspend fun loadPreviewSkin(
  * dari berkas skin di Canvas, lengkap dengan lapisan luarnya. Diam saja (tanpa putar otomatis dan
  * tanpa animasi), tetapi bisa diputar dengan menggeser ke kiri atau kanan. Tanpa WebView.
  * Akun Microsoft yang belum punya berkas lokal mengunduh skinnya sekali dari mc-heads.net.
- * Jubah ikut digambar di punggung (geser untuk melihatnya dari belakang). Akun Microsoft memakai jubah
+ * Áo choàng ikut digambar di punggung (geser untuk melihatnya dari belakang). Akun Microsoft memakai jubah
  * aktifnya di server Mojang, yaitu yang juga muncul di dalam game; akun lain memakai jubah lokalnya.
  */
 @Composable
@@ -1099,7 +1099,7 @@ internal fun AccountSkinPreview(
     val skin = skinState.value
     val slim = remoteSlim ?: (account.safeSkinModel == "slim")
 
-    // Jubah dimuat terpisah dari skin supaya skin tampil duluan
+    // Áo choàng dimuat terpisah dari skin supaya skin tampil duluan
     val capeState = produceState<ImageBitmap?>(
         initialValue = null,
         account.id,
@@ -1332,7 +1332,7 @@ private fun DrawScope.drawSkin3D(
         Posed(legL, legSwing)
     )
 
-    // Jubah menggantung di belakang badan: dilihat dari depan ia terjauh (digambar dulu),
+    // Áo choàng menggantung di belakang badan: dilihat dari depan ia terjauh (digambar dulu),
     // dilihat dari belakang ia terdekat (digambar terakhir).
     val capeBehind = cosA >= 0f
     if (cape != null && capeBehind) drawCape(cape, unit, ox, oy, cosA, sinA)
@@ -1379,7 +1379,7 @@ private fun DrawScope.drawSkin3D(
 }
 
 /**
- * Jubah: kotak 10 x 16 x 1 tepat di belakang badan (tanpa kemiringan). Sisi luar, yang terlihat dari
+ * Áo choàng: kotak 10 x 16 x 1 tepat di belakang badan (tanpa kemiringan). Sisi luar, yang terlihat dari
  * belakang, memakai petak (1,1) pada tekstur jubah; dua sisi samping setebal 1 piksel. Tekstur HD
  * (128x64 dan seterusnya) diskalakan lewat [s]. Sisi dalam dan atas tertutup badan, jadi tidak digambar.
  */

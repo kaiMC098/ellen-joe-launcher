@@ -237,7 +237,7 @@ fun AssistantScreen(
             return
         }
         if (!hasKey) {
-            notice = AssistantNotice("Kunci API belum ada", "Simpan kunci API milikmu di kartu penyedia.", AssistantErrorKind.NOT_CONFIGURED)
+            notice = AssistantNotice("Kunci API belum ada", "Lưu khóa API milikmu di kartu penyedia.", AssistantErrorKind.NOT_CONFIGURED)
             return
         }
         notice = null
@@ -516,7 +516,7 @@ private fun EnableCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
     }
 }
 
-/** Penyedia, model, base URL, dan kunci API (disamarkan). */
+/** Nhà cung cấp, model, base URL và khóa API (được ẩn). */
 @Composable
 private fun ProviderCard(
     provider: AssistantProviderType,
@@ -541,11 +541,11 @@ private fun ProviderCard(
     onRemoveKey: () -> Unit,
     onTest: () -> Unit
 ) {
-    AmberSectionLabel("Penyedia")
+    AmberSectionLabel("Nhà cung cấp")
     EllenEditorialPanel {
         Column(modifier = Modifier.padding(vertical = 10.dp)) {
             Text(
-                "Penyedia AI",
+                "Nhà cung cấp AI",
                 color = AmberUi.Text,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -627,7 +627,7 @@ private fun ProviderCard(
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         AmberButton(
-                            text = if (keyBusy) "Menyimpan..." else "Simpan kunci",
+                            text = if (keyBusy) "Menyimpan..." else "Lưu khóa",
                             onClick = onSaveKey,
                             enabled = !keyBusy && keyDraft.isNotBlank(),
                             style = AmberButtonStyle.Primary,
@@ -778,7 +778,7 @@ private fun FeatureCard(
                     text = if (!enabled) {
                         "Nyalakan asisten dan simpan kunci API untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat."
                     } else {
-                        "Simpan kunci API dulu untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat."
+                        "Lưu khóa API dulu untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat."
                     },
                     color = AmberUi.TextDim,
                     fontSize = 12.sp,

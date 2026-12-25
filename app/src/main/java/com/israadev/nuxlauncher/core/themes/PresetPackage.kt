@@ -102,13 +102,13 @@ enum class PresetKind(
     THEME(
         "theme",
         "ejtheme",
-        "Tema siap pakai",
+        "Gói chủ đề có sẵn",
         "Tema + wallpaper"
     ),
     CONFIG(
         "config",
         "ejconf",
-        "Simpan pengaturan",
+        "Lưu cấu hình",
         "Konfigurasi + HUD"
     );
 

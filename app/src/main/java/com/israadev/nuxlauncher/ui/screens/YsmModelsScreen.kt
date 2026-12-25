@@ -219,7 +219,7 @@ internal fun YsmModelsTool(instance: Instance, modifier: Modifier = Modifier) {
 
             list.isEmpty() -> ToolMessage(
                 icon = Icons.Outlined.Inbox,
-                title = "Belum ada model YSM",
+                title = "Chưa có model YSM",
                 subtitle = "Impor arsip .zip atau folder model Yes Steve Model dari perangkat.",
                 modifier = Modifier.fillMaxSize(),
                 action = {

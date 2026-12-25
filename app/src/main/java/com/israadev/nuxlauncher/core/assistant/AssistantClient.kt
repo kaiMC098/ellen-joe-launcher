@@ -52,13 +52,13 @@ class AssistantClient(
         val provider = providers.firstOrNull { it.type == config.provider }
             ?: return AssistantResult.Failure(
                 AssistantErrorKind.NOT_CONFIGURED,
-                "Penyedia asisten tidak dikenal."
+                "Nhà cung cấp trợ lý không xác định."
             )
         val key = AssistantKey.sanitize(apiKey)
         if (key.isEmpty()) {
             return AssistantResult.Failure(
                 AssistantErrorKind.NOT_CONFIGURED,
-                "Kunci API belum diisi. Simpan kuncimu dulu di kartu penyedia."
+                "Kunci API belum diisi. Lưu khóamu dulu di kartu penyedia."
             )
         }
         val normalized = config.copy(

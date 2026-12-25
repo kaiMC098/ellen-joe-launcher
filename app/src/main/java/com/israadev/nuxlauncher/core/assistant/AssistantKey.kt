@@ -33,8 +33,8 @@ object AssistantKey {
 
     /** Petunjuk bentuk kunci per penyedia (bukan pemeriksaan keras: bentuk kunci bisa berubah). */
     fun hintFor(provider: AssistantProviderType): String = when (provider) {
-        AssistantProviderType.GEMINI -> "Biasanya diawali AIza..."
-        AssistantProviderType.OPENAI_COMPATIBLE -> "Biasanya diawali sk-... (atau kunci server lokalmu)"
+        AssistantProviderType.GEMINI -> "Thường bắt đầu bằng AIza..."
+        AssistantProviderType.OPENAI_COMPATIBLE -> "Thường bắt đầu bằng sk-... (hoặc khóa máy chủ cục bộ của bạn)"
     }
 }
 

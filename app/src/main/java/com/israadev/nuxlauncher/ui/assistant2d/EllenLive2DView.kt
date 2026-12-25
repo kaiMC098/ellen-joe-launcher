@@ -210,8 +210,10 @@ fun EllenLive2DHost(
                     mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
                     safeBrowsingEnabled = true
                 }
+                val localLive2dRoot = java.io.File(ctx.filesDir, "live2d_imports").apply { mkdirs() }
                 val assetLoader = WebViewAssetLoader.Builder()
                     .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(ctx.applicationContext))
+                    .addPathHandler("/live2d-local/", WebViewAssetLoader.InternalStoragePathHandler(ctx.applicationContext, localLive2dRoot))
                     .build()
                 webViewClient = object : WebViewClient() {
                     override fun shouldInterceptRequest(

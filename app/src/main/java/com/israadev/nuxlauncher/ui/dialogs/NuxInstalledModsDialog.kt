@@ -161,7 +161,7 @@ fun NuxInstalledModsDialog(
                             text = when (type) {
                                 "resourcepacks" -> "Belum ada resource pack"
                                 "shaderpacks" -> "Belum ada shader"
-                                else -> "Belum ada mod terpasang"
+                                else -> "Chưa có mod nào được cài"
                             },
                             color = NuxColors.DarkGray,
                             fontWeight = FontWeight.Bold,

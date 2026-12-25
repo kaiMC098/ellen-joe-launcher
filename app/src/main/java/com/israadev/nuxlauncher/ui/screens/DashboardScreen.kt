@@ -281,7 +281,7 @@ fun DashboardScreen() {
     var modsBackTab by rememberSaveable { mutableStateOf("home") }
     // Kembali dari alat konten ke layar asalnya (kelola isi instance atau tab Downloads).
     var contentToolsBackTab by rememberSaveable { mutableStateOf("instance_content") }
-    // Alat konten yang dibuka langsung dari rel (Bersihkan Chunk / Bản đồ Chunk).
+    // Công cụ nội dung mở trực tiếp từ rail (Xóa chunk / Bản đồ chunk).
     var contentToolsInitialTab by rememberSaveable { mutableStateOf<String?>(null) }
     // Kembali dari layar Buat Instance ke layar asalnya (Beranda atau tab 01 Downloads).
     var createInstanceBackTab by rememberSaveable { mutableStateOf("home") }
@@ -892,7 +892,7 @@ fun DashboardScreen() {
                                 modifier = Modifier.fillMaxSize()
                             )
                             // Alat isi instance: schematic, model YSM, pembersih chunk. Dibuka dari
-                            // "Alat konten" di layar kelola isi instance atau tab 07 Downloads; kembali ke asalnya.
+                            // Công cụ nội dung mở từ màn quản lý nội dung hoặc tab tải xuống; quay lại màn trước.
                             "content_tools" -> ContentToolsScreen(
                                 onNavigateBack = { currentTab = contentToolsBackTab },
                                 initialTab = contentToolsInitialTab,
@@ -2757,7 +2757,7 @@ private fun HomeAccountSkinCard(
             .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.FloatingCard)
             .padding(14.dp)
     ) {
-        HomeSectionHeader(kicker = "AKUN & SKIN")
+        HomeSectionHeader(kicker = "TÀI KHOẢN & SKIN")
         Spacer(modifier = Modifier.height(10.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (account != null) {
@@ -2827,7 +2827,7 @@ private fun HomeAccountSkinCard(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HomeQuickPill(
                 icon = Icons.Outlined.Person,
-                label = "Kelola akun",
+                label = "Quản lý tài khoản",
                 onClick = onOpenAccounts,
                 modifier = Modifier.weight(1f)
             )
@@ -2841,7 +2841,7 @@ private fun HomeAccountSkinCard(
     }
 }
 
-/** Kartu preset: Tema siap pakai (.ejtheme) atau Simpan pengaturan (.ejconf). */
+/** Kartu preset: Gói chủ đề có sẵn (.ejtheme) atau Lưu cấu hình (.ejconf). */
 @Composable
 private fun HomePresetCard(
     kind: PresetKind,

@@ -53,7 +53,7 @@ import com.israadev.nuxlauncher.ui.components.AmberSpinner
  *
  * Bentuknya halaman kaca layar penuh seperti layar Mod/Akun/Pengaturan. Layar lebar: kartu
  * pratinjau 3D di kiri (kontrol putar/kamera dan pilihan animasi melayang di atasnya), pil tab
- * Skin/Jubah dan kartu pengaturan di kanan yang bisa digulir. Layar sempit: pratinjau di atas,
+ * Skin/Áo choàng dan kartu pengaturan di kanan yang bisa digulir. Layar sempit: pratinjau di atas,
  * pengaturan di bawahnya. Tombol Simpan ada di bar atas (bukan di dasar layar), jadi tidak bisa
  * tertutup bar sistem atau taskbar tablet. Semua logika simpan/unggah/pratinjau tidak berubah.
  */
@@ -409,7 +409,7 @@ fun NuxWardrobeDialog(
         }
     }
 
-    // Kolom pengaturan: status, tab Skin/Jubah, lalu kartu isi tab
+    // Kolom pengaturan: status, tab Skin/Áo choàng, lalu kartu isi tab
     val controls: @Composable ColumnScope.() -> Unit = {
         val statusText = statusMessage
         if (statusText != null) {
@@ -440,7 +440,7 @@ fun NuxWardrobeDialog(
             }
         }
 
-        // Tab: Skin vs Jubah
+        // Tab: Skin vs Áo choàng
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -463,7 +463,7 @@ fun NuxWardrobeDialog(
             // ============================ TAB SKIN ============================
             if (isElyBy) {
                 ElyByGuideCard(
-                    title = "Sistem Skin & Jubah Ely.by",
+                    title = "Sistem Skin & Áo choàng Ely.by",
                     body = "Akun Ely.by menggunakan server skinsystem terpusat. Untuk mengganti skin atau tipe model lengan, silakan unggah langsung melalui website resmi ely.by agar tersinkronisasi in-game.",
                     buttonText = "KUNJUNGI ACCOUNT.ELY.BY",
                     onOpen = openElyBy
@@ -596,11 +596,11 @@ fun NuxWardrobeDialog(
                                     selectedMicrosoftCapeId = null
                                     isCapeChanged = true
                                     previewMicrosoftCape(null)
-                                    statusMessage = "Jubah dilepas (Preview) — Klik Simpan"
+                                    statusMessage = "Áo choàng dilepas (Preview) — Klik Simpan"
                                 }
                             ) {
                                 Text(
-                                    text = "Tanpa Jubah (Lepas Cape)",
+                                    text = "Tanpa Áo choàng (Lepas Cape)",
                                     color = AmberUi.Text,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
@@ -624,7 +624,7 @@ fun NuxWardrobeDialog(
                                         selectedMicrosoftCapeId = cape.id
                                         isCapeChanged = true
                                         previewMicrosoftCape(cape)
-                                        statusMessage = "Jubah ${cape.alias ?: "Mojang"} dipilih (Preview) — Klik Simpan"
+                                        statusMessage = "Áo choàng ${cape.alias ?: "Mojang"} dipilih (Preview) — Klik Simpan"
                                     }
                                 ) {
                                     Box(
@@ -688,7 +688,7 @@ fun NuxWardrobeDialog(
                                                 val generatedCape = SkinUtils.applyPresetCape(context, account.id, preset.id)
                                                 currentCapeFile = generatedCape
                                                 playerSkin.loadCape(generatedCape)
-                                                statusMessage = if (preset.id == "none") "Cape dilepas (Preview) — Klik Simpan" else "Jubah ${preset.name} dipilih (Preview) — Klik Simpan"
+                                                statusMessage = if (preset.id == "none") "Cape dilepas (Preview) — Klik Simpan" else "Áo choàng ${preset.name} dipilih (Preview) — Klik Simpan"
                                             }
                                         }
                                     ) {

@@ -85,10 +85,10 @@ enum class EllenOutfit(
     val accentArgb: Long,
     val isCustom: Boolean = false
 ) {
-    MAID_DEFAULT("maid_default", "Maid", 0xFFE11D48),
-    SCHOOL_CASUAL("school_casual", "Sekolah", 0xFFF472B6),
-    SHARK_NIGHT("shark_night", "Hiu malam", 0xFFA78BFA),
-    CUSTOM_PACK("custom_pack", "Paket sendiri", 0xFFFDA4AF, isCustom = true);
+    MAID_DEFAULT("maid_default", "Hầu gái", 0xFFE11D48),
+    SCHOOL_CASUAL("school_casual", "Học đường", 0xFFF472B6),
+    SHARK_NIGHT("shark_night", "Cá mập đêm", 0xFFA78BFA),
+    CUSTOM_PACK("custom_pack", "Gói tùy chỉnh", 0xFFFDA4AF, isCustom = true);
 
     companion object {
         val Default: EllenOutfit = MAID_DEFAULT
@@ -104,13 +104,13 @@ enum class AssistantVfxStyle {
     /** Maid: kelopak merah pelan dan garis tipis. */
     PETALS,
 
-    /** Sekolah: bokeh hangat dan serbuk/daun diagonal. */
+    /** Học đường: bokeh ấm và hạt bụi/lá rơi chéo. */
     BOKEH_POLLEN,
 
-    /** Hiu malam: gelembung samar dan kilau pelan (lebih redup). */
+    /** Cá mập đêm: bong bóng mờ và ánh sáng nhẹ (dịu hơn). */
     BUBBLES_SPARKLE,
 
-    /** Paket sendiri: kilau koral sederhana. */
+    /** Gói tùy chỉnh: ánh lấp lánh san hô đơn giản. */
     CUSTOM_SPARKLE
 }
 

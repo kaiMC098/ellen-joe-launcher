@@ -6,7 +6,7 @@ package com.israadev.nuxlauncher.core.assistant
  * pengguna sendiri. Bawaannya MATI; tidak ada permintaan yang dikirim tanpa tekanan tombol Kirim.
  */
 
-/** Penyedia yang didukung. [id] disimpan di [com.israadev.nuxlauncher.core.models.LauncherSettings.assistantProvider]. */
+/** Nhà cung cấp được hỗ trợ. [id] disimpan di [com.israadev.nuxlauncher.core.models.LauncherSettings.assistantProvider]. */
 enum class AssistantProviderType(val id: String, val label: String) {
     GEMINI("gemini", "Google Gemini"),
     OPENAI_COMPATIBLE("openai", "OpenAI-compatible");

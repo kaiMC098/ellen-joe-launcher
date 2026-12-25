@@ -2155,7 +2155,7 @@ private fun ModsNumberedTab(
 }
 
 /**
- * Kartu editorial ke Alat konten: tulang crimson di tepi kiri, ikon Handyman, dan tiga nama alat.
+ * Thẻ mở Công cụ nội dung: xương đỏ ở cạnh trái, biểu tượng và tên công cụ.
  * Membuka layar yang sama dengan pintu lama di rel jenis (lewat [onOpenContentTools]).
  */
 @Composable
@@ -2203,7 +2203,7 @@ private fun ModsContentToolsCard(onClick: () -> Unit) {
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Alat konten",
+                text = "Công cụ nội dung",
                 style = NuxType.Title,
                 color = AmberUi.Text,
                 maxLines = 1,
@@ -2450,7 +2450,7 @@ private fun ColumnScope.DownloadsFavoritesTab(
     if (favorites.isEmpty()) {
         ModsMessage(
             icon = Icons.Outlined.Star,
-            title = "Belum ada favorit",
+            title = "Chưa có mục yêu thích",
             subtitle = "Tekan bintang pada hasil pencarian atau item terpasang untuk menyimpannya di sini."
         )
     } else if (shown.isEmpty()) {

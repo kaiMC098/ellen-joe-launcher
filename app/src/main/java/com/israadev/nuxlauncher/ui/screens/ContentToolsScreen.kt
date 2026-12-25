@@ -195,7 +195,7 @@ private fun ContentToolsTopBar(onNavigateBack: () -> Unit, instanceName: String?
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Alat konten",
+                text = "Công cụ nội dung",
                 color = AmberUi.Text,
                 style = NuxType.Title,
                 maxLines = 1,

@@ -111,7 +111,7 @@ object MicrosoftWardrobeService {
             "Menace" -> "Menace Cape"
             "Yearn" -> "Yearn Cape"
             "Common" -> "Common Cape"
-            null, "" -> "Jubah Resmi Minecraft"
+            null, "" -> "Áo choàng chính thức Minecraft"
             else -> "$alias Cape"
         }
     }
@@ -254,7 +254,7 @@ object MicrosoftWardrobeService {
                             id = "mojang_active_cape",
                             state = "ACTIVE",
                             url = sessionCapeUrl,
-                            alias = "Jubah Aktif Minecraft"
+                            alias = "Áo choàng đang dùng (Minecraft)"
                         )
                     )
                 }
@@ -274,7 +274,7 @@ object MicrosoftWardrobeService {
                         id = "mojang_active_cape",
                         state = "ACTIVE",
                         url = sessionCapeUrl,
-                        alias = "Jubah Aktif Minecraft"
+                        alias = "Áo choàng đang dùng (Minecraft)"
                     )
                 )
             )
