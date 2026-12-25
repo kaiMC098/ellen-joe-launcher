@@ -2211,7 +2211,7 @@
     <string name="cryo_stream_crop_all">Hiện tất cả</string>
     <string name="cryo_stream_page_size">Kích thước trang:</string>
     <string name="cryo_license_title">Giấy phép và quyền tác giả</string>
-    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher (created by RussoViller). Any copy, modified or not, must keep the original creator credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">Dùng Zalith Launcher 2 làm nền tảng (GNU GPL v3), nên được xem là phiên bản sửa đổi không chính thức của nó. Không liên kết với các nhà phát triển của dự án đó.</string>
     <string name="cryo_license_read">Đọc giấy phép RVCL</string>
     <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>

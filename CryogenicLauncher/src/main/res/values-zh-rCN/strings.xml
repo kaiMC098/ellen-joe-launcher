@@ -2211,7 +2211,7 @@
     <string name="cryo_stream_crop_all">显示全部</string>
     <string name="cryo_stream_page_size">页面大小：</string>
     <string name="cryo_license_title">许可与作者</string>
-    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher (created by RussoViller). Any copy, modified or not, must keep the original creator credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">以 Zalith Launcher 2 为基础（GNU GPL v3），因此被视为其非官方修改版本。与其开发者无关。</string>
     <string name="cryo_license_read">阅读 RVCL 许可</string>
     <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>

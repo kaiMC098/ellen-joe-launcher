@@ -2211,7 +2211,7 @@
     <string name="cryo_stream_crop_all">Tümünü göster</string>
     <string name="cryo_stream_page_size">Sayfa boyutu:</string>
     <string name="cryo_license_title">Lisans ve yazarlık</string>
-    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher (created by RussoViller). Any copy, modified or not, must keep the original creator credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">Zalith Launcher 2\'yi temel alır (GNU GPL v3), bu yüzden onun resmî olmayan değiştirilmiş bir sürümü olarak tanımlanır. Geliştiricileriyle bağlantısı yoktur.</string>
     <string name="cryo_license_read">RVCL lisansını oku</string>
     <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>

@@ -531,6 +531,7 @@ fun MainScreen(
                             )
                         ),
                         footer = BuildConfig.VERSION_NAME,
+                        bottomEntries = emptyList(),
                         moreEntries = listOf(
                             CryoNavEntry(
                                 icon = painterResource(R.drawable.ic_cryo_stream),

@@ -2212,7 +2212,7 @@
     <string name="cryo_stream_crop_all">전체 보기</string>
     <string name="cryo_stream_page_size">페이지 크기:</string>
     <string name="cryo_license_title">라이선스 및 저작권</string>
-    <string name="cryo_license_owner">Ellen Joe Launcher is based on Ellen Joe Launcher, created by RussoViller. Any copy, modified or not, must keep the original creator's credits; no one may claim to be its creator or owner.</string>
+    <string name="cryo_license_owner">Ellen Joe Launcher is based on RussoViller/Cryogenic-Launcher (created by RussoViller). Any copy, modified or not, must keep the original creator credits; no one may claim to be its creator or owner.</string>
     <string name="cryo_license_base">Zalith Launcher 2(GNU GPL v3)를 기반으로 하므로 그 비공식 수정 버전으로 표시됩니다. 해당 개발자와는 관련이 없습니다.</string>
     <string name="cryo_license_read">RVCL 라이선스 읽기</string>
     <string name="cryo_unofficial_build">Ellen Joe Launcher is a modified build based on RussoViller/Cryogenic-Launcher by RussoViller. Modified by @ellenjoe023.</string>
