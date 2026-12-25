@@ -763,7 +763,7 @@ private fun HeroCard(
                 androidx.compose.foundation.Image(
                     painter = painterResource(R.drawable.img_cryo_brand),
                     contentDescription = null,
-                    contentScale = ContentScale.Crop,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                     modifier = Modifier.size(16.dp).clip(CircleShape)
                 )
                 Text(
