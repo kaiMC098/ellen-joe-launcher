@@ -832,7 +832,9 @@ fun DashboardScreen() {
                             },
                             onOpenAssistant = { openAssistant(AssistantAboutEntry.GENERAL) },
                             onOpenHudEditor = { sideSheet = "hud_editor" },
-                            modifier = Modifier.fillMaxSize()
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(start = leftInset + shellRailSpace, end = rightInset)
                         )
                     }
                 }

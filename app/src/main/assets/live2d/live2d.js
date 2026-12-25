@@ -81,6 +81,13 @@
     canvas = document.createElement('canvas');
     canvas.id = 'live2d-canvas';
     document.getElementById('stage').appendChild(canvas);
+    canvas.addEventListener('pointerdown', function () {
+      markInteraction();
+      if (!state.model || state.paused) return;
+      state.motion = 'tap';
+      applyMotion();
+      showBubble('Mình đang nghe đây~');
+    }, { passive: true });
     canvas.addEventListener('webglcontextlost', function (event) {
       event.preventDefault();
       post(bridge && bridge.onMemoryWarning);
@@ -212,22 +219,54 @@
     }
   }
 
+  var IDLE_RANDOM_MS = 15000;
+  var idleRandomTimer = null;
+  var bubbleTimer = null;
+  var lastInteractionAt = Date.now();
+  var IDLE_MESSAGES = [
+    { mood: 'Sad', motion: 'idle', text: 'Hơi buồn ngủ một chút...' },
+    { mood: 'Normal', motion: 'flick', text: 'Chán quá, làm gì đó đi~' },
+    { mood: 'Blushing', motion: 'tap', text: 'Đang uống trà, thư giãn nè.' },
+    { mood: 'Smile', motion: 'idle', text: 'Sẵn sàng chơi rồi!' }
+  ];
+
+  function showBubble(text) {
+    var el = document.getElementById('bubble');
+    if (!el) return;
+    if (!text) { el.hidden = true; el.textContent = ''; return; }
+    el.textContent = text;
+    el.hidden = false;
+    if (bubbleTimer) window.clearTimeout(bubbleTimer);
+    bubbleTimer = window.setTimeout(function () { showBubble(''); }, 4500);
+  }
+
+  function markInteraction() { lastInteractionAt = Date.now(); }
+
   function startIdleLoop() {
-    if (state.idleTimer !== null) {
-      window.clearInterval(state.idleTimer);
-      state.idleTimer = null;
-    }
+    if (state.idleTimer !== null) { window.clearInterval(state.idleTimer); state.idleTimer = null; }
+    if (idleRandomTimer !== null) { window.clearInterval(idleRandomTimer); idleRandomTimer = null; }
+
+    // Nhịp idle nhẹ (thở/lắc nhẹ do model + motion); không spam.
     state.idleTimer = window.setInterval(function () {
       if (state.paused || !state.model) return;
       state.idleIndex = (state.idleIndex + 1) % 2;
       state.motion = state.idleIndex === 0 ? 'idle' : 'idle2';
       var spec = motionSpec(state.motion);
-      try {
-        state.model.motion(spec.group, spec.index, 1);
-      } catch (err) {
-        try { state.model.motion('Idle', 0, 1); } catch (e2) {}
-      }
+      try { state.model.motion(spec.group, spec.index, 1); } catch (err) { try { state.model.motion('Idle', 0, 1); } catch (e2) {} }
     }, IDLE_INTERVAL_MS);
+
+    // Sau 15s không tương tác: đổi biểu cảm + câu thoại ngắn.
+    idleRandomTimer = window.setInterval(function () {
+      if (state.paused || !state.model) return;
+      if ((Date.now() - lastInteractionAt) < IDLE_RANDOM_MS) return;
+      var pick = IDLE_MESSAGES[Math.floor(Math.random() * IDLE_MESSAGES.length)];
+      state.mood = pick.mood;
+      state.motion = pick.motion;
+      applyMood();
+      applyMotion();
+      showBubble(pick.text);
+      lastInteractionAt = Date.now();
+    }, 5000);
   }
 
   function loadModel(scale) {
@@ -298,12 +337,14 @@
   function setMood(expName) {
     var name = String(expName || '').trim();
     if (!name) return;
+    markInteraction();
     state.mood = name;
     if (state.model) applyMood();
   }
 
   function playMotion(motionName) {
     var name = String(motionName || '').trim();
+    markInteraction();
     state.motion = name || 'idle';
     if (state.model) applyMotion();
   }
@@ -311,6 +352,7 @@
   function setModel(modelUrl) {
     var url = String(modelUrl || '').trim();
     if (!url) url = DEFAULT_MODEL;
+    markInteraction();
     MODEL_FILES[1024] = url;
     MODEL_FILES[2048] = url;
     MODEL_FILES[4096] = url;
@@ -347,6 +389,15 @@
       window.clearInterval(state.idleTimer);
       state.idleTimer = null;
     }
+    if (typeof idleRandomTimer !== 'undefined' && idleRandomTimer !== null) {
+      window.clearInterval(idleRandomTimer);
+      idleRandomTimer = null;
+    }
+    if (typeof bubbleTimer !== 'undefined' && bubbleTimer !== null) {
+      window.clearTimeout(bubbleTimer);
+      bubbleTimer = null;
+    }
+    if (typeof showBubble === 'function') showBubble('');
     destroyModel();
     if (app) {
       try {

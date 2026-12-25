@@ -730,18 +730,24 @@ private fun AssistantColumn(
             onAlertSuggestion = onOpenAssistant
         )
 
-        // Chỉ 2 nút chính: ghi thông tin lỗi / gửi log trực tiếp.
+        // Nút chat nổi bật + 2 nút tác vụ lỗi/log.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(40.dp)
+                .amberPress()
+                .clip(RoundedCornerShape(12.dp))
+                .background(Brush.horizontalGradient(listOf(EllenColors.Crimson, EllenColors.CrimsonHighlight)))
+                .clickable { onOpenAssistant() }
+                .padding(horizontal = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            M3Text(text = "💬  Chat với Ellen", color = Color.White, style = EllenType.Label, maxLines = 1, softWrap = false)
+        }
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ActionPill(
-                label = "Ghi thông tin lỗi",
-                onClick = onOpenAssistant,
-                modifier = Modifier.weight(1f)
-            )
-            ActionPill(
-                label = "Gửi log trực tiếp",
-                onClick = onOpenAssistant,
-                modifier = Modifier.weight(1f)
-            )
+            ActionPill(label = "Ghi thông tin lỗi", onClick = onOpenAssistant, modifier = Modifier.weight(1f))
+            ActionPill(label = "Gửi log trực tiếp", onClick = onOpenAssistant, modifier = Modifier.weight(1f))
         }
     }
 }

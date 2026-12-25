@@ -105,11 +105,11 @@ import kotlinx.coroutines.withContext
 
 /** Filter jenis versi Minecraft di layar Buat Instance. */
 enum class VersionCategory(val label: String) {
-    RELEASE("Release"),
+    RELEASE("Chính thức"),
     SNAPSHOT("Snapshot"),
-    OLD_BETA("Old Beta"),
-    OLD_ALPHA("Old Alpha"),
-    ALL("Semua")
+    OLD_BETA("Beta cũ"),
+    OLD_ALPHA("Alpha cũ"),
+    ALL("Tất cả")
 }
 
 /** Satu loader di rel kiri. */

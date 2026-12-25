@@ -255,7 +255,7 @@ fun AssistantScreen(
 
     fun sendCrash() {
         if (crashInput.isBlank()) {
-            notice = AssistantNotice("Log masih kosong", "Tempel log crash atau tekan \"Pakai crash terakhir\".", AssistantErrorKind.NOT_CONFIGURED)
+            notice = AssistantNotice("Log còn trống", "Dán nội dung log crash hoặc bấm \"Dùng bản crash gần nhất\".", AssistantErrorKind.NOT_CONFIGURED)
             return
         }
         startRequest("Penjelasan crash", AssistantPrompts.explainCrash(crashInput, deviceLine))
@@ -830,19 +830,19 @@ private fun CrashFeature(
     AssistantTextBox(
         value = crashInput,
         onValueChange = onCrashChange,
-        placeholder = "Tempel isi log crash atau tekan \"Pakai crash terakhir\"...",
+        placeholder = "Dán nội dung log crash hoặc bấm \"Dùng bản crash gần nhất\"...",
         minHeight = 150.dp
     )
     Spacer(Modifier.height(8.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         AmberButton(
-            text = "Pakai crash terakhir",
+            text = "Dùng crash gần nhất",
             onClick = onUseLastCrash,
             style = AmberButtonStyle.Ghost,
             modifier = Modifier.weight(1f)
         )
         AmberButton(
-            text = "Kirim",
+            text = "Gửi",
             onClick = onSend,
             enabled = sendEnabled,
             icon = "chev_right",
@@ -923,7 +923,7 @@ private fun GuidanceFeature(
     )
     Spacer(Modifier.height(8.dp))
     AmberButton(
-        text = "Kirim",
+        text = "Gửi",
         onClick = onSend,
         enabled = sendEnabled,
         icon = "chev_right",

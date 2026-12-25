@@ -195,9 +195,9 @@ fun AssistantCharacterPanel(
                 modifier = Modifier.matchParentSize()
             )
 
-            // Label kecil seragam di pojok, seperti tag editorial.
+            // Nhãn model đang tải (không gắn cứng sai khi đang dùng Epsilon).
             Text(
-                text = outfit.label.uppercase(),
+                text = "EPSILON",
                 color = AmberUi.SecondarySoft,
                 style = EllenType.Kicker,
                 modifier = Modifier
