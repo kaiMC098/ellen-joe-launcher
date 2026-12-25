@@ -11,10 +11,12 @@
 (function () {
   'use strict';
 
+  // Mặc định sạch/nhẹ: dùng model được import cục bộ (nếu có) hoặc slot "default".
+  // Không bundle model Ellen Joe nặng vào APK công khai.
   var MODEL_FILES = {
-    1024: 'ellen_joe/model3.1024.json',
-    2048: 'ellen_joe/model3.json',
-    4096: 'ellen_joe/model3.4096.json'
+    1024: (window.__LIVE2D_MODEL_1024__ || 'default/model3.1024.json'),
+    2048: (window.__LIVE2D_MODEL_2048__ || window.__LIVE2D_MODEL__ || 'default/model3.json'),
+    4096: (window.__LIVE2D_MODEL_4096__ || 'default/model3.4096.json')
   };
   var IDLE_INTERVAL_MS = 20000;
   var LOAD_TIMEOUT_MS = 30000;

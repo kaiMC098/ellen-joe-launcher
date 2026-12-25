@@ -90,8 +90,8 @@ import java.util.Locale
 internal enum class ContentTool(val id: String, val label: String, val icon: ImageVector) {
     SCHEMATICS("schematics", "Schematic", Icons.Outlined.Schema),
     YSM("ysm", "Model YSM", Icons.Outlined.Person),
-    CHUNKS("chunks", "Bersihkan chunk", Icons.Outlined.Layers),
-    CHUNK_MAP("chunk_map", "Bản đồ Chunk", Icons.Outlined.Map)
+    CHUNKS("chunks", "Xóa chunk", Icons.Outlined.Layers),
+    CHUNK_MAP("chunk_map", "Bản đồ chunk", Icons.Outlined.Map)
 }
 
 /**

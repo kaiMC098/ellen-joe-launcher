@@ -1006,7 +1006,7 @@ fun SettingsScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 SettingRowText(
-                                    title = "Multipemain / Room",
+                                    title = "Nhiều người chơi (Sắp ra mắt / Beta)",
                                     desc = "Buat room atau gabung dengan kode. Tanpa transport room, aksinya menjelaskan apa yang belum tersedia.",
                                     modifier = Modifier.weight(1f)
                                 )

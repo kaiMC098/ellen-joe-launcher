@@ -351,7 +351,7 @@ private fun releaseWebView(view: WebView) {
 }
 
 /**
- * Fallback aman ke `assets/live2d/ellen_joe/fallback.png` (gambar `鲨鱼妹.png` dari paket)
+ * Fallback aman ke `assets/live2d/fallback.png` (gambar `鲨鱼妹.png` dari paket)
  * saat WebGL/WebView gagal, berkas hilang, atau sistem memanggil onTrimMemory.
  */
 @Composable

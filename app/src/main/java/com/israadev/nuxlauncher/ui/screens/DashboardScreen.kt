@@ -3878,7 +3878,7 @@ private fun shellBreadcrumbs(
     tab == "content_tools" -> listOf(
         "Công cụ nội dung",
         when (contentToolsTab) {
-            "chunk_map" -> "Bản đồ Chunk"
+            "chunk_map" -> "Bản đồ chunk"
             "chunks" -> "Xóa chunk"
             else -> "Công cụ nội dung"
         }
