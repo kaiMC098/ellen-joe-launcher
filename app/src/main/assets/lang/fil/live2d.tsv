@@ -1,0 +1,20 @@
+# Live2D Ellen Joe + panel asisten
+Live2D	Live2D
+Fisika: nyala	Physics: bukas
+Fisika: mati	Physics: sarado
+4096 membutuhkan RAM/VRAM besar.	4096 ay nangangailangan ng malaking RAM/VRAM.
+Gagal memuat Live2D. Beralih ke gambar cadangan (mode aman).	Hindi na-load ang Live2D. Lumipat sa fallback na larawan (safe mode).
+Saran cepat	Mabilisang suhestiyon
+Lihat log asli	Tingnan ang buong log
+Kelola akun	Pamahalaan ang mga account
+Website/Dukung	Website/Suporta
+Asisten AI · 2D	AI Assistant · 2D
+Opt-in dan bawaan mati. Asisten memakai kunci API milikmu sendiri. Karakter 2D dirender lokal dengan Live2D dan gambar cadangan, tanpa mesin 3D.	Opsyonal at naka-off bilang default. Gumagamit ang assistant ng sarili mong API key. Lokal na nire-render ang 2D na karakter gamit ang Live2D at fallback na larawan, walang 3D engine.
+Mod tidak menjalankan kode. Yang bisa dilakukan: mengganti warna tema dan menambah widget HUD (FPS, CPS, teks, tombol perintah cepat). Tema mod berlaku selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	Hindi nagpapatakbo ng code ang mga mod. Ang kaya nilang gawin: palitan ang kulay ng tema at magdagdag ng HUD widget (FPS, CPS, teksto, mabilis na command button). Gumagana ang tema ng mod habang naka-on ang mod; babalik ang naka-save mong kulay kapag pinatay ang mod.
+.zip (World)	.zip (World)
+Controller	Controller
+GYRO	GYRO
+Gyro	Gyro
+Navy	Navy
+Teal	Teal
+World (.zip)	World (.zip)

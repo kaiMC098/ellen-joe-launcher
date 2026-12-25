@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="referrer" content="no-referrer">
+  <!--
+    Strict local-only CSP: no remote origins. 'unsafe-eval' is required by pixi.js's
+    WebGL shader synchronisation helper (new Function), everything is bundled under /assets.
+  -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; media-src 'self' blob:; font-src 'self' data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Ellen Joe Live2D</title>
+  <link rel="stylesheet" href="live2d.css">
+</head>
+<body>
+  <div id="stage" aria-hidden="true"></div>
+  <div id="error" hidden></div>
+  <script src="vendor/live2dcubismcore.min.js"></script>
+  <script src="vendor/pixi.min.js"></script>
+  <script src="vendor/cubism4.min.js"></script>
+  <script src="live2d.js"></script>
+</body>
+</html>

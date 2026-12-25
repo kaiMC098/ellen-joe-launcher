@@ -1,0 +1,41 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+}
+
+#stage canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent;
+}
+
+#error {
+  position: fixed;
+  inset: auto 8px 8px 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(20, 8, 12, 0.86);
+  color: #ffe4e6;
+  font: 12px/1.35 sans-serif;
+  text-align: center;
+}
+
+#error[hidden] {
+  display: none;
+}

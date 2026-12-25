@@ -355,9 +355,7 @@ fun LauncherModsScreen(
                                 fontSize = 13.sp
                             )
                             Text(
-                                text = "Mod tidak menjalankan kode. Yang bisa dilakukan: mengganti warna tema dan " +
-                                    "menambah widget HUD (FPS, CPS, teks, tombol perintah cepat). Tema mod berlaku " +
-                                    "selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.",
+                                text = "Mod tidak menjalankan kode. Yang bisa dilakukan: mengganti warna tema dan menambah widget HUD (FPS, CPS, teks, tombol perintah cepat). Tema mod berlaku selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.",
                                 color = AmberUi.TextDim,
                                 fontSize = 11.5.sp
                             )

@@ -643,7 +643,7 @@ private fun AssistantAboutPanel(
         )
         Spacer(modifier = Modifier.height(8.dp))
         Text(
-            text = "Opt-in dan bawaan mati. Tanpa model atau suara yang dibundel: asisten memakai kunci API milikmu sendiri. Karakter 2D ini hanya lapisan Compose, tanpa mesin 3D.",
+            text = "Opt-in dan bawaan mati. Asisten memakai kunci API milikmu sendiri. Karakter 2D dirender lokal dengan Live2D dan gambar cadangan, tanpa mesin 3D.",
             color = AmberUi.TextDim,
             style = NuxType.Label
         )

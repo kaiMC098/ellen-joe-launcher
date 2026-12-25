@@ -323,6 +323,9 @@ fun NuxDialog(
     val inScaledScreen = LocalNuxScaled.current
     val isTablet = LocalNuxScale.current.isTablet
     val defaultWidthFraction = if (isTablet) 0.82f else 0.96f
+    // Dialog selalu menggambar peredupnya sendiri (0.86) supaya panel kaca tetap kontras di atas
+    // latar sibuk dan tidak ada peredupan ganda dari jendela platform (FLAG_DIM_BEHIND dilepas).
+    val activeScrim: () -> Float = scrimAlpha ?: { DEFAULT_SCRIM_ALPHA }
     // Tepi dialog: crimson Ellen di kiri atas, netral di tengah, perak dingin di kanan bawah.
     val dialogEdge = Brush.linearGradient(
         listOf(
@@ -340,15 +343,13 @@ fun NuxDialog(
         )
     ) {
         GamepadWindowHook()
-        if (scrimAlpha != null) {
-            // Jendela dialog punya peredup gelap bawaan yang tidak bisa dianimasikan dan tetap
-            // menutupi layar walau isinya sudah transparan. Dilepas; gelapnya digambar sendiri di bawah.
-            val dialogView = LocalView.current
-            SideEffect {
-                val win = (dialogView.parent as? DialogWindowProvider)?.window
-                if (win != null && (win.attributes.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND) != 0) {
-                    win.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
-                }
+        // Jendela dialog punya peredup gelap bawaan yang tidak bisa dianimasikan dan tetap
+        // menutupi layar walau isinya sudah transparan. Dilepas; gelapnya digambar sendiri di bawah.
+        val dialogView = LocalView.current
+        SideEffect {
+            val win = (dialogView.parent as? DialogWindowProvider)?.window
+            if (win != null && (win.attributes.flags and WindowManager.LayoutParams.FLAG_DIM_BEHIND) != 0) {
+                win.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             }
         }
         NuxReadable(
@@ -359,12 +360,11 @@ fun NuxDialog(
                 modifier = Modifier
                     .fillMaxSize()
                     .launcherPointer()
-                    .then(
-                        if (scrimAlpha != null) {
-                            Modifier.drawBehind { drawRect(Color.Black.copy(alpha = scrimAlpha().coerceIn(0f, 1f))) }
-                        } else {
-                            Modifier.background(Color.Black.copy(alpha = 0.62f))
-                        }
+                    .drawBehind { drawRect(Color.Black.copy(alpha = activeScrim().coerceIn(0f, 1f))) }
+                    .windowInsetsPadding(
+                        WindowInsets.displayCutout
+                            .union(WindowInsets.ime)
+                            .union(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
                     )
                     .padding(horizontal = (12.dp).resp(), vertical = (8.dp).resp()),
                 contentAlignment = Alignment.Center
@@ -396,3 +396,6 @@ fun NuxDialog(
         }
     }
 }
+
+/** Peredupan standar semua [NuxDialog]: cukup pekat untuk memisahkan panel kaca dari latar. */
+private const val DEFAULT_SCRIM_ALPHA = 0.86f

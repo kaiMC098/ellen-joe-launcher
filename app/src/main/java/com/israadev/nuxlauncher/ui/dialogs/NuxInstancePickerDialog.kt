@@ -105,7 +105,7 @@ fun NuxInstancePickerDialog(
         title = "PILIH INSTANCE",
         icon = Icons.Outlined.Folder,
         dismissOnScrimTap = true,
-        scrimAlpha = 0.74f,
+        scrimAlpha = 0.86f,
         actions = {
             Box(
                 modifier = Modifier

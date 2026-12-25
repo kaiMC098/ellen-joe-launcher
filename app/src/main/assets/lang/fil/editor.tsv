@@ -181,3 +181,50 @@ Mengganti urutan yang sekarang. Lanjutkan?	Papalitan nito ang kasalukuyang seque
 Ya, ganti	Oo, palitan
 Buat Urutan Aksi	Gumawa ng Sunod-sunod na Aksyon
 Atur Urutan Aksi	I-edit ang Sunod-sunod na Aksyon
+Atur tampilan tombol: seberapa jelas terlihat dan seberapa bulat sudutnya.	Ayusin hitsura ng button: kung gaano ito kita at kung gaano kabilog ang mga gilid.
+Bentuk sudut:	Hugis ng sulok:
+Bulat	Bilog
+Cepat	Mabilis
+Contoh: /home atau Halo semua!	Halimbawa: /home o Kumusta sa lahat!
+Dijalankan berurutan dari atas (#1) ke bawah setiap kali tombol ini ditekan.	Tumatakbo nang sunod-sunod mula sa itaas (#1) pababa tuwing pinipindot ang button na ito.
+Fungsi tombol:	Function ng button:
+Ganti >	Palitan >
+Jeda antar klik:	Paghinto sa pagitan ng mga click:
+Jelas	Malinaw
+Jenis tombol:	Uri ng button:
+Kanan	Kanan
+Kejelasan tombol:	Kalinawan ng button:
+Kiri	Kaliwa
+Klik kanan mouse (pakai/pasang)	Right click ng mouse (gamitin/ilagay)
+Klik kiri mouse (serang/hancurkan)	Left click ng mouse (atake/sira)
+Klik tengah mouse (ambil blok)	Middle click ng mouse (kunin ang block)
+Kotak	Parisukat
+Lambat	Mabagal
+Lebar tombol:	Lapad ng button:
+Makin kecil, tombol makin tembus pandang. 100% = terlihat penuh.	Kung mas mababa, mas transparente ang button. 100% = buong nakikita.
+Menyalin dunia dari mesin Horizon lama (sekali saja)...	Kinokopya ang mga mundo mula sa lumang Horizon engine (isang beses lang)...
+Nama di tombol:	Pangalan sa button:
+Nyala: ketuk sekali, tombol tetap tertahan sampai diketuk lagi. Mati: tombol hanya aktif selama jarimu menekannya.	On: i-tap nang isang beses, mananatiling nakapindot ang button hanggang i-tap muli. Off: aktibo lang ang button habang nakadiin ang daliri mo.
+Otomatis berlari:	Automatic na pagtakbo:
+Pilih cepat:	Mabilisang pili:
+Pilih jenis makro:	Pumili ng uri ng macro:
+Posisi atas-bawah:	Posisyon taas-baba:
+Posisi kiri-kanan:	Posisyon kaliwa-kanan:
+Samar	Malabo
+Scroll mouse (geser naik/turun untuk ganti item)	Scroll ng mouse (mag-slide pataas/pababa para palitan ang item)
+Susun sendiri langkahnya: tekan tombol, klik, tunggu, atau ketik teks.	Gawin ang mga hakbang: pindutin ang key, mag-click, maghintay, o mag-type ng teksto.
+Tahan otomatis:	Awtomatikong hawak:
+Tampilkan atau sembunyikan angka FPS (ukuran kelancaran game)	Ipakita o itago ang numero ng FPS (sukat ng kagaanan ng laro)
+Teks yang akan diketik:	Tekstong itatype:
+Tinggi tombol:	Taas ng button:
+Tombol menu: ikon gerigi membuka menu, ikon mata menyembunyikan atau menampilkan tombol layar	Button ng menu: binubuksan ng icon na gear ang menu, itinatago o ipinapakita ng icon na mata ang mga button sa screen
+Tombol yang ditekan (berurutan):	Mga key na pipindutin (sunod-sunod):
+Ukuran joystick:	Laki ng joystick:
+Ukuran tombol menu:	Laki ng button ng menu:
+\u2328 Ketik chat	\u2328 Mag-type sa chat
+\u26a1 Klik cepat	\u26a1 Mabilis na click
+\u26a1 Mode Makro	\u26a1 Macro Mode
+\ud83d\udca1 Tips: saat kamu menggeser, jendela ini otomatis memudar supaya perubahan di tombol terlihat jelas.	\ud83d\udca1 Tip: habang nagda-drag ka, kusang nangitim ang window na ito para makita mong malinaw ang pagbabago sa button.
+\ud83d\udd12 Tombol bawaan launcher: fungsinya tetap dan tidak bisa dihapus.	\ud83d\udd12 Built-in na button ng launcher: permanente ang function at hindi mabubura.
+\ud83d\udd79 Joystick untuk berjalan	\ud83d\udd79 Joystick para maglakad
+{0} ms (~{1} klik/detik)	{0} ms (~{1} click/segundo)

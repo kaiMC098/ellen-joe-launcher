@@ -100,7 +100,7 @@ fun AmberOverlay(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
     dismissOnScrimTap: Boolean = false,
-    scrimAlpha: Float = 0.82f,
+    scrimAlpha: Float = 0.88f,
     content: @Composable BoxScope.() -> Unit
 ) {
     val inScaledScreen = LocalNuxScaled.current
@@ -156,7 +156,7 @@ fun AmberPage(
     icon: ImageVector? = null,
     subtitle: String? = null,
     dismissOnScrimTap: Boolean = false,
-    scrimAlpha: Float = 0.82f,
+    scrimAlpha: Float = 0.88f,
     actions: @Composable RowScope.(PageInfo) -> Unit = {},
     content: @Composable BoxScope.(PageInfo) -> Unit
 ) {

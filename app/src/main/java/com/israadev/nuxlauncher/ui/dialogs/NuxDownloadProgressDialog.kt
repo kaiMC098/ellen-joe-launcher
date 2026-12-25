@@ -107,7 +107,7 @@ fun NuxDownloadProgressDialog(
     AmberOverlay(
         onDismiss = onDismissRequest,
         dismissOnScrimTap = false,
-        scrimAlpha = 0.72f
+        scrimAlpha = 0.86f
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val compact = maxHeight < 330.dp

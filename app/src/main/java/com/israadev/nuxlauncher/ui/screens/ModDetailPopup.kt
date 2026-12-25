@@ -133,7 +133,7 @@ internal fun ModDetailDialog(
     AmberOverlay(
         onDismiss = { if (!isInstalling) onClose() },
         dismissOnScrimTap = !isInstalling,
-        scrimAlpha = 0.66f
+        scrimAlpha = 0.86f
     ) {
         BoxWithConstraints(
             modifier = Modifier

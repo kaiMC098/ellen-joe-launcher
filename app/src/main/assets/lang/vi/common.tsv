@@ -39,7 +39,6 @@ Ambient	\u00c1nh s\u00e1ng m\u00f4i tr\u01b0\u1eddng
 Slide (trackpad)	Tr\u01b0\u1ee3t (trackpad)
 Buat instance di Beranda sebelum memasang!	Tạo instance ở Trang chủ trước khi cài đặt!
 Kelola file	Quản lý file
-Video tidak bisa diputar di HP ini, latar memakai gambar diam	Video này không thể phát trên điện thoại này, nền dùng ảnh tĩnh
 Akar launcher	Gốc launcher
 Di luar cakupan folder launcher	Ngoài phạm vi thư mục launcher
 Gagal membaca folder	Lỗi đọc thư mục
@@ -147,7 +146,6 @@ Impor salinan	Nhập bản sao
 Timpa	Ghi đè
 Toko Control	Kho Control
 Video diam	Video tắt âm
-Suara video	Âm thanh video
 Peluncuran cepat	Khởi chạy nhanh
 Pengaturan cepat	Cài đặt nhanh
 Asisten Ellen	Trợ lý Ellen
@@ -155,18 +153,12 @@ Transport room belum tersedia	Phòng truyền chuyển chưa sẵn sàng
 Impor skin	Nhập da
 Simpan skin	Lưu da
 Memuat wardrobe...	Đang tải tủ quần áo...
-Coba lagi	Thử lại
 Belum ada skin tersimpan. Tekan Simpan skin untuk menyimpan skin akun ini.	Chưa có da đã lưu. Bấm Lưu da để lưu da của tài khoản này.
 Jubah	Khăn tràng
 Jenis ini belum didukung mesin Rust	Loại này chưa được máy Rust hỗ trợ
 Coba tab Mod, Shader pack, Resource pack, atau Dunia.	Thử tab Mod, Shader pack, Resource pack, hoặc Dunia.
 Buka Shader pack	Mở Shader pack
 Shader pack	Shader pack
-Layout kontrol disimpan ke berkas	Đã lưu layout điều khiển vào tệp
-Gagal menyimpan berkas	Lưu tệp thất bại
-Berkas terlalu besar untuk layout kontrol	Tệp quá lớn cho layout điều khiển
-Berkas tidak berisi tombol	Tệp không chứa nút
-Berkas ini bukan layout kontrol yang valid	Tệp này không phải là layout điều khiển hợp lệ
 Animasi model skin	Hoạt động động tác của skin 3D
 Asisten AI	Trợ lý AI
 Batas FPS	Giới hạn FPS
@@ -178,60 +170,34 @@ Launcher Mods	Launcher Mods
 Liquid Glass	Liquid Glass
 Live TikTok overlay	Overlay Live TikTok
 Mode hemat perangkat	Chế độ thiết bị yếu
-Multipemain / Room	Multipemain / Room
+Multipemain / Room	Nhi\u1ec1u ng\u01b0\u1eddi ch\u01a1i / Ph\u00f2ng
 Tema antarmuka	Giao diện màu sắc
-Ubah kunci API	Thay đổi khóa API
-Tampilkan ikon server	Tampilkan ikon server
-Tampilkan nama instance	Tampilkan nama instance
-Pose animasi skin	Pose animasi skin
+Tampilkan ikon server	Hi\u1ec7n bi\u1ec3u t\u01b0\u1ee3ng m\u00e1y ch\u1ee7
+Tampilkan nama instance	Hi\u1ec7n t\u00ean instance
+Pose animasi skin	T\u1ea1o d\u00e1ng ho\u1ea1t \u1ea3nh skin
 Periksa & perbaiki konfigurasi	Kiểm tra & sửa cấu hình
 Buat room atau gabung dengan kode. Tanpa transport room, aksinya menjelaskan apa yang belum tersedia.	Tạo room hoặc gia nhập bằng mã. Không có transport room, các hành động sẽ giải thích thứ gì còn thiếu.
 Kelola profil HUD per instance: elemen, posisi persen layar, ekspor/impor JSON, dan profil bawaan.	Quản lý hồ sơ HUD theo instance: phần tử, vị trí phần trăm màn hình, xuất/nhập JSON, và hồ sơ mặc định.
-Mati (bawaan): mouse menggerakkan kursor launcher di menu game, jadi gambar, ukuran, dan hotspot kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	Tắt (mặc định): chuột di chuyển con trỏ launcher ở menu game, nên hình ảnh, kích thước, và hotspot theo con trỏ bawaan Android. Bật nếu chuột thoải mái hơn với penunjuk bawaan.
 Memindai pengaturan dan instance saat ini, menemukan masalah, dan menawarkan perbaikan cepat.	Memindai pengaturan và instance hiện tại, tìm ra vấn đề, và đề xuất perbaikan nhanh.
 Menampilkan komentar/gift TikTok Live di overlay. Mati otomatis saat overlay mati, mode hemat perangkat, atau saat masuk game.	Menampilkan komentar/gift TikTok Live ở overlay. Tắt tự động khi overlay tắt, mode thiết bị yếu, hoặc khi vào game.
-Menampilkan nama instance yang kamu mainkan di profil Discord. Nama instance bisa berisi nama pribadi, jadi bawaannya mati. Berlaku mulai game berikutnya.	Menampilkan tên instance đang bạn chơi trên hồ sơ Discord. Tên instance có thể chứa tên riêng, nên bawaannya tắt. Có hiệu lực từ game tiếp theo.
-Mengurangi efek, resolusi, dan RAM supaya perangkat lemah lebih lancar. Bisa dinyalakan/dimatikan kapan saja.	Giảm efek, resolusi, và RAM supaya thiết bị yếu chạy mượt hơn. Bisa dinyalakan/dimatikan kapan saja.
+Menampilkan nama instance yang kamu mainkan di profil Discord. Nama instance bisa berisi nama pribadi, jadi bawaannya mati. Berlaku mulai game berikutnya.	Hi\u1ec3n th\u1ecb t\u00ean instance b\u1ea1n \u0111ang ch\u01a1i tr\u00ean h\u1ed3 s\u01a1 Discord. T\u00ean instance c\u00f3 th\u1ec3 ch\u1ee9a t\u00ean ri\u00eang, n\u00ean m\u1eb7c \u0111\u1ecbnh t\u1eaft. C\u00f3 hi\u1ec7u l\u1ef1c t\u1eeb l\u1ea7n ch\u01a1i ti\u1ebfp theo.
+Mengurangi efek, resolusi, dan RAM supaya perangkat lemah lebih lancar. Bisa dinyalakan/dimatikan kapan saja.	Gi\u1ea3m hi\u1ec7u \u1ee9ng, \u0111\u1ed9 ph\u00e2n gi\u1ea3i v\u00e0 RAM \u0111\u1ec3 thi\u1ebft b\u1ecb y\u1ebfu ch\u1ea1y m\u01b0\u1ee3t h\u01a1n. C\u00f3 th\u1ec3 b\u1eadt/t\u1eaft b\u1ea5t c\u1ee9 l\u00fac n\u00e0o.
 Model skin 3D di Home bergerak: diam, melambai, berdiri, berlari, makan, duduk, bekerja. Matikan untuk menghemat daya, berguna di perangkat lemah.	Model skin 3D ở Home động: tĩnh, vẫy, đứng, chạy, ăn, ngồi, làm việc. Tắt để tiết kiệm pin, hữu ích ở thiết bị yếu.
 Pasang, aktifkan, atau hapus mod launcher (.ejmod): tema warna dan widget HUD.	Cài, bật hoặc xóa mod launcher (.ejmod): tema warna và widget HUD.
 Penjelasan crash, saran RAM/renderer/FPS, dan panduan singkat. Bawaan mati; hanya memakai kunci API milikmu sendiri.	Penjelasan crash, gợi ý RAM/renderer/FPS, và hướng dẫn singkat. Tắt (mặc định); chỉ dùng khóa API của bạn.
-Pilih animasi gerakan untuk karakter 3D di Beranda dan Akun.	Chọn động tác di chuyển cho nhân vật 3D ở Beranda và Akun.
-Saat alamat server tampil, gambar besar di profil Discord memakai ikon server itu, dan logo AmberLauncher menjadi gambar kecil. Ikonnya diambil Discord dari layanan pihak ketiga mcsrvstat.us memakai alamat servernya; server tanpa ikon bisa menampilkan gambar bawaan layanan itu. Tidak berlaku untuk server jaringan lokal. Berlaku mulai game berikutnya.	Khi địa chỉ server hiện ra, ảnh lớn ở hồ sơ Discord dùng ikon server đó, logo AmberLauncher thành ảnh nhỏ. Ikonnya được lấy từ dịch vụ ketiga mcsrvstat.us theo địa chỉ server; server địa phương không bao giờ hiện. Có hiệu lực từ game tiếp theo.
+Pilih animasi gerakan untuk karakter 3D di Beranda dan Akun.	Ch\u1ecdn ho\u1ea1t \u1ea3nh chuy\u1ec3n \u0111\u1ed9ng cho nh\u00e2n v\u1eadt 3D \u1edf Trang ch\u1ee7 v\u00e0 T\u00e0i kho\u1ea3n.
+Saat alamat server tampil, gambar besar di profil Discord memakai ikon server itu, dan logo AmberLauncher menjadi gambar kecil. Ikonnya diambil Discord dari layanan pihak ketiga mcsrvstat.us memakai alamat servernya; server tanpa ikon bisa menampilkan gambar bawaan layanan itu. Tidak berlaku untuk server jaringan lokal. Berlaku mulai game berikutnya.	Khi \u0111\u1ecba ch\u1ec9 m\u00e1y ch\u1ee7 hi\u1ec3n th\u1ecb, \u1ea3nh l\u1edbn tr\u00ean h\u1ed3 s\u01a1 Discord d\u00f9ng bi\u1ec3u t\u01b0\u1ee3ng c\u1ee7a m\u00e1y ch\u1ee7 \u0111\u00f3, c\u00f2n logo AmberLauncher th\u00e0nh \u1ea3nh nh\u1ecf. Bi\u1ec3u t\u01b0\u1ee3ng \u0111\u01b0\u1ee3c Discord l\u1ea5y t\u1eeb d\u1ecbch v\u1ee5 b\u00ean th\u1ee9 ba mcsrvstat.us theo \u0111\u1ecba ch\u1ec9 m\u00e1y ch\u1ee7; m\u00e1y ch\u1ee7 kh\u00f4ng c\u00f3 bi\u1ec3u t\u01b0\u1ee3ng c\u00f3 th\u1ec3 hi\u1ec3n th\u1ecb \u1ea3nh m\u1eb7c \u0111\u1ecbnh c\u1ee7a d\u1ecbch v\u1ee5 \u0111\u00f3. Kh\u00f4ng \u00e1p d\u1ee5ng cho m\u00e1y ch\u1ee7 trong m\u1ea1ng n\u1ed9i b\u1ed9. C\u00f3 hi\u1ec7u l\u1ef1c t\u1eeb l\u1ea7n ch\u01a1i ti\u1ebfp theo.
 Terang, gelap, AMOLED (hitam pekat, hemat baterai layar OLED), atau kustom (satu warna). Langsung berubah tanpa perlu restart.	Sáng, tối, AMOLED (đen, tiết kiệm pin OLED), hoặc kustom (một màu). Áp dụng ngay mà không cần khởi động lại.
 
-Pilih	Chọn
-Ukuran	Kích thước
 Mode	Chế độ
-Diam	Tĩnh
 Terang	Sáng
 Gelap	Tối
 Kustom	Tùy chỉnh
 Animasi	Hoạt ảnh
-Ekspor	Xuất
-Impor	Nhập
-Naik	Lên
 Nama pemain	Tên người chơi
-Ubah nama	Đổi tên
-Buka di browser	Mở trong trình duyệt
 Tidak ada masalah yang ditemukan.	Không tìm thấy vấn đề nào.
-Pemicu:	Kích hoạt:
 Gabung	Tham gia
-Oke	OK
-Reset	Đặt lại
-Bagikan	Chia sẻ
-Aktifkan	Bật
-Aktif	Aktif
-AKTIFKAN	KÍCH HOẠT
-Reset ke default	Đặt lại mặc định
-Warna UI	Màu UI
-Gaya tampilan	Phong cách hiển thị
-Latar	Nền
-Ganti latar	Thay đổi nền
-Warna sendiri	Màu tùy chỉnh
-Hitam	Hitam
 Kecepatan	Tốc độ
-Posisi	Vị trí
-Reset Layout GUI?	Đặt lại bố cục GUI?
 
 
 Asisten	Trợ lý
@@ -242,15 +208,8 @@ FPS	FPS
 GPU	GPU
 CPU	CPU
 RAM	RAM
-Mode performa	Chế độ hiệu suất
-Mode Hemat	Chế độ tiết kiệm pin
-Mode streamer	Chế độ phát trực tiếp
-Mode Desktop	Chế độ máy tính để bàn
-Mode sentuh	Chế độ chạm
-Mode kidal	Chế độ tối
 Mode normal	Chế độ mặc định
 Mode super hemat	Chế độ siêu tiết kiệm pin
-Klasik	Klasik
 Beta	Beta
 Alpha	Alpha
 Release	Rilis
@@ -259,257 +218,165 @@ Live	Trực tiếp
 Offline	Ngoại tuyến
 Enabled	Aktif
 Disabled	Nonaktif
-Nonaktif	Nonaktif
-Tambah	Tambah
-Simpan	Simpan
-Batalkan	Batalkan
-Buka	Buka
-Cari	Cari
-Ubah	Ubah
-Unduh	Unduh
-Selesai	Selesai
-Lanjutkan	Lanjutkan
-Kembali	Kembali
-Cek	Cek
-Verifikasi	Verifikasi
-Efek	Efek
-Profil	Profil
-Preset	Preset
+Nonaktif	\u0110ang t\u1eaft
+Batalkan	H\u1ee7y
+Cari	T\u00ecm
+Ubah	S\u1eeda
+Lanjutkan	Ti\u1ebfp t\u1ee5c
+Cek	Ki\u1ec3m tra
+Verifikasi	X\u00e1c minh
+Profil	H\u1ed3 s\u01a1
 Instance	Instance
-World	World
 Chunk	Chunk
 Skin	Skin
 Cursor	Kursor
 Hotspot	Hotspot
-Taskbar	Taskbar
 
-Aksi tidak dikenal	Hành động không được nhận
 
 Aktifkan asisten	Bật trợ lý
 
-Animasi antarmuka	Hoạt ảnh giao diện
 
-Balik atas-bawah	Lật lên/xuống
 
-Belum ada elemen	Belum ada elemen
+Belum ada elemen	Ch\u01b0a c\u00f3 ph\u1ea7n t\u1eed n\u00e0o
 
-Belum ada favorit	Belum có tùy chọn
+Belum ada favorit	Ch\u01b0a c\u00f3 m\u1ee5c y\u00eau th\u00edch
 
-Belum ada instance	Belum có instance
 
-Belum ada model YSM	Belum có model YSM
+Belum ada model YSM	Ch\u01b0a c\u00f3 model YSM
 
-Belum ada profil	Belum ada profil
+Belum ada profil	Ch\u01b0a c\u00f3 h\u1ed3 s\u01a1
 
-Belum ada world	Belum ada world
+Belum ada world	Ch\u01b0a c\u00f3 th\u1ebf gi\u1edbi
 
-Bersihkan chunk	Bersihkan chunk
+Bersihkan chunk	D\u1ecdn chunk
 
-Buka alat konten	Buka alat konten
+Buka alat konten	M\u1edf c\u00f4ng c\u1ee5 n\u1ed9i dung
 
-Buka daftar versi	Buka daftar versi
+Buka daftar versi	M\u1edf danh s\u00e1ch phi\u00ean b\u1ea3n
 
-Buka folder instance	Buka folder instance
 
-Buy me a coffee	Buy me a coffee
 
-Coba lagi semua	Coba lagi semua
+Coba lagi semua	Th\u1eed l\u1ea1i t\u1ea5t c\u1ea3
 
-Compile mod Rust	Compile mod Rust
 
-Contoh siap pakai	Contoh siap pakai
 
-Desktop masih kosong	Desktop vẫn trống
 
-Efek di beranda	Efek di Beranda
 
-Gabung dengan kode	Gabung dengan kode
+Gabung dengan kode	Tham gia b\u1eb1ng m\u00e3
 
-Gagal memuat model	Gagal memuat model
+Gagal memuat model	Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c model
 
-Gagal memuat profil HUD	Gagal memuat profil HUD
+Gagal memuat profil HUD	Kh\u00f4ng t\u1ea3i \u0111\u01b0\u1ee3c h\u1ed3 s\u01a1 HUD
 
-Hapus instance?	Hapus instance?
 
-Hapus model YSM?	Hapus model YSM?
+Hapus model YSM?	X\u00f3a model YSM?
 
-Hapus profil HUD?	Hapus profil HUD?
+Hapus profil HUD?	X\u00f3a h\u1ed3 s\u01a1 HUD?
 
-Hindari poni layar	Hindari poni layar
 
-Impor dari GitHub	Import từ GitHub
 
-Impor layout kontrol?	Impor layout kontrol?
 
 Impor profil HUD	Import profil HUD
 
-KEMBALI KE BAWAAN	Kembalikan ke bawaan
 
-KONFIGURASI RENDERER	Konfigurasi renderer
 
 LWJGL - Lightweight Java Game Library	LWJGL - Lightweight Java Game Library
 
-Lapor di GitHub	Lapor di GitHub
 
-Mode mouse di menu	Mode mouse di menu
 
-Nyalakan Mode Hemat	Nyalakan Mode Hemat
 
-Opasitas tombol	Opasitas tombol
 
-Opasitas tombol layar	Opasitas tombol layar
 
-PASANG SEKARANG	Pasang sekarang
 
-Pakai crash terakhir	Pakai crash terakhir
+Pakai crash terakhir	D\u00f9ng b\u1ea3n crash g\u1ea7n nh\u1ea5t
 
-Pakai mesin bawaan	Pakai mesin bawaan
 
-Pakai preset ini?	Pakai preset ini?
 
-Pasang mod launcher	Pasang mod launcher
+Pasang mod launcher	C\u00e0i mod launcher
 
-Pembaruan gagal	Pembaruan gagal
 
-Pembaruan tersedia	Pembaruan tersedia
 
-Pembersihan selesai	Pembersihan selesai
+Pembersihan selesai	D\u1ecdn d\u1eb9p ho\u00e0n t\u1ea5t
 
-Pemindahan dibatalkan	Pemindahan dibatalkan
 
-Pemindahan gagal	Pemindahan gagal
 
-Pemindahan selesai	Pemindahan selesai
 
-Penafian Minecraft	Penafian Minecraft
 
-Pengelola tugas	Pengelola tugas
 
-Penyimpanan bebas	Penyimpanan bebas
 
-Perangkat input	Perangkat input
 
-Periksa otomatis	Periksa otomatis
 
-Pratinjau layar	Pratinjau layar
+Pratinjau layar	Xem tr\u01b0\u1edbc m\u00e0n h\u00ecnh
 
-Pratinjau skin di Home	Pratinjau skin di Home
 
-Pustaka open source	Pustaka open source
 
-Release & snapshot	Release & snapshot
+Release & snapshot	B\u1ea3n ph\u00e1t h\u00e0nh & snapshot
 
-Resolusi render	Resolusi render
 
-Resource & shader pack	Resource & shader pack
 
 Room belum tersambung	Room chưa được kết nối
 
-Room lewat kode	Room lewat kode
+Room lewat kode	Ph\u00f2ng qua m\u00e3
 
-Salin log untuk AI	Salin log untuk AI
 
-Semua elemen nonaktif	Semua elemen nonaktif
+Semua elemen nonaktif	T\u1ea5t c\u1ea3 ph\u1ea7n t\u1eed \u0111\u00e3 t\u1eaft
 
-Sumber daya game	Sumber daya game
 
-Sudah terpasang	Sudah terpasang
 
-Slot sebelumnya	Slot sebelumnya
 
-Slot berikutnya	Slot berikutnya
 
 .ejmod adalah ZIP berisi manifest.json, tema, dan/atau widget HUD.	.ejmod là một ZIP chứa manifest.json, theme, và/hoặc widget HUD.
 
-30 fps jauh lebih ringan. 60 fps hanya untuk HP yang kuat.	30 fps nhẹ hơn nhiều. 60 fps chỉ dành cho HP mạnh.
 
-Akses pengaturan driver native, benchmark, dan preferensi aplikasi	Truy cập cài đặt driver native, benchmark, và tùy chọn ứng dụng.
 
-Aksi dijalankan berurutan dari atas ke bawah.	Các hành động chạy theo thứ tự từ trên xuống dưới.
 
 Aksi ini tersimpan sebagai tombol kursor virtual on/off;	Hành động này được lưu dưới dạng nút con trỏ ảo on/off;
 
 Aktifkan asisten AI	Bật trợ lý AI
 
-Akun Microsoft Anda belum memiliki jubah resmi di Minecraft.net.	Tài khoản Microsoft của bạn chưa có tài khoản chính thức trên Minecraft.net.
 
-Akun aktif untuk bermain	Tài khoản đang hoạt động để chơi
 
-Alamat ini terlalu panjang untuk kode QR, jadi hanya tulisannya yang tampil.	Địa chỉ này quá dài để tạo mã QR, nên chỉ phần văn bản của nó được hiển thị.
 
-Alamat tidak ditulis di bawah kode QR supaya tidak terbaca di layar.	Địa chỉ không được viết dưới mã QR để không bị đọc được trên màn hình.
 
 Android akan membuka halaman pengaturan. Nyalakan izin akses ke semua file untuk AmberLauncher,	Android sẽ mở trang cài đặt. Bật cho phép truy cập đến tất cả các tệp để AmberLauncher,
 
-Android akan meminta konfirmasi pemasangan. Launcher tertutup selama pemasangan; buka lagi setelah selesai.	Android sẽ yêu cầu xác nhận cài đặt. Launcher sẽ đóng trong thời gian cài đặt; mở lại sau khi hoàn tất.
 
-Android perlu izin agar AmberLauncher bisa memasang pembaruannya sendiri.	Android cần quyền để AmberLauncher có thể tự cài đặt bản cập nhật của mình.
 
-Angka FPS dan pemakaian RAM di sudut layar game	Số lượng FPS và RAM ở góc màn hình game.
 
-Angka FPS dan pemakaian RAM di sudut layar game. Ketuk angkanya di dalam game untuk membuka menu dan mematikannya.	Số lượng FPS và RAM ở góc màn hình game. Chạm vào số đó trong game để mở menu và đóng nó.
 
-Arah layar saat bermain. Bawaannya landscape.	Hướng của màn hình khi chơi. Hướng của nó là landscape.
 
-Argumen JVM tambahan	Tham số JVM bổ sung
 
-Atur API grafis yang dipakai Minecraft modern 26.2+.	Đặt API đồ họa được dùng bởi Minecraft hiện đại 26.2+.
 
-Baca teks lisensi lengkap	Đọc toàn văn bản giấy phép.
 
-Bagikan laporan performa	Chia sẻ báo cáo hiệu suất.
 
-Bahasa teks di launcher. Berlaku langsung tanpa memulai ulang.	Ngôn ngữ văn bản trong launcher. Áp dụng ngay mà không cần khởi động lại.
 
-Batas pekerja chunk	Giới hạn worker chunk
 
-Batas pekerja yang membuat dan merakit chunk, bukan semua utas aplikasi. Nilai kecil mengurangi beban CPU tetapi memuat dunia lebih lambat.	Giới hạn worker cho việc tạo và dựng chunk, không phải mọi nhiệm vụ của ứng dụng. Giá trị nhỏ sẽ giảm tải CPU nhưng khiến thế giới tải chậm hơn.
 
-Bawaan mati. Otomatis bisu bila aplikasi lain sedang memutar musik.	Cài đặt tắt. Tự động tắt âm khi ứng dụng khác đang phát nhạc.
 
-Belum ada catatan perubahan untuk versi ini.	Chưa có ghi chú về các thay đổi cho phiên bản này.
 
-Belum ada instance. Buat yang pertama di bawah.	Chưa có instance nào. Tạo instance đầu tiên ở bên dưới.
 
-Belum ada log. Mainkan game sekali lalu keluar; log tersimpan otomatis.	Chưa có log. Chơi game một lần rồi thoát; log sẽ tự động lưu.
 
-Belum ada makro. Ketuk Tambah untuk membuat yang pertama.	Chưa có macro nào. Chạm vào Thêm để tạo cái đầu tiên.
 
-Belum ada overlay.	Chưa có overlay.
 
-Belum ada overlay. Ketuk Tambah untuk membuatnya.	Chưa có overlay. Chạm vào Thêm để tạo nó.
 
-Belum ada plugin terpasang	Chưa có plugin nào được cài đặt
 
-Belum ada preset. Simpan layout saat ini, atau impor berkas dari Amber, Pojav, Zalith, atau Mojo.	Chưa có preset. Lưu bố cục hiện tại, hoặc nhập tệp từ Amber, Pojav, Zalith, hoặc Mojo.
 
 Belum ada tombol. Tambahkan lewat tombol di bawah.	Chưa có nút nào. Thêm qua nút di bawah.
 
-Belum diunduh. Klik 2x untuk mengunduh lalu main.	Chưa được tải. Nhấn 2 lần để tải xuống rồi chơi.
 
-Berapa kali urutan dijalankan setiap ketukan.	Bao nhiêu lần thứ tự được chạy cho mỗi lần chạm.
 
-Berapa lama ditahan?	Berapa lama untuk menahan?
 
-Berapa lama menunggu?	Berapa lama để chờ?
 
-Berhenti menunggu	Dừng chờ
 
-Berlaku saat game dijalankan berikutnya. Dimatikan kembali, setelan sebelumnya dipulihkan.	Áp dụng khi game được chạy lần tiếp theo. Tắt lại, và cài đặt trước đó được khôi phục.
 
-Berlaku untuk instance Rust	Áp dụng cho instance Rust
 
-Buat atau kelola preset di Pengaturan > Kontrol > Preset.	Tạo hoặc quản lý preset trong Cài đặt > Điều khiển > Preset.
 
-Buat instance Minecraft pertamamu untuk mulai bermain.	Tạo instance Minecraft đầu tiên của bạn để bắt đầu chơi.
 
 Buka halaman kunci CurseForge	Mở trang khóa CurseForge
 
-Cadangan & bagikan layout	Sao lưu & chia sẻ bố cục
 
 Cadangan .zip world dibuat otomatis sebelum menghapus.	Sao lưu .zip world được tạo tự động trước khi xóa.
 
-Cara mendeteksi lagu	Cách phát hiện lag.
 
 Chunk yang dihapus dibuat ulang oleh game saat dimainkan lagi, tetapi isinya hilang.	Chunk bị xóa sẽ được dựng lại bởi game khi chơi lại, nhưng nội dung của nó sẽ mất.
 
@@ -519,29 +386,19 @@ Chỉ mở mạng khi bạn bấm nút bên dưới. ChunkBase là trang bên th
 
 Coba kata kunci lain.	Thử từ khóa khác.
 
-Condongkan HP ke atas untuk melihat ke bawah.	Đặt HP lên để xem phía dưới.
 
-Daftar versi dan catatan perubahannya di GitHub.	Danh sách phiên bản và các thay đổi của nó trên GitHub.
 
 Data AmberLauncher kamu masih di folder lama pada penyimpanan HP, dan membacanya butuh izin akses	Dữ liệu AmberLauncher của bạn vẫn ở thư mục cũ trong bộ lưu HP, và việc đọc chúng cần quyền truy cập.
 
-Data lama tetap utuh. Kamu bisa memindahkannya lagi kapan saja dari Pengaturan, bagian Penyimpanan data.	Dữ liệu cũ vẫn nguyên vẹn. Bạn có thể di chuyển lại bất kỳ lúc nào từ Cài đặt, phần Lưu dữ liệu.
 
-Data lama tidak diubah.	Dữ liệu cũ không thay đổi.
 
-Data sekarang disimpan di folder AmberLauncher sendiri. Instance, dunia, dan modmu langsung bisa dipakai.	Dữ liệu hiện tại được lưu trong folder AmberLauncher. Instance, thế giới, và các mod của bạn có thể được dùng trực tiếp.
 
-Diawali / untuk perintah, tanpa / untuk pesan chat biasa.	Bắt đầu bằng / cho lệnh, không bằng / cho tin nhắn chat thông thường.
 
-Discord Rich Presence saat bermain	Discord Rich Presence khi chơi
 
-Diulang berapa kali?	Lặp lại bao nhiêu lần?
 
 Diunduh lewat tombol UNDUH, sekitar 500 MiB.	Đã tải về qua nút UNDUH, khoảng 500 MiB.
 
-Dukungan TouchController	Hỗ trợ TouchController
 
-Dunia dan mod tidak pernah dihapus dari sini. Yang dihapus hanya log lama dan laporan crash; latest.log tetap ada.	Dunia và mod không bao giờ bị xóa ở đây. Chỉ log cũ và báo cáo crash được xóa; latest.log vẫn tồn tại.
 
 Dunia, mod, instance, dan file game akan dipindahkan dari folder lama ke folder milik	Dunia, mod, instance, và file game sẽ được di chuyển từ folder cũ đến folder của chúng.
 
@@ -549,275 +406,165 @@ ELLEN ASSISTANT	ELLEN ASSISTANT
 
 ELLEN JOE LAUNCHER	ELLEN JOE LAUNCHER
 
-Eksperimental. Bila mod TouchController terpasang dan tersambung, sentuhan saat bermain juga diteruskan ke mod. Tombol dan mouse virtual launcher tetap aktif, jadi keduanya bisa dipakai bersamaan.	Thí nghiệm. Khi mod TouchController đã được cài đặt và kết nối, chạm khi chơi cũng được chuyển đến mod. Nút và chuột launcher ảo vẫn hoạt động, nên cả hai có thể dùng cùng một lúc.
 
 Ellen Joe Launcher	Ellen Joe Launcher
 
-Email atau username Ely.by	Email hoặc username Ely.by
 
-Figur skin diam di kanan Home. Geser kiri-kanan untuk memutarnya. Matikan bila HP terasa berat.	Hình skin đang cố định ở bên phải của Home. Kéo trái phải để xoay. Tắt nếu HP cảm thấy nặng.
 
-Foto, GIF, atau video	Hình ảnh, GIF hoặc video
 
-GIF dan video berhenti otomatis selama mode Hemat Baterai HP menyala.	GIF và video tự dừng khi chế độ Tiết kiệm pin bật và chỉ báo HP đang bật.
 
-Gagal memuat daftar jubah dari Minecraft.net. Periksa koneksi internet, lalu coba lagi.	Không thể tải danh sách mod từ Minecraft.net. Kiểm tra kết nối internet, sau đó thử lại.
 
-Gagal memuat daftar versi Minecraft	Không thể tải danh sách phiên bản Minecraft
 
-Gandakan instance	Tạo bản sao của instance
 
 Ganti nama profil	Đổi tên hồ sơ
 
-Garis tepi memakai warna aksen, bukan putih tipis.	Viền sử dụng màu accent, không phải màu trắng nhạt.
 
-Garis tipis di sekeliling panel, kartu, dan tombol. Matikan untuk tampilan yang lebih polos.	Đường viền mỏng quanh khung, thẻ và nút. Tắt để giao diện sạch hơn.
 
-Gerak halus saat pindah layar, membuka dialog, dan menekan tombol. Matiin kalo kamu merasa lag atau patah-patah.	Cử động mượt khi chuyển màn hình, mở hộp thoại, và nhấn nút. Tắt nếu bạn thấy lỗi hoặc xung đột.
 
-Gerakkan GIF dan video	Đang động GIF và video
 
-Geser antar tombol	Cuộn giữa các nút
 
-Geser jari dari W ke D untuk menekan tombol yang dilewati tanpa mengangkat jari.	Dời ngón tay từ W sang D để nhấn nút mà bạn đi qua mà không nâng ngón tay.
 
-Geser kamera dari tombol	Kéo camera từ nút
 
-Geser ke kiri untuk abu-abu netral, ke kanan untuk warna yang lebih kuat.	Dời về trái cho màu xám trung tính, về phải cho màu đậm hơn.
 
 Geser ke kiri untuk sudut tajam, ke kanan untuk sudut membulat.	Dời về trái cho góc nhọn, về phải cho góc bo tròn.
 
-Geser waktu tunggu dan tahan sedikit secara acak supaya terasa lebih alami.	Kéo dòng thời gian chờ và giữ lại trong một lúc ngẫu nhiên để cảm thấy tự nhiên hơn.
 
-Getaran singkat saat tombol di layar disentuh.	Rung đột ngắn khi nút trên màn hình bị chạm.
 
 Giấy phép áp dụng cho Ellen Joe Launcher.	Quyền áp dụng cho Ellen Joe Launcher.
 
 Giới thiệu Ellen Joe Launcher	Giới thiệu Ellen Joe Launcher
 
-Gunakan driver Vulkan sistem	Sử dụng trình điều khiển Vulkan hệ thống
 
-Gunakan setelah memasang atau menghapus plugin. Plugin juga dipindai otomatis tiap game dijalankan.	Sử dụng sau khi cài đặt hoặc xóa plugin. Plugin cũng được quét tự động cho mỗi game đã chạy.
 
-HP ini tidak punya gyro asli, jadi gerakannya dihitung dari sensor lain dan bisa terasa sedikit tertunda. Kehalusan tinggi meredam goyangan; turunkan bila terasa berat.	HP này không có gyro thật, nên chuyển động của nó được tính từ sensor khác và có thể cảm thấy bị trễ một chút. Độ nhạy cao làm giảm rung lắc; hãy giảm bớt nếu thấy nặng.
 
-HP ini tidak punya sensor gyro, jadi fitur ini tidak bisa dipakai.	HP này không có sensor gyro, nên tính năng này không thể được dùng.
 
 HTTPS untuk server mana pun; HTTP hanya untuk server lokal 127.0.0.1/localhost.	HTTPS cho mọi server; HTTP chỉ dành cho server địa phương 127.0.0.1/localhost.
 
 HUD butuh instance aktif.	HUD yêu cầu instance đang hoạt động.
 
-Hanya alamat https yang bisa jadi overlay web.	Chỉ địa chỉ https có thể thành overlay web.
 
 Hapus chunk dari world?	Xóa chunk khỏi world?
 
-Hapus semua log	Xóa tất cả log
 
-Hentikan rekaman saat HP terlalu panas	Dừng ghi âm khi HP quá nóng
 
 Hàng đợi tải xuống	Đang chờ tải xuống
 
-Ikuti konfirmasi dari Android. Launcher tertutup otomatis saat pemasangan selesai.	Theo xác nhận từ Android. Launcher tự đóng khi cài đặt hoàn tất.
 
 Impor arsip .zip atau folder model Yes Steve Model dari perangkat.	Nhập file .zip hoặc thư mục model Yes Steve Model từ thiết bị.
 
 Impor, ganti nama, hapus, dan bagikan schematic; kelola model YSM dan bersihkan chunk	Nhập, đổi tên, xóa, và chia sẻ schematic; quản lý model YSM và dọn chunk
 
-Informasi aplikasi, lisensi GPL-3.0, dan kredit.	Thông tin ứng dụng, giấy phép GPL-3.0, và ghi cú.
 
-Izin pemasangan diperlukan	Cần có quyền cài đặt
 
-Izin penyimpanan	Cần có quyền lưu trữ
 
 Jalankan game sekali supaya folder saves/<world>/region muncul.	Chạy game một lần để folder saves/<world>/region xuất hiện.
 
 Jalankan link overlay dari Saweria, Sociabuzz, Trakteer, StreamElements, Streamlabs, dan lainnya	Chạy link overlay từ Saweria, Sociabuzz, Trakteer, StreamElements, Streamlabs, và lainnya
 
-Jangan tutup AmberLauncher sampai selesai. Kalau terputus, data lama tetap utuh.	Không đóng AmberLauncher cho đến khi hoàn tất. Nếu mất kết nối, dữ liệu cũ vẫn còn nguyên vẹn.
 
-Jeda antar putaran	Bỏ qua giữa các lượt
 
-Jeda saat Hemat Baterai	Bỏ qua khi chế độ Tiết kiệm pin
 
 Jetpack Compose & Material 3	Jetpack Compose & Material 3
 
-Kalau game gagal dibuka, bisa jadi penyebabnya HP atau versi game ini, bukan launchernya. Coba ganti renderer di Pengaturan, atau pakai Minecraft 1.21.x.	Nếu game không mở được, có thể do HP hoặc phiên bản game này, không phải launcher. Coba đổi renderer trong Cài đặt, hoặc dùng Minecraft 1.21.x.
 
 Kalau memilih Nanti, game tetap bisa dipakai. Datanya disimpan di folder privat aplikasi	Nếu chọn Lựa chọn sau, game vẫn có thể dùng. Dữ liệu được lưu trong thư mục riêng của ứng dụng.
 
-Kamera dengan gyro	Camera với gyro
 
-Kamu sedang memakai data seluler, unduhan ini memakai kuota.	Bạn đang dùng dữ liệu di động, bản tải này dùng đến giới hạn.
 
 Kamu yang menentukan kapan data dikirim	Bạn quyết định khi dữ liệu được gửi
 
-Kapan makro berjalan?	Khi macro chạy?
 
-Karakter melompat sendiri saat menabrak satu blok.	Nhân vật nhảy tự mình khi chạm vào một khối.
 
-Kecepatan kamera	Tốc độ camera
 
-Kecepatan kamera mouse	Tốc độ camera (chuột)
 
-Kecepatan kursor	Tốc độ con trỏ
 
-Kecepatan kursor mouse	Tốc độ con trỏ (chuột)
 
-Kecepatan kursor saat berada di menu Minecraft.	Tốc độ con trỏ khi ở menu Minecraft.
 
-Kecepatan memutar pandangan di dalam game.	Tốc độ xoay xem trong game.
 
-Kecepatan stick	Tốc độ stick
 
 Kejadian di dalam launcher di luar game, misalnya unduhan, login, dan pesan galat.	Sự kiện trong launcher ngoài game, ví dụ tải xuống, đăng nhập, và tin nhắn lỗi.
 
-Keluar dari game	Thoát game
 
-Keluar dari game?	Thoát game?
 
 Kemampuan aman v1	Chế độ an toàn v1
 
-Kembali ke launcher	Quay lại launcher
 
-Kembali ke pengaturan	Quay lại cài đặt
 
-Kembalikan layout sebelumnya	Khôi phục lại bố cục trước đó
 
-Kembalikan semua ke global	Khôi phục tất cả về global
 
-Kepekatan panel	Độ mạnh của panel
 
-Kepekatan warna	Độ mạnh của màu
 
-Kesalahan tak terduga di dalam aplikasi	Lỗi không mong đợi trong ứng dụng
 
 Ketik nama, misalnya Lompat	Nhập tên, ví dụ Lompat
 
-Ketuk atau tahan area kosong layar untuk memukul. Matikan supaya menggeser kamera tidak ikut memukul.	Nhấn hoặc giữ một vị trí trống trên màn hình để đánh. Tắt để di chuyển camera không tự đánh.
 
-Ketuk atau tahan di area kosong layar untuk memukul. Matikan supaya menggeser kamera tidak ikut memukul; pakai tombol pukul.	Nhấn hoặc giữ một vị trí trống trên màn hình để đánh. Tắt để di chuyển camera không tự đánh; dùng nút đánh.
 
-Ketuk contoh untuk memakainya, lalu ubah sesukamu.	Nhấn vào ví dụ để dùng, sau đó điều chỉnh theo ý bạn.
 
-Ketuk hotbar di bagian bawah layar untuk memilih slot, seperti di Minecraft Bedrock. Posisi slot mengikuti GUI scale game.	Nhấn vào hotbar ở dưới màn hình để chọn khe, như trong Minecraft Bedrock. Vị trí khe theo tỷ lệ GUI của trò chơi.
 
-Ketuk hotbar di bagian bawah layar untuk memilih slot.	Nhấn vào hotbar ở dưới màn hình để chọn khe.
 
 Ketuk salah satu profil di kiri untuk mengubah elemennya.	Nhấn vào một trong các hồ sơ bên trái để thay đổi phần tử của nó.
 
-Ketuk untuk membuka halaman proyeknya.	Nhấn để mở trang dự án của nó.
 
-Ketuk untuk menampilkan atau menyembunyikan.	Nhấn để hiển thị hoặc ẩn.
 
-Ketuk untuk mengganti, + untuk kombinasi	Nhấn để đổi, + để kết hợp
 
-Khusus instance ini	Chỉ dành cho instance này
 
 Không có tác vụ tải xuống.	Không có tác vụ tải xuống.
 
-Kirim lewat WhatsApp, Telegram, atau Google Drive dari tombol Bagikan, atau ambil langsung dari folder itu lewat pengelola berkas.	Gửi qua WhatsApp, Telegram, hoặc Google Drive từ nút Chia sẻ, hoặc lấy trực tiếp từ thư mục đó qua trình quản lý tệp.
 
-Kode sudah disalin. Bila kolom kode di browser masih kosong, tempel lalu pilih Lanjutkan.	Mã đã được sao chép. Nếu cột mã ở trình duyệt vẫn trống, dán rồi chọn Tiếp theo.
 
-Kompatibel paling aman untuk semua HP. Vulkan cepat memakai batching GPU. OpenGL ES masih eksperimental.	Tương thích nhất cho tất cả HP. Vulkan chạy nhanh bằng batching GPU. OpenGL ES vẫn là thử nghiệm.
 
 Koneksi seluler	Kết nối di động
 
-Konfigurasi renderer	Cấu hình trình xuất
 
-Kontrol instance	Kiểm soát instance
 
-Kosongkan untuk bermain di dunia sendiri. Bila diisi, PLAY langsung masuk ke server ini.	Để trống để chơi ở thế giới riêng. Nếu điền, PLAY sẽ trực tiếp vào server này.
 
-Kotak di belakang tulisan. Matikan supaya tulisannya polos.	Một hộp kiểm sau dòng chữ. Tắt để văn bản của nó trở nên sạch sẽ.
 
-Kualitas rekaman layar	Chất lượng ghi màn hình
 
-Kunci API CurseForge	Khóa API CurseForge
 
-Kunci layar 60 Hz	Khóa màn hình 60 Hz
 
-Kurangi animasi game	Giảm hoạt hình của trò chơi
 
-Kustomisasi kontrol virtual	Tùy chỉnh điều khiển ảo
 
-LOGIN AKUN MICROSOFT	ĐĂNG NHẬP TÀI KHOẢN MICROSOFT
 
-Langsung bisa dipakai	Ngay có thể dùng
 
 Launcher Minecraft Java cho Android, gọn nhẹ và tùy biến mạnh mẽ.	Trình khởi chạy Minecraft Java cho Android, nhẹ và tùy chỉnh mạnh mẽ.
 
 Launcher ini belum membawa mesin room. Kamu tetap bisa menyiapkan nama dan kode;	Trình khởi chạy này chưa có máy room. Bạn vẫn có thể đặt tên và mã;
 
-Launcher mendeteksi perangkatmu menggunakan GPU Adreno. Mengaktifkan opsi ini dapat menyebabkan perender Zink tidak berfungsi atau crash. Apakah Anda yakin ingin mengaktifkannya?	Trình khởi chạy phát hiện thiết bị của bạn bằng GPU Adreno. Bật tùy chọn này có thể khiến trình xuất Zink không hoạt động hoặc xảy ra lỗi. Bạn có chắc chắn muốn bật nó không?
 
-Layar 90/120 Hz dikunci 60 Hz saat main supaya gerak lebih rata dan sedikit lebih hemat panas. Cocok bila game jarang mencapai 90 FPS. HUD FPS menampilkan Hz yang aktif.	Màn hình bị khóa ở 60 Hz khi chơi để di chuyển đều hơn và tiết kiệm một chút điện. Phù hợp với game mà hiếm khi đạt 90 FPS. HUD FPS hiển thị Hz đang hoạt động.
 
-Layar game diperluas sampai ke bawah notch. Matikan kalau sebagian game tertutup notch.	Mở rộng màn hình game sampai dưới notch. Tắt nếu một phần của game terhalang notch.
 
-Layar penuh imersif	Màn hình đầy đủ trực quan
 
-Lebih kecil = FPS lebih tinggi, gambar lebih buram.	Nhỏ hơn = FPS cao hơn, hình ảnh mờ hơn.
 
-Lihat contoh siap pakai	Xem ví dụ sẵn sử dụng
 
-Log & laporan crash	Nhật ký & báo cáo crash
 
-Lompat otomatis	Nhảy tự động
 
-MINECRAFT 26.X KE ATAS	MINECRAFT 26.X LÊN
 
 Makin kecil angkanya, klik makin cepat.	Giảm số đếm, nhấp nhanh hơn.
 
-Makin kecil makin ringan untuk HP. Hemat 540p, Ringan 720p, Tajam 1080p.	Nhỏ hơn thì nhẹ hơn cho HP. Tiết kiệm 540p, Nhẹ 720p, Sắc nét 1080p.
 
-Makro mouse dan keyboard	Macro chuột và bàn phím
 
-Matikan untuk menampilkan gambar diam saja. Paling hemat baterai dan RAM.	Tắt để chỉ hiển thị ảnh tĩnh. Tiết kiệm pin và RAM nhất.
 
-Memasang pembaruan	Đang cài đặt cập nhật
 
-Mematikan awan dan bayangan secara otomatis supaya FPS lebih tinggi.	Tắt mây và bóng ảnh tự động để FPS cao hơn.
 
-Mematikan tekstur beranimasi, fade chunk, goyangan kamera saat berjalan, dan blur menu. Lebih ringan di HP lemah.	Tắt kết xuất ảnh động, fade chunk, chuyển động camera khi di chuyển, và blur menu. Nhẹ hơn ở HP yếu.
 
-Membatasi tampilan game ke rasio tertentu. Asli mengikuti rasio layar HP.	Giới hạn hiển thị game ở tỷ lệ cụ thể. Bản gốc theo tỷ lệ màn hình HP.
 
-Memberi tahu Android bahwa game butuh performa stabil. Hanya berguna di HP yang mendukungnya.	Thông báo cho Android rằng game cần hiệu năng ổn định. Chỉ hữu ích ở HP hỗ trợ nó.
 
-Memindahkan data	Đang di chuyển dữ liệu
 
-Menaikkan jatah unggah mesh chunk ke GPU menjadi 4 MiB per frame, dibuat untuk mengurangi tersendat saat bergerak dan memuat dunia. Menyala secara bawaan. Matikan bila game malah terasa patah-patah. Berlaku di PLAY berikutnya.	Tăng upload mesh chunk lên GPU thành 4 MiB mỗi frame, để giảm độ giật khi di chuyển và tải thế giới. Bật mặc định. Tắt nếu game bị giật. Áp dụng ở PLAY tiếp theo.
 
-Menambahkan suara dari mikrofon ke rekaman. Suara game belum ikut terekam.	Thêm âm thanh từ micro vào bản ghi. Âm thanh của game chưa được ghi lại.
 
-Mengalikan kepekatan semua tombol layar di atas pengaturan tiap tombol di editor. Pil menu dan FPS tidak ikut. Bisa juga diatur dari menu dalam game.	Tăng cường tất cả các nút trên màn hình ở trên cài đặt của mỗi nút trong trình chỉnh sửa. Menu và FPS không được kèm. Cũng có thể đặt từ menu trong game.
 
-Mengembalikan semua pilihan di tab ini ke bawaan mesin. Instance dan dunia tidak disentuh.	Khôi phục tất cả các tùy chọn trong tab này về mặc định của máy. Instance và thế giới không bị ảnh hưởng.
 
-Mengganti urutan yang sekarang. Lanjutkan?	Thay đổi thứ tự hiện tại. Tiếp theo?
 
-Menggeser jari ke atas menunduk, ke bawah menengadah.	Dùng ngón tay di chuyển: lên để nhìn xuống, xuống để nhìn lên.
 
-Menggeser tampilan game agar tidak tertutup lubang kamera atau poni.	Dịch vị trí game để lỗ camera hoặc poni không bị che.
 
-Mengirim laporan rekaman terakhir lewat aplikasi pilihanmu, misalnya untuk dilampirkan saat melaporkan game yang lambat.	Gửi báo cáo ghi màn hình cuối cùng qua ứng dụng bạn chọn, ví dụ để đính kèm khi báo cáo game chậm.
 
-Mengunduh pembaruan	Đang tải xuống cập nhật
 
-Menu garis tiga	Menu có ba dòng
 
-Menukar sisi kiri dan kanan tombol di layar.	Đảo ngược cạnh trái và phải của nút trên màn hình.
 
-Menurunkan resolusi render membuat game lebih ringan, gambar jadi lebih buram.	Giảm độ phân giải render khiến game nhẹ hơn, hình ảnh mờ hơn.
 
-Menyederhanakan dedaunan yang rapat agar lebih ringan. Tampilan daun berubah dan fitur ini masih eksperimental. Berlaku di PLAY berikutnya.	Giảm dedaunan yang dày đặc để nhẹ hơn. Tampilan lá thay đổi và tính năng này vẫn là thử nghiệm. Áp dụng ở PLAY tiếp theo.
 
-Menyimpan rekaman dan berhenti otomatis supaya game tidak ikut melambat karena panas.	Lưu bản ghi và dừng tự động để game không bị chậm vì nóng.
 
-Minecraft 1.13.2 ke bawah memakai Legacy Fabric. Banyak mod di sana butuh mod Legacy Fabric API.	Minecraft dưới 1.13.2 dùng Legacy Fabric. Nhiều mod ở đó yêu cầu mod Legacy Fabric API.
 
-Minecraft akan dihentikan dan kamu kembali ke launcher. Dunia yang belum tersimpan bisa hilang.	Minecraft sẽ dừng và bạn quay lại trình khởi chạy. Các thế giới chưa lưu có thể mất.
 
 Minecraft resmi	Minecraft chính thức
 
@@ -829,71 +576,42 @@ Mode ini memakai transport yang dipasang launcher; tanpa transport, room tidak b
 
 Modpack ini lebih dari 50 MB. Mengunduh dan memasangnya bisa memakan kuota data seluler.	Modpack này lớn hơn 50 MB. Tải và cài đặt có thể dùng quota dữ liệu di động.
 
-Normal memakai bawaan mesin. Super hemat menurunkan jarak render, partikel, awan, dan bayangan. Hemat baterai membatasi 60 FPS dengan VSync. FPS maksimum melepas batas FPS dan mematikan VSync. Mode ini mengubah pengaturan video game saat PLAY.	Bình thường dùng mặc định của máy. Siêu tiết kiệm giảm khoảng cách render, phần tử, mây và bóng. Tiết kiệm pin giới hạn FPS 60 với VSync. FPS tối đa gỡ giới hạn FPS và tắt VSync. Chế độ này thay đổi cài đặt video của game khi PLAY.
 
-Opsional, untuk pengguna mahir. Salah isi bisa membuat game gagal jalan.	Tùy chọn, cho người dùng chuyên nghiệp. Sai dữ liệu có thể khiến game không chạy.
 
-Optimasi HP RAM kecil	Tối ưu cho HP và RAM nhỏ
 
-Optimasi otomatis options.txt	Tối ưu tự động của options.txt
 
-Otomatis memilih sendiri antara layar sentuh, keyboard dan mouse, atau gamepad sesuai yang terpasang.	Tự động chọn giữa màn hình cảm ứng, bàn phím và chuột, hoặc gamepad theo thiết bị đã cài.
 
-PASANG ADDON EKSTERNAL	Cài đặt Addon Eksternal
 
-PENGATURAN ENVIRONMENT VARIABLES	Biến môi trường
 
-PERINGATAN DRIVER ADRENO	Cảnh báo driver Adreno
 
-PILIH FOTO / GIF / VIDEO	Chọn Foto / GIF / Video
 
-PILIH RENDERER GRAFIK	Chọn renderer đồ họa
 
-Pakai kursor sistem Android	Sử dụng con trỏ hệ thống trên Android
 
 Pasang berkas .ejmod untuk menambah tema atau widget HUD. Mod bawaan tidak diubah.	Cài đặt berkas .ejmod để thêm một chủ đề hoặc widget HUD. Mod mặc định không berubah.
 
-Pasang dari modpack	Cài đặt từ modpack
 
-Pasang lewat menu Mod di sidebar.	Cài đặt qua menu Mod ở sidebar.
 
-Password hanya dikirim ke server Ely.by dan tidak disimpan di launcher. Yang disimpan hanya token login.	Mật khẩu chỉ được gửi đến server Ely.by và không được lưu trong launcher. Chỉ token đăng nhập được lưu.
 
-Pembaruan diunduh dan dipasang dari dalam launcher. Android tetap meminta satu kali konfirmasi pemasangan, dan game harus ditutup dulu.	Cập nhật được tải về và cài đặt từ trong launcher. Android vẫn yêu cầu xác nhận cài đặt một lần, và game phải được đóng trước.
 
-Pemutar yang didukung	Player được hỗ trợ
 
-Pengaturan instance	Cài đặt instance
 
-Pengaturan khusus untuk renderer yang sedang dipakai.	Cài đặt cụ thể cho renderer đang được dùng.
 
-Pengaturan lanjutan	Cài đặt nâng cao
 
 Pengaturan sekarang sudah sesuai untuk HP ini. Tidak ada yang perlu diubah.	Cài đặt hiện tại đã phù hợp cho thiết bị này. Không cần thay đổi gì.
 
-Penonton bisa memindainya langsung dari layar.	Người xem có thể di chuyển nó trực tiếp từ màn hình.
 
-Penyimpanan instance	Lưu trữ instance
 
 Perbarui dengan isi berkas baru? Setelan aktif/tidaknya mod tetap dipertahankan.	Cập nhật với nội dung berkas mới? Cài đặt bật/tidaknya mod vẫn được giữ nguyên.
 
-Perender tidak cocok	Renderer không tương thích
 
-Perlihatkan aktivitas di launcher	Hiển thị hoạt động trong launcher
 
-Permintaan ke Android, bukan batas FPS game. Laju yang tidak didukung layar bisa diabaikan.	Yêu cầu gửi đến Android, không phải là giới hạn FPS của game. Tỷ lệ làm mới (refresh rate) không được hỗ trợ trên màn hình có thể bị bỏ qua.
 
-Permukaan game TextureView	Màn hình game TextureView
 
-Pertanyaan yang sering muncul	Câu hỏi thường xuyên
 
-Perubahan tema berlaku di seluruh launcher.	Thay đổi chủ đề berlaku trên toàn bộ launcher.
 
-Petunjuk performa	Mẹo hiệu năng
 
 Phát hiện xung đột mod	Phát hiện xung đột mod
 
-Pilih akun untuk bermain	Chọn tài khoản để chơi
 
 Pilih atau buat instance di Beranda untuk memakai saran optimasi.	Chọn hoặc tạo instance ở Beranda để sử dụng gợi ý tối ưu.
 
@@ -901,215 +619,127 @@ Pilih atau buat instance di Home dulu, lalu atur HUD-nya di sini.	Chọn hoặc 
 
 Pilih atau buat instance di Home dulu, lalu buka alat kontennya.	Chọn hoặc tạo instance ở Home trước, rồi mở các công cụ nội dung của nó.
 
-Pilih atau buat instance di Home untuk mulai memasang mod.	Chọn hoặc tạo instance ở Home để bắt đầu cài đặt mod.
 
-Pilih berkas JSON	Chọn berkas JSON
+Pilih berkas JSON	Ch\u1ecdn t\u1ec7p JSON
 
-Pilih cara masuk ke Minecraft	Chọn cách vào Minecraft
 
-Pilih cara tombol ini dipakai.	Chọn cách mà tombol ini digunakan.
 
 Pilih file modpack, lalu game, loader, dan semua mod-nya langsung terpasang sekaligus.	Chọn berkas modpack, rồi game, loader, và tất cả mod của chúng sẽ được cài đặt cùng một lúc.
 
-Pilih implementasi driver Vulkan yang dipakai sistem/game.	Chọn implementation của driver Vulkan được hệ thống/game sử dụng.
 
-Pilih nomor slot hotbar yang dituju	Chọn số slot hotbar mà đang nhắm đến
 
-Pilih tombol keyboard atau mouse untuk tiap tombol controller.	Chọn nút keyboard hoặc mouse cho mỗi nút controller.
 
-Pilih yang cocok dengan wallpaper-mu. Sakura dan daun cocok untuk pemandangan, kunang-kunang dan kilau bintang untuk wallpaper gelap, hujan dan gelembung untuk suasana sejuk.	Chọn cái phù hợp với wallpaper của bạn. Sakura và lá phù hợp cho pemandangan, đêm và ánh sao cho wallpaper tối, mưa và bọt biển cho không khí se lạnh.
 
-Pilihan di tab ini dipakai instance Rust saja dan berlaku pada PLAY berikutnya. Instance Vanilla, Fabric, dan Forge tidak terpengaruh.	Tùy chọn ở tab này chỉ áp dụng cho instance Rust, và áp dụng cho PLAY tiếp theo. Instance Vanilla, Fabric, và Forge không terpengaruh.
 
-Pin FPS di layar	Ghép FPS trên màn hình
 
-Pindahkan data game	Di chuyển dữ liệu game
 
-Pindai ulang plugin	Quét lại plugin
 
-Posisi mendatar	Ngang
 
-Posisi, ukuran, dan tombol layar mengikuti editor kontrol Amber, jadi hanya ada satu set kontrol. Matikan untuk memakai kontrol bawaan mesin. Berlaku di PLAY berikutnya.	Posisi, kích thước, và các nút trên màn hình theo editor kiểm soát Amber, nên chỉ có một bộ kiểm soát. Tắt để dùng kiểm soát mặc định của máy. Áp dụng cho PLAY tiếp theo.
 
-Preset ini memakai tombol panah. Atur tombol gerak di opsi Kontrol Minecraft ke tombol panah supaya karakter bergerak.	Preset này dùng các nút mũi tên. Đặt các nút di chuyển trong tùy chọn Kontrol Minecraft thành nút mũi tên để nhân vật di chuyển.
 
 Profil HUD baru	Profil HUD mới
 
-Proyek ini dilisensikan di bawah ketentuan GNU General Public License versi 3.0.	Dự án này được cấp phép theo ketentuan GNU General Public License phiên bản 3.0.
 
-Pukul lewat layar	Tekan di layar
 
-Pulihkan preset bawaan	Khôi phục preset bawaan
 
-Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu.	Xoay kamera bằng cách di chuyển thiết bị. Chỉ hoạt động khi đang chơi, không phải ở menu.
 
-Rekam suara mikrofon	Ghi âm microfon
 
-Rust memakai sebagian pilihan	Rust sử dụng một số tùy chọn
 
 SDL3 & sdl2-compat	SDL3 & sdl2-compat
 
-Saat launcher terbuka dan kamu belum bermain, profil Discord menampilkan AmberLauncher dengan keterangan Getting ready to play. Berlaku saat launcher dibuka lagi. Dipakai bersama aplikasi Discord yang sudah login; tidak untuk pengguna di bawah 13 tahun.	Khi launcher mở và bạn chưa chơi, hồ sơ Discord hiển thị AmberLauncher với ghi chú Getting ready to play. Áp dụng khi launcher mở lại. Dùng cùng với ứng dụng Discord đã đăng nhập; không dùng cho người dưới 13 tuổi.
 
-Salju, pohon Natal, dan lampu berkelip di semua tampilan.	Băng tuyết, cây Giáng sinh, và đèn lung linh trên tất cả màn hình.
 
-Satu-satunya versi yang dikerjakan mesin ini.	Chỉ có một phiên bản được chạy trên máy tính này.
 
 Schematic & alat konten	Schematic & công cụ nội dung
 
-Sebagian file lama belum bisa dihapus dan akan dibersihkan otomatis nanti.	Một số file cũ không thể bị xóa và sẽ được dọn dẹp tự động nữa.
 
-Seberapa gelap latar di layar selain Home.	Độ tối của nền trên màn hình, trừ Home.
 
-Selesaikan login di browser, lalu kembali ke sini	Hoàn tất đăng nhập ở trình duyệt, sau đó quay lại ở đây.
 
-Semua dunia, mod, savegame, dan konfigurasi di instance ini akan dihapus permanen dan tidak bisa dikembalikan.	Tất cả thế giới, mod, savegame, và cấu hình trong instance này sẽ bị xóa vĩnh viễn và không thể khôi phục.
 
-Semua pengaturan kembali ke bawaan. Perubahan lain tersimpan otomatis.	Tất cả cài đặt được đặt lại về bawaan. Các thay đổi khác được lưu tự động.
 
-Semua posisi tombol dan kustomisasi akan dikembalikan ke tata letak awal standar AmberLauncher.	Tất cả vị trí của các nút và tùy chỉnh sẽ được khôi phục về bố cục mặc định của AmberLauncher.
 
-Semua world, mod, dan file instance dihapus permanen.	Tất cả thế giới, mod, và file instance bị xóa vĩnh viễn.
 
-Sensitivitas gyro	Độ nhạy cảm biến gyro
 
-Sensitivitas kamera	Độ nhạy cảm biến máy ảnh
 
-Sensitivitas kursor virtual	Độ nhạy cảm biến con trỏ ảo
 
-Seret overlay untuk memindahkan, cubit untuk mengubah ukuran.	Seret overlay để di chuyển, và cubit để thay đổi kích thước.
 
-Server otomatis	Server tự động
 
-Sesuaikan backend grafis dengan Minecraft & GPU perangkat	Cân bằng backend đồ họa với Minecraft & GPU của thiết bị
 
-Setel ulang pengaturan Rust	Đặt lại cài đặt Rust
 
-Shader di mesin Rust masih tahap uji dan bisa memberatkan HP.	Shader trên máy Rust vẫn ở giai đoạn thử nghiệm và có thể làm giảm HP.
 
-Simpan beberapa layout kontrol, lalu ganti kapan saja dengan satu ketukan. Layout yang sedang dipakai disimpan otomatis sebelum diganti.	Lưu một số bố cục điều khiển, sau đó chuyển sang một cách chỉ bằng một lần chạm. Bố cục đang được sử dụng được lưu tự động trước khi thay đổi.
 
-Simpan perubahan	Lưu thay đổi
 
-Simpan tata letak tombol ke berkas .json untuk dicadangkan atau dibagikan, atau muat dari berkas milik orang lain.	Lưu tata vị trí các nút vào berkas .json để membuat hoặc berbagi, hoặc tải từ berkas milik orang khác.
 
-Sinkronisasi vertikal untuk renderer Kopper Zink lewat antarmuka sistem.	Đồng bộ hóa dọc cho renderer Kopper Zink qua giao diện hệ thống.
 
-Sistem Skin & Cape Ely.by	Hệ thống Skin & Cape Ely.by
 
-Sistem Skin & Jubah Ely.by	Hệ thống Skin & Jubah Ely.by
 
-Skala resolusi Rust	Thang độ phân giải Rust
 
-Skala resolusi layar	Thang độ phân giải màn hình
 
-Skala semua tombol di layar Rust. Ikut berubah bila diubah dari sidebar di dalam game.	Thang độ tất cả nút trên màn hình Rust. Theo dõi khi thay đổi từ thanh bên trong game.
 
-Stick memakai Sensitivitas kamera dan Sensitivitas kursor virtual yang diatur di tab Sentuh.	Stick sử dụng Độ nhạy cộng của camera và Độ nhạy cộng của con trỏ ảo, được đặt trong tab Chạm.
 
-Susun aksi, lalu pilih kapan makro dijalankan	Sắp xếp các hành động, sau đó chọn khi macro chạy
 
-TAMBAH INSTANCE	THÊM INSTANCE
 
-TARGET INSTANCE MINECRAFT	TARGET INSTANCE MINECRAFT
 
-Tahan tombol pukul atau lompat lalu geser jari untuk memutar kamera. Matikan untuk PvP.	Giữ nút chạm hoặc vuốt, sau đó kéo ngón tay để xoay camera. Tắt cho PvP.
 
 Tambahkan FPS, crosshair, koordinat, atau aksi Virtual Mouse on/off.	Thêm FPS, crosshair, tọa độ, hoặc các hành động Virtual Mouse on/off.
 
-Tambahkan aksi lewat kotak di bawah, atau mulai cepat dari contoh siap pakai.	Thêm các hành động qua hộp ở dưới, hoặc bắt đầu nhanh từ ví dụ có sẵn.
 
-Tambahkan akun Offline, Microsoft, atau Ely.by.	Thêm tài khoản Offline, Microsoft, hoặc Ely.by.
 
-Tampil saat game mulai	Hiện khi game bắt đầu
 
-Tampilkan FPS dan RAM	Hiển thị FPS và RAM
 
-Tampilkan baterai	Hiển thị pin
 
-Tampilkan kode QR	Hiển thị mã QR
 
-Tampilkan server yang dimainkan	Hiển thị các server đang chạy
 
 Tanya cara memakai launcher	Hỏi cách sử dụng launcher
 
-Taskbar melayang	Taskbar nổi
 
-Tekan Install untuk memasang game, loader, dan semua mod-nya.	Nhấn Install để cài đặt game, loader, và tất cả mod của nó.
 
 Tekan bintang pada hasil pencarian atau item terpasang untuk menyimpannya di sini.	Nhấn dấu sao trên kết quả tìm kiếm hoặc mục đã cài đặt để lưu ở đây.
 
 Teks hanya dikirim ke penyedia yang kamu pilih saat kamu menekan tombol Kirim.	Tệp chỉ được gửi đến nhà cung cấp bạn chọn khi bạn nhấn nút Gửi.
 
-Teks, gambar, link dengan kode QR, dan timer yang tampil di atas game.	Tệp, hình ảnh, liên kết có mã QR, và bộ đếm thời gian được hiển thị trên game.
 
-Tema baru terbuka	Một chủ đề mới mở ra
 
 Tempel JSON hasil ekspor, atau pilih berkasnya.	Ghép JSON đã xuất, hoặc chọn berkasnya.
 
 Tempel kunci API di sini	Ghép các khóa API tại đây
 
-Tempel kunci di sini	Ghép các khóa tại đây
 
-Tepi ikut warna aksen	Cạnh theo màu sắc chủ
 
-Tetap tampil saat tombol layar disembunyikan	Vẫn hiển thị khi các nút màn hình bị ẩn
 
-Tidak ada environment variable yang dapat dikonfigurasi untuk renderer ini.	Không có biến môi trường nào có thể cấu hình được cho renderer này.
 
 Tidak ada favorit yang cocok	Không có mục yêu thích khớp
 
 Tidak ada region	Không có vùng
 
-Tidak ada versi yang cocok	Không có phiên bản khớp
 
-Tidak ada versi yang didukung	Không có phiên bản được hỗ trợ
 
-Tidak berlaku bila controller dipakai langsung oleh mod seperti Controlify.	Không áp dụng khi controller được dùng trực tiếp bởi một mod như Controlify.
 
-Tombol controller	Nút điều khiển
 
-Tombol yang masih tertahan otomatis dilepas saat makro berhenti.	Nút vẫn tertahan sẽ tự động được thả ra khi macro dừng.
 
-Tulis teks overlay	Viết văn bản overlay
 
 UNOFFICIAL MODIFIED VERSION	PHIẲNG KHÔNG CHÍNH THỨC ĐÃ SỬA
 
-Ubah tata letak tombol, ukuran, transparansi, scroll hotbar, dan pemetaan tombol Minecraft.	Thay đổi bố cục nút, kích thước, độ trong suốt, cuộn hotbar, và ánh xạ nút Minecraft.
 
-Ukuran kursor virtual	Kích thước con trỏ ảo
 
-Ukuran skin di Home	Kích thước skin trong Home
 
-Unduhan berjalan selama launcher terbuka. Kalau terputus, ketuk Unduh lagi; lanjut dari bagian yang sudah ada.	Tải xuống tiếp tục khi launcher mở. Nếu bị dừng, nhấn Unduh lại; tiếp tục từ phần đã có.
 
-Unggah chunk cepat	Tải lên chunk nhanh
 
 Unofficial Modified Version	Phiên bản không chính thức đã sửa đổi
 
-Untuk HP yang cepat panas atau baterainya cepat habis.	Đối với HP dễ nóng lên hoặc pin hết nhanh.
 
-Verifikasi & perbaiki	Xác minh & sửa
 
-Versi Minecraft	Phiên bản Minecraft
 
-Versi ini memakai Java 25 dan mesin grafis baru. Belum semua HP bisa menjalankannya, terutama yang driver Vulkan-nya lama atau kurang lengkap.	Phiên bản này dùng Java 25 và một công cụ máy tính ảo mới. Chưa tất cả HP có thể chạy được, đặc biệt là những có driver Vulkan lâu hoặc chưa đầy đủ.
 
-Versi terbaru dipilih otomatis. Ketuk versi lain bila butuh loader yang lebih lama.	Phiên bản mới nhất được chọn tự động. Nhấn phiên bản khác nếu bạn cần loader dài hơn.
 
-Versi terpasang	Phiên bản đã cài
 
-Waktu istirahat sebelum urutan diulang lagi.	Thời gian nghỉ trước khi chuỗi được lặp lại.
 
-Warna panel, tepi, dan kartu. Hitam adalah tampilan bawaan; ketuk + untuk memilih warna sendiri.	Màu của panel, viền và thẻ. Đen là trông mặc định; nhấn + để chọn màu của bạn.
 
 Warna tema cepat	Màu chủ đề nhanh
 
-Warna tombol dan penanda terpilih di seluruh launcher. Ketuk + untuk memilih warna sendiri.	Màu nút và dấu hiệu được chọn trên toàn bộ launcher. Nhấn + để chọn màu của bạn.
 
 World ini belum punya berkas .mca di folder region.	World này chưa có berkas .mca trong folder vùng.
 
-Yang terasa biasanya waktu memuat dunia, mod, dan aset, bukan FPS saat bermain. Besarnya beda di tiap HP.	Cảm nhận thường là thời gian tải khi load world, mod, và asset, không phải FPS khi chơi. Sự khác biệt khác nhau ở mỗi HP.
 
 Zalith Launcher 2	Zalith Launcher 2
 
@@ -1131,7 +761,6 @@ A lompat, RT pukul, LT pasang, Y inventaris, Start = Esc. Di menu stick menggera
 
 APK belum tersedia	APK chưa có sẵn
 
-ARGUMEN JVM TAMBAHAN	ĐỐI SỐ JVM BỔ SUNG
 
 Aksi bawaan launcher	Hành động mặc định của trình khởi chạy
 
@@ -1139,17 +768,11 @@ Aksi room gagal.	Hành động trong phòng thất bại.
 
 Aktif. Data hanya dikirim saat kamu menekan Kirim.	Đang bật. Dữ liệu chỉ được gửi khi bạn nhấn Gửi.
 
-Akun Ely.by menggunakan server skinsystem resmi. Seluruh skin dan jubah dikelola langsung melalui website ely.by dan akan otomatis tampil di dalam game.	Tài khoản Ely.by sử dụng máy chủ skinsystem chính thức. Toàn bộ skin và áo choàng được quản lý trực tiếp qua trang web ely.by và sẽ tự động hiển thị trong game.
 
-Akun Ely.by menggunakan server skinsystem terpusat. Untuk mengganti skin atau tipe model lengan, silakan unggah langsung melalui website resmi ely.by agar tersinkronisasi in-game.	Tài khoản Ely.by sử dụng máy chủ skinsystem tập trung. Để thay đổi skin hoặc kiểu mô hình cánh tay, vui lòng tải lên trực tiếp qua trang web chính thức ely.by để đồng bộ trong game.
 
-Akun offline / lokal	Tài khoản ngoại tuyến / cục bộ
 
-Akun resmi Microsoft	Tài khoản Microsoft chính thức
 
-Akun terverifikasi Ely.by	Tài khoản Ely.by đã xác minh
 
-Akunnya harus memiliki Minecraft Java Edition; akun tanpa itu tidak bisa dipakai bermain online.	Tài khoản phải sở hữu Minecraft Java Edition; tài khoản không có tựa game đó không thể dùng để chơi trực tuyến.
 
 AmberLauncher Game Session	Phiên trò chơi AmberLauncher
 
@@ -1159,35 +782,26 @@ Android Keystore menolak. Coba lagi atau isi kunci yang valid.	Android Keystore 
 
 Antrian unduhan	Hàng đợi tải xuống
 
-Apa itu akun offline?	Tài khoản ngoại tuyến là gì?
 
-Aplikasi tertutup karena kesalahan tak terduga	Ứng dụng đã đóng do lỗi không mong đợi
 
 Arsip tidak bisa dibaca.	Không thể đọc tệp lưu trữ.
 
-Arsitektur runtime JVM, ZLBridge JNI, integrasi SDL3, direct gamepad, dan optimasi Android	Kiến trúc runtime JVM, ZLBridge JNI, tích hợp SDL3, gamepad trực tiếp và tối ưu hóa Android
 
 Asisten masih mati	Trợ lý vẫn đang tắt
 
 Asisten siap. Tidak ada data yang dikirim kecuali saat kamu menekan Kirim.	Trợ lý đã sẵn sàng. Không có dữ liệu nào được gửi trừ khi bạn nhấn Gửi.
 
-Atur Urutan Aksi	Thiết lập thứ tự hành động
 
 Atur seberapa besar tombol dan di mana letaknya di layar.	Điều chỉnh kích thước các nút và vị trí của chúng trên màn hình.
 
-Atur ulang taskbar	Đặt lại thanh tác vụ
 
-Atur ulang tema	Đặt lại giao diện
 
-BUKA WEBSITE ELY.BY	MỞ TRANG WEB ELY.BY
 
 Bagikan bila masalahnya muncul sebelum game dimulai.	Hãy chia sẻ nếu sự cố xuất hiện trước khi trò chơi khởi động.
 
 Bagikan kode ini ke temanmu	Chia sẻ mã này với bạn của bạn
 
-Bagikan log game	Chia sẻ nhật ký trò chơi
 
-Bagikan log launcher	Chia sẻ nhật ký trình khởi chạy
 
 Bahasa Indonesia	Tiếng Indonesia
 
@@ -1195,7 +809,6 @@ Bahasa, desktop, mod	Ngôn ngữ, máy tính để bàn, mod
 
 Bantuan bertarung, status armor, dan sudut pandang.	Hỗ trợ chiến đấu, trạng thái giáp và góc nhìn.
 
-Batal dan keluar	Hủy và thoát
 
 Batalkan bawaan	Khôi phục mặc định
 
@@ -1205,37 +818,25 @@ Batas permintaan	Giới hạn yêu cầu
 
 Bawaan mati. Tanpa asisten, tidak ada permintaan jaringan yang dibuat.	Mặc định tắt. Nếu không có trợ lý, không có yêu cầu mạng nào được tạo.
 
-Belum ada aksi. Mulai dari contoh atau tambah aksi sendiri.	Chưa có hành động nào. Hãy bắt đầu với ví dụ hoặc thêm hành động của riêng bạn.
 
 Belum ada berkas skin untuk disimpan	Chưa có tệp skin nào để lưu
 
 Belum ada crash tersimpan	Chưa có bản ghi sự cố nào được lưu
 
-Belum ada instance.	Chưa có instance nào.
 
-Belum ada mod terpasang	Chưa cài đặt mod nào
 
-Belum ada resource pack	Chưa có gói tài nguyên nào
 
 Belum ada saran	Chưa có gợi ý nào
 
-Belum ada shader	Chưa có shader nào
 
-Belum ada world di instance ini. Buka game untuk membuat world terlebih dahulu.	Chưa có thế giới nào trong instance này. Hãy mở trò chơi để tạo thế giới trước.
 
-Belum ada world di instance ini. Unduh dari CurseForge atau impor file .zip.	Chưa có thế giới nào trong instance này. Hãy tải xuống từ CurseForge hoặc nhập tệp .zip.
 
-Belum bisa dipastikan	Chưa thể xác định
 
-Belum diperiksa. Ketuk Periksa pembaruan.	Chưa kiểm tra. Nhấn Kiểm tra cập nhật.
 
 Belum masuk room	Chưa vào phòng
 
-Berhenti merekam	Dừng ghi
 
-Berkas .jar atau .mrpack juga bisa dibuka langsung dengan AmberLauncher dari pengelola file.	Tệp .jar hoặc .mrpack cũng có thể được mở trực tiếp bằng AmberLauncher từ trình quản lý tệp.
 
-Berkas ini terlalu besar untuk sebuah modpack.	Tệp này quá lớn đối với một modpack.
 
 Berkas skin tidak ditemukan lagi	Không còn tìm thấy tệp skin
 
@@ -1247,25 +848,18 @@ Biasanya bukan kerusakan launcher.	Thường không phải do trình khởi ch�
 
 Biasanya karena jarak render terlalu jauh, terlalu banyak mod, atau shader. Coba kurangi	Thường do khoảng cách hiển thị quá xa, quá nhiều mod hoặc shader. Hãy thử giảm
 
-Bila Android tidak bisa memindahkan langsung, data disalin dulu sehingga butuh ruang kosong sebesar data, dan bisa memakan beberapa menit.	Nếu Android không thể di chuyển trực tiếp, dữ liệu sẽ được sao chép trước nên cần dung lượng trống bằng kích thước dữ liệu và có thể mất vài phút.
 
 Bila ada masalah, misalnya shader tidak termuat, bagikan log terbaru ke pengembang.	Nếu gặp sự cố, chẳng hạn shader không tải được, hãy chia sẻ nhật ký mới nhất với nhà phát triển.
 
 Bila cadangan gagal, tidak ada region yang dihapus.	Nếu sao lưu thất bại, không có vùng nào bị xóa.
 
-Buat Urutan Aksi	Tạo chuỗi hành động
 
-Buat instance baru	Tạo instance mới
 
-Buka Pengaturan > Tentang > Log game. Di sana tercatat sebab terakhir; bagikan isinya bila meminta bantuan.	Mở Cài đặt > Giới thiệu > Nhật ký trò chơi. Nguyên nhân gần nhất được ghi lại ở đó; hãy chia sẻ nội dung nếu bạn cần hỗ trợ.
 
-Buka Ubah instance > Mod & konten untuk mencari dan memasang mod, atau tambahkan file yang sudah kamu unduh.	Mở Chỉnh sửa instance > Mod & nội dung để tìm và cài đặt mod, hoặc thêm tệp bạn đã tải xuống.
 
 Buka atau tutup keyboard layar	Mở hoặc đóng bàn phím ảo
 
-Bukan produk resmi Minecraft. Tidak disetujui oleh atau terkait dengan Mojang Studios atau Microsoft. Minecraft adalah merek dagang milik Mojang AB / Microsoft Corporation. Seluruh aset game diunduh langsung dari server distribusi resmi Mojang.	Không phải sản phẩm chính thức của Minecraft. Không được Mojang Studios hoặc Microsoft phê duyệt hay liên kết. Minecraft là thương hiệu của Mojang AB / Microsoft Corporation. Toàn bộ tài nguyên trò chơi được tải trực tiếp từ máy chủ phân phối chính thức của Mojang.
 
-Butuh izin memasang aplikasi dari Android.	Cần quyền cài đặt ứng dụng từ Android.
 
 Bỏ thư mục không tồn tại	Bỏ thư mục không tồn tại
 
@@ -1273,23 +867,15 @@ Cadangkan & hapus	Sao lưu & xóa
 
 Cape kustom dimuat di preview — Klik Simpan untuk menerapkan	Áo choàng tùy chỉnh đã tải trong bản xem trước — Nhấn Lưu để áp dụng
 
-Cara lain membagikan log	Các cách khác để chia sẻ nhật ký
 
-Cara memasang mod	Cách cài đặt mod
 
-Cari di semua versi Minecraft	Tìm kiếm trên tất cả các phiên bản Minecraft
 
-Cari solusi dengan AI	Tìm giải pháp với AI
 
-Catatan perubahan versi ini.	Ghi chú thay đổi của phiên bản này.
 
 Chưa có world trong instance này. Tạo world trong game rồi mở lại.	Chưa có world trong instance này. Tạo world trong game rồi mở lại.
 
-Coba ubah kata kunci	Thử thay đổi từ khóa
 
-Coba ubah kata kunci atau nonaktifkan filter versi	Thử thay đổi từ khóa hoặc tắt bộ lọc phiên bản
 
-Coba ubah kata kunci atau pindah ke sumber Modrinth	Thử thay đổi từ khóa hoặc chuyển sang nguồn Modrinth
 
 Control Share Code	Control Share Code
 
@@ -1305,45 +891,31 @@ Crash tidak selalu berarti launcher-nya rusak, dan tidak selalu karena RAM. Peny
 
 CurseForge memakai kunci API gratis. Buat kunci di situs resmi CurseForge, lalu tempel di sini.	CurseForge sử dụng khóa API miễn phí. Tạo khóa trên trang web chính thức của CurseForge, rồi dán vào đây.
 
-Data ikut terhapus bila AmberLauncher dihapus atau penyimpanannya dikosongkan. Cadangkan dunia yang penting dulu.	Dữ liệu cũng sẽ bị xóa nếu AmberLauncher bị gỡ cài đặt hoặc dung lượng lưu trữ của nó bị xóa. Hãy sao lưu các world quan trọng trước.
 
-Data lama tidak ditemukan atau tidak bisa dibaca. Pastikan izin akses semua file untuk AmberLauncher masih menyala.	Không tìm thấy dữ liệu cũ hoặc không thể đọc được. Hãy đảm bảo quyền truy cập tất cả tệp cho AmberLauncher vẫn đang bật.
 
-Default memakai tema AmberLauncher sendiri. Liquid Glass memburamkan latar di belakang panel dan tombol.	Mặc định sử dụng giao diện riêng của AmberLauncher. Liquid Glass làm mờ hậu cảnh phía sau bảng điều khiển và nút.
 
-Dependensi wajib ikut terpasang otomatis.	Các phụ thuộc bắt buộc sẽ được cài đặt tự động.
 
-Di dalam game, kecilkan Render Distance dan Simulation Distance, dan matikan efek grafis yang berat.	Trong game, hãy giảm Render Distance và Simulation Distance, đồng thời tắt các hiệu ứng đồ họa nặng.
 
-Di mana dunia dan mod disimpan? Cara mencadangkan	World và mod được lưu ở đâu? Cách sao lưu
 
-Diagnostik mesin	Chẩn đoán máy
 
 Diawali / untuk perintah game. Teks biasa dikirim sebagai pesan chat.	Bắt đầu bằng / cho lệnh trò chơi. Văn bản thường được gửi dưới dạng tin nhắn trò chuyện.
 
 Dibangun gratis di GitHub, bisa 30 menit sampai 2 jam, dan boleh ditinggal.	Được xây dựng miễn phí trên GitHub, có thể mất từ 30 phút đến 2 giờ và có thể để đó chạy.
 
-Dijalankan dari mouse atau keyboard fisik	Điều khiển từ chuột hoặc bàn phím vật lý
 
-Ditekan bersamaan dengan tombol utama	Nhấn cùng với nút chính
 
-Diulang terus sampai tombol diketuk lagi.	Lặp lại liên tục cho đến khi nút được nhấn lại.
 
-Diulang terus selama tombol ditahan.	Lặp lại liên tục trong khi nút được giữ.
 
 Dorong joystick sampai ke tepi lingkaran untuk berlari. Matikan jika ingin berlari memakai tombol CTRL sendiri.	Đẩy cần điều khiển ra đến mép vòng tròn để chạy nước rút. Tắt nếu bạn muốn chạy bằng phím CTRL của riêng mình.
 
-Dugaan penyebab	Nguyên nhân nghi ngờ
 
 Dukungan shader, langit, dan pencahayaan yang lebih halus.	Hỗ trợ shader, bầu trời và ánh sáng mượt mà hơn.
 
 Duplikat profil	Nhân bản hồ sơ
 
-Dynamic binary instrumentation dan hook Android library	Dynamic binary instrumentation và hook thư viện Android
 
 Dự án nguồn gốc mà AmberLauncher được fork từ đó. Mã nguồn mở theo GNU GPL-3.0.	Dự án nguồn gốc mà AmberLauncher được fork từ đó. Mã nguồn mở theo GNU GPL-3.0.
 
-Editor teks dan log penampil performa tinggi	Trình chỉnh sửa văn bản và trình xem nhật ký hiệu năng cao
 
 Editor tombol dan HUD	Trình chỉnh sửa nút và HUD
 
@@ -1351,33 +923,24 @@ Ellen Joe Launcher berhenti	Ellen Joe Launcher đã dừng
 
 Ellen Joe Launcher là launcher độc lập được tùy biến từ AmberLauncher, NUX Launcher, Zalith Launcher 2 và PojavLauncher. Ứng dụng này không phải ứng dụng chính thức của AmberLauncher, Zalith Launcher Team, NUX Launcher hay Mojang Studios.	Ellen Joe Launcher là launcher độc lập được tùy biến từ AmberLauncher, NUX Launcher, Zalith Launcher 2 và PojavLauncher. Ứng dụng này không phải ứng dụng chính thức của AmberLauncher, Zalith Launcher Team, NUX Launcher hay Mojang Studios.
 
-Empat kebebasan perangkat lunak bebas	Bốn quyền tự do của phần mềm tự do
 
 Extraction failed	Trích xuất thất bại
 
-FPS rendah atau game patah-patah	FPS thấp hoặc game bị giật
 
-File cape tidak valid	Tệp áo choàng không hợp lệ
 
-File tidak valid	Tệp không hợp lệ
 
 Folder mod tidak bisa dibaca	Không thể đọc thư mục mod
 
-Folder rapi dengan nama AmberLauncher, tidak lagi berserakan di penyimpanan utama.	Thư mục gọn gàng tên AmberLauncher, không còn rải rác khắp bộ nhớ chính.
 
 Folder tidak bisa dibaca atau terlalu besar.	Thư mục không thể đọc được hoặc quá lớn.
 
-Folder tujuan sudah berisi data lain, jadi tidak ada yang diubah.	Thư mục đích đã chứa dữ liệu khác nên không có gì bị thay đổi.
 
-Foto atau logo. Dikecilkan otomatis supaya ringan.	Ảnh hoặc logo. Tự động thu nhỏ để nhẹ hơn.
 
 GPL-3.0 License	Giấy phép GPL-3.0
 
 Gagal diperiksa	Kiểm tra thất bại
 
-Gagal masuk ke Ely.by.	Không thể đăng nhập vào Ely.by.
 
-Gagal membaca berkas	Không thể đọc tệp
 
 Gagal membaca folder model.	Không thể đọc thư mục mô hình.
 
@@ -1387,17 +950,12 @@ Gagal membaca profil HUD.	Không thể đọc hồ sơ HUD.
 
 Gagal membuat profil	Không thể tạo hồ sơ
 
-Gagal membuka berkas modpack.	Không thể mở tệp modpack.
 
-Gagal memperbarui preset	Không thể cập nhật cài đặt sẵn
 
-Gagal memproses autentikasi Minecraft.	Không thể xử lý xác thực Minecraft.
 
-Gagal memuat pratinjau jubah. Periksa koneksi internet.	Không thể tải bản xem trước áo choàng. Kiểm tra kết nối internet.
 
 Gagal memuat wardrobe	Không thể tải tủ đồ
 
-Gagal memulai otorisasi Microsoft.	Không thể bắt đầu ủy quyền Microsoft.
 
 Gagal menduplikat	Không thể nhân bản
 
@@ -1407,11 +965,8 @@ Gagal mengganti nama	Không thể đổi tên
 
 Gagal menghapus	Không thể xóa
 
-Gagal menghapus world. Pastikan game sedang tidak berjalan.	Không thể xóa world. Hãy đảm bảo trò chơi không đang chạy.
 
-Gagal mengimpor mod dari GitHub.	Không thể nhập mod từ GitHub.
 
-Gagal mengubah nama preset	Không thể đổi tên preset
 
 Gagal mengunduh	Không thể tải xuống
 
@@ -1419,51 +974,36 @@ Gagal mengunduh modpack	Không thể tải xuống modpack
 
 Gagal mengunduh.	Không thể tải xuống.
 
-Gagal menyegarkan login	Không thể làm mới đăng nhập
 
-Gagal menyiapkan Java	Không thể chuẩn bị Java
 
-Gagal menyiapkan folder sementara	Không thể chuẩn bị thư mục tạm
 
 Gagal menyiapkan instance modpack	Không thể chuẩn bị instance modpack
 
-Gagal menyiapkan log launcher.	Không thể chuẩn bị nhật ký launcher.
 
 Gagal menyimpan	Không thể lưu
 
 Gagal menyimpan kunci dengan aman. Coba lagi.	Không thể lưu khóa một cách an toàn. Hãy thử lại.
 
-Gagal menyimpan preset	Không thể lưu preset
 
 Gagal menyimpan wardrobe	Không thể lưu wardrobe
 
-Gambar tidak bisa dibaca	Không thể đọc ảnh
 
 Game atau pemasangan sedang berjalan. Tutup game dulu supaya world tidak berubah saat dicadangkan.	Trò chơi hoặc trình cài đặt đang chạy. Hãy đóng trò chơi trước để world không thay đổi khi sao lưu.
 
 Game berhenti di bagian grafis atau pustaka bawaan HP. Penyebab umumnya renderer yang kurang	Trò chơi dừng ở phần đồ họa hoặc thư viện có sẵn của điện thoại. Nguyên nhân phổ biến là renderer không đủ
 
-Game dihentikan mendadak	Trò chơi bị dừng đột ngột
 
-Game langsung tertutup atau tidak mau mulai	Trò chơi đóng ngay hoặc không chịu khởi động
 
-Game masih berjalan. Tutup game sepenuhnya, lalu coba lagi.	Trò chơi vẫn đang chạy. Hãy đóng hoàn toàn trò chơi rồi thử lại.
 
 Game mengalami error saat berjalan. Paling sering karena mod yang tidak cocok dengan versi game	Trò chơi gặp lỗi khi đang chạy. Thường xuyên nhất là do mod không tương thích với phiên bản trò chơi
 
-Ganti gambar ikon	Đổi hình ảnh biểu tượng
 
-Ganti item yang dipegang	Đổi vật phẩm đang cầm
 
-Ganti wallpaper	Đổi hình nền
 
-Geser jari untuk menggerakkan kursor virtual, ketuk layar untuk klik.	Trượt ngón tay để di chuyển con trỏ ảo, chạm màn hình để nhấp.
 
 Geser ke segala arah untuk berjalan. Menggantikan tombol W, A, S, D.	Trượt theo mọi hướng để đi bộ. Thay thế các phím W, A, S, D.
 
-Gradient sendiri	Gradient tùy chỉnh
 
-HP ini tidak punya sensor gyro atau sensor gerak yang bisa dipakai, jadi fitur ini tidak tersedia.	Điện thoại này không có cảm biến con quay hoặc cảm biến chuyển động dùng được, nên tính năng này không khả dụng.
 
 Halaman berikutnya	Trang tiếp theo
 
@@ -1475,27 +1015,19 @@ Hanya terlihat saat bermain. Tombol hilang ketika inventori, chat, atau menu gam
 
 Hanya terlihat saat inventori, chat, atau menu game terbuka.	Chỉ hiển thị khi mở kho đồ, trò chuyện hoặc menu trò chơi.
 
-Hapus dari desktop	Xóa khỏi màn hình chính
 
 Hapus dari favorit	Xóa khỏi yêu thích
 
-Hapus log lama & laporan crash	Xóa nhật ký cũ & báo cáo sự cố
 
 Hapus skin tersimpan	Xóa skin đã lưu
 
-Ikuti kode dan alamat yang ditampilkan launcher; kodenya berlaku singkat, jadi selesaikan segera.	Làm theo mã và địa chỉ do launcher hiển thị; mã có hiệu lực ngắn, nên hãy hoàn tất nhanh chóng.
 
 Impor mod .hnmod di atas, lalu kompilasi di sini.	Nhập mod .hnmod ở trên, rồi biên dịch tại đây.
 
-Installer Forge	Trình cài đặt Forge
 
-Instance berhasil diperbarui!	Đã cập nhật instance thành công!
 
-Instance digandakan. Salinannya ada di Pilih instance.	Instance đã được nhân bản. Bản sao nằm trong Chọn instance.
 
-Izin merekam layar tidak diberikan	Không được cấp quyền ghi màn hình
 
-Izin mikrofon ditolak, merekam tanpa suara	Quyền micro bị từ chối, ghi âm không có tiếng
 
 JSON profil disalin	Đã sao chép JSON hồ sơ
 
@@ -1503,21 +1035,15 @@ JVM Launch Command	Lệnh khởi chạy JVM
 
 Jadikan bawaan instance	Đặt làm mặc định của instance
 
-Jalan sekali setiap ketuk. Ketuk lagi saat berjalan untuk menghentikan.	Chạy một lần mỗi lần chạm. Chạm lại khi đang chạy để dừng.
 
 Jawaban asisten	Câu trả lời của trợ lý
 
 Jawaban tidak terbaca	Không thể đọc câu trả lời
 
-Jeda sebelum aksi berikutnya	Độ trễ trước hành động tiếp theo
 
-Jelajahi CurseForge	Khám phá CurseForge
 
-Jelajahi Modrinth	Khám phá Modrinth
 
-Jendela otorisasi dibuka langsung di launcher, tanpa perlu keluar aplikasi.	Cửa sổ ủy quyền mở trực tiếp trong launcher, không cần thoát ứng dụng.
 
-Joystick WASD ditambahkan!	Đã thêm joystick WASD!
 
 Joystick selalu berbentuk bulat.	Joystick luôn có dạng tròn.
 
@@ -1525,9 +1051,7 @@ Jubah Ely.by diatur di account.ely.by	Áo choàng Ely.by được cấu hình t�
 
 Jubah tidak dikenal	Áo choàng không xác định
 
-KAMERA DAN KURSOR	CAMERA VÀ CON TRỎ
 
-KUNJUNGI ACCOUNT.ELY.BY	TRUY CẬP ACCOUNT.ELY.BY
 
 Kaca hanya di bar atas, lembar, dialog, dan kartu melayang. Otomatis turun saat hemat baterai atau RAM kecil.	Hiệu ứng kính chỉ ở thanh trên cùng, bảng trượt, hộp thoại và thẻ nổi. Tự động giảm khi tiết kiệm pin hoặc RAM thấp.
 
@@ -1537,27 +1061,19 @@ Kalau terus terulang, salin log untuk AI.	Nếu lỗi tiếp tục lặp lại, 
 
 Kali ini launcher sendiri yang berhenti, bukan game atau mod. Laporan ke pengembang sangat	Lần này chính launcher đã dừng, không phải trò chơi hay mod. Báo cáo cho nhà phát triển rất
 
-Kamera dan kursor	Camera và con trỏ
 
 Kamu keluar dari room.	Bạn đã rời khỏi phòng.
 
 Kapan tombol ini muncul?	Nút này xuất hiện khi nào?
 
-Katalog publik mod, modpack, shaderpack, dan resource pack	Danh mục công khai các mod, modpack, shaderpack và resource pack
 
 Kategori Semua ⌄	Danh mục Tất cả ⌄
 
-Ke slot sebelum atau sesudahnya	Đến ô trước hoặc sau nó
 
-Kebebasan untuk mempelajari cara kerja program dan menyesuaikannya dengan kebutuhan Anda.	Quyền tự do tìm hiểu cách chương trình hoạt động và điều chỉnh nó theo nhu cầu của bạn.
 
-Kebebasan untuk mendistribusikan kembali salinan untuk membantu sesama.	Quyền tự do phân phối lại các bản sao để giúp đỡ người khác.
 
-Kebebasan untuk menjalankan program untuk keperluan apa pun.	Quyền tự do chạy chương trình cho bất kỳ mục đích nào.
 
-Kebebasan untuk menyempurnakan program dan merilis penyempurnaan tersebut kepada publik.	Quyền tự do cải tiến chương trình và phát hành các cải tiến đó cho công chúng.
 
-Kembali ke Home	Quay lại Trang chủ
 
 Kembali ke Pengaturan	Quay lại Cài đặt
 
@@ -1565,7 +1081,6 @@ Kembali ke daftar profil	Quay lại danh sách hồ sơ
 
 Kembali ke konten instance	Quay lại nội dung instance
 
-Kembalikan ikon bawaan	Khôi phục biểu tượng mặc định
 
 Kesalahan di dalam Ellen Joe Launcher	Lỗi bên trong Ellen Joe Launcher
 
@@ -1573,27 +1088,17 @@ Kesalahan tidak dikenal	Lỗi không xác định
 
 Ketuk kotak di atas untuk memilih tombol keyboard atau klik mouse.	Nhấn vào ô trên để chọn phím bàn phím hoặc cú click chuột.
 
-Ketuk lagi untuk menghapus	Nhấn lại để xóa
 
-Ketuk tombol yang diinginkan	Nhấn nút mong muốn
 
-Ketuk untuk mencoba perbaikan yang paling mungkin membantu. Semuanya bisa dibatalkan.	Nhấn để thử các bản sửa lỗi có khả năng hữu ích nhất. Mọi thao tác đều có thể hoàn tác.
 
-Ketuk untuk mulai	Nhấn để bắt đầu
 
-Keyboard dan mouse	Bàn phím và chuột
 
 Không đọc được level.dat của world này. Bạn có thể nhập seed thủ công bên dưới.	Không đọc được level.dat của world này. Bạn có thể nhập seed thủ công bên dưới.
 
-Kirim pesan atau perintah	Gửi tin nhắn hoặc lệnh
 
-Klien HTTP jaringan performa tinggi	Ứng dụng khách HTTP mạng hiệu suất cao
 
-Klien proxy untuk mod kontrol sentuh TouchController	Ứng dụng khách proxy cho mod điều khiển cảm ứng TouchController
 
-Klik atau tombol yang dikirim berulang-ulang ke game. Klik kiri untuk menyerang atau menghancurkan, klik kanan untuk memakai atau memasang.	Cú click hoặc phím được gửi liên tục đến game. Chuột trái để tấn công hoặc phá, chuột phải để sử dụng hoặc đặt.
 
-Kode 2FA salah atau sudah kedaluwarsa. Coba kode terbaru.	Mã 2FA không đúng hoặc đã hết hạn. Hãy thử mã mới nhất.
 
 Kode belum lengkap/valid.	Mã chưa đầy đủ/hợp lệ.
 
@@ -1603,7 +1108,6 @@ Kode room disalin	Đã sao chép mã phòng
 
 Kode room disalin.	Đã sao chép mã phòng.
 
-Kontrol instance disimpan	Đã lưu điều khiển instance
 
 Kontrol layar, kamera, gyro	Điều khiển màn hình, camera, con quay hồi chuyển
 
@@ -1629,43 +1133,25 @@ LGPL-2.1 License	Giấy phép LGPL-2.1
 
 LGPL-3.0 License	Giấy phép LGPL-3.0
 
-Landscape terbalik	Màn hình ngang bị đảo ngược
 
-Lapor ke pengembang	Báo cáo cho nhà phát triển
 
-Laporkan di GitHub supaya bisa diperbaiki. Log disalin otomatis, tinggal tempel di laporan.	Báo cáo trên GitHub để có thể khắc phục. Nhật ký được sao chép tự động, chỉ cần dán vào báo cáo.
 
-Latar belakang diganti	Đã thay đổi nền
 
-Latar belakang dikembalikan ke bawaan	Đã đặt lại nền về mặc định
 
-Launcher berhenti mendadak karena kesalahan tak terduga. Kirim log-nya ke pengembang supaya bisa diperbaiki.	Trình khởi chạy đã dừng đột ngột do lỗi không mong đợi. Hãy gửi nhật ký cho nhà phát triển để khắc phục.
 
-Launcher sedang membaca daftar mod dan mengunduh modpack. Mohon tunggu.	Trình khởi chạy đang đọc danh sách mod và tải modpack. Vui lòng chờ.
 
-Launcher sedang memeriksa dan mengekstrak world. Mohon tunggu.	Trình khởi chạy đang kiểm tra và giải nén world. Vui lòng chờ.
 
-Launcher terasa berat	Trình khởi chạy chạy chậm
 
-Layout direset ke standar	Đã đặt lại bố cục về mặc định
 
-Layout sebelumnya dikembalikan	Đã khôi phục bố cục trước đó
 
-Layout tidak bisa disimpan sebagai preset	Không thể lưu bố cục dưới dạng preset
 
-Lepas tombol yang sedang ditahan	Nhả nút đang giữ
 
-Lihat pembaruan	Xem bản cập nhật
 
 Link tidak ditampilkan.	Link không được hiển thị.
 
-Liquid Glass butuh Android 12 ke atas, di HP ini otomatis memakai Default.	Liquid Glass cần Android 12 trở lên, trên điện thoại này tự động dùng Mặc định.
 
-Log disalin. Tempel di laporan.	Đã sao chép nhật ký. Dán vào báo cáo.
 
-Log game AmberLauncher	Nhật ký game AmberLauncher
 
-Log launcher AmberLauncher	Nhật ký launcher AmberLauncher
 
 Log launcher Ellen Joe Launcher	Nhật ký launcher Ellen Joe Launcher
 
@@ -1673,25 +1159,15 @@ Log masih kosong	Nhật ký vẫn trống
 
 Log menunjukkan memori yang dijatahkan untuk game sudah habis. Ini bukan berarti RAM HP kurang.	Nhật ký cho thấy bộ nhớ được cấp cho game đã hết. Điều này không có nghĩa là RAM điện thoại không đủ.
 
-Log untuk AI disalin. Tempel di kolom chat AI.	Đã sao chép nhật ký cho AI. Dán vào ô trò chuyện AI.
 
-Login Microsoft berhasil	Đăng nhập Microsoft thành công
 
-Login Microsoft gagal atau diminta masuk lagi	Đăng nhập Microsoft thất bại hoặc yêu cầu đăng nhập lại
 
-Login berhasil disegarkan	Đăng nhập đã được làm mới thành công
 
-Manajemen surface rendering native, touch input, dan audio output	Quản lý kết xuất bề mặt gốc, đầu vào cảm ứng và đầu ra âm thanh
 
-Masuk dengan Microsoft	Đăng nhập bằng Microsoft
 
-Masuk dengan akun Ely.by	Đăng nhập bằng tài khoản Ely.by
 
-Masuk dengan akun Microsoft / Xbox	Đăng nhập bằng tài khoản Microsoft / Xbox
 
-Masuk ke Ely.by	Đăng nhập vào Ely.by
 
-Memakai layout yang aktif di Pengaturan, dan ikut berubah bila layout itu diubah.	Sử dụng bố cục đang hoạt động trong Cài đặt và tự động thay đổi khi bố cục đó được thay đổi.
 
 Membuka chat game, mengetik teks di bawah, lalu mengirimnya.	Mở trò chuyện trong trò chơi, gõ văn bản bên dưới, rồi gửi đi.
 
@@ -1701,23 +1177,17 @@ Menekan beberapa tombol keyboard satu per satu, berurutan.	Nhấn nhiều phím 
 
 Mengedit preset	Đang chỉnh sửa preset
 
-Mengimpor & memasang modpack	Đang nhập & cài đặt modpack
 
-Mengimpor world	Đang nhập thế giới
 
 Mengklik terus-menerus dengan sangat cepat selama tombol ditahan.	Nhấp liên tục rất nhanh trong khi giữ nút.
 
 Mengurangi lag dan mengoptimalkan CPU/RAM untuk HP Android.	Giảm độ trễ và tối ưu hóa CPU/RAM cho điện thoại Android.
 
-Merry Christmas	Giáng sinh vui vẻ
 
-Mesin peluncuran Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub	Công cụ khởi chạy Java Minecraft Android, LWJGL 3 Android Natives, GLFW Stub
 
-Mesin penerjemah OpenGL ES berbasis backend Vulkan	Công cụ dịch OpenGL ES dựa trên backend Vulkan
 
 Microsoft User Code	Mã người dùng Microsoft
 
-Minecraft berhenti mendadak	Minecraft đã thoát đột ngột
 
 Minimap dan peta dunia yang mudah dibaca.	Bản đồ nhỏ và bản đồ thế giới dễ đọc.
 
@@ -1729,31 +1199,23 @@ Mod ini tidak bisa diubah. Periksa berkasnya.	Không thể chỉnh sửa mod nà
 
 Mod tidak bisa dihapus.	Không thể xóa mod.
 
-Mod, versi Java, atau file game	Mod, phiên bản Java hoặc tệp trò chơi
 
-Mode Desktop dimatikan. Nyalakan lagi di Pengaturan > Tampilan.	Chế độ máy tính đang tắt. Hãy bật lại trong Cài đặt > Hiển thị.
 
 Model gagal dihapus.	Không thể xóa mô hình.
 
-Modpack dan semua mod berhasil dihapus!	Đã xóa thành công modpack và tất cả mod!
 
 Modpack terpasang di instance baru.	Modpack đã được cài đặt trên instance mới.
 
-Mouse dan keyboard	Chuột và bàn phím
 
 Mã nguồn nền tảng giao diện tối, hệ thống control và quản lý instance.	Mã nguồn nền tảng giao diện tối, hệ thống control và quản lý instance.
 
-Nama instance tidak boleh kosong	Tên instance không được để trống
 
 Nama kanal TikTok	Tên kênh TikTok
 
-Nama preset diubah	Đã đổi tên preset
 
-Nama preset tidak boleh kosong	Tên preset không được để trống
 
 Nama tombol dan kapan tombol ini muncul di layar.	Tên nút và thời điểm nút này xuất hiện trên màn hình.
 
-Navigasi & Numpad	Điều hướng & Numpad
 
 Nonaktif di atas	Vô hiệu hóa ở trên
 
@@ -1765,43 +1227,29 @@ Open API / AGPL	Open API / AGPL
 
 OpenAL initialized	Đã khởi tạo OpenAL
 
-Otorisasi Microsoft gagal.	Ủy quyền Microsoft thất bại.
 
-Pakai latar foto biasa, bukan video atau GIF besar.	Sử dụng hình nền ảnh thông thường, không dùng video hoặc GIF lớn.
 
 Panduan launcher	Hướng dẫn trình khởi chạy
 
-Pasang ke instance	Cài đặt vào instance
 
 Pemasangan modpack belum selesai. Tekan UNDUH di Beranda untuk melanjutkan.	Quá trình cài đặt modpack chưa hoàn tất. Nhấn TẢI XUỐNG ở Trang chủ để tiếp tục.
 
-Pembaruan dibatalkan	Đã hủy cập nhật
 
 Pembaruan, bantuan, data	Cập nhật, trợ giúp, dữ liệu
 
-Pemicu belum dipilih	Chưa chọn trình kích hoạt
 
-Pemulihan cepat	Khôi phục nhanh
 
-Penerjemah modern OpenGL 4.0 ke OpenGL ES 3.2 untuk Minecraft 1.17+	Trình dịch OpenGL 4.0 hiện đại sang OpenGL ES 3.2 cho Minecraft 1.17+
 
-Pengaturan Rust dikembalikan ke bawaan.	Đã khôi phục cài đặt Rust về mặc định.
 
-Pengaturan di-reset ke default!	Đã đặt lại cài đặt về mặc định!
 
-Pengaturan direset ke default	Cài đặt đã được đặt lại về mặc định
 
-Pengaturan instance disimpan	Đã lưu cài đặt instance
 
 Pengaturan, bagian Penyimpanan data.	Cài đặt, mục Lưu trữ dữ liệu.
 
 Penjelasan crash	Giải thích lỗi crash
 
-Penunjuk kursor	Con trỏ chuột
 
-Penyebabnya baru kelihatan dari isi log. AI bisa membantu membacanya untukmu.	Nguyên nhân chỉ lộ ra từ nội dung nhật ký. AI có thể giúp bạn đọc nó.
 
-Penyimpanan data	Lưu trữ dữ liệu
 
 Perangkat ini sudah memakai nilai yang disarankan.	Thiết bị này đã sử dụng các giá trị được đề xuất.
 
@@ -1809,9 +1257,7 @@ Perbaiki instance	Sửa chữa instance
 
 Perbarui semua mod	Cập nhật tất cả mod
 
-Perekam layar tidak tersedia di HP ini	Trình ghi màn hình không khả dụng trên điện thoại này
 
-Perekaman layar	Ghi màn hình
 
 Performa maksimal	Hiệu suất tối đa
 
@@ -1821,47 +1267,29 @@ Periksa & Simpan	Kiểm tra & Lưu
 
 Periksa konfigurasi	Kiểm tra cấu hình
 
-Periksa pembaruan	Kiểm tra cập nhật
 
-Perlu disegarkan	Cần làm mới
 
 Pertanyaan masih kosong	Câu hỏi vẫn còn trống
 
-Perubahan berhasil diterapkan ke Minecraft.net!	Đã áp dụng thành công thay đổi lên Minecraft.net!
 
-Perubahan sudah disimpan. Kembali ke launcher lalu jalankan game lagi.	Thay đổi đã được lưu. Quay lại launcher rồi chạy lại game.
 
-Pilih file modpack	Chọn tệp modpack
 
 Pilih instance dulu	Chọn instance trước
 
-Pilih instance terlebih dahulu!	Vui lòng chọn instance trước!
 
-Pilih klik kiri, kanan, atau tengah mouse, atau satu tombol keyboard. Tanpa pemicu makro ini tidak jalan.	Chọn chuột trái, phải hoặc giữa, hoặc một phím bàn phím. Không có trình kích hoạt, macro này sẽ không hoạt động.
 
 Pilih minimal satu komponen	Chọn ít nhất một thành phần
 
-Pilih pemicunya, lalu atur isi makronya	Chọn trình kích hoạt, sau đó thiết lập nội dung macro
 
-Pilih proses lalu klik Akhiri tugas.	Chọn tiến trình rồi nhấn Kết thúc tác vụ.
 
-Pindah slot hotbar	Di chuyển ô hotbar
 
-Plugin native library	Plugin thư viện native
 
-Portrait terbalik	Chân dung lộn ngược
 
-Pratinjau gambar	Xem trước hình ảnh
 
-Preset bawaan dipulihkan	Đã khôi phục preset mặc định
 
-Preset diduplikat	Đã nhân bản preset
 
-Preset diperbarui	Đã cập nhật preset
 
-Preset disimpan	Đã lưu preset
 
-Preset tidak bisa dibaca	Không thể đọc preset
 
 Profil bawaan tidak bisa disimpan.	Không thể lưu hồ sơ mặc định.
 
@@ -1871,27 +1299,19 @@ Profil tidak ditemukan atau penyimpanan menolak.	Không tìm thấy hồ sơ ho�
 
 Profil tidak ditemukan.	Không tìm thấy hồ sơ.
 
-Proyek dan hak cipta	Dự án và bản quyền
 
-Proyek pionir peluncuran Minecraft Java Edition di Android. Menyediakan porting LWJGL 3, GLFW Stubs, AWT stubs, dan integrasi grafis renderer mobile.	Dự án tiên phong cho việc khởi chạy Minecraft Java Edition trên Android. Cung cấp cổng LWJGL 3, GLFW Stubs, AWT stubs và tích hợp đồ họa trình kết xuất di động.
 
-Putar kamera dengan menggerakkan HP. Hanya aktif saat bermain, bukan di menu. Bisa juga dinyalakan dari menu dalam game.	Xoay camera bằng cách di chuyển điện thoại. Chỉ hoạt động khi đang chơi, không hoạt động trong menu. Cũng có thể bật từ menu trong game.
 
-Rekaman dijeda selama menu terbuka dan lanjut otomatis saat menu ditutup.	Bản ghi bị tạm dừng khi menu đang mở và tự động tiếp tục khi menu đóng.
 
 Reloading ResourceManager	Đang tải lại ResourceManager
 
-Renderer atau driver grafis	Trình kết xuất hoặc trình điều khiển đồ họa
 
 Renderer, Vulkan, Zink	Renderer, Vulkan, Zink
 
 Resep, info block, dan alat bantu bertahan hidup.	Công thức, thông tin khối và công cụ sinh tồn.
 
-Resolusi dan FPS	Độ phân giải và FPS
 
-SIMPAN KE MOJANG	LƯU VÀO MOJANG
 
-SIMPAN PERUBAHAN	LƯU THAY ĐỔI
 
 Salin log beserta pertanyaannya, lalu tempel di chat AI. Biasanya AI bisa menunjukkan penyebab dan	Sao chép nhật ký cùng với câu hỏi, rồi dán vào chat AI. Thường thì AI có thể chỉ ra nguyên nhân và
 
@@ -1901,37 +1321,25 @@ Satu ketukan menjalankan beberapa langkah otomatis. Fitur lanjutan.	Một lần 
 
 Satu tombol bisa menjalankan beberapa langkah sekaligus. Fitur lanjutan, boleh dilewati.	Một nút có thể thực hiện nhiều bước cùng lúc. Tính năng nâng cao, có thể bỏ qua.
 
-Sebagian besar server online hanya menerima akun resmi, jadi akun offline biasanya ditolak di sana.	Hầu hết máy chủ trực tuyến chỉ chấp nhận tài khoản chính thức, nên tài khoản offline thường bị từ chối.
 
 Selalu terlihat, baik saat bermain maupun saat inventori atau chat terbuka.	Luôn hiển thị, cả khi chơi lẫn khi kho đồ hoặc chat đang mở.
 
-Selama dipakai sebagai pemicu, tombol ini tidak lagi diteruskan ke game. Pilih tombol yang jarang dipakai kecuali memang itu maksudnya.	Khi được dùng làm trình kích hoạt, nút này không còn được chuyển đến game nữa. Hãy chọn nút ít dùng trừ khi bạn thực sự muốn vậy.
 
-Selesai. Mesin baru dipakai saat game dibuka lagi. Hidupkan modnya di daftar Terpasang.	Xong. Engine mới chỉ được dùng khi mở lại game. Hãy bật mod trong danh sách Đã cài đặt.
 
-Sematkan instance	Ghim instance
 
 Sembunyikan atau tampilkan semua tombol layar	Ẩn hoặc hiện tất cả nút trên màn hình
 
 Sembunyikan info	Ẩn thông tin
 
-Semua mod sudah terbaru	Tất cả mod đã ở phiên bản mới nhất
 
-Semua proses aplikasi	Tất cả tiến trình ứng dụng
 
-Semua tombol berhasil diubah. Periksa posisinya di editor kontrol.	Đã thay đổi thành công tất cả nút. Kiểm tra vị trí của chúng trong trình chỉnh sửa điều khiển.
 
-Sentuh tombol atau slot menu langsung di mana jari menekan.	Chạm trực tiếp vào nút hoặc ô menu nơi ngón tay nhấn.
 
 Server bermasalah	Sự cố máy chủ
 
-Sesi bisa kedaluwarsa. Buka layar Akun dan masuk lagi dengan akun Microsoft yang sama.	Phiên có thể hết hạn. Mở màn hình Tài khoản và đăng nhập lại bằng cùng tài khoản Microsoft.
 
-Sesuai aturan penyimpanan Android terbaru, tidak ikut bermasalah bila Android memperketat akses.	Tuân thủ quy tắc lưu trữ Android mới nhất, không bị ảnh hưởng nếu Android siết chặt quyền truy cập.
 
-Setelah selesai mengedit, buka Preset lagi lalu pilih Simpan perubahan.	Sau khi chỉnh sửa xong, mở lại Preset rồi chọn Lưu thay đổi.
 
-Silakan buat atau pilih akun terlebih dahulu!	Vui lòng tạo hoặc chọn tài khoản trước!
 
 Simpan ke favorit	Lưu vào yêu thích
 
@@ -1939,11 +1347,8 @@ Simpan kunci API dulu untuk memakai fitur AI. Saran performa lokal tetap bisa di
 
 Simpan kunci API milikmu di kartu penyedia.	Lưu khóa API của bạn trên thẻ nhà cung cấp.
 
-Simpan layout ke sini	Lưu bố cục vào đây
 
-Simpan layout saat ini	Lưu bố cục hiện tại
 
-Skin & Cape berhasil disimpan!	Đã lưu Skin & Cape thành công!
 
 Skin Ely.by dikelola di account.ely.by	Skin Ely.by được quản lý tại account.ely.by
 
@@ -1953,79 +1358,52 @@ Skin ini sudah ada di wardrobe	Skin này đã có trong tủ đồ
 
 Sound engine started	Đã khởi động engine âm thanh
 
-Stick tetap menggerakkan kursor.	Cần điều khiển vẫn di chuyển con trỏ.
 
-Sudah diterapkan	Đã áp dụng
 
-Tahan sampai dilepas atau makro berhenti	Giữ cho đến khi nhả hoặc macro dừng
 
-Tambah aksi baru	Thêm hành động mới
 
-Tambah joystick	Thêm joystick
 
-Tambah tombol baru	Thêm nút mới
 
 Tambahkan akun untuk menyimpan skin.	Thêm tài khoản để lưu skin.
 
-Tampil di taskbar	Hiển thị trên thanh tác vụ
 
-Tampilkan ikon tersembunyi	Hiển thị biểu tượng ẩn
 
-Tangkapan layar	Ảnh chụp màn hình
 
-Tata letak kontrol	Bố cục điều khiển
 
-Tautan berhasil diunggah & disalin!	Liên kết đã được tải lên & sao chép thành công!
 
-Tekan UNDUH lagi. Hanya file yang kurang yang diunduh ulang, jadi tidak mulai dari nol.	Nhấn TẢI XUỐNG lần nữa. Chỉ những tệp còn thiếu mới được tải lại, nên không bắt đầu lại từ đầu.
 
-Tekan dan tahan beberapa detik	Nhấn và giữ vài giây
 
 Tema, warna, latar, efek	Chủ đề, màu sắc, nền, hiệu ứng
 
 Tempel di mana saja, atau bagikan ke perangkat lain.	Dán ở bất kỳ đâu, hoặc chia sẻ sang thiết bị khác.
 
-Tempel link overlay	Dán liên kết overlay
 
 Tentukan apa yang terjadi saat tombol ini ditekan.	Xác định điều gì xảy ra khi nhấn nút này.
 
-Terjadi kesalahan jaringan	Đã xảy ra lỗi mạng
 
-Terjadi kesalahan saat memindahkan data.	Đã xảy ra lỗi khi chuyển dữ liệu.
 
-Terjadi kesalahan yang tidak diketahui	Đã xảy ra lỗi không xác định
 
 Tidak ada aplikasi untuk membagikan berkas ini.	Không có ứng dụng nào để chia sẻ tệp này.
 
-Tidak ada browser yang bisa dibuka	Không có trình duyệt nào để mở
 
-Tidak ada deskripsi	Không có mô tả
 
-Tidak ada game yang sedang berjalan.	Không có trò chơi nào đang chạy.
 
-Tidak ada hasil ditemukan untuk kata kunci ini	Không tìm thấy kết quả nào cho từ khóa này
 
-Tidak ada instance yang cocok.	Không có phiên bản nào phù hợp.
 
-Tidak ada item yang cocok	Không có mục nào phù hợp
 
 Tidak ada komponen yang dipilih untuk diimpor	Không có thành phần nào được chọn để nhập
 
 Tidak ada koneksi	Không có kết nối
 
-Tidak ada koneksi ke Modrinth. Periksa internet lalu coba lagi.	Không có kết nối đến Modrinth. Kiểm tra internet rồi thử lại.
 
 Tidak ada kunci asisten yang tersimpan.	Không có khóa trợ lý nào được lưu.
 
 Tidak ada model baru.	Không có mô hình mới.
 
-Tidak ada rincian log yang tersedia.	Không có chi tiết nhật ký nào.
 
-Tidak ada ringkasan deskripsi.	Không có tóm tắt mô tả.
 
 Tidak ada versi yang tersedia!	Không có phiên bản nào!
 
-Tidak ada world	Không có thế giới nào
 
 Tidak bisa digeser ke arah ini karena tombol sudah memenuhi layar.	Không thể di chuyển theo hướng này vì các nút đã chiếm hết màn hình.
 
@@ -2033,25 +1411,17 @@ Tidak bisa membaca berkas	Không thể đọc tệp
 
 Tidak bisa membuka berkas tujuan	Không thể mở tệp đích
 
-Tidak bisa membuka tautan.	Không thể mở liên kết.
 
-Tidak dapat membuka panel aplikasi	Không thể mở bảng ứng dụng
 
 Tidak perlu dinyalakan atau diatur. Mouse dan keyboard fisik langsung bisa dipakai.	Không cần bật hay cấu hình. Chuột và bàn phím vật lý có thể dùng ngay.
 
-Tidak perlu izin akses semua file.	Không cần quyền truy cập tất cả tệp.
 
 Tidak perlu membuat instance kosong dulu.	Không cần tạo phiên bản trống trước.
 
-Tombol atau klik yang ditekan setelah semua tombol di kombinasi.	Nút hoặc thao tác nhấp được nhấn sau tất cả các nút trong tổ hợp.
 
-Tombol baru ditambahkan di tengah layar!	Nút mới đã được thêm vào giữa màn hình!
 
-Tombol diduplikat	Đã nhân bản nút
 
-Tombol keyboard atau klik mouse	Nút bàn phím hoặc nhấp chuột
 
-Tombol layar ikut terekam di video.	Các nút trên màn hình cũng được ghi vào video.
 
 Tombol layar tersembunyi sendiri saat controller dipakai.	Các nút trên màn hình tự ẩn khi dùng tay cầm.
 
@@ -2059,7 +1429,6 @@ Tombol layar tersembunyi sendiri saat mouse dipakai.	Các nút trên màn hình 
 
 Tombol yang kamu atur di dalam game ikut tersimpan ke preset ini.	Các nút bạn cấu hình trong game cũng được lưu vào preset này.
 
-Toolkit UI modern, deklaratif, dan responsif	Bộ công cụ giao diện hiện đại, khai báo và đáp ứng
 
 Trình khởi chạy Minecraft Java Edition cho Android, tùy biến giao diện và tổng hợp tính năng từ các dự án nguồn mở.	Trình khởi chạy Minecraft Java Edition cho Android, tùy biến giao diện và tổng hợp tính năng từ các dự án nguồn mở.
 
@@ -2067,43 +1436,29 @@ Tulis pertanyaanmu dulu.	Hãy viết câu hỏi của bạn trước.
 
 Tunggu sampai pemasangan yang sedang berjalan selesai.	Chờ cho quá trình cài đặt đang diễn ra hoàn tất.
 
-Tutup aksi lanjutan	Đóng hành động nâng cao
 
-Ubah skin & jubah	Đổi skin & áo choàng
 
 Ukuran terbesar	Kích thước lớn nhất
 
 Ukuran terkecil	Kích thước nhỏ nhất
 
-Unduhan Rust selesai. Tekan PLAY; pertama kali, Rust menyiapkan game di HP sekali saja.	Đã tải xong Rust. Nhấn PLAY; lần đầu tiên, Rust sẽ thiết lập game trên điện thoại một lần duy nhất.
 
-Unduhan atau pemasangan instance masih berjalan. Tunggu sampai selesai, lalu coba lagi.	Quá trình tải xuống hoặc cài đặt phiên bản vẫn đang diễn ra. Chờ đến khi hoàn tất rồi thử lại.
 
-Unduhan dibatalkan. Tekan UNDUH untuk melanjutkan.	Đã hủy tải xuống. Nhấn TẢI XUỐNG để tiếp tục.
 
-Unduhan gagal atau terputus	Tải xuống thất bại hoặc bị gián đoạn
 
 Unsupported launcher detected	Phát hiện trình khởi chạy không được hỗ trợ
 
-Untuk pengguna mahir. Pengaturan umum tidak memakai argumen tambahan.	Dành cho người dùng nâng cao. Cài đặt chung không dùng đối số bổ sung.
 
-Untuk pengguna mahir; salah isi bisa membuat game gagal jalan. Dikosongkan = tanpa argumen tambahan untuk instance ini.	Dành cho người dùng nâng cao; nhập sai có thể khiến game không chạy được. Để trống = không có đối số bổ sung cho phiên bản này.
 
-Video dipasang sebagai latar. Suara dan ambient diatur di Pengaturan > Tampilan > Latar & efek	Video được đặt làm nền. Âm thanh và âm thanh môi trường được cài trong Cài đặt > Hiển thị > Nền & hiệu ứng
 
-Viewer interaktif 3D skin & jubah Minecraft berbasis WebGL	Trình xem 3D tương tác skin & áo choàng Minecraft dựa trên WebGL
 
 Virtual Mouse on/off	Bật/tắt chuột ảo
 
-Vulkan dan Zink	Vulkan và Zink
 
-Vulkan kompatibel	Tương thích Vulkan
 
-Vulkan-to-OpenGL translation & driver akselerasi GPU mobile	Dịch Vulkan sang OpenGL & trình điều khiển tăng tốc GPU di động
 
 Wardrobe belum siap	Wardrobe chưa sẵn sàng
 
-World diekspor.	World đã được xuất.
 
 Zoom, perapian antarmuka, dan info perangkat.	Thu phóng, dọn dẹp giao diện và thông tin thiết bị.
 
@@ -2129,9 +1484,7 @@ dari satu layar konten instance.	từ một màn hình nội dung instance.
 
 ditahan. Hanya bekerja saat bermain, tidak di menu, inventori, atau chat. Klik atau tombol yang menjadi	được giữ. Chỉ hoạt động khi đang chơi, không hoạt động trong menu, kho đồ hoặc trò chuyện. Cú nhấp hoặc nút trở thành
 
-format yang didukung	định dạng được hỗ trợ
 
-gerakan controller	chuyển động của tay điều khiển
 
 glGetError mismatch	glGetError mismatch
 
@@ -2181,7 +1534,6 @@ tema baru terbuka	chủ đề mới mở ra
 
 tinggal tempel di laporan.	chỉ cần dán vào báo cáo.
 
-tombol controller	các nút tay điều khiển
 
 versi Java, driver grafis, atau memori. Cari tahu dulu sebelum melapor ke pengembang.	phiên bản Java, trình điều khiển đồ họa hoặc bộ nhớ. Hãy tìm hiểu trước khi báo cáo cho nhà phát triển.
 

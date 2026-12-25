@@ -112,7 +112,7 @@ private const val FADED_CARD_ALPHA = 0.10f
 private const val DIALOG_DENSITY_SCALE = 0.88f
 
 /** Sama dengan gelap bawaan NuxDialog. */
-private const val DIALOG_SCRIM_ALPHA = 0.62f
+private const val DIALOG_SCRIM_ALPHA = 0.86f
 
 /** Setelah jari lepas, dialog menunggu sebentar sebelum muncul lagi (supaya hasilnya sempat dilihat). */
 private const val REVEAL_DELAY_MS = 450L

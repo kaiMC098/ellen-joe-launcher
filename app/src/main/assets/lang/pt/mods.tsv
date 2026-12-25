@@ -196,9 +196,7 @@ Menyegarkan...	Renovando...
 Login berhasil disegarkan	Login renovado com sucesso
 Gagal menyegarkan login	Falha ao renovar o login
 # Entradas adicionales (ausentes en es)
-Pasang	Instalar
 Tema	Tema
-Klasik	Cl\u00e1ssico
 Home	In\u00edcio
 # Mod native Rust dibangun oleh CI Amber
 Mod native tidak dihidupkan dari sini: mod masuk ke game lewat build mesin Amber (native_mods), bukan lewat Compile di HP.	Mods nativos n\u00e3o s\u00e3o ativados por aqui: eles entram no jogo pela compila\u00e7\u00e3o do motor do Amber (native_mods), n\u00e3o pelo Compile no celular.

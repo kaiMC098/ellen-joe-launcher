@@ -193,8 +193,6 @@ Screenshot	Screenshot
 Modrinth API error code: {0}	Modrinth API error code: {0}
 Empty response	Walang laman na response
 Game	Game
-Pasang	I-install
-Klasik	Klasiko
 Resource Pack (.zip)	Resource Pack (.zip)
 # Mod native Rust dibangun oleh CI Amber
 Mod native tidak dihidupkan dari sini: mod masuk ke game lewat build mesin Amber (native_mods), bukan lewat Compile di HP.	Hindi mabubuksan ang mga native mod mula rito: napapasok ang mga ito sa laro sa pamamagitan ng engine build ng Amber (native_mods), hindi sa Compile sa telepono.

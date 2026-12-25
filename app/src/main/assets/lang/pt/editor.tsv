@@ -181,3 +181,50 @@ Mengganti urutan yang sekarang. Lanjutkan?	Isto substitui a sequ\u00eancia atual
 Ya, ganti	Sim, substituir
 Buat Urutan Aksi	Criar sequ\u00eancia de a\u00e7\u00f5es
 Atur Urutan Aksi	Editar sequ\u00eancia de a\u00e7\u00f5es
+Atur tampilan tombol: seberapa jelas terlihat dan seberapa bulat sudutnya.	Ajuste a aparência do botão: o quão visível ele fica e o quanto seus cantos são arredondados.
+Bentuk sudut:	Formato dos cantos:
+Bulat	Arredondado
+Cepat	Rápido
+Contoh: /home atau Halo semua!	Exemplo: /home ou Olá pessoal!
+Dijalankan berurutan dari atas (#1) ke bawah setiap kali tombol ini ditekan.	Executa em ordem de cima (#1) para baixo toda vez que este botão é pressionado.
+Fungsi tombol:	Função do botão:
+Ganti >	Alterar >
+Jeda antar klik:	Intervalo entre cliques:
+Jelas	Nítido
+Jenis tombol:	Tipo de botão:
+Kanan	Direita
+Kejelasan tombol:	Visibilidade do botão:
+Kiri	Esquerda
+Klik kanan mouse (pakai/pasang)	Clique direito do mouse (usar/colocar)
+Klik kiri mouse (serang/hancurkan)	Clique esquerdo do mouse (atacar/quebrar)
+Klik tengah mouse (ambil blok)	Clique do meio do mouse (pegar bloco)
+Kotak	Quadrado
+Lambat	Lento
+Lebar tombol:	Largura do botão:
+Makin kecil, tombol makin tembus pandang. 100% = terlihat penuh.	Quanto menor, mais transparente o botão fica. 100% = totalmente visível.
+Menyalin dunia dari mesin Horizon lama (sekali saja)...	Copiando mundos do motor Horizon antigo (apenas uma vez)...
+Nama di tombol:	Nome no botão:
+Nyala: ketuk sekali, tombol tetap tertahan sampai diketuk lagi. Mati: tombol hanya aktif selama jarimu menekannya.	Ligado: toque uma vez e o botão fica pressionado até você tocar de novo. Desligado: o botão só fica ativo enquanto seu dedo o pressiona.
+Otomatis berlari:	Correr automaticamente:
+Pilih cepat:	Seleção rápida:
+Pilih jenis makro:	Escolha o tipo de macro:
+Posisi atas-bawah:	Posição cima-baixo:
+Posisi kiri-kanan:	Posição esquerda-direita:
+Samar	Tênue
+Scroll mouse (geser naik/turun untuk ganti item)	Rolagem do mouse (deslize para cima/baixo para trocar de item)
+Susun sendiri langkahnya: tekan tombol, klik, tunggu, atau ketik teks.	Monte seus próprios passos: pressione uma tecla, clique, espere ou digite texto.
+Tahan otomatis:	Segurar automaticamente:
+Tampilkan atau sembunyikan angka FPS (ukuran kelancaran game)	Mostra ou oculta o número de FPS (o quão fluido o jogo está)
+Teks yang akan diketik:	Texto que será digitado:
+Tinggi tombol:	Altura do botão:
+Tombol menu: ikon gerigi membuka menu, ikon mata menyembunyikan atau menampilkan tombol layar	Botão de menu: o ícone de engrenagem abre o menu, o ícone de olho oculta ou mostra os botões na tela
+Tombol yang ditekan (berurutan):	Teclas que serão pressionadas (em ordem):
+Ukuran joystick:	Tamanho do joystick:
+Ukuran tombol menu:	Tamanho do botão de menu:
+\u2328 Ketik chat	\u2328 Digitar no chat
+\u26a1 Klik cepat	\u26a1 Clique rápido
+\u26a1 Mode Makro	\u26a1 Modo macro
+\ud83d\udca1 Tips: saat kamu menggeser, jendela ini otomatis memudar supaya perubahan di tombol terlihat jelas.	\ud83d\udca1 Dica: enquanto você arrasta, esta janela fica transparente automaticamente para você ver a mudança no botão.
+\ud83d\udd12 Tombol bawaan launcher: fungsinya tetap dan tidak bisa dihapus.	\ud83d\udd12 Botão nativo do launcher: a função é fixa e não pode ser excluído.
+\ud83d\udd79 Joystick untuk berjalan	\ud83d\udd79 Joystick para andar
+{0} ms (~{1} klik/detik)	{0} ms (~{1} cliques/s)

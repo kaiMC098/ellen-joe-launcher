@@ -17,6 +17,5 @@ Dunia	โลก
 Resource & shader pack	Resource และ shader pack
 Log & laporan crash	บันทึกและรายงานแครช
 Hapus log lama & laporan crash	ลบบันทึกเก่าและรายงานแครช
-Ketuk lagi untuk menghapus	แตะอีกครั้งเพื่อลบ
 Dibebaskan {0}	คืนพื้นที่ {0}
 Dunia dan mod tidak pernah dihapus dari sini. Yang dihapus hanya log lama dan laporan crash; latest.log tetap ada.	ที่นี่จะไม่ลบโลกและม็อด ลบเฉพาะบันทึกเก่าและรายงานแครช ส่วน latest.log จะยังอยู่

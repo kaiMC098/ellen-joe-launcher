@@ -1,0 +1,13 @@
+# Live2D Ellen Joe + panel asisten
+Live2D	Live2D
+Fisika: nyala	Physics: on
+Fisika: mati	Physics: off
+4096 membutuhkan RAM/VRAM besar.	4096 requires a lot of RAM/VRAM.
+Gagal memuat Live2D. Beralih ke gambar cadangan (mode aman).	Failed to load Live2D. Switched to the fallback image (safe mode).
+Saran cepat	Quick suggestions
+Lihat log asli	View full log
+Kelola akun	Manage accounts
+Website/Dukung	Website/Support
+Asisten AI · 2D	AI Assistant · 2D
+Opt-in dan bawaan mati. Asisten memakai kunci API milikmu sendiri. Karakter 2D dirender lokal dengan Live2D dan gambar cadangan, tanpa mesin 3D.	Opt-in and off by default. The assistant uses your own API key. The 2D character is rendered locally with Live2D and a fallback image, with no 3D engine.
+Mod tidak menjalankan kode. Yang bisa dilakukan: mengganti warna tema dan menambah widget HUD (FPS, CPS, teks, tombol perintah cepat). Tema mod berlaku selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	Mods do not run code. They can change theme colors and add HUD widgets (FPS, CPS, text, quick command buttons). A mod's theme applies while the mod is active; your saved colors return when the mod is turned off.

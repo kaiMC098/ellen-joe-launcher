@@ -1,5 +1,7 @@
 package com.israadev.nuxlauncher.ui.assistant2d
 
+import android.app.ActivityManager
+import android.content.Context
 import android.os.Build
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -27,6 +29,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -41,10 +46,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.israadev.nuxlauncher.core.assistant2d.AssistantIdleMood
 import com.israadev.nuxlauncher.core.assistant2d.AssistantState
+import com.israadev.nuxlauncher.core.assistant2d.EllenLive2DController
+import com.israadev.nuxlauncher.core.assistant2d.EllenLive2DMapping
 import com.israadev.nuxlauncher.core.assistant2d.EllenOutfit
+import com.israadev.nuxlauncher.core.settings.SettingsManager
 import com.israadev.nuxlauncher.ui.i18n.Text
 import com.israadev.nuxlauncher.ui.theme.AmberUi
 import com.israadev.nuxlauncher.ui.theme.EllenColors
@@ -82,6 +92,46 @@ fun AssistantCharacterPanel(
     val shape = EllenRadii.GlassCardShape
     val accent = Color(outfit.accentArgb)
     val canBlur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+    val context = LocalContext.current
+    val settings by SettingsManager.settings.collectAsState()
+    val lowRamDevice = remember(context) {
+        (context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager)?.isLowRamDevice == true
+    }
+    val live2dPrefs = remember(context) {
+        context.getSharedPreferences("ellen_live2d", Context.MODE_PRIVATE)
+    }
+    val defaultScale = remember(lowRamDevice, settings.lowEndMode) {
+        EllenLive2DMapping.defaultTextureScale(lowRamDevice, settings.lowEndMode)
+    }
+    var textureScale by rememberSaveable {
+        mutableIntStateOf(
+            EllenLive2DMapping.normalizeTextureScale(
+                live2dPrefs.getInt("texture_scale", defaultScale)
+            )
+        )
+    }
+    var physicsEnabled by rememberSaveable {
+        mutableStateOf(live2dPrefs.getBoolean("physics", true))
+    }
+    val live2d = remember { EllenLive2DController(textureScale) }
+    val live2dState by live2d.state.collectAsState()
+
+    LaunchedEffect(textureScale) {
+        live2d.setTextureScale(textureScale)
+        live2dPrefs.edit().putInt("texture_scale", textureScale).apply()
+    }
+    LaunchedEffect(physicsEnabled) {
+        live2d.setPhysicsEnabled(physicsEnabled)
+        live2dPrefs.edit().putBoolean("physics", physicsEnabled).apply()
+    }
+    LaunchedEffect(state, mood, outfit) {
+        live2d.setMood(EllenLive2DMapping.expressionFor(state, mood, outfit))
+        live2d.playMotion(EllenLive2DMapping.motionFor(state, mood))
+    }
+    LaunchedEffect(active) {
+        live2d.setPaused(!active)
+    }
 
     var replySignal by remember { mutableIntStateOf(0) }
     LaunchedEffect(speech) {
@@ -123,16 +173,18 @@ fun AssistantCharacterPanel(
                 modifier = Modifier.matchParentSize()
             )
 
-            EllenAssistantView(
-                state = state,
-                outfit = outfit,
-                mood = mood,
-                speech = speech,
-                active = active,
-                voiceEnabled = voiceEnabled,
-                onInteract = onInteract,
-                modifier = Modifier.fillMaxSize()
-            )
+            if (live2dState.usingFallback) {
+                EllenLive2DFallback(
+                    onRetry = { live2d.retry() },
+                    modifier = Modifier.fillMaxSize()
+                )
+            } else {
+                EllenLive2DHost(
+                    controller = live2d,
+                    active = active,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
 
             // Tepi 1 dp: sapuan gradien berputar saat THINKING, kilatan lembut saat ALERT.
             if (state == AssistantState.THINKING && active) {
@@ -177,6 +229,23 @@ fun AssistantCharacterPanel(
 
         Spacer(modifier = Modifier.height(8.dp))
         OutfitPills(outfit = outfit, onOutfitSelected = onOutfitSelected)
+        Spacer(modifier = Modifier.height(6.dp))
+        Live2DQualityRow(
+            selectedScale = textureScale,
+            physicsEnabled = physicsEnabled,
+            onScaleSelected = { textureScale = it },
+            onPhysicsToggle = { physicsEnabled = !physicsEnabled }
+        )
+        if (textureScale == EllenLive2DMapping.TEXTURE_SCALE_HIGH) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "4096 membutuhkan RAM/VRAM besar.",
+                color = EllenColors.Warning,
+                style = EllenType.Caption,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         if (outfit.isCustom) {
             Spacer(modifier = Modifier.height(4.dp))
             Text(
@@ -189,6 +258,82 @@ fun AssistantCharacterPanel(
 }
 
 private val PANEL_HEIGHT = 188.dp
+
+/**
+ * Pemilih kualitas tekstur Live2D + sakelar fisika. Tersimpan di SharedPreferences privat
+ * `ellen_live2d`; 4096px ditandai sebagai pilihan berat lewat peringatan di bawahnya.
+ */
+@Composable
+private fun Live2DQualityRow(
+    selectedScale: Int,
+    physicsEnabled: Boolean,
+    onScaleSelected: (Int) -> Unit,
+    onPhysicsToggle: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "Live2D",
+            color = AmberUi.TextDim,
+            style = EllenType.Caption,
+            maxLines = 1
+        )
+        EllenLive2DMapping.TEXTURE_SCALES.forEach { scale ->
+            val selected = scale == selectedScale
+            Row(
+                modifier = Modifier
+                    .height(26.dp)
+                    .background(
+                        color = if (selected) AmberUi.AccentSoft.copy(alpha = 0.20f) else AmberUi.SurfaceHigh,
+                        shape = CircleShape
+                    )
+                    .border(
+                        width = 1.dp,
+                        color = if (selected) AmberUi.AccentEdge else AmberUi.Outline,
+                        shape = CircleShape
+                    )
+                    .clickable { onScaleSelected(scale) }
+                    .padding(horizontal = 9.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "$scale",
+                    color = if (selected) AmberUi.Text else AmberUi.TextDim,
+                    style = EllenType.Caption,
+                    maxLines = 1
+                )
+            }
+        }
+        Row(
+            modifier = Modifier
+                .height(26.dp)
+                .background(
+                    color = if (physicsEnabled) AmberUi.SecondarySoft.copy(alpha = 0.16f) else AmberUi.SurfaceHigh,
+                    shape = CircleShape
+                )
+                .border(
+                    width = 1.dp,
+                    color = if (physicsEnabled) AmberUi.SecondarySoft.copy(alpha = 0.55f) else AmberUi.Outline,
+                    shape = CircleShape
+                )
+                .clickable { onPhysicsToggle() }
+                .padding(horizontal = 9.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = if (physicsEnabled) "Fisika: nyala" else "Fisika: mati",
+                color = if (physicsEnabled) AmberUi.Text else AmberUi.TextDim,
+                style = EllenType.Caption,
+                maxLines = 1
+            )
+        }
+    }
+}
 
 /** Deretan pil seragam: bisa digeser mendatar, warna titik mengikuti aksen seragam. */
 @Composable
@@ -228,7 +373,8 @@ private fun OutfitPills(outfit: EllenOutfit, onOutfitSelected: (EllenOutfit) -> 
                     text = option.label,
                     color = if (selected) AmberUi.Text else AmberUi.TextDim,
                     style = EllenType.Caption,
-                    maxLines = 1
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -255,7 +401,8 @@ private fun AlertChip(
             text = text,
             color = color,
             style = EllenType.Caption,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }

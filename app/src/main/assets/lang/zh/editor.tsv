@@ -181,3 +181,50 @@ Mengganti urutan yang sekarang. Lanjutkan?	这会替换当前序列。要继续�
 Ya, ganti	是，替换
 Buat Urutan Aksi	创建动作序列
 Atur Urutan Aksi	编辑动作序列
+Atur tampilan tombol: seberapa jelas terlihat dan seberapa bulat sudutnya.	调整按钮外观：可见程度和边角圆润程度。
+Bentuk sudut:	边角形状：
+Bulat	圆角
+Cepat	快
+Contoh: /home atau Halo semua!	例如：/home 或 大家好！
+Dijalankan berurutan dari atas (#1) ke bawah setiap kali tombol ini ditekan.	每次按下此按钮时，按从上（#1）到下的顺序执行。
+Fungsi tombol:	按钮功能：
+Ganti >	更改 >
+Jeda antar klik:	点击间隔：
+Jelas	清晰
+Jenis tombol:	按钮类型：
+Kanan	右
+Kejelasan tombol:	按钮清晰度：
+Kiri	左
+Klik kanan mouse (pakai/pasang)	鼠标右键（使用/放置）
+Klik kiri mouse (serang/hancurkan)	鼠标左键（攻击/破坏）
+Klik tengah mouse (ambil blok)	鼠标中键（选取方块）
+Kotak	方形
+Lambat	慢
+Lebar tombol:	按钮宽度：
+Makin kecil, tombol makin tembus pandang. 100% = terlihat penuh.	数值越小，按钮越透明。100% = 完全可见。
+Menyalin dunia dari mesin Horizon lama (sekali saja)...	正在从旧版 Horizon 引擎复制世界（仅一次）...
+Nama di tombol:	按钮上的名称：
+Nyala: ketuk sekali, tombol tetap tertahan sampai diketuk lagi. Mati: tombol hanya aktif selama jarimu menekannya.	开启：点按一次后按钮保持按下，直到再次点按。关闭：只有手指按住时按钮才生效。
+Otomatis berlari:	自动奔跑：
+Pilih cepat:	快速选择：
+Pilih jenis makro:	选择宏类型：
+Posisi atas-bawah:	上下位置：
+Posisi kiri-kanan:	左右位置：
+Samar	模糊
+Scroll mouse (geser naik/turun untuk ganti item)	鼠标滚轮（上下滑动切换物品）
+Susun sendiri langkahnya: tekan tombol, klik, tunggu, atau ketik teks.	自行编排步骤：按键、点击、等待或输入文字。
+Tahan otomatis:	自动长按：
+Tampilkan atau sembunyikan angka FPS (ukuran kelancaran game)	显示或隐藏 FPS 数字（游戏流畅度）
+Teks yang akan diketik:	要输入的文字：
+Tinggi tombol:	按钮高度：
+Tombol menu: ikon gerigi membuka menu, ikon mata menyembunyikan atau menampilkan tombol layar	菜单按钮：齿轮图标打开菜单，眼睛图标隐藏或显示屏幕按钮
+Tombol yang ditekan (berurutan):	要按的按键（按顺序）：
+Ukuran joystick:	摇杆大小：
+Ukuran tombol menu:	菜单按钮大小：
+\u2328 Ketik chat	\u2328 输入聊天
+\u26a1 Klik cepat	\u26a1 快速点击
+\u26a1 Mode Makro	\u26a1 宏模式
+\ud83d\udca1 Tips: saat kamu menggeser, jendela ini otomatis memudar supaya perubahan di tombol terlihat jelas.	\ud83d\udca1 提示：拖动时此窗口会自动淡出，以便你看清按钮的变化。
+\ud83d\udd12 Tombol bawaan launcher: fungsinya tetap dan tidak bisa dihapus.	\ud83d\udd12 启动器内置按钮：功能固定，无法删除。
+\ud83d\udd79 Joystick untuk berjalan	\ud83d\udd79 行走摇杆
+{0} ms (~{1} klik/detik)	{0} 毫秒（约每秒 {1} 次点击）

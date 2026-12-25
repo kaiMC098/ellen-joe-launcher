@@ -1,0 +1,7 @@
+Ellen Joe Live2D fan model — embedded with attribution.
+Original model artist: 神宫凉子 (self-funded free fan model).
+Character: Ellen Joe © miHoYo / HoYoverse (Zenless Zone Zero).
+Terms in TERMS.txt: personal entertainment only; no commercial use, resale,
+redistribution, or modification; livestreams allowed without monetization.
+Bundled SDK pieces: Live2D Cubism Core (Live2D Inc. license), pixi.js (MIT),
+pixi-live2d-display (MIT). See assets/live2d/NOTICE.md.

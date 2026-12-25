@@ -181,3 +181,50 @@ Mengganti urutan yang sekarang. Lanjutkan?	จะแทนที่ลำดั�
 Ya, ganti	ใช่ แทนที่
 Buat Urutan Aksi	สร้างลำดับการกระทำ
 Atur Urutan Aksi	แก้ไขลำดับการกระทำ
+Atur tampilan tombol: seberapa jelas terlihat dan seberapa bulat sudutnya.	ปรับรูปลักษณ์ปุ่ม: ความชัดเจนและความมนของมุมปุ่ม
+Bentuk sudut:	รูปทรงมุม:
+Bulat	มน
+Cepat	เร็ว
+Contoh: /home atau Halo semua!	ตัวอย่าง: /home หรือ สวัสดีทุกคน!
+Dijalankan berurutan dari atas (#1) ke bawah setiap kali tombol ini ditekan.	ทำงานตามลำดับจากบน (#1) ลงล่างทุกครั้งที่กดปุ่มนี้
+Fungsi tombol:	ฟังก์ชันปุ่ม:
+Ganti >	เปลี่ยน >
+Jeda antar klik:	ระยะห่างระหว่างคลิก:
+Jelas	ชัดเจน
+Jenis tombol:	ประเภทปุ่ม:
+Kanan	ขวา
+Kejelasan tombol:	ความชัดเจนของปุ่ม:
+Kiri	ซ้าย
+Klik kanan mouse (pakai/pasang)	คลิกขวาของเมาส์ (ใช้/วาง)
+Klik kiri mouse (serang/hancurkan)	คลิกซ้ายของเมาส์ (โจมตี/ทำลาย)
+Klik tengah mouse (ambil blok)	คลิกกลางของเมาส์ (หยิบบล็อก)
+Kotak	สี่เหลี่ยม
+Lambat	ช้า
+Lebar tombol:	ความกว้างปุ่ม:
+Makin kecil, tombol makin tembus pandang. 100% = terlihat penuh.	ยิ่งน้อย ปุ่มยิ่งโปร่งใส 100% = มองเห็นเต็มที่
+Menyalin dunia dari mesin Horizon lama (sekali saja)...	กำลังคัดลอกโลกจากเอนจิน Horizon เก่า (ครั้งเดียว)...
+Nama di tombol:	ชื่อบนปุ่ม:
+Nyala: ketuk sekali, tombol tetap tertahan sampai diketuk lagi. Mati: tombol hanya aktif selama jarimu menekannya.	เปิด: แตะครั้งเดียว ปุ่มจะค้างไว้จนแตะอีกครั้ง ปิด: ปุ่มทำงานเฉพาะขณะที่นิ้วกดอยู่
+Otomatis berlari:	วิ่งอัตโนมัติ:
+Pilih cepat:	เลือกด่วน:
+Pilih jenis makro:	เลือกประเภทมาโคร:
+Posisi atas-bawah:	ตำแหน่งบน-ล่าง:
+Posisi kiri-kanan:	ตำแหน่งซ้าย-ขวา:
+Samar	จาง
+Scroll mouse (geser naik/turun untuk ganti item)	เลื่อนล้อเมาส์ (ปัดขึ้น/ลงเพื่อเปลี่ยนไอเทม)
+Susun sendiri langkahnya: tekan tombol, klik, tunggu, atau ketik teks.	จัดลำดับขั้นตอนเอง: กดปุ่ม คลิก รอ หรือพิมพ์ข้อความ
+Tahan otomatis:	กดค้างอัตโนมัติ:
+Tampilkan atau sembunyikan angka FPS (ukuran kelancaran game)	แสดงหรือซ่อนตัวเลข FPS (ความลื่นไหลของเกม)
+Teks yang akan diketik:	ข้อความที่จะพิมพ์:
+Tinggi tombol:	ความสูงปุ่ม:
+Tombol menu: ikon gerigi membuka menu, ikon mata menyembunyikan atau menampilkan tombol layar	ปุ่มเมนู: ไอคอนเฟืองเปิดเมนู ไอคอนตาใช้ซ่อนหรือแสดงปุ่มบนหน้าจอ
+Tombol yang ditekan (berurutan):	ปุ่มที่จะกด (ตามลำดับ):
+Ukuran joystick:	ขนาดจอยสติ๊ก:
+Ukuran tombol menu:	ขนาดปุ่มเมนู:
+\u2328 Ketik chat	\u2328 พิมพ์แชต
+\u26a1 Klik cepat	\u26a1 คลิกเร็ว
+\u26a1 Mode Makro	\u26a1 โหมดมาโคร
+\ud83d\udca1 Tips: saat kamu menggeser, jendela ini otomatis memudar supaya perubahan di tombol terlihat jelas.	\ud83d\udca1 เคล็ดลับ: ขณะลาก หน้าต่างนี้จะจางหายอัตโนมัติเพื่อให้เห็นการเปลี่ยนแปลงของปุ่มชัดเจน
+\ud83d\udd12 Tombol bawaan launcher: fungsinya tetap dan tidak bisa dihapus.	\ud83d\udd12 ปุ่มในตัวของตัวเรียกใช้: ฟังก์ชันคงที่และลบไม่ได้
+\ud83d\udd79 Joystick untuk berjalan	\ud83d\udd79 จอยสติ๊กสำหรับเดิน
+{0} ms (~{1} klik/detik)	{0} ms (~{1} คลิก/วินาที)

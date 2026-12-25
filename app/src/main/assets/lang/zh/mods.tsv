@@ -193,8 +193,6 @@ Screenshot	截图
 Modrinth API error code: {0}	Modrinth API 错误代码：{0}
 Empty response	空响应
 Game	游戏
-Pasang	安装
-Klasik	经典
 Resource Pack (.zip)	资源包（.zip）
 # Mod native Rust dibangun oleh CI Amber
 Mod native tidak dihidupkan dari sini: mod masuk ke game lewat build mesin Amber (native_mods), bukan lewat Compile di HP.	原生模组无法在这里开启：它们通过 Amber 的引擎构建（native_mods）进入游戏，而不是在手机上点“Compile”。

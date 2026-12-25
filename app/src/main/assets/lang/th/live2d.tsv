@@ -1,0 +1,13 @@
+# Live2D Ellen Joe + panel asisten
+Live2D	Live2D
+Fisika: nyala	ฟิสิกส์: เปิด
+Fisika: mati	ฟิสิกส์: ปิด
+4096 membutuhkan RAM/VRAM besar.	4096 ต้องใช้ RAM/VRAM มาก
+Gagal memuat Live2D. Beralih ke gambar cadangan (mode aman).	โหลด Live2D ไม่สำเร็จ เปลี่ยนเป็นภาพสำรอง (โหมดปลอดภัย)
+Saran cepat	คำแนะนำด่วน
+Lihat log asli	ดูบันทึกฉบับเต็ม
+Kelola akun	จัดการบัญชี
+Website/Dukung	เว็บไซต์/สนับสนุน
+Asisten AI · 2D	ผู้ช่วย AI · 2D
+Opt-in dan bawaan mati. Asisten memakai kunci API milikmu sendiri. Karakter 2D dirender lokal dengan Live2D dan gambar cadangan, tanpa mesin 3D.	เปิดใช้ตามความสมัครใจและปิดเป็นค่าเริ่มต้น ผู้ช่วยใช้คีย์ API ของคุณเอง ตัวละคร 2D เรนเดอร์ในเครื่องด้วย Live2D และภาพสำรอง โดยไม่มีเอนจิน 3D
+Mod tidak menjalankan kode. Yang bisa dilakukan: mengganti warna tema dan menambah widget HUD (FPS, CPS, teks, tombol perintah cepat). Tema mod berlaku selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	มอดไม่รันโค้ด สิ่งที่ทำได้คือเปลี่ยนสีธีมและเพิ่มวิดเจ็ต HUD (FPS, CPS, ข้อความ, ปุ่มคำสั่งด่วน) ธีมของมอดมีผลขณะมอดเปิดใช้งาน สีที่คุณบันทึกไว้จะกลับมาเมื่อปิดมอด

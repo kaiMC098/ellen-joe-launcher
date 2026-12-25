@@ -64,7 +64,7 @@ fun NuxDownloadQueueDialog(
 ) {
     val tasks by DownloadQueue.tasks.collectAsState()
 
-    AmberOverlay(onDismiss = onDismissRequest, scrimAlpha = 0.68f) {
+    AmberOverlay(onDismiss = onDismissRequest, scrimAlpha = 0.86f) {
         BoxWithConstraints(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.Center
