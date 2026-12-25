@@ -77,8 +77,9 @@ class EllenLive2DMappingTest {
         assertEquals(2048, EllenLive2DMapping.defaultTextureScale(lowRamDevice = false, lowEndMode = false))
         assertEquals(1024, EllenLive2DMapping.normalizeTextureScale(512))
         assertEquals(1024, EllenLive2DMapping.normalizeTextureScale(1024))
-        assertEquals(2048, EllenLive2DMapping.normalizeTextureScale(1500))
+        assertEquals(1024, EllenLive2DMapping.normalizeTextureScale(1600))
         assertEquals(2048, EllenLive2DMapping.normalizeTextureScale(2048))
+        assertEquals(2048, EllenLive2DMapping.normalizeTextureScale(4095))
         assertEquals(4096, EllenLive2DMapping.normalizeTextureScale(4096))
         assertEquals(4096, EllenLive2DMapping.normalizeTextureScale(8192))
     }

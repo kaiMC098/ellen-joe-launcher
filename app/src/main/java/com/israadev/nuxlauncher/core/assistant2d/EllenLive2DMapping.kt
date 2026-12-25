@@ -63,7 +63,7 @@ object EllenLive2DMapping {
     fun defaultTextureScale(lowRamDevice: Boolean, lowEndMode: Boolean): Int =
         if (lowRamDevice || lowEndMode) TEXTURE_SCALE_LOW else TEXTURE_SCALE_BALANCED
 
-    /** Hanya 1024, 2048, atau 4096 yang diterima; nilai lain jatuh ke tetangga terdekat. */
+    /** Hanya 1024, 2048, atau 4096 yang diterima; nilai lain turun ke tier didukung terdekat (minimal 1024). */
     fun normalizeTextureScale(value: Int): Int = when {
         value >= TEXTURE_SCALE_HIGH -> TEXTURE_SCALE_HIGH
         value >= TEXTURE_SCALE_BALANCED -> TEXTURE_SCALE_BALANCED
