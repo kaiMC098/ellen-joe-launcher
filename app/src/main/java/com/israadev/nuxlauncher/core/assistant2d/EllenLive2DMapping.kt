@@ -106,9 +106,8 @@ object EllenLive2DMapping {
             motionForEpsilon(state, mood)
         }"
 
-    /** Skala tekstur bawaan: 1024 untuk perangkat RAM rendah/mode hemat, 2048 untuk lainnya. */
-    fun defaultTextureScale(lowRamDevice: Boolean, lowEndMode: Boolean): Int =
-        if (lowRamDevice || lowEndMode) TEXTURE_SCALE_LOW else TEXTURE_SCALE_BALANCED
+    /** Mặc định 1024px để nhẹ/ít lag; chỉ bật 2048/4096 khi người dùng chọn rõ. */
+    fun defaultTextureScale(lowRamDevice: Boolean, lowEndMode: Boolean): Int = TEXTURE_SCALE_LOW
 
     /** Hanya 1024, 2048, atau 4096 yang diterima; nilai lain turun ke tier didukung terdekat (minimal 1024). */
     fun normalizeTextureScale(value: Int): Int = when {

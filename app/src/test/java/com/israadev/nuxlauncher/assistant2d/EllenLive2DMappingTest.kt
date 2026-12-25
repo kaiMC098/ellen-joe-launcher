@@ -78,9 +78,10 @@ class EllenLive2DMappingTest {
 
     @Test
     fun `texture tiers default and normalize to 1024 2048 4096`() {
+        // Mặc định luôn 1024 để giảm lag/RAM.
         assertEquals(1024, EllenLive2DMapping.defaultTextureScale(lowRamDevice = true, lowEndMode = false))
         assertEquals(1024, EllenLive2DMapping.defaultTextureScale(lowRamDevice = false, lowEndMode = true))
-        assertEquals(2048, EllenLive2DMapping.defaultTextureScale(lowRamDevice = false, lowEndMode = false))
+        assertEquals(1024, EllenLive2DMapping.defaultTextureScale(lowRamDevice = false, lowEndMode = false))
         assertEquals(1024, EllenLive2DMapping.normalizeTextureScale(512))
         assertEquals(1024, EllenLive2DMapping.normalizeTextureScale(1024))
         assertEquals(1024, EllenLive2DMapping.normalizeTextureScale(1600))

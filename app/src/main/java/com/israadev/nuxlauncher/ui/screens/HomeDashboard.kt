@@ -678,32 +678,14 @@ private fun AssistantColumn(
     assistantEnabled: Boolean,
     onOpenAssistant: () -> Unit
 ) {
-    val context = LocalContext.current
     val shape = remember { RoundedCornerShape(20.dp) }
-    var input by remember { mutableStateOf("") }
-    var lastUser by remember { mutableStateOf<String?>(null) }
-    var lastReply by remember { mutableStateOf<String?>(null) }
-    val greeting = stringResource(R.string.home_assistant_greeting)
-
-    fun send() {
-        val text = input.trim()
-        if (text.isEmpty()) return
-        lastUser = text
-        lastReply = if (assistantEnabled) {
-            context.getString(R.string.home_assistant_reply, text)
-        } else {
-            context.getString(R.string.home_assistant_off_reply)
-        }
-        input = ""
-    }
-
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .clip(shape)
             .amberGlass(shape, AmberGlassKind.Home, role = EllenGlassRole.FloatingCard)
             .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -721,16 +703,11 @@ private fun AssistantColumn(
             Box(
                 modifier = Modifier
                     .size(7.dp)
-                    .background(
-                        if (assistantEnabled) Color(0xFF22C55E) else AmberUi.TextFaint,
-                        CircleShape
-                    )
+                    .background(if (assistantEnabled) Color(0xFF22C55E) else AmberUi.TextFaint, CircleShape)
             )
             Spacer(Modifier.width(5.dp))
             M3Text(
-                text = stringResource(
-                    if (assistantEnabled) R.string.home_assistant_active else R.string.home_assistant_inactive
-                ),
+                text = stringResource(if (assistantEnabled) R.string.home_assistant_active else R.string.home_assistant_inactive),
                 color = if (assistantEnabled) AmberUi.Text else AmberUi.TextDim,
                 style = EllenType.Caption,
                 maxLines = 1,
@@ -738,14 +715,12 @@ private fun AssistantColumn(
             )
         }
 
-        // Live2D + fallback memakai host yang sama dengan panel Tentang; tidak memotong kepala karena
-        // panel menggambar model dengan skala utuh di dalam kanvas WebView.
         AssistantCharacterPanel(
             state = if (assistantEnabled) AssistantState.IDLE else AssistantState.IDLE,
             outfit = EllenOutfit.Default,
             mood = null,
-            speech = lastReply,
-            active = assistantEnabled,
+            speech = null,
+            active = assistantEnabled && !settings.lowEndMode,
             voiceEnabled = false,
             vfxEnabled = !settings.lowEndMode,
             densityScale = 1f,
@@ -755,98 +730,18 @@ private fun AssistantColumn(
             onAlertSuggestion = onOpenAssistant
         )
 
-        // Bong bóng chat: pesan pengguna terakhir (bila ada) + balasan Ellen.
-        lastUser?.let { text ->
-            val bubbleShape = remember { RoundedCornerShape(12.dp) }
-            M3Text(
-                text = text,
-                color = AmberUi.Text,
-                style = EllenType.Body,
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .clip(bubbleShape)
-                    .background(EllenColors.CrimsonDeep.copy(alpha = 0.55f))
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
+        // Chỉ 2 nút chính: ghi thông tin lỗi / gửi log trực tiếp.
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ActionPill(
+                label = "Ghi thông tin lỗi",
+                onClick = onOpenAssistant,
+                modifier = Modifier.weight(1f)
             )
-        }
-        val reply = lastReply ?: greeting
-        val replyShape = remember { RoundedCornerShape(12.dp) }
-        M3Text(
-            text = reply,
-            color = AmberUi.Text,
-            style = EllenType.Caption,
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(replyShape)
-                .background(EllenColors.CharcoalDeep.copy(alpha = 0.55f))
-                .border(1.dp, AmberUi.Outline.copy(alpha = 0.5f), replyShape)
-                .padding(horizontal = 10.dp, vertical = 8.dp)
-        )
-
-        // Chip gợi ý: cuộn ngang nên không bao giờ tràn hay bị cắt.
-        val presets = listOf(
-            stringResource(R.string.home_assistant_preset_1),
-            stringResource(R.string.home_assistant_preset_2),
-            stringResource(R.string.home_assistant_preset_3),
-            stringResource(R.string.home_assistant_preset_4)
-        )
-        ChipRow(items = presets, selected = -1, onSelect = { input = presets[it] })
-        val moods = listOf(
-            stringResource(R.string.home_assistant_mood_1),
-            stringResource(R.string.home_assistant_mood_2),
-            stringResource(R.string.home_assistant_mood_3)
-        )
-        var mood by remember { mutableIntStateOf(0) }
-        ChipRow(items = moods, selected = mood, onSelect = { mood = it })
-
-        // Ô nhập + nút gửi.
-        val inputShape = remember { RoundedCornerShape(14.dp) }
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(inputShape)
-                .background(EllenColors.CharcoalDeep.copy(alpha = 0.6f))
-                .border(1.dp, AmberUi.Outline, inputShape)
-                .padding(start = 12.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(modifier = Modifier.weight(1f).padding(vertical = 10.dp)) {
-                if (input.isEmpty()) {
-                    M3Text(
-                        text = stringResource(R.string.home_assistant_placeholder),
-                        color = AmberUi.TextFaint,
-                        style = EllenType.Body,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-                BasicTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    singleLine = true,
-                    textStyle = EllenType.Body.copy(color = AmberUi.Text),
-                    cursorBrush = SolidColor(AmberUi.Secondary),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions = KeyboardActions(onSend = { send() }),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(AmberUi.BrandAmber, CircleShape)
-                    .clickable { send() },
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Send,
-                    contentDescription = stringResource(R.string.home_assistant_send),
-                    tint = Color.White,
-                    modifier = Modifier.size(17.dp)
-                )
-            }
+            ActionPill(
+                label = "Gửi log trực tiếp",
+                onClick = onOpenAssistant,
+                modifier = Modifier.weight(1f)
+            )
         }
     }
 }
@@ -1213,7 +1108,7 @@ private fun rememberUsedRamMb(): androidx.compose.runtime.State<Int> {
     return produceState(initialValue = usedRamMb(context)) {
         while (true) {
             value = usedRamMb(context)
-            delay(5000L)
+            delay(2000L)
         }
     }
 }

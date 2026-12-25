@@ -3524,7 +3524,7 @@ private fun rememberFreeRamMb(): Int {
     val initial = remember { HomeInfo.ramBucket(SettingsManager.getAvailableDeviceMemoryMb(context)) }
     val state = produceState(initialValue = initial) {
         while (true) {
-            delay(5000L)
+            delay(2000L)
             value = HomeInfo.ramBucket(SettingsManager.getAvailableDeviceMemoryMb(context))
         }
     }
@@ -4413,7 +4413,7 @@ private fun rememberUsedRamMbLocal(): androidx.compose.runtime.State<Int> {
     return produceState(initialValue = usedRamMbLocal(context)) {
         while (true) {
             value = usedRamMbLocal(context)
-            delay(5000L)
+            delay(2000L)
         }
     }
 }
@@ -4439,7 +4439,7 @@ private fun rememberBatterySnapshot(): BatterySnapshot {
     val state = produceState(initialValue = readBatterySnapshot(context)) {
         while (true) {
             value = readBatterySnapshot(context)
-            delay(30_000L)
+            delay(2000L)
         }
     }
     return state.value

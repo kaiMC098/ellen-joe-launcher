@@ -227,33 +227,7 @@ fun AssistantCharacterPanel(
             }
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
-        OutfitPills(outfit = outfit, onOutfitSelected = onOutfitSelected)
-        Spacer(modifier = Modifier.height(6.dp))
-        Live2DQualityRow(
-            selectedScale = textureScale,
-            physicsEnabled = physicsEnabled,
-            onScaleSelected = { textureScale = it },
-            onPhysicsToggle = { physicsEnabled = !physicsEnabled }
-        )
-        if (textureScale == EllenLive2DMapping.TEXTURE_SCALE_HIGH) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "4096 membutuhkan RAM/VRAM besar.",
-                color = EllenColors.Warning,
-                style = EllenType.Caption,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        if (outfit.isCustom) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Taruh PNG/WebP di folder assistant_2d (lihat docs/assistant-2d.md).",
-                color = AmberUi.TextFaint,
-                style = EllenType.Caption
-            )
-        }
+        // UI gọn: điều khiển phụ (đổi trang phục/chất lượng) ẩn khỏi thanh chính để giảm lag/rối.
     }
 }
 
