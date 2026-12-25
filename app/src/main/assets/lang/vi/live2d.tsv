@@ -13,3 +13,10 @@ Opt-in dan bawaan mati. Asisten memakai kunci API milikmu sendiri. Karakter 2D d
 Mod tidak menjalankan kode. Yang bisa dilakukan: mengganti warna tema dan menambah widget HUD (FPS, CPS, teks, tombol perintah cepat). Tema mod berlaku selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	Mod kh\u00f4ng ch\u1ea1y m\u00e3. Nh\u1eefng g\u00ec mod l\u00e0m \u0111\u01b0\u1ee3c: \u0111\u1ed5i m\u00e0u giao di\u1ec7n v\u00e0 th\u00eam widget HUD (FPS, CPS, v\u0103n b\u1ea3n, n\u00fat l\u1ec7nh nhanh). Giao di\u1ec7n c\u1ee7a mod c\u00f3 hi\u1ec7u l\u1ef1c khi mod \u0111ang b\u1eadt; m\u00e0u \u0111\u00e3 l\u01b0u c\u1ee7a b\u1ea1n s\u1ebd tr\u1edf l\u1ea1i khi t\u1eaft mod.
 Game	Game
 Shader	Shader
+Segera	S\u1eafp ra m\u1eaft
+Bản đồ Chunk	B\u1ea3n \u0111\u1ed3 chunk
+Mati: tidak ada permintaan jaringan yang dibuat.	T\u1eaft: kh\u00f4ng c\u00f3 y\u00eau c\u1ea7u m\u1ea1ng n\u00e0o \u0111\u01b0\u1ee3c g\u1eedi.
+Taruh PNG/WebP di folder assistant_2d (lihat docs/assistant-2d.md).	\u0110\u1eb7t t\u1ec7p PNG/WebP v\u00e0o th\u01b0 m\u1ee5c assistant_2d (xem docs/assistant-2d.md).
+Crash log	Log s\u1ef1 c\u1ed1
+Minecraft Wiki	Wiki Minecraft
+Buka asisten	M\u1edf tr\u1ee3 l\u00fd

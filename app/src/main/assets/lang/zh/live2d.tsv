@@ -11,3 +11,10 @@ Website/Dukung	网站/支持
 Asisten AI · 2D	AI 助手 · 2D
 Opt-in dan bawaan mati. Asisten memakai kunci API milikmu sendiri. Karakter 2D dirender lokal dengan Live2D dan gambar cadangan, tanpa mesin 3D.	自愿开启且默认关闭。助手使用你自己的 API 密钥。2D 角色通过 Live2D 和备用图片在本地渲染，不含 3D 引擎。
 Mod tidak menjalankan kode. Yang bisa dilakukan: mengganti warna tema dan menambah widget HUD (FPS, CPS, teks, tombol perintah cepat). Tema mod berlaku selama mod aktif; warna tersimpan Anda kembali saat mod dimatikan.	模组不会执行代码。它们只能更改主题颜色并添加 HUD 小部件（FPS、CPS、文本、快捷命令按钮）。模组主题仅在模组启用时生效；关闭模组后会恢复你保存的颜色。
+Segera	即将推出
+Bản đồ Chunk	区块地图
+Mati: tidak ada permintaan jaringan yang dibuat.	关闭：不会发出任何网络请求。
+Taruh PNG/WebP di folder assistant_2d (lihat docs/assistant-2d.md).	将 PNG/WebP 文件放入 assistant_2d 文件夹（参见 docs/assistant-2d.md）。
+Crash log	崩溃日志
+Minecraft Wiki	Minecraft Wiki
+Buka asisten	打开助手

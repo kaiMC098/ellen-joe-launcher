@@ -3863,7 +3863,7 @@ private val SHELL_RAIL_PAGES: List<List<ShellRailEntry>> = listOf(
         ShellRailEntry("settings", "Pengaturan", Icons.Outlined.Tune)
     ),
     listOf(
-        ShellRailEntry("assistant", Tr.t("Asisten Ellen"), Icons.Outlined.SmartToy),
+        ShellRailEntry("assistant", "Asisten Ellen", Icons.Outlined.SmartToy),
         ShellRailEntry("chunk_clean", "Bersihkan Chunk", Icons.Outlined.Layers),
         ShellRailEntry("chunk_map", "Bản đồ Chunk", Icons.Outlined.Map),
         ShellRailEntry("launcher_mods", "Launcher Mods", Icons.Outlined.Extension),
