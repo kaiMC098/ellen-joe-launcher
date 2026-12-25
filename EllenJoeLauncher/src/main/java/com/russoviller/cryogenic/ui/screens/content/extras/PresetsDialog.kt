@@ -876,7 +876,7 @@ private fun PreviewHeader(
 }
 
 /** Pasta (dentro de Imagens) onde as prévias são salvas. */
-private const val PREVIEW_IMAGE_DIR = "Cryogenic Launcher"
+private const val PREVIEW_IMAGE_DIR = "Ellen Joe Launcher"
 
 /**
  * Salva a imagem da prévia como PNG na galeria (Imagens/Cryogenic Launcher).
@@ -887,11 +887,11 @@ private fun savePreviewImage(context: android.content.Context, image: ImageBitma
     //Bitmaps de hardware não podem ser comprimidos: copia para memória comum antes
     if (android.os.Build.VERSION.SDK_INT >= 26 && bitmap.config == android.graphics.Bitmap.Config.HARDWARE) {
         bitmap = bitmap.copy(android.graphics.Bitmap.Config.ARGB_8888, false)
-            ?: error("Não foi possível copiar a imagem")
+            ?: error("Could not copy image")
     }
     val safeTitle = title.replace(Regex("[^\\p{L}\\p{N} _-]"), "").trim().replace(' ', '_').take(40).ifEmpty { "Preview" }
     val stamp = java.text.SimpleDateFormat("yyyyMMdd_HHmmss", java.util.Locale.US).format(java.util.Date())
-    val fileName = "Cryogenic_${safeTitle}_$stamp.png"
+    val fileName = "EllenJoe_${safeTitle}_$stamp.png"
     val shownPath = "${android.os.Environment.DIRECTORY_PICTURES}/$PREVIEW_IMAGE_DIR/$fileName"
 
     if (android.os.Build.VERSION.SDK_INT >= 29) {
@@ -907,11 +907,11 @@ private fun savePreviewImage(context: android.content.Context, image: ImageBitma
             put(android.provider.MediaStore.Images.Media.IS_PENDING, 1)
         }
         val uri = resolver.insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
-            ?: error("MediaStore recusou a imagem")
+            ?: error("MediaStore rejected the image")
         try {
             resolver.openOutputStream(uri)?.use { out ->
                 check(bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out))
-            } ?: error("Sem acesso para gravar a imagem")
+            } ?: error("No access to write the image")
             values.clear()
             values.put(android.provider.MediaStore.Images.Media.IS_PENDING, 0)
             resolver.update(uri, values, null, null)

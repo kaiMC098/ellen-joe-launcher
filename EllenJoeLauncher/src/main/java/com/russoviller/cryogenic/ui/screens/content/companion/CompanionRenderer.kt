@@ -62,7 +62,7 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
     private val keyLight: Int
     private val fillLight: Int
     private val rimLight: Int
-    private val indirectLight: IndirectLight
+    private val indirectLight: IndirectLight?
     private val uiHelper = UiHelper(UiHelper.ContextErrorPolicy.DONT_CHECK)
     private var swapChain: SwapChain? = null
     private val materials: UbershaderProvider
@@ -79,6 +79,8 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
     private var running = false
     private var drawn = 0
 
+    /** Chamado se o motor 3D falhar em algum aparelho (a tela mostra o retrato 2D em vez de ficar preta). */
+    @Volatile var onFailed: (() -> Unit)? = null
     /** Chamado uma vez quando ela vai acenar (hora do "oi"). */
     @Volatile var onGreeting: (() -> Unit)? = null
     /** As duas falas do susto já estão prontas? Ela espera só um instantinho por elas. */
@@ -247,24 +249,26 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         view.camera = camera
         // Three-point studio lighting + soft SH ambient IBL so PBR glTF materials render cleanly.
         // Intensities are calibrated for camera.setExposure(1f).
-        indirectLight = IndirectLight.Builder()
-            .irradiance(
-                3,
-                floatArrayOf(
-                    0.50f, 0.51f, 0.56f, // L00: soft neutral-cool ambient fill
-                    0.12f, 0.12f, 0.14f, // L1-1: brighter from above
-                    0.10f, 0.09f, 0.10f, // L10: gentle front fill
-                    0.0f, 0.0f, 0.0f,    // L11
-                    0.0f, 0.0f, 0.0f,    // L2-2
-                    0.0f, 0.0f, 0.0f,    // L2-1
-                    0.0f, 0.0f, 0.0f,    // L20
-                    0.0f, 0.0f, 0.0f,    // L21
-                    0.0f, 0.0f, 0.0f     // L22
+        indirectLight = runCatching {
+            IndirectLight.Builder()
+                .irradiance(
+                    3,
+                    floatArrayOf(
+                        0.50f, 0.51f, 0.56f, // L00: soft neutral-cool ambient fill
+                        0.12f, 0.12f, 0.14f, // L1-1: brighter from above
+                        0.10f, 0.09f, 0.10f, // L10: gentle front fill
+                        0.0f, 0.0f, 0.0f,    // L11
+                        0.0f, 0.0f, 0.0f,    // L2-2
+                        0.0f, 0.0f, 0.0f,    // L2-1
+                        0.0f, 0.0f, 0.0f,    // L20
+                        0.0f, 0.0f, 0.0f,    // L21
+                        0.0f, 0.0f, 0.0f     // L22
+                    )
                 )
-            )
-            .intensity(1.0f)
-            .build(engine)
-        scene.indirectLight = indirectLight
+                .intensity(1.0f)
+                .build(engine)
+        }.onFailure { Logger.warning(tag, "IndirectLight unavailable", it) }.getOrNull()
+        indirectLight?.let { scene.indirectLight = it }
 
         keyLight = EntityManager.get().create()
         LightManager.Builder(LightManager.Type.DIRECTIONAL)
@@ -294,7 +298,7 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         scene.addEntity(rimLight)
         view.blendMode = View.BlendMode.TRANSLUCENT
         view.colorGrading = ColorGrading.Builder().toneMapper(ToneMapper.Linear()).build(engine)
-        view.multiSampleAntiAliasingOptions = View.MultiSampleAntiAliasingOptions().apply { enabled = true; sampleCount = 4 }
+        view.multiSampleAntiAliasingOptions = View.MultiSampleAntiAliasingOptions().apply { enabled = false }
         view.dithering = View.Dithering.NONE
         renderer.clearOptions = Renderer.ClearOptions().apply { clear = true; setClearColor(0.0, 0.0, 0.0, 0.0) }
         materials = UbershaderProvider(engine)
@@ -320,7 +324,14 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
 
     fun attach(textureView: TextureView) {
         uiHelper.attachTo(textureView)
-        if (character == null) { face.prepare(); snow.prepare(); load() }
+        if (character == null) {
+            runCatching { load() }.onFailure {
+                Logger.error(tag, "Failed to load 3D model", it)
+                CompanionRoomFade.roomDrawn = true
+                tell(onFailed)
+                return
+            }
+        }
         start()
     }
 
@@ -341,18 +352,22 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
     }
 
     private fun load() {
-        // Load the normalized Ellen Joe model asset.
-        character = loadGlb("companion/ellen_joe.glb")
-        errand.paths = runCatching { CompanionErrand.Path.read(context.assets.open("companion/ellen_paths.txt").bufferedReader().use { it.readText() }) }.onFailure { Logger.warning(tag, "Paths not loaded", it) }.getOrDefault(emptyMap())
-        sofa = loadGlb("companion/sofa.glb")
-        sofa?.let { scene.removeEntities(it.entities) }
-        snow.load(engine, sofa)
-        //o botão da cena de instalar: carregado mas fora da cena até ela trazer
-        prop.load(engine)
-        val ch = character ?: return
+        // Load the normalized static (skinless) Ellen Joe model asset.
+        val ch = loadGlb("companion/ellen_joe.glb") ?: error("ellen_joe.glb failed to load")
+        character = ch
         ch.instance.animator.let { a ->
             for (i in 0 until a.animationCount) anims[a.getAnimationName(i)] = i
             Logger.info(tag, "Animations: ${anims.keys}")
+        }
+        // Only load legacy sofa/snow/face/prop assets when the model actually has animation clips.
+        if (anims.isNotEmpty()) {
+            face.prepare()
+            snow.prepare()
+            errand.paths = runCatching { CompanionErrand.Path.read(context.assets.open("companion/ellen_paths.txt").bufferedReader().use { it.readText() }) }.onFailure { Logger.warning(tag, "Paths not loaded", it) }.getOrDefault(emptyMap())
+            sofa = loadGlb("companion/sofa.glb")
+            sofa?.let { scene.removeEntities(it.entities) }
+            snow.load(engine, sofa)
+            prop.load(engine)
         }
         // Normalize model framing (Ellen Joe SFM glTF has different scale/origin than old model).
         runCatching { normalizeCharacter(ch) }.onFailure { Logger.warning(tag, "model normalize failed", it) }
@@ -541,8 +556,9 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         if (renderer.beginFrame(sc, frameTimeNanos)) {
             renderer.render(view)
             renderer.endFrame()
-            //ela já está desenhada: a sala pode clarear (o primeiro quadro ainda leva um tiquinho pra chegar na tela)
-            if (drawn < 4 && ((face.ready && snow.ready) || t > 1.2f) && ++drawn == 4) CompanionRoomFade.roomDrawn = true
+            // Fade in as soon as the first couple frames render (static model has no snow/sofa wait).
+            val ready = anims.isEmpty() || (face.ready && snow.ready) || t > 0.8f
+            if (drawn < 2 && ready && ++drawn == 2) CompanionRoomFade.roomDrawn = true
         }
     }
 
@@ -818,7 +834,9 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
             rootM[12] = modelTx; rootM[13] = modelTy + bob; rootM[14] = modelTz; rootM[15] = 1f
             if (tm.hasComponent(ch.root)) tm.setTransform(tm.getInstance(ch.root), rootM)
         }
-        a.updateBoneMatrices()
+        if (ch.instance.skinCount > 0 || cur >= 0) {
+            a.updateBoneMatrices()
+        }
         updateProp(dt)
         frameShot(dt)
 
@@ -1067,7 +1085,7 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         EntityManager.get().destroy(keyLight)
         EntityManager.get().destroy(fillLight)
         EntityManager.get().destroy(rimLight)
-        engine.destroyIndirectLight(indirectLight)
+        indirectLight?.let { engine.destroyIndirectLight(it) }
         swapChain?.let { engine.destroySwapChain(it) }
         engine.destroyRenderer(renderer)
         engine.destroyView(view)

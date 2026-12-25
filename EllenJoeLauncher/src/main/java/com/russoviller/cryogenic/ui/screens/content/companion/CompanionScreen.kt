@@ -395,6 +395,10 @@ private fun Stage(modifier: Modifier, onBack: () -> Unit) {
                         isOpaque = false
                         try {
                             renderer = CompanionRenderer(ctx).also { r ->
+                                r.onFailed = {
+                                    failed = true
+                                    CompanionRoomFade.roomDrawn = true
+                                }
                                 r.onGreeting = { AssistantBrain.greet() }
                                 r.introReady = { AssistantBrain.introReady() }
                                 r.hello = { AssistantBrain.hello().ordinal }
@@ -422,6 +426,17 @@ private fun Stage(modifier: Modifier, onBack: () -> Unit) {
                         }
                     }
                 }
+            )
+        } else {
+            androidx.compose.foundation.Image(
+                painter = com.russoviller.cryogenic.ui.components.cryoArtPainter(R.drawable.img_cryo_portrait),
+                contentDescription = AssistantBrain.name,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(6.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .border(1.dp, Color.White.copy(alpha = 0.14f), RoundedCornerShape(22.dp))
             )
         }
         //símbolo de raiva animado na testa (quando ela fica bravinha)
@@ -456,7 +471,12 @@ private fun Stage(modifier: Modifier, onBack: () -> Unit) {
                 modifier = Modifier.size(20.dp).clip(CircleShape).cryoBackground(cryoGradient()),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(painterResource(R.drawable.ic_cryo_snowflake), null, Modifier.size(12.dp), tint = CryoGlassColors.Deep)
+                androidx.compose.foundation.Image(
+                    painter = painterResource(R.drawable.img_cryo_brand),
+                    contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().clip(CircleShape)
+                )
             }
             Text(
                 text = AssistantBrain.name,
@@ -511,7 +531,12 @@ internal fun ChatPanel(modifier: Modifier, onSettings: () -> Unit) {
                 modifier = Modifier.size(40.dp).clip(CircleShape).cryoBackground(cryoGradient()),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(painterResource(R.drawable.ic_cryo_snowflake), null, Modifier.size(22.dp), tint = CryoGlassColors.Deep)
+                androidx.compose.foundation.Image(
+                    painter = painterResource(R.drawable.img_cryo_brand),
+                    contentDescription = AssistantBrain.name,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().clip(CircleShape)
+                )
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(

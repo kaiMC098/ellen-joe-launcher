@@ -188,7 +188,7 @@ internal fun OperatorPedestal(feetInset: Dp, time: () -> Float) {
         Modifier.fillMaxSize().drawWithCache {
             val s = PedestalSpec(size, this, feetInset)
             val dp = s.dp
-            val flake = cryoSnowflakePath(s.r)
+            val ringR = s.r * 0.62f
             val feet = safeRadialGradient(0f to Color.Black.copy(alpha = 0.60f), 0.55f to Color.Black.copy(alpha = 0.34f), 1f to Color.Transparent, center = Offset.Zero, radius = s.r * 0.60f)
             //claridade que sobe do gelo, por trás das pernas
             val haloR = s.r * 0.98f
@@ -202,10 +202,9 @@ internal fun OperatorPedestal(feetInset: Dp, time: () -> Float) {
                     drawCircle(halo, haloR, Offset.Zero, alpha = 0.85f + 0.15f * sin(t * 2f * TURN))
                 }
                 withTransform({ translate(s.cx, s.y); scale(1f, TILT, Offset.Zero) }) {
-                    withTransform({ rotate(t * 60f + 15f, Offset.Zero) }) {
-                        for ((w, a) in listOf(13f to 0.10f, 9.5f to 0.14f, 6.5f to 0.22f)) drawPath(flake, ice.copy(alpha = a), style = Stroke(w * dp, cap = StrokeCap.Round))
-                        drawPath(flake, Color.White.copy(alpha = 0.82f), style = Stroke(3f * dp, cap = StrokeCap.Round))
-                    }
+                    // Clean minimal crimson-silver pedestal ring (snowflake removed).
+                    drawCircle(ice.copy(alpha = 0.25f), ringR, Offset.Zero, style = Stroke(4f * dp))
+                    drawCircle(Color.White.copy(alpha = 0.72f), ringR * 0.88f, Offset.Zero, style = Stroke(1.6f * dp))
                     //sombra dos pés: o que faz o personagem parecer apoiado
                     drawCircle(feet, s.r * 0.60f, Offset.Zero)
                 }

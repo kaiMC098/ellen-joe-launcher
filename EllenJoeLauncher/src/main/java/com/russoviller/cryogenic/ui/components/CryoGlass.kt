@@ -477,32 +477,8 @@ fun CryoGradientTicker() {
     val animated = AllSettings.cryoGradientAnimated.state
     val speed = AllSettings.cryoGradientSpeed.state
     LaunchedEffect(animated, speed) {
-        if (!animated) {
-            CryoTheme.gradientPhase.floatValue = 0f
-            return@LaunchedEffect
-        }
-        val period = (12_000f - (speed - 1) / 99f * 10_800f).toLong().coerceAtLeast(600L)
-        var start = -1L
-        var base = CryoTheme.gradientPhase.floatValue
-        while (true) {
-            //Jogo aberto: não pede quadros (economiza CPU/GPU para o jogo); volta sozinho depois
-            if (CryoTheme.inGame) {
-                kotlinx.coroutines.delay(500L)
-                start = -1L
-                base = CryoTheme.gradientPhase.floatValue
-                continue
-            }
-            if (CryoTheme.quiet) {
-                CryoTheme.awaitMotion()
-                start = -1L
-                base = CryoTheme.gradientPhase.floatValue
-            }
-            val now = withFrameNanos { it }
-            if (start < 0) start = now
-            val elapsed = (now - start) / 1_000_000L
-            CryoTheme.gradientPhase.floatValue = (base + elapsed.toFloat() / period) % 1f
-            ambientPause(now)
-        }
+        // Keep gradient phase static to eliminate continuous idle full-screen repaints/stutter.
+        CryoTheme.gradientPhase.floatValue = 0f
     }
 }
 
@@ -516,23 +492,9 @@ object CryoNeon {
 
 @Composable
 fun CryoNeonTicker() {
-    val running = AllSettings.cryoNeonEnabled.state
-    LaunchedEffect(running) {
-        if (!running) return@LaunchedEffect
-        var start = -1L
-        while (true) {
-            if (CryoTheme.inGame) {
-                kotlinx.coroutines.delay(500L)
-                start = -1L
-                continue
-            }
-            CryoTheme.awaitMotion()
-            val now = withFrameNanos { it }
-            //recomeça de onde parou, sem o feixe de luz dar um salto
-            if (start < 0) start = now - (CryoNeon.phase.floatValue * 3600f).toLong() * 1_000_000L
-            CryoNeon.phase.floatValue = ((now - start) / 1_000_000L % 3600L) / 3600f
-            ambientPause(now)
-        }
+    // Keep neon phase static (no continuous 30fps redraw loop) for smooth scrolling & battery life.
+    LaunchedEffect(Unit) {
+        CryoNeon.phase.floatValue = 0f
     }
 }
 
@@ -972,7 +934,7 @@ fun CryoWallpaper(
     Box(
         modifier = modifier
             .background(CryoGlassColors.Deep)
-            .then(if (blurred) Modifier.blur(blur.dp) else Modifier)
+            .then(if (blurred) Modifier.blur(blur.coerceAtMost(12).dp) else Modifier)
     ) {
         androidx.compose.foundation.Image(
             modifier = Modifier

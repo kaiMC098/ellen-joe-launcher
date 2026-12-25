@@ -238,33 +238,8 @@ private class LensNode(var cornerRadius: Dp) : Modifier.Node(), DrawModifierNode
     }
 
     override fun ContentDrawScope.draw() {
-        val backdrop = CryoBackdrop.layer
-        val from = CryoBackdrop.origin
-        if (nested || otherWindow || backdrop == null || !CryoLiquid.on || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
-            currentValueOf(LocalCryoLensOff)) {
-            drawContent()
-            return
-        }
-        val w = size.width.toInt()
-        val h = size.height.toInt()
-        if (w <= 0 || h <= 0) {
-            drawContent()
-            return
-        }
-        val target = lens ?: currentValueOf(LocalGraphicsContext).let { graphics ->
-            context = graphics
-            graphics.createGraphicsLayer().also { lens = it }
-        }
-        val current = IntSize(w, h)
-        if (dirty || current != effectSize) {
-            applyEffect(target, current)
-            effectSize = current
-            dirty = false
-        }
-        target.record(current) {
-            translate(from.x - origin.x, from.y - origin.y) { drawLayer(backdrop) }
-        }
-        drawLayer(target)
+        // Lightweight glass mode: skip expensive chained AGSL lens + Gaussian blur per card
+        // so scrolling and page transitions stay smooth on mobile GPUs.
         drawContent()
     }
 

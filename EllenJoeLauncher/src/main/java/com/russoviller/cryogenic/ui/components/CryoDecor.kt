@@ -66,74 +66,25 @@ private class Flake(
 @Composable
 fun CryoBackdrop(
     modifier: Modifier = Modifier,
-    flakeCount: Int = 64,
+    flakeCount: Int = 0,
     drawBase: Boolean = true
 ) {
     val scheme = MaterialTheme.colorScheme
     val dark = isLauncherInDarkTheme()
-    val flakes = remember(flakeCount) {
-        val random = Random(0x57197F)
-        List(flakeCount) {
-            Flake(
-                x = random.nextFloat(),
-                y = random.nextFloat(),
-                size = 1f + random.nextInt(3),
-                alpha = 0.25f + random.nextFloat() * 0.55f,
-                phase = random.nextFloat() * 2f * PI.toFloat(),
-                speed = 0.35f + random.nextFloat() * 0.65f
-            )
-        }
-    }
-    val transition = rememberInfiniteTransition(label = "cryo_backdrop")
-    val time = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 90_000, easing = LinearEasing)),
-        label = "cryo_time"
-    )
-
     val baseTop = scheme.surfaceContainerLowest
     val baseMid = scheme.surfaceContainer
     val baseBottom = scheme.surfaceContainerHigh
-    val glowA = scheme.primary.copy(alpha = if (dark) 0.16f else 0.20f)
-    val glowB = scheme.tertiary.copy(alpha = if (dark) 0.12f else 0.16f)
-    val flakeColor = if (dark) Color.White else scheme.primary
-    val frostLine = scheme.primary.copy(alpha = if (dark) 0.10f else 0.14f)
+    val glowA = scheme.primary.copy(alpha = if (dark) 0.14f else 0.18f)
+    val glowB = scheme.tertiary.copy(alpha = if (dark) 0.10f else 0.14f)
+    val frostLine = scheme.primary.copy(alpha = if (dark) 0.08f else 0.12f)
 
+    // Static obsidian-crimson ambient backdrop (snow particles & infinite loop removed for smoothness).
     Canvas(modifier = modifier) {
-        val t = time.value
         if (drawBase) {
             drawRect(Brush.verticalGradient(listOf(baseTop, baseMid, baseBottom)))
         }
-        drawAurora(t, glowA, glowB)
+        drawAurora(0f, glowA, glowB)
         drawFrostFloor(frostLine)
-
-        val cell = 2.dp.toPx()
-        flakes.forEach { flake ->
-            val travel = (flake.y + t * 14f * flake.speed) % 1f
-            val drift = sin(t * 2f * PI.toFloat() * 9f + flake.phase) * 0.012f
-            val px = floor(((flake.x + drift + 1f) % 1f) * size.width / cell) * cell
-            val py = floor(travel * size.height / cell) * cell
-            val side = flake.size * cell
-            val alpha = flake.alpha * (if (dark) 1f else 0.55f)
-            drawRect(
-                color = flakeColor.copy(alpha = alpha),
-                topLeft = Offset(px, py),
-                size = Size(side, side)
-            )
-            if (flake.size >= 3f) {
-                drawRect(
-                    color = flakeColor.copy(alpha = alpha * 0.45f),
-                    topLeft = Offset(px - cell, py + cell),
-                    size = Size(side + cell * 2, cell)
-                )
-                drawRect(
-                    color = flakeColor.copy(alpha = alpha * 0.45f),
-                    topLeft = Offset(px + cell, py - cell),
-                    size = Size(cell, side + cell * 2)
-                )
-            }
-        }
     }
 }
 
@@ -181,63 +132,20 @@ fun Modifier.cryoFrostEdge(color: Color, top: Boolean = false): Modifier = drawB
 
 @Composable
 fun CryoLogo(modifier: Modifier = Modifier, floating: Boolean = false) {
-    val bob = if (floating) {
-        val transition = rememberInfiniteTransition(label = "cryo_logo")
-        transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(durationMillis = 3200, easing = LinearEasing)),
-            label = "cryo_logo_bob"
-        )
-    } else null
     Image(
-        modifier = modifier
-            .graphicsLayer {
-                bob?.let { translationY = sin(it.value * 2f * PI.toFloat()) * 4.dp.toPx() }
-            }
-            .clip(CircleShape),
-        painter = BitmapPainter(ImageBitmap.imageResource(R.drawable.img_cryo_brand), filterQuality = FilterQuality.None),
+        modifier = modifier.clip(CircleShape),
+        painter = painterResource(R.drawable.img_cryo_brand),
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
         contentDescription = null
     )
 }
 
-/** Quantidade de quadros em [R.drawable.img_cryo_logo_frames] (folha 64x64 px por quadro, lado a lado). */
-private const val CRYO_LOGO_FRAMES = 32
-private const val CRYO_LOGO_FRAME_PX = 64
-private const val CRYO_LOGO_FRAME_NANOS = 80_000_000L
-
 /**
- * Animated Ellen Joe brand sprite sheet (32 frames, 64x64 each).
+ * High-resolution static Ellen Joe brand avatar (replaces the old 64x64 animated sprite sheet loop).
  */
 @Composable
 fun CryoAnimatedLogo(modifier: Modifier = Modifier) {
-    val sheet = ImageBitmap.imageResource(R.drawable.img_cryo_logo_frames)
-    val frames = remember(sheet) { (sheet.width / CRYO_LOGO_FRAME_PX).coerceIn(1, CRYO_LOGO_FRAMES) }
-    val frame = remember { mutableIntStateOf(0) }
-    LaunchedEffect(frames) {
-        var start = -1L
-        while (true) {
-            CryoTheme.awaitMotion()
-            val now = withFrameNanos { it }
-            if (start < 0L) start = now
-            if (!CryoTheme.inGame) {
-                frame.intValue = (((now - start) / CRYO_LOGO_FRAME_NANOS) % frames).toInt()
-            }
-            delay(if (CryoTheme.inGame) 500L else 40L)
-        }
-    }
-    Canvas(modifier = modifier.clip(CircleShape)) {
-        val w = size.width.roundToInt()
-        val h = size.height.roundToInt()
-        if (w <= 0 || h <= 0) return@Canvas
-        drawImage(
-            image = sheet,
-            srcOffset = IntOffset(frame.intValue * CRYO_LOGO_FRAME_PX, 0),
-            srcSize = IntSize(CRYO_LOGO_FRAME_PX, CRYO_LOGO_FRAME_PX),
-            dstSize = IntSize(w, h),
-            filterQuality = FilterQuality.None
-        )
-    }
+    CryoLogo(modifier = modifier)
 }
 
 @Composable
@@ -248,48 +156,19 @@ fun CryoAnimatedTitle(
     letterSpacing: Float = 3.5f
 ) {
     val scheme = MaterialTheme.colorScheme
-    val transition = rememberInfiniteTransition(label = "cryo_title")
-    val shimmer = transition.animateFloat(
-        initialValue = -1f,
-        targetValue = 2f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 2600, easing = LinearEasing)),
-        label = "cryo_title_shimmer"
+    androidx.compose.foundation.text.BasicText(
+        modifier = modifier,
+        text = text,
+        maxLines = 1,
+        style = TextStyle(
+            brush = Brush.horizontalGradient(listOf(Color.White, scheme.primary, scheme.tertiary)),
+            fontWeight = FontWeight.Black,
+            fontSize = fontSize.sp,
+            letterSpacing = letterSpacing.sp,
+            lineHeight = fontSize.sp,
+            shadow = Shadow(color = scheme.primary.copy(alpha = 0.40f), blurRadius = 8f)
+        )
     )
-    val wave = transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 2200, easing = LinearEasing)),
-        label = "cryo_title_wave"
-    )
-    val base = scheme.primary
-    val glint = Color.White
-    val deep = scheme.tertiary
-    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
-        val count = text.length
-        text.forEachIndexed { index, char ->
-            val pos = index.toFloat() / (count - 1).coerceAtLeast(1)
-            //cor e altura lidas só na hora de desenhar: a animação não recompõe nem remede o texto
-            androidx.compose.foundation.text.BasicText(
-                modifier = Modifier.graphicsLayer {
-                    translationY = sin((wave.value - pos * 0.6f) * 2f * PI.toFloat()) * 1.6.dp.toPx()
-                },
-                text = char.toString(),
-                maxLines = 1,
-                color = {
-                    val d = kotlin.math.abs(shimmer.value - pos)
-                    val k = (1f - d * 4f).coerceIn(0f, 1f)
-                    lerp(if (index % 2 == 0) base else deep, glint, k)
-                },
-                style = TextStyle(
-                    fontWeight = FontWeight.Black,
-                    fontSize = fontSize.sp,
-                    letterSpacing = letterSpacing.sp,
-                    lineHeight = fontSize.sp,
-                    shadow = Shadow(color = base.copy(alpha = 0.55f), blurRadius = 12f)
-                )
-            )
-        }
-    }
 }
 
 @Composable

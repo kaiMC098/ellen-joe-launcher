@@ -338,11 +338,11 @@ internal fun QuickVersionPanelContent(maxHeight: androidx.compose.ui.unit.Dp, ro
                     .cryoBackground(cryoGradient()),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    modifier = Modifier.size(19.dp),
-                    painter = painterResource(R.drawable.ic_cryo_snowflake),
+                androidx.compose.foundation.Image(
+                    painter = painterResource(R.drawable.img_cryo_brand),
                     contentDescription = null,
-                    tint = CryoGlassColors.Deep
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().clip(CircleShape)
                 )
             }
             Column(modifier = Modifier.weight(1f)) {

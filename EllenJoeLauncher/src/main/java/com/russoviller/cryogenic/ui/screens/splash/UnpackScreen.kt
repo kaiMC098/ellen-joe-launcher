@@ -175,7 +175,7 @@ private fun Modifier.emerge(s: SetupState, order: Int): Modifier = graphicsLayer
 private fun Header(modifier: Modifier) {
     val ice = CryoGlassColors.Ice
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        BootText("CRYO CORE // SETUP", 10.sp, ice, strong = false, spacing = 2.5.sp)
+        BootText("ELLEN CORE // SETUP", 10.sp, ice, strong = false, spacing = 2.5.sp)
         Spacer(Modifier.weight(1f).height(2.dp).clip(CircleShape).background(Brush.horizontalGradient(listOf(ice.copy(alpha = 0.7f), Color.Transparent))))
         BootText(stringResource(R.string.cryo_unpack_subtitle), 17.sp, Color.White, italic = true, fit = 11.sp, brush = Brush.verticalGradient(listOf(Color.White, lerp(Color.White, ice, 0.5f))))
     }

@@ -251,8 +251,8 @@ fun MainScreen(
                         if (entering) {
                             room.hideRoom.value = false; room.roomDrawn = false; room.clearedAt = 0L
                             action()
-                            //só clareia com ela já desenhada (carregar o 3D leva um instante); se o 3D falhar, abre assim mesmo
-                            kotlinx.coroutines.withTimeoutOrNull(4000) { while (!room.roomDrawn) androidx.compose.runtime.withFrameNanos { } }
+                            // Wait briefly for the first rendered frames; never stall black for long.
+                            kotlinx.coroutines.withTimeoutOrNull(2000) { while (!room.roomDrawn) androidx.compose.runtime.withFrameNanos { } }
                         } else {
                             //some com a sala no preto e espera a troca de tela terminar de verdade
                             room.hideRoom.value = true
@@ -568,77 +568,137 @@ fun MainScreen(
                     }
                 }
             }
-            Row(
+            val primaryNavEntries = listOf(
+                CryoNavEntry(
+                    icon = painterResource(R.drawable.ic_home_filled),
+                    label = stringResource(R.string.cryo_nav_home),
+                    selected = inLauncherScreen,
+                    onClick = { if (!inLauncherScreen) toMainScreen() }
+                ),
+                CryoNavEntry(
+                    icon = painterResource(R.drawable.ic_videogame_asset_outlined),
+                    label = stringResource(R.string.cryo_nav_versions),
+                    selected = inVersionsScreen,
+                    onClick = { if (!inVersionsScreen) toVersionsScreen() }
+                ),
+                CryoNavEntry(
+                    icon = painterResource(R.drawable.ic_download_2_filled),
+                    label = stringResource(R.string.cryo_nav_download),
+                    selected = inDownloadScreen,
+                    onClick = { if (!inDownloadScreen) screenBackStackModel.navigateToDownload(screenBackStackModel.downloadGameScreen) }
+                ),
+                CryoNavEntry(
+                    icon = painterResource(R.drawable.ic_person_outlined),
+                    label = stringResource(R.string.cryo_nav_accounts),
+                    selected = inAccountsScreen,
+                    onClick = { if (!inAccountsScreen) toAccountsScreen() }
+                ),
+                CryoNavEntry(
+                    icon = painterResource(R.drawable.ic_settings_filled),
+                    label = stringResource(R.string.cryo_nav_settings),
+                    selected = inSettingsScreen,
+                    onClick = { if (!inSettingsScreen) toSettingsScreen() }
+                )
+            )
+            val extraNavEntries = listOf(
+                CryoNavEntry(
+                    icon = painterResource(R.drawable.ic_cryo_stream),
+                    label = stringResource(R.string.cryo_nav_live),
+                    selected = inLiveScreen,
+                    onClick = {
+                        if (!inLiveScreen) {
+                            screenBackStackModel.mainScreen.navigateTo(screenKey = NormalNavKey.TikTokLive)
+                        }
+                    }
+                ),
+                CryoNavEntry(
+                    icon = painterResource(R.drawable.ic_cryo_chunks),
+                    label = stringResource(R.string.cryo_nav_chunks),
+                    selected = inChunksScreen,
+                    onClick = {
+                        if (!inChunksScreen) {
+                            screenBackStackModel.mainScreen.navigateTo(screenKey = NormalNavKey.ChunkEraser)
+                        }
+                    }
+                ),
+                CryoNavEntry(
+                    icon = painterResource(R.drawable.ic_public),
+                    label = stringResource(R.string.cryo_nav_chunkbase),
+                    selected = inChunkBaseScreen,
+                    onClick = {
+                        if (!inChunkBaseScreen) {
+                            screenBackStackModel.mainScreen.navigateTo(screenKey = NormalNavKey.ChunkBase)
+                        }
+                    }
+                )
+            )
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .onSizeChanged { rowWidth = it.width }
             ) {
-                //na sala da Hyoka não tem nada do Launcher em volta (só as coisas dela)
-                if (!sidebarRight && !inCompanionScreen) sidebarBlock()
-
-                Column(
+                if (!inCompanionScreen) TopBar(
                     modifier = Modifier
+                        .fillMaxWidth()
+                        .height(48.dp),
+                    mainScreenKey = mainScreenKey,
+                    inLauncherScreen = inLauncherScreen,
+                    taskRunning = taskRunning,
+                    isTasksExpanded = isTaskMenuExpanded,
+                    contentColor = onBackgroundColor(),
+                    onScreenBack = {
+                        screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
+                    },
+                    toAccountsScreen = toAccountsScreen,
+                    openFileManager = openFileManager,
+                    changeExpandedState = {
+                        changeTasksExpandedState()
+                    },
+                    idle = idle,
+                    onToggleIdle = toggleIdle,
+                    inCompanionScreen = inCompanionScreen,
+                    toCompanionScreen = toCompanionScreen,
+                )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
                         .weight(1f)
-                        .fillMaxHeight()
-                        .graphicsLayer {
-                            //a página desliza suave para o lado novo (sem esticar)
-                            translationX = contentShift.value
-                        }
                 ) {
-                    if (!inCompanionScreen) TopBar(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        mainScreenKey = mainScreenKey,
-                        inLauncherScreen = inLauncherScreen,
-                        taskRunning = taskRunning,
-                        isTasksExpanded = isTaskMenuExpanded,
-                        contentColor = onBackgroundColor(),
-                        onScreenBack = {
-                            screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
-                        },
-                        toAccountsScreen = toAccountsScreen,
-                        openFileManager = openFileManager,
-                        changeExpandedState = {
-                            changeTasksExpandedState()
-                        },
-                        idle = idle,
-                        onToggleIdle = toggleIdle,
-                        inCompanionScreen = inCompanionScreen,
-                        toCompanionScreen = toCompanionScreen,
-                    )
+                    NavStateHost(rootKey = screenBackStackModel.mainScreen) {
+                        NavigationUI(
+                            modifier = Modifier.fillMaxSize(),
+                            screenBackStackModel = screenBackStackModel,
+                            toMainScreen = toMainScreen,
+                            eventViewModel = eventViewModel,
+                            modpackImportViewModel = modpackImportViewModel,
+                            modifyVersionViewModel = modifyVersionViewModel,
+                            submitError = submitError
+                        )
+                    }
 
-                    Box(
+                    if (!inCompanionScreen) TaskMenu(
+                        isExpanded = isTaskMenuExpanded && !idle,
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f)
+                            .fillMaxHeight()
+                            .fillMaxWidth(0.3f)
+                            .align(Alignment.CenterEnd)
+                            .padding(all = 6.dp)
                     ) {
-                        NavStateHost(rootKey = screenBackStackModel.mainScreen) {
-                            NavigationUI(
-                                modifier = Modifier.fillMaxSize(),
-                                screenBackStackModel = screenBackStackModel,
-                                toMainScreen = toMainScreen,
-                                eventViewModel = eventViewModel,
-                                modpackImportViewModel = modpackImportViewModel,
-                                modifyVersionViewModel = modifyVersionViewModel,
-                                submitError = submitError
-                            )
-                        }
-
-                        if (!inCompanionScreen) TaskMenu(
-                            isExpanded = isTaskMenuExpanded && !idle,
-                            modifier = Modifier
-                                .fillMaxHeight()
-                                .fillMaxWidth(0.3f)
-                                .align(Alignment.CenterStart)
-                                .padding(all = 6.dp)
-                        ) {
-                            changeTasksExpandedState()
-                        }
+                        changeTasksExpandedState()
                     }
                 }
 
-                if (sidebarRight && !inCompanionScreen) sidebarBlock()
+                if (!inCompanionScreen && !idle) {
+                    com.russoviller.cryogenic.ui.components.EllenBottomDock(
+                        entries = primaryNavEntries,
+                        moreEntries = extraNavEntries,
+                        aiLabel = "AI",
+                        aiSelected = inCompanionScreen,
+                        onAiClick = toCompanionScreen,
+                        moreLabel = stringResource(R.string.generic_more)
+                    )
+                }
             }
         }
 
@@ -713,12 +773,21 @@ private fun <E: TitledNavKey> TopBar(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        painter = painterResource(if (inLauncherScreen) R.drawable.ic_cryo_snowflake else R.drawable.ic_arrow_back),
-                        contentDescription = stringResource(R.string.generic_back),
-                        tint = CryoGlassColors.Deep
-                    )
+                    if (inLauncherScreen) {
+                        androidx.compose.foundation.Image(
+                            painter = painterResource(R.drawable.img_cryo_brand),
+                            contentDescription = "Ellen Joe",
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clip(CircleShape)
+                        )
+                    } else {
+                        Icon(
+                            modifier = Modifier.size(18.dp),
+                            painter = painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = stringResource(R.string.generic_back),
+                            tint = CryoGlassColors.Deep
+                        )
+                    }
                 }
                 Spacer(Modifier.width(10.dp))
                 Crossfade(targetState = parentRes to childRes) { (parent, child) ->
@@ -791,8 +860,6 @@ private fun <E: TitledNavKey> TopBar(
                 exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)
             ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                // Botão Beta (companheiro) + Tệp được đưa sang phía phải top bar.
-                CompanionTopButton(selected = inCompanionScreen, onClick = toCompanionScreen)
                 Row(
                     modifier = Modifier
                         .padding(end = 8.dp)

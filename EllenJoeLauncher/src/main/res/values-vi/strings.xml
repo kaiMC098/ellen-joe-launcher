@@ -1584,7 +1584,7 @@
     <string name="cryo_gradient_custom_title">Dải màu tùy chỉnh</string>
     <string name="cryo_gradient_custom_summary">Chọn tối đa 5 màu cho dải màu của launcher. Chạm vào màu để sửa; ▼ mở bảng màu.</string>
     <string name="cryo_gradient_presets">DẢI MÀU CÓ SẴN</string>
-    <string name="cryo_discord_app_id_summary">Optional. By default the Launcher uses the configured Discord app. Only paste another Application ID if you want to use your own app.</string>
+    <string name="cryo_discord_app_id_summary">Tùy chọn. Mặc định trình khởi chạy dùng ứng dụng Discord đã cấu hình. Chỉ dán Application ID khác nếu bạn muốn dùng ứng dụng riêng.</string>
     
 
 
@@ -1601,7 +1601,7 @@
     <string name="cryo_credit_elyby">Đăng nhập tài khoản Ely.by qua máy chủ xác thực chính thức (authlib-injector)</string>
     <string name="cryo_update_kicker">HỆ THỐNG // CẬP NHẬT</string>
     <string name="cryo_update_title">Cập nhật Launcher</string>
-    <string name="cryo_update_summary">Check for Ellen Joe Launcher updates from the project repository.</string>
+    <string name="cryo_update_summary">Kiểm tra bản cập nhật Ellen Joe Launcher từ kho lưu trữ dự án.</string>
     <string name="cryo_update_auto">Tự động kiểm tra khi mở Launcher</string>
     <string name="cryo_update_check">Kiểm tra cập nhật</string>
     <string name="cryo_update_releases">Xem bản phát hành trên GitHub</string>
@@ -1743,7 +1743,7 @@
     <string name="cryo_shortcut_favorites">Yêu thích</string>
     <string name="cryo_hero_wallpaper_title">Hình nền bảng chính</string>
     <string name="cryo_hero_wallpaper_summary">Ảnh, GIF hoặc video chỉ cho bảng này. Video luôn tắt tiếng, và độ mờ ở đây tách biệt với độ mờ hình nền Launcher.</string>
-    <string name="cryo_hero_wallpaper_state_default">Using the default Ellen Joe image</string>
+    <string name="cryo_hero_wallpaper_state_default">Đang dùng ảnh Ellen Joe mặc định</string>
     <string name="cryo_hero_wallpaper_state_video">Hình nền hiện tại: video (tắt tiếng)</string>
     <string name="cryo_hero_wallpaper_restore">Dùng mặc định</string>
     <string name="cryo_hero_wallpaper_opacity">Độ mờ hình nền</string>
@@ -1751,10 +1751,10 @@
     <string name="cryo_discord_summary">Hiển thị trên hồ sơ Discord khi bạn đang ở Launcher hoặc đang chơi, kèm phiên bản và loader. Dùng ứng dụng Discord đã cài trên điện thoại này, không cần đăng nhập hay mật khẩu.</string>
     <string name="cryo_discord_not_installed">Không tìm thấy ứng dụng Discord trên điện thoại này. Hãy cài Discord để hiển thị hoạt động.</string>
     <string name="cryo_discord_app_id_title">ID ứng dụng Discord (tùy chọn)</string>
-    <string name="cryo_discord_in_launcher">In Ellen Joe Launcher</string>
+    <string name="cryo_discord_in_launcher">Trong Ellen Joe Launcher</string>
     <string name="cryo_discord_state_menu">Đang chọn trò chơi</string>
     <string name="cryo_discord_playing_details">Đang chơi Minecraft %1$s</string>
-    <string name="cryo_discord_playing_state">%1$s · %2$s · via Ellen Joe Launcher</string>
+    <string name="cryo_discord_playing_state">%1$s · %2$s · qua Ellen Joe Launcher</string>
     <string name="cryo_discord_state_server">Trên máy chủ: %1$s</string>
     <string name="cryo_discord_state_singleplayer">Chơi đơn</string>
     <string name="cryo_discord_server_lan">Máy chủ LAN</string>
@@ -1763,7 +1763,7 @@
     <string name="cryo_discord_show_server_summary">Hiển thị trên Discord máy chủ bạn đang chơi. Địa chỉ IP và máy chủ mạng nội bộ được hiển thị là riêng tư.</string>
     <string name="cryo_credits_title">Ghi công và người đóng góp</string>
     <string name="cryo_credits_summary">Ellen Joe Launcher được phát triển dựa trên Cryogenic Launcher (tác giả RussoViller) và Zalith Launcher 2 (tác giả MovTery). Chân thành cảm ơn các tác giả gốc cùng những dự án mã nguồn mở này. Nhấn vào thẻ để mở dự án.</string>
-    <string name="cryo_credit_zl2">Base project (Zalith Launcher 2 / Ellen Joe Launcher base): interface, version management, downloads and control system</string>
+    <string name="cryo_credit_zl2">Dự án nền (Zalith Launcher 2): giao diện, quản lý phiên bản, tải về và hệ thống điều khiển</string>
     <string name="cryo_credit_pojav">Backend khởi chạy Minecraft Java trên Android</string>
     <string name="cryo_credit_fcl">Mã tích hợp và tham khảo triển khai</string>
     <string name="cryo_credit_hmcl">Mã tích hợp và tham khảo triển khai</string>
@@ -1958,8 +1958,8 @@
     <string name="cryo_ysm_folder_items">%s mục</string>
     <string name="cryo_mouse_studio_title">Kiểu chuột ảo</string>
     <string name="cryo_mouse_studio_summary">Đổi từng loại con trỏ của chuột ảo với hướng dẫn từng bước và ví dụ động.</string>
-    <string name="cryo_nick_title">Ellen Joe icon on the nick</string>
-    <string name="cryo_nick_summary">Shows the launcher icon next to the nick of everyone who plays with Ellen Joe Launcher</string>
+    <string name="cryo_nick_title">Biểu tượng Ellen Joe cạnh tên</string>
+    <string name="cryo_nick_summary">Hiển thị biểu tượng trình khởi chạy cạnh tên của người chơi dùng Ellen Joe Launcher</string>
     <string name="cryo_nick_own">Xem tên của tôi</string>
     <string name="cryo_nick_own_summary">Hiện tên của bạn ở góc nhìn thứ ba. Cả hai có hiệu lực từ lần mở trò chơi tiếp theo.</string>
     <string name="cryo_touch_auto">Tự động</string>
@@ -2882,7 +2882,7 @@
     <string name="cryo_cmods_delete_confirm">Xóa “%1$s” và dữ liệu của nó?</string>
     
 <string name="cryo_cmods_warning">⚠ Mod Launcher chạy mã bên trong launcher và game. Chỉ cài tệp .cmod từ người bạn tin tưởng.</string>
-    <string name="cryo_cmods_api_version">Launcher Mod API v%1$d</string>
+    <string name="cryo_cmods_api_version">API Mod trình khởi chạy v%1$d</string>
     
 
 

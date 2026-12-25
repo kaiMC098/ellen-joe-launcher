@@ -239,134 +239,126 @@ private fun CryoHomeContent(
 
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 12.dp, end = 14.dp, top = 6.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        // Row 1: Full-width cinematic Ellen Joe Hero banner
+        item {
+            HeroCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(188.dp)
+                    .animated(ctx1, from = AnimatedDirection.Top),
+                account = account,
+                version = version,
+                versions = versions,
+                isRefreshing = isRefreshing,
+                actions = actions
+            )
+        }
+        // Row 2: 3-column bento command strip (Version | Account | Ellen Joe Portrait)
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(210.dp)
-                    .animated(ctx1, from = AnimatedDirection.Top),
+                    .height(184.dp)
+                    .animated(ctx2, from = AnimatedDirection.Bottom),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                HeroCard(
-                    modifier = Modifier
-                        .weight(1.62f)
-                        .fillMaxHeight(),
-                    account = account,
-                    version = version,
-                    versions = versions,
-                    isRefreshing = isRefreshing,
-                    actions = actions
-                )
                 MinecraftVersionCard(
                     modifier = Modifier
-                        .weight(1f)
+                        .weight(1.08f)
                         .fillMaxHeight(),
                     version = version,
                     latestRelease = news?.release,
                     actions = actions
                 )
+                AccountCard(
+                    modifier = Modifier
+                        .weight(0.95f)
+                        .fillMaxHeight(),
+                    account = account,
+                    onManage = actions.openAccounts,
+                    onSkins = if (account != null) actions.openWardrobe else actions.openAccounts
+                )
+                PortraitWallpaperCard(
+                    modifier = Modifier
+                        .weight(0.62f)
+                        .fillMaxHeight()
+                )
             }
         }
+        // Row 3: Installed versions + Quick Settings dashboard row
         item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(356.dp)
-                    .animated(ctx2, from = AnimatedDirection.Bottom),
+                    .height(182.dp)
+                    .animated(ctx3, from = AnimatedDirection.Bottom),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Column(
+                VersionsListCard(
+                    modifier = Modifier
+                        .weight(1.15f)
+                        .fillMaxHeight(),
+                    versions = versions,
+                    current = version,
+                    actions = actions
+                )
+                QuickSettingsCard(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight(),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    //segurar e arrastar um dos dois cartões troca a ordem
-                    com.russoviller.cryogenic.ui.components.SwappablePair(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(182.dp),
-                        swapped = AllSettings.cryoHomeSwapAccount.state,
-                        onSwap = { AllSettings.cryoHomeSwapAccount.save(it) },
-                        weightFirst = 1.2f,
-                        weightSecond = 0.95f,
-                        first = { m ->
-                            VersionsListCard(
-                                modifier = m,
-                                versions = versions,
-                                current = version,
-                                actions = actions
-                            )
-                        },
-                        second = { m ->
-                            AccountCard(
-                                modifier = m,
-                                account = account,
-                                onManage = actions.openAccounts,
-                                onSkins = if (account != null) actions.openWardrobe else actions.openAccounts
-                            )
-                        }
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        val featureCatalog = featureCardCatalog(actions)
-                        val featureIds = rememberFeatureCardIds(featureCatalog)
-                        var editingSlot by remember { mutableStateOf<Int?>(null) }
-                        featureIds.forEachIndexed { slot, id ->
-                            val item = featureCatalog.first { it.id == id }
-                            FeatureCard(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                                iconRes = item.iconRes,
-                                title = stringResource(item.titleRes),
-                                text = stringResource(item.textRes),
-                                action = stringResource(item.actionRes),
-                                art = { CardImage(item.imageRes, it) },
-                                onClick = item.action,
-                                onEdit = { editingSlot = slot }
-                            )
-                        }
-                        editingSlot?.let { slot ->
-                            FeatureCardPicker(
-                                catalog = featureCatalog,
-                                current = featureIds[slot],
-                                other = featureIds[1 - slot],
-                                onPick = { picked ->
-                                    val updated = featureIds.toMutableList().also { it[slot] = picked }
-                                    AllSettings.cryoHomeFeatureCards.save(updated.joinToString(","))
-                                    editingSlot = null
-                                },
-                                onDismiss = { editingSlot = null }
-                            )
-                        }
-                    }
-                }
-                PortraitWallpaperCard(
-                    modifier = Modifier
-                        .fillMaxHeight()
-                        .aspectRatio(9f / 16f)
+                    actions = actions
                 )
             }
         }
+        // Row 4: Feature shortcuts + Extras utility strip
         item {
-            com.russoviller.cryogenic.ui.components.SwappablePair(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(182.dp)
+                    .height(166.dp)
                     .animated(ctx3, from = AnimatedDirection.Bottom),
-                swapped = AllSettings.cryoHomeSwapExtras.state,
-                onSwap = { AllSettings.cryoHomeSwapExtras.save(it) },
-                first = { m -> ExtrasCard(modifier = m) },
-                second = { m -> QuickSettingsCard(modifier = m, actions = actions) }
-            )
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val featureCatalog = featureCardCatalog(actions)
+                val featureIds = rememberFeatureCardIds(featureCatalog)
+                var editingSlot by remember { mutableStateOf<Int?>(null) }
+                featureIds.forEachIndexed { slot, id ->
+                    val item = featureCatalog.first { it.id == id }
+                    FeatureCard(
+                        modifier = Modifier
+                            .weight(0.75f)
+                            .fillMaxHeight(),
+                        iconRes = item.iconRes,
+                        title = stringResource(item.titleRes),
+                        text = stringResource(item.textRes),
+                        action = stringResource(item.actionRes),
+                        art = { CardImage(item.imageRes, it) },
+                        onClick = item.action,
+                        onEdit = { editingSlot = slot }
+                    )
+                }
+                ExtrasCard(
+                    modifier = Modifier
+                        .weight(1.15f)
+                        .fillMaxHeight()
+                )
+                editingSlot?.let { slot ->
+                    FeatureCardPicker(
+                        catalog = featureCatalog,
+                        current = featureIds[slot],
+                        other = featureIds[1 - slot],
+                        onPick = { picked ->
+                            val updated = featureIds.toMutableList().also { it[slot] = picked }
+                            AllSettings.cryoHomeFeatureCards.save(updated.joinToString(","))
+                            editingSlot = null
+                        },
+                        onDismiss = { editingSlot = null }
+                    )
+                }
+            }
         }
     }
 }
@@ -768,11 +760,11 @@ private fun HeroCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Icon(
-                    modifier = Modifier.size(12.dp),
-                    painter = painterResource(R.drawable.ic_cryo_snowflake),
+                androidx.compose.foundation.Image(
+                    painter = painterResource(R.drawable.img_cryo_brand),
                     contentDescription = null,
-                    tint = CryoGlassColors.Ice
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(16.dp).clip(CircleShape)
                 )
                 Text(
                     text = stringResource(R.string.cryo_home_welcome).uppercase(),

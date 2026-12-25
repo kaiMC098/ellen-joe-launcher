@@ -615,6 +615,195 @@ private fun CryoDockTab(index: Int, tab: CryoTab, blob: LiquidBlob? = null) {
     }
 }
 
+/**
+ * Floating bottom pill navigation dock for Ellen Joe Launcher.
+ * Gives every screen 100% horizontal width and looks distinct from Cryogenic/Zalith's left rail.
+ */
+@Composable
+fun EllenBottomDock(
+    entries: List<CryoNavEntry>,
+    moreEntries: List<CryoNavEntry>,
+    aiLabel: String,
+    aiSelected: Boolean,
+    onAiClick: () -> Unit,
+    moreLabel: String,
+    modifier: Modifier = Modifier
+) {
+    var moreExpanded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val moreActive = moreEntries.any { it.selected }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Row(
+            modifier = Modifier
+                .height(50.dp)
+                .clip(androidx.compose.foundation.shape.RoundedCornerShape(25.dp))
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color(0xEB151822), Color(0xF50A0B0F))
+                    )
+                )
+                .border(
+                    1.dp,
+                    Brush.horizontalGradient(
+                        listOf(
+                            Color.White.copy(alpha = 0.14f),
+                            CryoGlassColors.Ice.copy(alpha = 0.45f),
+                            Color.White.copy(alpha = 0.14f)
+                        )
+                    ),
+                    androidx.compose.foundation.shape.RoundedCornerShape(25.dp)
+                )
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            entries.forEach { entry ->
+                val bg = if (entry.selected) {
+                    Brush.horizontalGradient(listOf(CryoGlassColors.Ice, CryoGlassColors.IceSoft))
+                } else {
+                    Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
+                }
+                val fg = if (entry.selected) CryoGlassColors.Deep else CryoGlassColors.Frost.copy(alpha = 0.85f)
+                Row(
+                    modifier = Modifier
+                        .height(40.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                        .background(bg)
+                        .clickable(onClick = entry.onClick)
+                        .padding(horizontal = if (entry.selected) 14.dp else 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        modifier = Modifier.size(18.dp),
+                        painter = entry.icon,
+                        contentDescription = entry.label,
+                        tint = fg
+                    )
+                    Text(
+                        text = entry.label,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (entry.selected) FontWeight.Black else FontWeight.SemiBold,
+                        color = fg,
+                        maxLines = 1,
+                        softWrap = false
+                    )
+                }
+            }
+
+            if (moreEntries.isNotEmpty()) {
+                Box {
+                    Row(
+                        modifier = Modifier
+                            .height(40.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                            .background(
+                                if (moreActive || moreExpanded) CryoGlassColors.Ice.copy(alpha = 0.22f)
+                                else Color.White.copy(alpha = 0.06f)
+                            )
+                            .clickable { moreExpanded = true }
+                            .padding(horizontal = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(18.dp),
+                            painter = painterResource(R.drawable.ic_cryo_menu),
+                            contentDescription = moreLabel,
+                            tint = if (moreActive) CryoGlassColors.Ice else CryoGlassColors.Frost
+                        )
+                        Text(
+                            text = moreLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (moreActive) CryoGlassColors.Ice else CryoGlassColors.Frost,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                    androidx.compose.material3.DropdownMenu(
+                        expanded = moreExpanded,
+                        onDismissRequest = { moreExpanded = false },
+                        modifier = Modifier
+                            .background(Color(0xFF14161F))
+                            .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.35f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                    ) {
+                        moreEntries.forEach { m ->
+                            androidx.compose.material3.DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = m.label,
+                                        color = if (m.selected) CryoGlassColors.Ice else Color.White,
+                                        fontWeight = if (m.selected) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        modifier = Modifier.size(18.dp),
+                                        painter = m.icon,
+                                        contentDescription = null,
+                                        tint = if (m.selected) CryoGlassColors.Ice else CryoGlassColors.Frost
+                                    )
+                                },
+                                onClick = {
+                                    moreExpanded = false
+                                    m.onClick()
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            Box(
+                modifier = Modifier
+                    .padding(horizontal = 2.dp)
+                    .size(width = 1.dp, height = 22.dp)
+                    .background(Color.White.copy(alpha = 0.16f))
+            )
+
+            Row(
+                modifier = Modifier
+                    .height(40.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                    .background(
+                        if (aiSelected) CryoGlassColors.Ice
+                        else Color(0xFF28121A)
+                    )
+                    .border(
+                        1.dp,
+                        CryoGlassColors.Ice.copy(alpha = 0.72f),
+                        androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+                    )
+                    .clickable(onClick = onAiClick)
+                    .padding(start = 4.dp, end = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                androidx.compose.foundation.Image(
+                    painter = painterResource(R.drawable.img_cryo_brand),
+                    contentDescription = aiLabel,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.size(30.dp).clip(CircleShape)
+                )
+                Text(
+                    text = aiLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Black,
+                    color = if (aiSelected) CryoGlassColors.Deep else Color.White,
+                    maxLines = 1,
+                    softWrap = false
+                )
+            }
+        }
+    }
+}
+
 @Composable
 fun CryoSectionHeader(
     title: String,

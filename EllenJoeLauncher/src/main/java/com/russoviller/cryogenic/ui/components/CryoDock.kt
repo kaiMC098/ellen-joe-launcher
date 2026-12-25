@@ -253,12 +253,7 @@ private fun DockShell(intro: () -> Float) {
     val aurora = CryoGlassColors.Aurora
     val navy = CryoGlassColors.Navy
     val deep = CryoGlassColors.Deep
-    val clock = rememberInfiniteTransition(label = "dock").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(5200, easing = LinearEasing)),
-        label = "light"
-    )
+    val clock = remember { androidx.compose.runtime.mutableFloatStateOf(0.25f) }
     Spacer(
         modifier = Modifier
             .fillMaxSize()
@@ -282,10 +277,10 @@ private fun DockShell(intro: () -> Float) {
                             safeRadialGradient(listOf(c.copy(alpha = if (liquid) 0.30f else 0.26f), Color.Transparent), center = Offset(x, h), radius = h * 0.95f),
                             h * 0.95f, Offset(x, h)
                         )
-                        //flocos gravados no fundo, um de cada lado
-                        val ink = lerp(ice, Color.White, 0.4f).copy(alpha = if (liquid) 0.09f else 0.07f)
-                        val flake = cryoSnowflakePath(h * 0.62f)
-                        for ((x, turn) in listOf(w * 0.055f to 12f, w * 0.945f to 48f)) translate(x, h * 0.72f) { rotate(turn, Offset.Zero) { drawPath(flake, ink, style = Stroke(3.dp.toPx(), cap = StrokeCap.Round)) } }
+                        // Subtle diagonal Ellen Joe accent bars (snowflake/Noel art removed).
+                        val ink = lerp(ice, Color.White, 0.35f).copy(alpha = if (liquid) 0.08f else 0.06f)
+                        drawRect(ink, topLeft = Offset(w * 0.04f, h * 0.25f), size = Size(6.dp.toPx(), h * 0.55f))
+                        drawRect(ink, topLeft = Offset(w * 0.95f, h * 0.25f), size = Size(6.dp.toPx(), h * 0.55f))
                         //reflexo da luz de cima
                         drawRect(
                             Brush.verticalGradient(listOf(Color.White.copy(alpha = if (liquid) 0.22f else 0.06f), Color.Transparent), endY = 30.dp.toPx()),
@@ -308,18 +303,9 @@ private fun DockShell(intro: () -> Float) {
                 val count = (room / 11.dp.toPx()).toInt().coerceIn(12, 90); val pitch = room / count
                 val ledY = h - 7.dp.toPx(); val ledRadius = CornerRadius(led / 2f)
                 val colors = List(count) { lerp(ice, aurora, it / (count - 1f)) }
-                //neve caindo devagar dentro da barra
-                val snow = List(16) { i -> floatArrayOf(((i * 0.618034f) % 1f), ((i * 0.381966f) % 1f), 0.7f + (i % 4) * 0.35f, if (i % 3 == 0) 2f else 1f) }
                 onDrawBehind {
                     drawLayer(art)
                     val now = clock.value
-                    clipPath(shell) {
-                        for ((x, y0, r, v) in snow) {
-                            val y = (y0 + now * v) % 1f
-                            val sway = sin((now * v + x) * 2f * PI.toFloat()) * 5.dp.toPx()
-                            drawCircle(Color.White.copy(alpha = 0.34f * sin(y * PI.toFloat())), r.dp.toPx(), Offset(w * x + sway, h * y))
-                        }
-                    }
                     val ip = intro()
                     //a onda de luz corre do núcleo para as pontas; na abertura ela acende a fita
                     val lit = IntroEase.transform(introStage(ip, 0.2f, 0.85f))
@@ -368,9 +354,14 @@ private fun DockShell(intro: () -> Float) {
 // ---------------- os trilhos de cima (marca, modo e páginas) ----------------
 @Composable
 private fun Brand() {
-    Icon(painterResource(R.drawable.ic_cryo_snowflake), null, Modifier.size(12.dp), tint = CryoGlassColors.Ice)
+    androidx.compose.foundation.Image(
+        painter = painterResource(R.drawable.img_cryo_brand),
+        contentDescription = null,
+        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+        modifier = Modifier.size(14.dp).clip(CircleShape)
+    )
     Text(
-        text = "CRYOGENIC",
+        text = "ELLEN JOE",
         style = MaterialTheme.typography.labelSmall.copy(
             brush = Brush.verticalGradient(listOf(Color.White, CryoGlassColors.Ice)),
             fontStyle = FontStyle.Italic, fontSize = 10.5.sp, lineHeight = 12.sp, letterSpacing = 0.6.sp
@@ -430,7 +421,12 @@ private fun DockCore(
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         Row(modifier = Modifier.height(15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            if (playing) CrestText(rememberClockText()) else Icon(painterResource(R.drawable.ic_cryo_snowflake), null, Modifier.size(13.dp), tint = CryoGlassColors.Ice)
+            if (playing) CrestText(rememberClockText()) else androidx.compose.foundation.Image(
+                painter = painterResource(R.drawable.img_cryo_brand),
+                contentDescription = null,
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier.size(14.dp).clip(CircleShape)
+            )
             Battery()
             Temperature()
         }
@@ -571,7 +567,7 @@ private fun CoreMeter(label: String, text: String, percent: Int?, modifier: Modi
 internal fun CoreRing(cpu: Int?, gpu: Int?, content: @Composable () -> Unit) {
     val left = animateFloatAsState((cpu ?: 0) / 100f, tween(700), label = "cpu")
     val right = animateFloatAsState((gpu ?: 0) / 100f, tween(700), label = "gpu")
-    val turn = rememberInfiniteTransition(label = "core").animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "turn")
+    val turn = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val ice = CryoGlassColors.Ice; val aurora = CryoGlassColors.Aurora
     val liquid = CryoLiquid.on
     Box(modifier = Modifier.size(70.dp), contentAlignment = Alignment.Center) {

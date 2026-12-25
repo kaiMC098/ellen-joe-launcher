@@ -350,13 +350,13 @@ private fun Heading(name: String, minecraft: String, loader: String, state: Turb
                 val n = 5; val bw = size.width / (n * 2 - 1)
                 for (i in 0 until n) { val v = 0.30f + 0.70f * abs(sin(state.time * (3.1f + i * 0.83f) + i * 1.7f)); val bh = size.height * v; drawRoundRect(lerp(ice, aurora, i / 4f), Offset(i * bw * 2f, size.height - bh), Size(bw, bh), CornerRadius(bw / 2f)) }
             }
-            BootText("SYS // BOOT SEQUENCE", 10.sp, ice, strong = false, spacing = 3.sp)
+            BootText("ELLEN CORE // BOOT", 10.sp, ice, strong = false, spacing = 3.sp)
         }
         Box(Modifier.boot(state, 1)) {
-            BootText("CRYO ENGINE", 37.sp, aurora, Modifier.graphicsLayer {
+            BootText("ELLEN ENGINE", 37.sp, aurora, Modifier.graphicsLayer {
                 val g = 1f - smooth(state.time, 1.5f, 1.9f); val beat = exp(-state.wave * 5f); translationX = (1.2f + 9f * g * sin(state.time * 71f) + 3f * beat).dp.toPx(); translationY = 1.2.dp.toPx(); alpha = 0.55f
             }.padding(end = 10.dp), italic = true, spacing = 1.sp)
-            BootText("CRYO ENGINE", 37.sp, Color.White, Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+            BootText("ELLEN ENGINE", 37.sp, Color.White, Modifier.graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
                 drawContent()
                 //um brilho atravessa o nome a cada onda da turbina
                 val x = (state.wave / 0.9f) * size.width * 1.5f - size.width * 0.25f; val w = size.width * 0.16f
