@@ -129,6 +129,10 @@ fun AssistantScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+
+    LaunchedEffect(selectedTab) {
+        feature = when (selectedTab) { 1 -> 0; 0 -> 2; else -> feature }
+    }
     val settings by SettingsManager.settings.collectAsState()
     val selectedInstance by InstanceManager.selectedInstance.collectAsState()
 
@@ -153,6 +157,16 @@ fun AssistantScreen(
     // dibuka dari titik masuk yang berbeda (sessionKey).
     var feature by rememberSaveable(sessionKey) {
         mutableIntStateOf(initialFeature.coerceIn(0, 2))
+    }
+    // Tab UI: 0=Trò chuyện, 1=Log crash, 2=Cài đặt AI
+    var selectedTab by rememberSaveable(sessionKey) {
+        mutableIntStateOf(
+            when (initialFeature.coerceIn(0, 2)) {
+                0 -> 1 // crash guidance entry
+                2 -> 0 // guidance/chat entry
+                else -> 0
+            }
+        )
     }
     var crashInput by rememberSaveable { mutableStateOf("") }
     var guidanceInput by rememberSaveable(sessionKey) { mutableStateOf(initialGuidance) }
@@ -258,21 +272,21 @@ fun AssistantScreen(
             notice = AssistantNotice("Log còn trống", "Dán nội dung log crash hoặc bấm \"Dùng bản crash gần nhất\".", AssistantErrorKind.NOT_CONFIGURED)
             return
         }
-        startRequest("Penjelasan crash", AssistantPrompts.explainCrash(crashInput, deviceLine))
+        startRequest("Giải thích crash", AssistantPrompts.explainCrash(crashInput, deviceLine))
     }
 
     fun sendPerformance() {
         if (perfSuggestions.isEmpty()) {
-            notice = AssistantNotice("Belum ada saran", "Perangkat ini sudah memakai nilai yang disarankan.", null)
+            notice = AssistantNotice("Chưa có gợi ý", "Thiết bị này đã dùng các giá trị được khuyến nghị.", null)
             return
         }
-        startRequest("Saran performa", AssistantPrompts.tunePerformance(specs, perfSuggestions))
+        startRequest("Gợi ý hiệu năng", AssistantPrompts.tunePerformance(specs, perfSuggestions))
     }
 
     fun sendGuidance() {
         val question = guidanceInput.trim()
         if (question.isEmpty()) {
-            notice = AssistantNotice("Pertanyaan masih kosong", "Tulis pertanyaanmu dulu.", AssistantErrorKind.NOT_CONFIGURED)
+            notice = AssistantNotice("Câu hỏi còn trống", "Hãy nhập câu hỏi trước.", AssistantErrorKind.NOT_CONFIGURED)
             return
         }
         startRequest("Panduan launcher", AssistantPrompts.usageGuidance(question))
@@ -382,8 +396,8 @@ fun AssistantScreen(
                     val info = withContext(Dispatchers.IO) { CrashManager.readSavedCrash(context) }
                     if (info == null) {
                         notice = AssistantNotice(
-                            "Belum ada crash tersimpan",
-                            "Crash terakhir tidak ditemukan. Tempel log-nya sendiri.",
+                            "Chưa có crash đã lưu",
+                            "Không tìm thấy crash gần nhất. Hãy tự dán log.",
                             AssistantErrorKind.NOT_CONFIGURED
                         )
                     } else {
@@ -422,8 +436,8 @@ fun AssistantScreen(
             EllenToolHeader(
                 icon = Icons.Outlined.SmartToy,
                 title = "Asisten AI",
-                subtitle = "Opsional \u00b7 bawaan mati",
-                backDescription = "Kembali ke Pengaturan",
+                subtitle = "Tùy chọn · mặc định tắt",
+                backDescription = "Quay lại",
                 onBack = onNavigateBack,
                 trailing = { AssistantStatusChip(enabled = enabled, hasKey = hasKey) }
             )
@@ -441,9 +455,27 @@ fun AssistantScreen(
                 Spacer(Modifier.height(10.dp))
             }
             if (busy) {
-                ToolBusy("Menunggu jawaban penyedia...")
+                ToolBusy("Đang chờ phản hồi từ nhà cung cấp...")
                 Spacer(Modifier.height(10.dp))
             }
+
+            // Tabs: Trò chuyện | Log crash | Cài đặt AI
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                listOf("Trò chuyện", "Log crash", "Cài đặt AI").forEachIndexed { index, label ->
+                    SettingChip(
+                        text = label,
+                        selected = selectedTab == index,
+                        onClick = {
+                            selectedTab = index
+                            feature = when (index) { 1 -> 0; 0 -> 2; else -> feature }
+                        }
+                    )
+                }
+            }
+            Spacer(Modifier.height(10.dp))
 
             Column(
                 modifier = Modifier
@@ -451,34 +483,47 @@ fun AssistantScreen(
                     .fillMaxWidth()
                     .verticalScroll(rememberScrollState())
             ) {
-                if (wide) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            enableBlock()
+                when (selectedTab) {
+                    2 -> {
+                        // Cài đặt AI (gọn, không chồng lấn)
+                        enableBlock()
+                        Spacer(Modifier.height(12.dp))
+                        providerBlock()
+                        Spacer(Modifier.height(12.dp))
+                        privacyBlock()
+                    }
+                    1 -> {
+                        // Log crash
+                        featureBlock()
+                        if (answer != null) {
                             Spacer(Modifier.height(12.dp))
-                            providerBlock()
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            privacyBlock()
-                            Spacer(Modifier.height(12.dp))
-                            featureBlock()
-                            if (answer != null) {
-                                Spacer(Modifier.height(12.dp))
-                                answerBlock()
-                            }
+                            answerBlock()
                         }
                     }
-                } else {
-                    enableBlock()
-                    Spacer(Modifier.height(12.dp))
-                    providerBlock()
-                    Spacer(Modifier.height(12.dp))
-                    privacyBlock()
-                    Spacer(Modifier.height(12.dp))
-                    featureBlock()
-                    if (answer != null) {
+                    else -> {
+                        // Trò chuyện / hướng dẫn nhanh
+                        EllenEditorialPanel {
+                            Column(modifier = Modifier.padding(vertical = 10.dp)) {
+                                Text("Chat với Ellen AI", color = AmberUi.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    "Hỏi nhanh về cài đặt, mod, lỗi hoặc tối ưu. Trợ lý chỉ trả lời khi bạn bấm Gửi.",
+                                    color = AmberUi.TextDim, fontSize = 12.sp, lineHeight = 17.sp
+                                )
+                                Spacer(Modifier.height(10.dp))
+                                Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    listOf("Vì sao game crash?", "Tối ưu FPS cho máy yếu", "Mod nào gây xung đột?").forEach { s ->
+                                        SettingChip(text = s, selected = guidanceInput == s, onClick = { guidanceInput = s })
+                                    }
+                                }
+                            }
+                        }
                         Spacer(Modifier.height(12.dp))
-                        answerBlock()
+                        featureBlock()
+                        if (answer != null) {
+                            Spacer(Modifier.height(12.dp))
+                            answerBlock()
+                        }
                     }
                 }
                 Spacer(Modifier.height(16.dp))
@@ -501,14 +546,14 @@ private fun AssistantStatusChip(enabled: Boolean, hasKey: Boolean) {
 /** Kartu saklar utama. Bawaan mati; tidak ada yang berjalan sebelum dinyalakan. */
 @Composable
 private fun EnableCard(enabled: Boolean, onToggle: (Boolean) -> Unit) {
-    AmberSectionLabel("Asisten")
+    AmberSectionLabel("Trợ lý")
     EllenEditorialPanel {
         SettingSwitchRow(
-            title = "Aktifkan asisten AI",
+            title = "Bật trợ lý AI",
             desc = if (enabled) {
-                "Asisten siap. Tidak ada data yang dikirim kecuali saat kamu menekan Kirim."
+                "Trợ lý đã sẵn sàng. Không có dữ liệu nào được gửi trừ khi bạn bấm Gửi."
             } else {
-                "Bawaan mati. Tanpa asisten, tidak ada permintaan jaringan yang dibuat."
+                "Mặc định tắt. Khi chưa bật, không có yêu cầu mạng nào được tạo."
             },
             checked = enabled,
             onCheckedChange = onToggle
@@ -576,7 +621,7 @@ private fun ProviderCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "HTTPS untuk server mana pun; HTTP hanya untuk server lokal 127.0.0.1/localhost.",
+                    "HTTPS cho máy chủ bất kỳ; HTTP chỉ dùng cho máy chủ cục bộ 127.0.0.1/localhost.",
                     color = AmberUi.TextDim,
                     fontSize = 11.sp,
                     lineHeight = 15.sp
@@ -584,7 +629,7 @@ private fun ProviderCard(
                 Spacer(Modifier.height(12.dp))
             }
             Text(
-                "Nama model (kosong = bawaan)",
+                "Tên model (để trống = mặc định)",
                 color = AmberUi.TextDim,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -599,7 +644,7 @@ private fun ProviderCard(
             )
             Spacer(Modifier.height(12.dp))
             Text(
-                "Kunci API",
+                "Khóa API",
                 color = AmberUi.TextDim,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
@@ -608,18 +653,18 @@ private fun ProviderCard(
             )
             Spacer(Modifier.height(6.dp))
             when {
-                !keyChecked -> ToolBusy("Membaca kunci tersimpan...")
+                !keyChecked -> ToolBusy("Đang đọc khóa đã lưu...")
                 keyEditing || !hasKey -> {
                     AmberField(
                         value = keyDraft,
                         onValueChange = onKeyDraftChange,
-                        placeholder = "Tempel kunci API di sini",
+                        placeholder = "Dán khóa API vào đây",
                         password = true,
                         icon = Icons.Outlined.Key
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        AssistantKey.hintFor(provider) + " Kunci disimpan terenkripsi dan tidak pernah ditampilkan utuh.",
+                        AssistantKey.hintFor(provider) + " Khóa được lưu mã hóa và không bao giờ hiển thị đầy đủ.",
                         color = AmberUi.TextDim,
                         fontSize = 11.sp,
                         lineHeight = 15.sp
@@ -627,7 +672,7 @@ private fun ProviderCard(
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         AmberButton(
-                            text = if (keyBusy) "Menyimpan..." else "Lưu khóa",
+                            text = if (keyBusy) "Đang lưu..." else "Lưu khóa",
                             onClick = onSaveKey,
                             enabled = !keyBusy && keyDraft.isNotBlank(),
                             style = AmberButtonStyle.Primary,
@@ -635,7 +680,7 @@ private fun ProviderCard(
                         )
                         if (hasKey) {
                             AmberButton(
-                                text = "Batal",
+                                text = "Hủy",
                                 onClick = onCancelKeyEdit,
                                 enabled = !keyBusy,
                                 style = AmberButtonStyle.Ghost,
@@ -671,13 +716,13 @@ private fun ProviderCard(
                         )
                         ToolIconButton(
                             icon = Icons.Outlined.Edit,
-                            description = "Ganti kunci",
+                            description = "Đổi khóa",
                             onClick = onStartKeyEdit
                         )
                         Spacer(Modifier.width(6.dp))
                         ToolIconButton(
                             icon = Icons.Outlined.DeleteOutline,
-                            description = "Hapus kunci",
+                            description = "Xóa khóa",
                             tint = AmberUi.Danger,
                             enabled = !keyBusy,
                             onClick = onRemoveKey
@@ -687,7 +732,7 @@ private fun ProviderCard(
             }
             Spacer(Modifier.height(10.dp))
             AmberButton(
-                text = if (busy) "Menguji..." else "Uji sambungan",
+                text = if (busy) "Đang kiểm tra..." else "Kiểm tra kết nối",
                 onClick = onTest,
                 enabled = enabled && hasKey && !busy && !keyBusy,
                 style = AmberButtonStyle.Ghost,
@@ -708,10 +753,10 @@ private fun ProviderCard(
     }
 }
 
-/** Pernyataan privasi: hanya dikirim saat pengguna menekan Kirim. */
+/** Quyền riêng tư: chỉ gửi khi người dùng bấm Gửi. */
 @Composable
 private fun PrivacyCard() {
-    AmberSectionLabel("Privasi")
+    AmberSectionLabel("Quyền riêng tư")
     EllenEditorialPanel {
         Row(modifier = Modifier.padding(vertical = 12.dp), verticalAlignment = Alignment.Top) {
             Icon(
@@ -722,14 +767,14 @@ private fun PrivacyCard() {
             )
             Spacer(Modifier.width(10.dp))
             Column {
-                Text("Kamu yang menentukan kapan data dikirim", color = AmberUi.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                Text("Bạn quyết định khi nào dữ liệu được gửi", color = AmberUi.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    "Teks hanya dikirim ke penyedia yang kamu pilih saat kamu menekan tombol Kirim. " +
-                        "Tidak ada pengiriman otomatis. Sebelum dikirim, teks dibersihkan: token, email, " +
-                        "path berkas, dan kunci API disamarkan. Kunci API disimpan terenkripsi di HP dan " +
-                        "hanya dipakai sebagai header permintaan ke penyedia; ia tidak masuk ke log, " +
-                        "Crash Analyzer, pesan galat, atau cadangan pengaturan.",
+                    "Văn bản chỉ được gửi đến nhà cung cấp bạn chọn khi bạn bấm Gửi. " +
+                        "Không có gửi tự động. Trước khi gửi, văn bản được làm sạch: token, email, " +
+                        "đường dẫn tệp và khóa API sẽ được che. Khóa API được lưu mã hóa trên máy và " +
+                        "chỉ dùng làm header gửi đến nhà cung cấp; không vào log, " +
+                        "Crash Analyzer, thông báo lỗi hay bản sao lưu cài đặt.",
                     color = AmberUi.TextDim,
                     fontSize = 12.sp,
                     lineHeight = 17.sp
@@ -758,7 +803,7 @@ private fun FeatureCard(
     onGuidanceChange: (String) -> Unit,
     onSendGuidance: () -> Unit
 ) {
-    AmberSectionLabel("Fitur")
+    AmberSectionLabel("Tính năng")
     EllenEditorialPanel {
         Column(modifier = Modifier.padding(vertical = 10.dp)) {
             // Bisa digeser: tiga label fitur tetap utuh di layar sempit.
@@ -768,7 +813,7 @@ private fun FeatureCard(
                     .horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                listOf("Jelaskan crash", "Saran performa", "Panduan").forEachIndexed { index, label ->
+                listOf("Giải thích crash", "Gợi ý hiệu năng", "Hướng dẫn").forEachIndexed { index, label ->
                     SettingChip(text = label, selected = feature == index, onClick = { onFeatureChange(index) })
                 }
             }
@@ -776,9 +821,9 @@ private fun FeatureCard(
             if (!enabled || !hasKey) {
                 Text(
                     text = if (!enabled) {
-                        "Nyalakan asisten dan simpan kunci API untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat."
+                        "Bật trợ lý và lưu khóa API để dùng tính năng AI. Gợi ý hiệu năng cục bộ vẫn xem được."
                     } else {
-                        "Lưu khóa API dulu untuk memakai fitur AI. Saran performa lokal tetap bisa dilihat."
+                        "Hãy lưu khóa API trước để dùng tính năng AI. Gợi ý hiệu năng cục bộ vẫn xem được."
                     },
                     color = AmberUi.TextDim,
                     fontSize = 12.sp,
@@ -821,7 +866,7 @@ private fun CrashFeature(
 ) {
     Text("Log crash", color = AmberUi.Text, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
     Text(
-        "Tempel log di sini. Sebelum dikirim, log dibersihkan otomatis (token, email, path, kunci).",
+        "Dán log vào đây. Trước khi gửi, log sẽ tự được làm sạch (token, email, đường dẫn, khóa).",
         color = AmberUi.TextDim,
         fontSize = 11.5.sp,
         lineHeight = 16.sp
@@ -1041,12 +1086,12 @@ private fun readCrashText(info: com.israadev.nuxlauncher.core.crash.GameCrashInf
 /** Pesan galat yang jelas per jenis, tanpa pernah memuat kunci API. */
 private fun noticeFor(failure: AssistantResult.Failure): AssistantNotice {
     val title = when (failure.kind) {
-        AssistantErrorKind.INVALID_KEY -> "Kunci API tidak valid"
-        AssistantErrorKind.RATE_LIMIT -> "Batas permintaan"
-        AssistantErrorKind.OFFLINE -> "Tidak ada koneksi"
-        AssistantErrorKind.SERVER -> "Server bermasalah"
-        AssistantErrorKind.BAD_RESPONSE -> "Jawaban tidak terbaca"
-        AssistantErrorKind.NOT_CONFIGURED -> "Belum siap"
+        AssistantErrorKind.INVALID_KEY -> "Khóa API không hợp lệ"
+        AssistantErrorKind.RATE_LIMIT -> "Bị giới hạn yêu cầu"
+        AssistantErrorKind.OFFLINE -> "Không có kết nối"
+        AssistantErrorKind.SERVER -> "Máy chủ gặp sự cố"
+        AssistantErrorKind.BAD_RESPONSE -> "Không đọc được phản hồi"
+        AssistantErrorKind.NOT_CONFIGURED -> "Chưa sẵn sàng"
     }
     return AssistantNotice(title, failure.message, failure.kind)
 }
@@ -1056,5 +1101,5 @@ private fun copyToClipboard(context: Context, text: String, label: String) {
     if (text.isBlank()) return
     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
-    Toast.makeText(context, "Disalin", Toast.LENGTH_SHORT).show()
+    Toast.makeText(context, "Đã sao chép", Toast.LENGTH_SHORT).show()
 }

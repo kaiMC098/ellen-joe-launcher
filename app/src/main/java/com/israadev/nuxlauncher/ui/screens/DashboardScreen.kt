@@ -427,7 +427,7 @@ fun DashboardScreen() {
     // lebih dulu: bila perbaikan gagal, tombol PLAY tetap sesuai isi disk.
     fun repairInstance(inst: Instance) {
         if (isDownloading) {
-            Toast.makeText(context, "Tunggu sampai pemasangan yang sedang berjalan selesai.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Hãy đợi lần cài đặt đang chạy hoàn tất.", Toast.LENGTH_SHORT).show()
             return
         }
         val appContext = context.applicationContext
@@ -442,7 +442,7 @@ fun DashboardScreen() {
             if (res.isSuccess) {
                 Toast.makeText(
                     appContext,
-                    "Instance ${inst.name} diperbaiki. Tekan PLAY untuk bermain.",
+                    "Đã sửa instance ${inst.name}. Bấm CHƠI để vào game.",
                     Toast.LENGTH_LONG
                 ).show()
             } else {
@@ -473,12 +473,12 @@ fun DashboardScreen() {
             if (res.isSuccess) {
                 Toast.makeText(
                     appContext,
-                    "Unduhan Rust selesai. Tekan PLAY; pertama kali, Rust menyiapkan game di HP sekali saja.",
+                    "Đã tải xong tệp Rust. Bấm CHƠI; lần đầu Rust sẽ tự chuẩn bị game trên máy.",
                     Toast.LENGTH_LONG
                 ).show()
             } else {
                 Toast.makeText(
-                    appContext, "Gagal mengunduh: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG
+                    appContext, "Tải xuống thất bại: ${res.exceptionOrNull()?.localizedMessage}", Toast.LENGTH_LONG
                 ).show()
             }
         }
@@ -487,7 +487,7 @@ fun DashboardScreen() {
     // Tombol Batal di dialog unduhan. Berkas yang sudah selesai tetap dipakai; tekan UNDUH untuk melanjutkan.
     fun cancelInstall() {
         if (InstallSession.cancel()) {
-            Toast.makeText(context, "Unduhan dibatalkan. Tekan UNDUH untuk melanjutkan.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Đã hủy tải xuống. Bấm TẢI để tiếp tục.", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -495,7 +495,7 @@ fun DashboardScreen() {
     fun startInstance(inst: Instance, skipConflictCheck: Boolean = false, skipRendererWarning: Boolean = false) {
         val account = currentAccount
         if (account == null) {
-            Toast.makeText(context, "Silakan buat atau pilih akun terlebih dahulu!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Hãy tạo hoặc chọn tài khoản trước!", Toast.LENGTH_SHORT).show()
             currentTab = "accounts"
             return
         }
@@ -545,10 +545,10 @@ fun DashboardScreen() {
                     }
                     if (!isActive) return@start
                     if (extRes.isSuccess) {
-                        Toast.makeText(appContext, "Meluncurkan ${inst.name}...", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(appContext, "Đang khởi chạy ${inst.name}...", Toast.LENGTH_SHORT).show()
                         GameLauncher.launch(appContext, inst, account)
                     } else {
-                        InstallSession.reportFailure("Gagal menyiapkan Java", extRes.exceptionOrNull())
+                        InstallSession.reportFailure("Không chuẩn bị được Java", extRes.exceptionOrNull())
                     }
                 }
                 return
@@ -561,7 +561,7 @@ fun DashboardScreen() {
                 unsupportedRendererInfo = currentRendererInfo
                 pendingLaunchInstance = inst
             } else {
-                Toast.makeText(context, "Meluncurkan ${inst.name}...", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Đang khởi chạy ${inst.name}...", Toast.LENGTH_SHORT).show()
                 GameLauncher.launch(context, inst, account)
             }
         }
@@ -747,9 +747,29 @@ fun DashboardScreen() {
                     startInset = leftInset,
                     endInset = rightInset
                 )
-                Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                // Nội dung chính: rail trái cố định + cột nội dung phải (không overlay).
+                Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                    if (shellWide && !launcherSettings.desktopMode) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxHeight()
+                                .padding(start = leftInset + 8.dp, top = 10.dp, bottom = 10.dp),
+                            contentAlignment = Alignment.TopStart
+                        ) {
+                            EllenShellRail(
+                                activeId = activeRailId,
+                                onSelect = onRailSelect,
+                                modifier = Modifier.amberEnter(delayMs = 40, riseDp = 0.dp)
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                    ) {
             when (currentTab) {
-                // Home: layar penuh tanpa sidebar dan kartu; navigasinya ada di bar bawah.
+                // Home: layar penuh không sidebar đè nội dung.
                 "home" -> NuxReadable {
                     if (launcherSettings.desktopMode) {
                         // Mode Desktop (dinyalakan manual di Pengaturan > Tampilan): layar bergaya PC sebagai ganti Home.
@@ -769,7 +789,7 @@ fun DashboardScreen() {
                                 currentTab = "instance_content"
                             },
                             onOpenFolder = { inst ->
-                                Toast.makeText(context, "Membuka folder instance...", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Đang mở thư mục instance...", Toast.LENGTH_SHORT).show()
                                 InstanceManager.openInstanceFolder(context, inst)
                             },
                             onDelete = { inst -> instanceToDelete = inst },
@@ -834,7 +854,7 @@ fun DashboardScreen() {
                             onOpenHudEditor = { sideSheet = "hud_editor" },
                             modifier = Modifier
                                 .fillMaxSize()
-                                .padding(start = leftInset + shellRailSpace, end = rightInset)
+                                .padding(start = 8.dp, end = rightInset)
                         )
                     }
                 }
@@ -845,8 +865,7 @@ fun DashboardScreen() {
                 else -> key(currentTab) { Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        // Isi diberi ruang selebar rel kiri supaya tidak tertimpa rel di layar lebar.
-                        .padding(start = leftInset + shellRailSpace, end = rightInset)
+                        .padding(start = 8.dp, end = rightInset)
                         .amberEnter(riseDp = 12.dp)
                 ) {
                     NuxReadable {
@@ -959,21 +978,11 @@ fun DashboardScreen() {
                             )
                         }
                     }
-                } }
-            }
-                    // Rel kaca tegak di kiri (layar lebar): dua halaman, satu sorotan aktif per item.
-                    // Di Mode Desktop rel disembunyikan: desktop sudah punya taskbar sendiri.
-                    if (shellWide && !launcherSettings.desktopMode) {
-                        EllenShellRail(
-                            activeId = activeRailId,
-                            onSelect = onRailSelect,
-                            modifier = Modifier
-                                .align(Alignment.CenterStart)
-                                .padding(start = leftInset + 8.dp)
-                                .amberEnter(delayMs = 40, riseDp = 0.dp)
-                        )
+                }
                     }
                 }
+            }
+            }
             }
             }
 
@@ -1093,7 +1102,7 @@ fun DashboardScreen() {
                 },
                 onOpenFolder = { inst ->
                     showInstancePicker = false
-                    Toast.makeText(context, "Membuka folder instance...", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Đang mở thư mục instance...", Toast.LENGTH_SHORT).show()
                     InstanceManager.openInstanceFolder(context, inst)
                 },
                 onEdit = { inst ->
@@ -1151,7 +1160,7 @@ fun DashboardScreen() {
                 onConfirm = {
                     instanceToDelete = null
                     InstanceManager.deleteInstance(context, inst.id)
-                    Toast.makeText(context, "Instance ${inst.name} berhasil dihapus!", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Đã xóa instance ${inst.name}!", Toast.LENGTH_SHORT).show()
                 },
                 onDismiss = { instanceToDelete = null }
             )
@@ -2535,7 +2544,7 @@ private fun HomeInstancesSection(
     Column(modifier = modifier.fillMaxWidth()) {
         HomeSectionHeader(
             kicker = "INSTANCE",
-            trailing = if (instances.isNotEmpty()) "Kelola" to onManage else null
+            trailing = if (instances.isNotEmpty()) "Quản lý" to onManage else null
         )
         Spacer(modifier = Modifier.height(8.dp))
         if (instances.isEmpty()) {
