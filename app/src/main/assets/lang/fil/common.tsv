@@ -185,3 +185,101 @@ Tampilkan ikon server	Ipakit ang icon ng server
 Tampilkan nama instance	Ipakit ang pangalan ng instance
 Pose animasi skin	Pose ng skin
 Periksa & perbaiki konfigurasi	Suriin at i-ayos ang configuration
+Buat room atau gabung dengan kode. Tanpa transport room, aksinya menjelaskan apa yang belum tersedia.	Gumawa ng room o sumig ng code. Walang transport room, ang mga aksi ay ipapaliwanag kung ano ang kulang.
+Kelola profil HUD per instance: elemen, posisi persen layar, ekspor/impor JSON, dan profil bawaan.	Pamamahin ang mga profile ng HUD bawat instance: mga elemento, posisyon sa porsyento ng screen, export/import ng JSON, at default profile.
+Mati (bawaan): mouse menggerakkan kursor launcher di menu game, jadi gambar, ukuran, dan hotspot kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	Off sa bawaan: ang mouse naglilik ng cursor ng launcher sa menu ng game, kaya ang mga larawan, laki, at hotspot ay sumusun sa default na pointer ng Android. I-on kung mas komportable ang mouse.
+Memindai pengaturan dan instance saat ini, menemukan masalah, dan menawarkan perbaikan cepat.	Sinuri ang mga setting at instance ngayon, natagpuan ang mga problema, at nag-aalok ng mabilis na pag-ayos.
+Menampilkan komentar/gift TikTok Live di overlay. Mati otomatis saat overlay mati, mode hemat perangkat, atau saat masuk game.	Ipinapakita ang komento/gift ng TikTok Live sa overlay. Ito ay awtomatikong nagpapadala kapag ang overlay ay off, low-end mode ay naka-on, o kapag pumasok sa game.
+Menampilkan nama instance yang kamu mainkan di profil Discord. Nama instance bisa berisi nama pribadi, jadi bawaannya mati. Berlaku mulai game berikutnya.	Ipinapakita ang pangalan ng instance na naglalaro mo sa profile ng Discord. Ang pangalan ng instance ay maaaring may pangalan ng sarili, kaya ang default ay off. May epektibo mula sa susunang game.
+Mengurangi efek, resolusi, dan RAM supaya perangkat lemah lebih lancar. Bisa dinyalakan/dimatikan kapan saja.	Pinipig nito ang mga epekto, resolusyon, at RAM upang mas mabilis ang mahina na device. Pwede i-on/off anumang oras.
+Model skin 3D di Home bergerak: diam, melambai, berdiri, berlari, makan, duduk, bekerja. Matikan untuk menghemat daya, berguna di perangkat lemah.	Mga model ng skin 3D sa Home nag-a-animate: nasa, umiihaw, naka-stand, tumatakbo, kumakain, nakaupo, nagtatrabaho. I-off upang makatipid ng battery, gumagana sa mahina na device.
+Pasang, aktifkan, atau hapus mod launcher (.ejmod): tema warna dan widget HUD.	I-install, i-enable, o i-remove ang launcher mod (.ejmod): tema ng kulay at widget ng HUD.
+Penjelasan crash, saran RAM/renderer/FPS, dan panduan singkat. Bawaan mati; hanya memakai kunci API milikmu sendiri.	Paliwanag ng crash, mga suhestiyon ng RAM/renderer/FPS, at gabay maikli. Off sa bawaan; gumagamit lamang ng iyong sariling API key.
+Pilih animasi gerakan untuk karakter 3D di Beranda dan Akun.	Pumili ang animasyon ng galaw para sa character 3D sa Home at Accounts.
+Saat alamat server tampil, gambar besar di profil Discord memakai ikon server itu, dan logo AmberLauncher menjadi gambar kecil. Ikonnya diambil Discord dari layanan pihak ketiga mcsrvstat.us memakai alamat servernya; server tanpa ikon bisa menampilkan gambar bawaan layanan itu. Tidak berlaku untuk server jaringan lokal. Berlaku mulai game berikutnya.	Kapag lumit ang address ng server, ang malaking larawan sa profile ng Discord ay gumagamit ng icon ng server na iyon, at ang logo ng AmberLauncher ay nagiging maliit na larawan. Ang icon nito ay kinukuha mula sa third-party service na mcsrvstat.us gamit ang address ng server; ang local servers ay hindi maaaring ipinapakita. May epektibo mula sa susunang game.
+Terang, gelap, AMOLED (hitam pekat, hemat baterai layar OLED), atau kustom (satu warna). Langsung berubah tanpa perlu restart.	Maliwanag, madilim, AMOLED (black, nakakabawas ng battery ng OLED), o custom (isang kulay). Ang mga pagbabago ay agad na apply nang hindi kailangan i-restart.
+
+Tidak ada masalah yang ditemukan.	Walaupun walang problema.
+Pemicu:	Trigger:
+
+Pilih	Piliin
+Ukuran	Laki
+Mode	Mode
+Diam	Nasa
+Terang	Maliwanag
+Gelap	Madilim
+Kustom	Custom
+Animasi	Animasyon
+Ekspor	Export
+Impor	Import
+Naik	Naik
+Nama pemain	Pangalan ng manlalaro
+Ubah nama	I-rename
+Buka di browser	Buksin sa browser
+Gabung	Sumig
+Oke	OK
+Reset	I-reset
+Bagikan	Ibahagi
+Aktifkan	I-enable
+Aktif	Aktibo
+AKTIFKAN	I-enable
+Reset ke default	I-reset sa default
+Warna UI	Kulay ng UI
+Gaya tampilan	Estilo ng display
+Latar	Background
+Ganti latar	I-change ang background
+Warna sendiri	Custom na kulay
+Hitam	Itim
+Kecepatan	Bilis
+Posisi	Posisyon
+Reset Layout GUI?	I-reset ang layout ng GUI?
+
+
+Asisten	Assistant
+UI	UI
+HUD	HUD
+Wardrobe	Wardrobe
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+Mode performa	Performance mode
+Mode Hemat	Battery saver mode
+Mode streamer	Streaming mode
+Mode Desktop	Desktop mode
+Mode sentuh	Touch mode
+Mode kidal	Dark mode
+Mode normal	Normal mode
+Mode super hemat	Super saver mode
+Klasik	Classic
+Beta	Beta
+Alpha	Alpha
+Release	Release
+Snapshot	Snapshot
+Live	Live
+Offline	Offline
+Enabled	Enabled
+Disabled	Disabled
+Nonaktif	Inactive
+Tambah	Add
+Simpan	Save
+Batalkan	Cancel
+Buka	Open
+Cari	Search
+Ubah	Change
+Unduh	Download
+Selesai	Done
+Lanjutkan	Next
+Kembali	Back
+Cek	Check
+Verifikasi	Verify
+Efek	Effects
+Profil	Profile
+Preset	Preset
+Instance	Instance
+World	World
+Chunk	Chunk
+Skin	Skin
+Cursor	Cursor
+Hotspot	Hotspot
+Taskbar	Taskbar

@@ -185,3 +185,100 @@ Tampilkan ikon server	แสดงไอคอนของเซิร์ฟเ�
 Tampilkan nama instance	แสดงชื่อ instance
 Pose animasi skin	แอนิเมชันของ pose ของ skin
 Periksa & perbaiki konfigurasi	ตรวจสอบและแก้ไขการกำหนดค่า
+Buat room atau gabung dengan kode. Tanpa transport room, aksinya menjelaskan apa yang belum tersedia.	สร้างห้องหรือเข้าร่วมด้วยรหัส. ไม่มีห้องส่งสัญญาณ การกระทำจะอธิบายสิ่งที่ยังไม่มี.
+Kelola profil HUD per instance: elemen, posisi persen layar, ekspor/impor JSON, dan profil bawaan.	จัดการโปรไฟล์ HUD ตาม instance: เอนีม, ตำแหน่งในเปอร์เซ็นต์ของจอ, ส่งออก/นำเข้า JSON และโปรไฟล์เริ่มต้น
+Mati (bawaan): mouse menggerakkan kursor launcher di menu game, jadi gambar, ukuran, dan hotspot kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	ปิด (ค่าเริ่มต้น): เมาส์ขับ cursor ของ launcher ในเมนูเกม ดังนั้นรูปภาพ ขนาด และ hotspot จะตาม cursor ปริมณ์ของ Android. เปิดถ้าหม้อขณะเดียวที่มากกว่า
+Memindai pengaturan dan instance saat ini, menemukan masalah, dan menawarkan perbaikan cepat.	สแกนการตั้งค่าและ instance ปัจจุบัน พบปัญหา และเสนอการแก้ไขเร็ว
+Menampilkan komentar/gift TikTok Live di overlay. Mati otomatis saat overlay mati, mode hemat perangkat, atau saat masuk game.	แสดงคอมเมนต์/gift TikTok Live ใน overlay. ปิดอัตโนมัติเมื่อ overlay ปิด โหมดเบา หรือเมื่อเข้าสู่เกม
+Menampilkan nama instance yang kamu mainkan di profil Discord. Nama instance bisa berisi nama pribadi, jadi bawaannya mati. Berlaku mulai game berikutnya.	แสดงชื่อ instance ที่คุณกำลังเล่นในโปรไฟล์ Discord ชื่อ instance อาจมีชื่อส่วนตัว ดังนั้นค่าเริ่มต้นเป็นปิด. ใช้เมื่อเริ่มเกมครั้งถัดไป
+Mengurangi efek, resolusi, dan RAM supaya perangkat lemah lebih lancar. Bisa dinyalakan/dimatikan kapan saja.	ลด effek, ความละเอียด และ RAM เพื่อให้อุปกรณ์เบามากขึ้น เปิด/ปิดได้ตลอดเวลา
+Model skin 3D di Home bergerak: diam, melambai, berdiri, berlari, makan, duduk, bekerja. Matikan untuk menghemat daya, berguna di perangkat lemah.	โมเดล skin 3 มิติ ที่หน้า Home เคลื่อนไหว: นิ่ง เดิน ยืน วิ่ง กิน นั่ง ทำงาน ปิดไว้เพื่อประหยัดพลังงาน ใช้ได้ในอุปกรณ์เบา
+Pasang, aktifkan, atau hapus mod launcher (.ejmod): tema warna dan widget HUD.	ติดตั้ง เปิดใช้งาน หรือลบ mod launcher (.ejmod): ธีมสีและ widget HUD
+Penjelasan crash, saran RAM/renderer/FPS, dan panduan singkat. Bawaan mati; hanya memakai kunci API milikmu sendiri.	คำอธิบาย crash, ข้อเสนอ RAM/renderer/FPS และคำแนะนำสั้น ปิดค่าเริ่มต้น;ใช้เฉพาะคีย์ API ของคุณ
+Pilih animasi gerakan untuk karakter 3D di Beranda dan Akun.	เลือกแอนิเมชันการเคลื่อนไหวสำหรับตัวล้อย 3 มิติ ที่หน้า Home และ Akun
+Saat alamat server tampil, gambar besar di profil Discord memakai ikon server itu, dan logo AmberLauncher menjadi gambar kecil. Ikonnya diambil Discord dari layanan pihak ketiga mcsrvstat.us memakai alamat servernya; server tanpa ikon bisa menampilkan gambar bawaan layanan itu. Tidak berlaku untuk server jaringan lokal. Berlaku mulai game berikutnya.	เมื่อที่ที่อยู่ของเซิร์ฟเวอร์ปรากฏ รูปใหญ่ในโปรไฟล์ Discord จะใช้ไอคอนของเซิร์ฟเวอร์นั้น และโลโท่ AmberLauncher จะเป็นรูปเล็ก ไอคอนของมันได้รับจากบริการบุคคลที่ mcsrvstat.us โดยใช้ที่อยู่ของเซิร์ฟเวอร์ ไม่มีเซิร์ฟเวอร์ท้องถิ่นจะถูกแสดงเลย. ใช้เมื่อเริ่มเกมครั้งถัดไป
+Terang, gelap, AMOLED (hitam pekat, hemat baterai layar OLED), atau kustom (satu warna). Langsung berubah tanpa perlu restart.	สว่าง, มืด, AMOLED (ดำ, ประหยัดแบตเตอร์ OLED), หรือกำหนดเอง (สีเดียว) การเปลี่ยนใช้ได้ทันทีโดยไม่ต้องรีสตาร์ท
+
+Pilih	เลือก
+Ukuran	ขนาด
+Mode	โหมด
+Diam	นิ่ง
+Terang	สว่าง
+Gelap	มืด
+Kustom	กำหนดเอง
+Animasi	แอนิเมชัน
+Ekspor	ส่งออก
+Impor	นำเข้า
+Naik	ขึ้น
+Nama pemain	ชื่อผู้เล่น
+Ubah nama	Đổi tên
+Buka di browser	เปิดในเบราว์เซอร์
+Tidak ada masalah yang ditemukan.	ไม่พบปัญหา
+Pemicu:	เหตุการณ์:
+Gabung	เข้าร่วม
+Oke	OK
+Reset	รีสตาร์ท
+Bagikan	แชร์
+Aktifkan	เปิดใช้งาน
+Aktif	ใช้งาน
+AKTIFKAN	เปิดใช้งาน
+Reset ke default	รีสตาร์ทเป็นค่าเริ่มต้น
+Warna UI	สี UI
+Gaya tampilan	รูปแบบการแสดงผล
+Latar	พื้นหลัง
+Ganti latar	เปลี่ยนพื้นหลัง
+Warna sendiri	สีกำเนิด
+Hitam	ดำ
+Kecepatan	ความเร็ว
+Posisi	ตำแหน่ง
+Reset Layout GUI?	รีสตาร์ท layout GUI?
+
+
+Asisten	ผู้ช่วย
+UI	เจอาหลัก
+HUD	HUD
+Wardrobe	Wardrobe
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+Mode performa	โหมดประสิทธิภาพ
+Mode Hemat	โหมดประหยัดแบตเตอร์
+Mode streamer	โหมดสตรีมง์
+Mode Desktop	โหมด desktop
+Mode sentuh	โหมดจับสัมผัส
+Mode kidal	โหมดมืด
+Mode normal	โหมดปกติ
+Mode super hemat	โหมดประหยัด siêu
+Klasik	คลาสสิค
+Beta	Beta
+Alpha	Alpha
+Release	Release
+Snapshot	Snapshot
+Live	ไล่เวย์
+Offline	ออฟไลน์
+Enabled	ใช้งาน
+Disabled	ไม่ใช้งาน
+Nonaktif	ไม่ใช้งาน
+Tambah	เพิ่ม
+Simpan	บันทึก
+Batalkan	ยกเลิก
+Buka	เปิด
+Cari	ค้นหา
+Ubah	แก้ไข
+Unduh	ดาวน์โหลด
+Selesai	เสร็จ
+Lanjutkan	ดำเนินต่อไป
+Kembali	Kembali
+Cek	เช็ค
+Verifikasi	检查
+Efek	เอฟเฟกต์
+Profil	โปรไฟล์
+Preset	Preset
+Instance	实例
+World	世界
+Chunk	区块
+Skin	皮肤
+Cursor	光标
+Hotspot	热点
+Taskbar	任务栏

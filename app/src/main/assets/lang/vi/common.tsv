@@ -185,3 +185,100 @@ Tampilkan ikon server	Tampilkan ikon server
 Tampilkan nama instance	Tampilkan nama instance
 Pose animasi skin	Pose animasi skin
 Periksa & perbaiki konfigurasi	Kiểm tra & sửa cấu hình
+Buat room atau gabung dengan kode. Tanpa transport room, aksinya menjelaskan apa yang belum tersedia.	Tạo room hoặc gia nhập bằng mã. Không có transport room, các hành động sẽ giải thích thứ gì còn thiếu.
+Kelola profil HUD per instance: elemen, posisi persen layar, ekspor/impor JSON, dan profil bawaan.	Quản lý hồ sơ HUD theo instance: phần tử, vị trí phần trăm màn hình, xuất/nhập JSON, và hồ sơ mặc định.
+Mati (bawaan): mouse menggerakkan kursor launcher di menu game, jadi gambar, ukuran, dan hotspot kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	Tắt (mặc định): chuột di chuyển con trỏ launcher ở menu game, nên hình ảnh, kích thước, và hotspot theo con trỏ bawaan Android. Bật nếu chuột thoải mái hơn với penunjuk bawaan.
+Memindai pengaturan dan instance saat ini, menemukan masalah, dan menawarkan perbaikan cepat.	Memindai pengaturan và instance hiện tại, tìm ra vấn đề, và đề xuất perbaikan nhanh.
+Menampilkan komentar/gift TikTok Live di overlay. Mati otomatis saat overlay mati, mode hemat perangkat, atau saat masuk game.	Menampilkan komentar/gift TikTok Live ở overlay. Tắt tự động khi overlay tắt, mode thiết bị yếu, hoặc khi vào game.
+Menampilkan nama instance yang kamu mainkan di profil Discord. Nama instance bisa berisi nama pribadi, jadi bawaannya mati. Berlaku mulai game berikutnya.	Menampilkan tên instance đang bạn chơi trên hồ sơ Discord. Tên instance có thể chứa tên riêng, nên bawaannya tắt. Có hiệu lực từ game tiếp theo.
+Mengurangi efek, resolusi, dan RAM supaya perangkat lemah lebih lancar. Bisa dinyalakan/dimatikan kapan saja.	Giảm efek, resolusi, và RAM supaya thiết bị yếu chạy mượt hơn. Bisa dinyalakan/dimatikan kapan saja.
+Model skin 3D di Home bergerak: diam, melambai, berdiri, berlari, makan, duduk, bekerja. Matikan untuk menghemat daya, berguna di perangkat lemah.	Model skin 3D ở Home động: tĩnh, vẫy, đứng, chạy, ăn, ngồi, làm việc. Tắt để tiết kiệm pin, hữu ích ở thiết bị yếu.
+Pasang, aktifkan, atau hapus mod launcher (.ejmod): tema warna dan widget HUD.	Cài, bật hoặc xóa mod launcher (.ejmod): tema warna và widget HUD.
+Penjelasan crash, saran RAM/renderer/FPS, dan panduan singkat. Bawaan mati; hanya memakai kunci API milikmu sendiri.	Penjelasan crash, gợi ý RAM/renderer/FPS, và hướng dẫn singkat. Tắt (mặc định); chỉ dùng khóa API của bạn.
+Pilih animasi gerakan untuk karakter 3D di Beranda dan Akun.	Chọn động tác di chuyển cho nhân vật 3D ở Beranda và Akun.
+Saat alamat server tampil, gambar besar di profil Discord memakai ikon server itu, dan logo AmberLauncher menjadi gambar kecil. Ikonnya diambil Discord dari layanan pihak ketiga mcsrvstat.us memakai alamat servernya; server tanpa ikon bisa menampilkan gambar bawaan layanan itu. Tidak berlaku untuk server jaringan lokal. Berlaku mulai game berikutnya.	Khi địa chỉ server hiện ra, ảnh lớn ở hồ sơ Discord dùng ikon server đó, logo AmberLauncher thành ảnh nhỏ. Ikonnya được lấy từ dịch vụ ketiga mcsrvstat.us theo địa chỉ server; server địa phương không bao giờ hiện. Có hiệu lực từ game tiếp theo.
+Terang, gelap, AMOLED (hitam pekat, hemat baterai layar OLED), atau kustom (satu warna). Langsung berubah tanpa perlu restart.	Sáng, tối, AMOLED (đen, tiết kiệm pin OLED), hoặc kustom (một màu). Áp dụng ngay mà không cần khởi động lại.
+
+Pilih	Chọn
+Ukuran	Kích thước
+Mode	Chế độ
+Diam	Tĩnh
+Terang	Sáng
+Gelap	Tối
+Kustom	Tùy chỉnh
+Animasi	Hoạt ảnh
+Ekspor	Xuất
+Impor	Nhập
+Naik	Lên
+Nama pemain	Tên người chơi
+Ubah nama	Đổi tên
+Buka di browser	Mở trong trình duyệt
+Tidak ada masalah yang ditemukan.	Không tìm thấy vấn đề nào.
+Pemicu:	Kích hoạt:
+Gabung	Tham gia
+Oke	OK
+Reset	Đặt lại
+Bagikan	Chia sẻ
+Aktifkan	Bật
+Aktif	Aktif
+AKTIFKAN	KÍCH HOẠT
+Reset ke default	Đặt lại mặc định
+Warna UI	Màu UI
+Gaya tampilan	Phong cách hiển thị
+Latar	Nền
+Ganti latar	Thay đổi nền
+Warna sendiri	Màu tùy chỉnh
+Hitam	Hitam
+Kecepatan	Tốc độ
+Posisi	Vị trí
+Reset Layout GUI?	Đặt lại bố cục GUI?
+
+
+Asisten	Trợ lý
+UI	Giao diện
+HUD	HUD
+Wardrobe	Wardrobe
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+Mode performa	Chế độ hiệu suất
+Mode Hemat	Chế độ tiết kiệm pin
+Mode streamer	Chế độ phát trực tiếp
+Mode Desktop	Chế độ máy tính để bàn
+Mode sentuh	Chế độ chạm
+Mode kidal	Chế độ tối
+Mode normal	Chế độ mặc định
+Mode super hemat	Chế độ siêu tiết kiệm pin
+Klasik	Klasik
+Beta	Beta
+Alpha	Alpha
+Release	Rilis
+Snapshot	Cuộc chụp
+Live	Trực tiếp
+Offline	Ngoại tuyến
+Enabled	Aktif
+Disabled	Nonaktif
+Nonaktif	Nonaktif
+Tambah	Tambah
+Simpan	Simpan
+Batalkan	Batalkan
+Buka	Buka
+Cari	Cari
+Ubah	Ubah
+Unduh	Unduh
+Selesai	Selesai
+Lanjutkan	Lanjutkan
+Kembali	Kembali
+Cek	Cek
+Verifikasi	Verifikasi
+Efek	Efek
+Profil	Profil
+Preset	Preset
+Instance	Instance
+World	World
+Chunk	Chunk
+Skin	Skin
+Cursor	Kursor
+Hotspot	Hotspot
+Taskbar	Taskbar

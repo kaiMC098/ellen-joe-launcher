@@ -185,3 +185,100 @@ Tampilkan ikon server	Mostrar o ícone do servidor
 Tampilkan nama instance	Mostrar o nome da instância
 Pose animasi skin	Animação de pose do skin
 Periksa & perbaiki konfigurasi	Verificar e corrigir a configuração
+Buat room atau gabung dengan kode. Tanpa transport room, aksinya menjelaskan apa yang belum tersedia.	Crie uma sala ou junte-se com um código. Sem a sala de transporte, suas ações explicarão o que está faltando.
+Kelola profil HUD per instance: elemen, posisi persen layar, ekspor/impor JSON, dan profil bawaan.	Gerenciar perfis de HUD por instância: elementos, posições em porcentagem da tela, exportação/importação de JSON e perfil padrão.
+Mati (bawaan): mouse menggerakkan kursor launcher di menu game, jadi gambar, ukuran, dan hotspot kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	Desativado (padrão): o mouse move o cursor do launcher no menu do jogo, então imagens, tamanhos e hotspot seguem o ponteiro padrão do Android. Ative se o mouse for mais confortável.
+Memindai pengaturan dan instance saat ini, menemukan masalah, dan menawarkan perbaikan cepat.	Escaneando configurações e instâncias atuais, encontrando problemas e oferecendo correções rápidas.
+Menampilkan komentar/gift TikTok Live di overlay. Mati otomatis saat overlay mati, mode hemat perangkat, atau saat masuk game.	Exibindo comentários/gifts do TikTok Live no overlay. Desliga automaticamente quando o overlay estiver desligado, modo de baixo desempenho ou ao entrar no jogo.
+Menampilkan nama instance yang kamu mainkan di profil Discord. Nama instance bisa berisi nama pribadi, jadi bawaannya mati. Berlaku mulai game berikutnya.	Exibindo o nome da instância que você está jogando no perfil do Discord. Os nomes da instância podem conter nomes pessoais, então o padrão é desativado. Aplica-se a partir do próximo jogo.
+Mengurangi efek, resolusi, dan RAM supaya perangkat lemah lebih lancar. Bisa dinyalakan/dimatikan kapan saja.	Reduzindo efeitos, resolução e RAM para que um dispositivo fraco funcione mais suave. Pode ser ativado/desativado a qualquer momento.
+Model skin 3D di Home bergerak: diam, melambai, berdiri, berlari, makan, duduk, bekerja. Matikan untuk menghemat daya, berguna di perangkat lemah.	Modelos de skin 3D no Home animam: parado, acenando, em pé, correndo, comendo, sentado, trabalhando. Desative para economizar bateria, útil em dispositivos fracos.
+Pasang, aktifkan, atau hapus mod launcher (.ejmod): tema warna dan widget HUD.	Instalar, ativar ou remover mods do launcher (.ejmod): tema de cor e widgets de HUD.
+Penjelasan crash, saran RAM/renderer/FPS, dan panduan singkat. Bawaan mati; hanya memakai kunci API milikmu sendiri.	Explicação de crash, sugestões de RAM/renderer/FPS e um guia breve. Desativado por padrão; só usa sua própria chave da API.
+Pilih animasi gerakan untuk karakter 3D di Beranda dan Akun.	Escolha a animação de movimento do personagem 3D na página inicial e nas Contas.
+Saat alamat server tampil, gambar besar di profil Discord memakai ikon server itu, dan logo AmberLauncher menjadi gambar kecil. Ikonnya diambil Discord dari layanan pihak ketiga mcsrvstat.us memakai alamat servernya; server tanpa ikon bisa menampilkan gambar bawaan layanan itu. Tidak berlaku untuk server jaringan lokal. Berlaku mulai game berikutnya.	Quando o endereço do servidor aparece, a imagem grande no perfil do Discord usa o ícone daquele servidor e o logotipo do AmberLauncher vira uma imagem pequena. Seu ícone é obtido do serviço de terceiros mcsrvstat.us usando o endereço do servidor; servidores locais nunca são exibidos. Aplica-se a partir do próximo jogo.
+Terang, gelap, AMOLED (hitam pekat, hemat baterai layar OLED), atau kustom (satu warna). Langsung berubah tanpa perlu restart.	Claro, escuro, AMOLED (preto, economizador de bateria OLED), ou personalizado (uma cor). As alterações são aplicadas imediatamente sem reiniciar.
+
+Pilih	Selecionar
+Ukuran	Tamanho
+Mode	Modo
+Diam	Parado
+Terang	Claro
+Gelap	Escuro
+Kustom	Personalizado
+Animasi	Animação
+Ekspor	Exportar
+Impor	Importar
+Naik	Subir
+Nama pemain	Nome do jogador
+Ubah nama	Renomear
+Buka di browser	Abrir no navegador
+Tidak ada masalah yang ditemukan.	Nenhum problema encontrado.
+Pemicu:	Gatilho:
+Gabung	Juntar
+Oke	OK
+Reset	Redefinir
+Bagikan	Compartilhar
+Aktifkan	Ativar
+Aktif	Ativo
+AKTIFKAN	ATIVAR
+Reset ke default	Redefinir para padrão
+Warna UI	Cor da interface
+Gaya tampilan	Estilo de aparência
+Latar	Fundo
+Ganti latar	Alterar fundo
+Warna sendiri	Cor personalizada
+Hitam	Preto
+Kecepatan	Velocidade
+Posisi	Posição
+Reset Layout GUI?	Redefinir o layout do GUI?
+
+
+Asisten	Assistente
+UI	Interface
+HUD	HUD
+Wardrobe	Wardrobe
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+Mode performa	Modo de desempenho
+Mode Hemat	Modo de economia de bateria
+Mode streamer	Modo de streaming
+Mode Desktop	Mode desktop
+Mode sentuh	Modo touch
+Mode kidal	Modo escuro
+Mode normal	Mode normal
+Mode super hemat	Modo de super economia
+Klasik	Clássico
+Beta	Beta
+Alpha	Alpha
+Release	Release
+Snapshot	Snapshot
+Live	Ao vivo
+Offline	Offline
+Enabled	Habilitado
+Disabled	Desabilitado
+Nonaktif	Inativo
+Tambah	Adicionar
+Simpan	Salvar
+Batalkan	Cancelar
+Buka	Abrir
+Cari	Buscar
+Ubah	Alterar
+Unduh	Baixar
+Selesai	Concluído
+Lanjutkan	Continuar
+Kembali	Voltar
+Cek	Verificar
+Verifikasi	Verificar
+Efek	Efeitos
+Profil	Perfil
+Preset	Preset
+Instance	Instance
+World	World
+Chunk	Chunk
+Skin	Skin
+Cursor	Cursor
+Hotspot	Hotspot
+Taskbar	Taskbar

@@ -174,3 +174,113 @@ Tampilkan ikon server	Show server icon
 Tampilkan nama instance	Show instance name
 Pose animasi skin	Skin pose animation
 Periksa & perbaiki konfigurasi	Check & fix configuration
+Buat room atau gabung dengan kode. Tanpa transport room, aksinya menjelaskan apa yang belum tersedia.	Create a room or join with a code. Without the transport room, its actions will explain what is missing.
+Kelola profil HUD per instance: elemen, posisi persen layar, ekspor/impor JSON, dan profil bawaan.	Manage HUD profiles per instance: elements, screen percentage positions, JSON export/import, and default profile.
+Mati (bawaan): mouse menggerakkan kursor launcher di menu game, jadi gambar, ukuran, dan hotspot kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	Off by default: the mouse moves the launcher cursor in the game menu, so images, sizes, and hotspot follow the Android default mouse. Turn on if the mouse is more comfortable with the default pointer.
+Memindai pengaturan dan instance saat ini, menemukan masalah, dan menawarkan perbaikan cepat.	Scanning current settings and instances, finding problems, and offering quick fixes.
+Menampilkan komentar/gift TikTok Live di overlay. Mati otomatis saat overlay mati, mode hemat perangkat, atau saat masuk game.	Showing TikTok Live comments/gifts in the overlay. Turns off automatically when the overlay is off, low-end mode is on, or when entering the game.
+Menampilkan nama instance yang kamu mainkan di profil Discord. Nama instance bisa berisi nama pribadi, jadi bawaannya mati. Berlaku mulai game berikutnya.	Showing the instance you are playing on the Discord profile. Instance names may contain personal names, so its default is off. Applies from the next game.
+Mengurangi efek, resolusi, dan RAM supaya perangkat lemah lebih lancar. Bisa dinyalakan/dimatikan kapan saja.	Reducing effects, resolution, and RAM so a weak device runs smoother. Can be turned on/off anytime.
+Model skin 3D di Home bergerak: diam, melambai, berdiri, berlari, makan, duduk, bekerja. Matikan untuk menghemat daya, berguna di perangkat lemah.	3D skin models in Home animate: still, waving, standing, running, eating, sitting, working. Turn off to save power, useful on weak devices.
+Pasang, aktifkan, atau hapus mod launcher (.ejmod): tema warna dan widget HUD.	Install, enable, or remove launcher mods (.ejmod): color theme and HUD widgets.
+Penjelasan crash, saran RAM/renderer/FPS, dan panduan singkat. Bawaan mati; hanya memakai kunci API milikmu sendiri.	Crash explanation, RAM/renderer/FPS suggestions, and a short guide. Off by default; only uses your own API key.
+Pilih animasi gerakan untuk karakter 3D di Beranda dan Akun.	Choose the movement animation for the 3D character on Home and Accounts.
+Saat alamat server tampil, gambar besar di profil Discord memakai ikon server itu, dan logo AmberLauncher menjadi gambar kecil. Ikonnya diambil Discord dari layanan pihak ketiga mcsrvstat.us memakai alamat servernya; server tanpa ikon bisa menampilkan gambar bawaan layanan itu. Tidak berlaku untuk server jaringan lokal. Berlaku mulai game berikutnya.	When the server address shows, the large image on the Discord profile uses that server's icon, and the AmberLauncher logo becomes a small image. Its icon is fetched from the third-party service mcsrvstat.us using the server address; local servers are never shown. Applies from the next game.
+Terang, gelap, AMOLED (hitam pekat, hemat baterai layar OLED), atau kustom (satu warna). Langsung berubah tanpa perlu restart.	Light, dark, AMOLED (black, battery-friendly OLED), or custom (one color). Changes apply immediately without restarting.
+
+
+Ambient	Ambient
+DEFAULT	Default
+Debug	Debug
+Default	Default
+Home	Home
+Keyboard	Keyboard
+Log	Log
+Menu	Menu
+PLAY	Play
+Renderer {0}	Renderer {0}
+Slide (trackpad)	Slide (trackpad)
+
+Pilih	Select
+Ukuran	Size
+Mode	Mode
+Diam	Still
+Terang	Light
+Gelap	Dark
+Kustom	Custom
+Animasi	Animation
+Ekspor	Export
+Impor	Import
+Naik	Up
+Nama pemain	Player name
+Ubah nama	Rename
+Buka di browser	Open in browser
+Tidak ada masalah yang ditemukan.	No problems found.
+Pemicu:	Trigger:
+Gabung	Join
+Oke	OK
+Reset	Reset
+Bagikan	Share
+Aktifkan	Enable
+Aktif	Active
+AKTIFKAN	ACTIVATE
+Reset ke default	Reset to default
+Warna UI	UI color
+Gaya tampilan	Appearance style
+Latar	Background
+Ganti latar	Change background
+Warna sendiri	Custom color
+Hitam	Black
+Kecepatan	Speed
+Posisi	Position
+Reset Layout GUI?	Reset GUI layout?
+
+
+Asisten	Assistant
+UI	UI
+HUD	HUD
+Wardrobe	Wardrobe
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+Mode performa	Performance mode
+Mode Hemat	Battery saver mode
+Mode streamer	Streaming mode
+Mode Desktop	Desktop mode
+Mode sentuh	Touch mode
+Mode kidal	Dark mode
+Mode normal	Normal mode
+Mode super hemat	Super saver mode
+Klasik	Classic
+Beta	Beta
+Alpha	Alpha
+Release	Release
+Snapshot	Snapshot
+Live	Live
+Offline	Offline
+Enabled	Enabled
+Disabled	Disabled
+Nonaktif	Inactive
+Tambah	Add
+Simpan	Save
+Batalkan	Cancel
+Buka	Open
+Cari	Search
+Ubah	Change
+Unduh	Download
+Selesai	Done
+Lanjutkan	Next
+Kembali	Back
+Cek	Check
+Verifikasi	Verify
+Efek	Effects
+Profil	Profile
+Preset	Preset
+Instance	Instance
+World	World
+Chunk	Chunk
+Skin	Skin
+Cursor	Cursor
+Hotspot	Hotspot
+Taskbar	Taskbar

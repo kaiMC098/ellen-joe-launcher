@@ -185,3 +185,100 @@ Tampilkan ikon server	显示服务器图标
 Tampilkan nama instance	显示实例名称
 Pose animasi skin	皮肤姿态动画
 Periksa & perbaiki konfigurasi	检查并修复配置
+Buat room atau gabung dengan kode. Tanpa transport room, aksinya menjelaskan apa yang belum tersedia.	创建房间或使用代码加入。没有传输房间时，其操作会说明缺少什么。
+Kelola profil HUD per instance: elemen, posisi persen layar, ekspor/impor JSON, dan profil bawaan.	管理每个实例的 HUD 配置文件：元素、屏幕百分比位置、JSON 导入/导出和默认配置文件。
+Mati (bawaan): mouse menggerakkan kursor launcher di menu game, jadi gambar, ukuran, dan hotspot kursor di atas berlaku. Nyalakan bila mouse lebih nyaman dengan penunjuk bawaan Android.	默认关闭：鼠标会在游戏菜单中移动启动器光标，因此图片、大小和热点跟随 Android 默认指针。如果你觉得鼠标更舒适，请开启。
+Memindai pengaturan dan instance saat ini, menemukan masalah, dan menawarkan perbaikan cepat.	扫描当前设置和实例，发现问题并提供快速修复。
+Menampilkan komentar/gift TikTok Live di overlay. Mati otomatis saat overlay mati, mode hemat perangkat, atau saat masuk game.	在叠加层中显示 TikTok Live 评论/礼物。当叠加层关闭、低端模式开启或进入游戏时自动关闭。
+Menampilkan nama instance yang kamu mainkan di profil Discord. Nama instance bisa berisi nama pribadi, jadi bawaannya mati. Berlaku mulai game berikutnya.	在 Discord 个人资料中显示你正在游玩的实例。实例名称可能包含个人名称，因此默认值关闭。自下一局游戏起生效。
+Mengurangi efek, resolusi, dan RAM supaya perangkat lemah lebih lancar. Bisa dinyalakan/dimatikan kapan saja.	减少特效、分辨率和内存，让弱设备更流畅。可随时开启/关闭。
+Model skin 3D di Home bergerak: diam, melambai, berdiri, berlari, makan, duduk, bekerja. Matikan untuk menghemat daya, berguna di perangkat lemah.	3D 皮肤模型在首页动画：静止、挥手、站立、奔跑、吃东西、坐着、工作。关闭以节省电量，适用于弱设备。
+Pasang, aktifkan, atau hapus mod launcher (.ejmod): tema warna dan widget HUD.	安装、启用或移除启动器 mod（.ejmod）：颜色主题和 HUD 组件。
+Penjelasan crash, saran RAM/renderer/FPS, dan panduan singkat. Bawaan mati; hanya memakai kunci API milikmu sendiri.	崩溃说明、RAM/渲染器/FPS 建议和简短指南。默认关闭；只使用你自己的 API 密钥。
+Pilih animasi gerakan untuk karakter 3D di Beranda dan Akun.	为首页和账户中的 3D 角色选择移动动画。
+Saat alamat server tampil, gambar besar di profil Discord memakai ikon server itu, dan logo AmberLauncher menjadi gambar kecil. Ikonnya diambil Discord dari layanan pihak ketiga mcsrvstat.us memakai alamat servernya; server tanpa ikon bisa menampilkan gambar bawaan layanan itu. Tidak berlaku untuk server jaringan lokal. Berlaku mulai game berikutnya.	当服务器地址显示时，Discord 个人资料中的大图片使用该服务器图标，AmberLauncher 标志变为小图片。图标从第三方服务 mcsrvstat.us 按服务器地址获取；本地服务器绝不显示。自下一局游戏起生效。
+Terang, gelap, AMOLED (hitam pekat, hemat baterai layar OLED), atau kustom (satu warna). Langsung berubah tanpa perlu restart.	亮色、暗色、AMOLED（黑色、省电的 OLED）、或自定义（一种颜色）。即时生效，无需重启。
+
+Pilih	选择
+Ukuran	大小
+Mode	模式
+Diam	静止
+Terang	亮色
+Gelap	暗色
+Kustom	自定义
+Animasi	动画
+Ekspor	导出
+Impor	导入
+Naik	上
+Nama pemain	玩家名称
+Ubah nama	重命名
+Buka di browser	在浏览器中打开
+Tidak ada masalah yang ditemukan.	未发现问题。
+Pemicu:	触发：
+Gabung	加入
+Oke	OK
+Reset	重置
+Bagikan	分享
+Aktifkan	启用
+Aktif	已启用
+AKTIFKAN	激活
+Reset ke default	重置为默认
+Warna UI	界面颜色
+Gaya tampilan	外观样式
+Latar	背景
+Ganti latar	更改背景
+Warna sendiri	自定义颜色
+Hitam	黑色
+Kecepatan	速度
+Posisi	位置
+Reset Layout GUI?	重置 GUI 布局？
+
+
+Asisten	助手
+UI	界面
+HUD	HUD
+Wardrobe	服装架
+FPS	FPS
+GPU	GPU
+CPU	CPU
+RAM	RAM
+Mode performa	性能模式
+Mode Hemat	省电模式
+Mode streamer	流媒体模式
+Mode Desktop	桌面模式
+Mode sentuh	触控模式
+Mode kidal	暗色模式
+Mode normal	标准模式
+Mode super hemat	超省电模式
+Klasik	经典
+Beta	Beta
+Alpha	Alpha
+Release	发布
+Snapshot	快照
+Live	直播
+Offline	离线
+Enabled	已启用
+Disabled	已禁用
+Nonaktif	已禁用
+Tambah	添加
+Simpan	保存
+Batalkan	取消
+Buka	打开
+Cari	搜索
+Ubah	修改
+Unduh	下载
+Selesai	完成
+Lanjutkan	继续
+Kembali	后退
+Cek	检查
+Verifikasi	Verify
+Efek	特效
+Profil	配置文件
+Preset	预设
+Instance	Instance
+World	World
+Chunk	Chunk
+Skin	Skin
+Cursor	Cursor
+Hotspot	Hotspot
+Taskbar	Taskbar
