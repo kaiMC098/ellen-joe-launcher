@@ -27,7 +27,7 @@ class EllenLive2DController(
         val clean = expName.trim()
         if (clean.isEmpty()) return
         val allowed = EllenLive2DMapping.EPSILON_EXPRESSIONS + EllenLive2DMapping.ELLEN_EXPRESSIONS
-        val resolved = allowed.firstOrNull { it.equals(clean, ignoreCase = true) } ?: clean
+        val resolved = allowed.firstOrNull { it.equals(clean, ignoreCase = true) } ?: return
         _state.update { if (it.mood == resolved) it else it.copy(mood = resolved) }
     }
 
