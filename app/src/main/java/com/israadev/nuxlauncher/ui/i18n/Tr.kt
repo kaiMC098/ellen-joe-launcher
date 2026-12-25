@@ -80,6 +80,8 @@ object Tr {
         }
         apply(context)
         version.intValue = version.intValue + 1
+        // Resource string mengikuti locale yang sama; Activity dibuat ulang agar stringResource ikut segar.
+        AppLocale.sync(context)
     }
 
     /** Menerjemahkan satu teks. Teks yang tidak ada di kamus dikembalikan apa adanya. */

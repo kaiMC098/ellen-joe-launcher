@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ellen Joe Launcher</string>
+
+    <!-- Shell: thanh bên -->
+    <string name="shell_rail_version">v1.0.99</string>
+    <string name="shell_rail_dev_badge">DEV · 1.0.99</string>
+    <string name="shell_rail_exit">Thoát</string>
+    <string name="shell_rail_exit_desc">Thoát launcher</string>
+    <string name="shell_rail_page_prev">Trang trước</string>
+    <string name="shell_rail_page_next">Trang sau</string>
+    <string name="shell_rail_soon">Sắp ra mắt</string>
+
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_instances">Phiên bản &amp; Instance</string>
+    <string name="nav_downloads">Kho Tải xuống (Mods/Shaders)</string>
+    <string name="nav_accounts">Tài khoản &amp; Skin</string>
+    <string name="nav_assistant">Trợ lý Ellen AI</string>
+    <string name="nav_content">Công cụ nội dung</string>
+    <string name="nav_settings">Cài đặt launcher</string>
+    <string name="nav_about">Giới thiệu</string>
+
+    <!-- Shell: thanh trên -->
+    <string name="breadcrumb_home">Trang chủ</string>
+    <string name="breadcrumb_overview">Tổng quan</string>
+    <string name="breadcrumb_versions">Phiên bản</string>
+    <string name="breadcrumb_downloads">Kho tải xuống</string>
+    <string name="breadcrumb_accounts">Tài khoản</string>
+    <string name="breadcrumb_assistant">Trợ lý Ellen AI</string>
+    <string name="breadcrumb_content">Công cụ nội dung</string>
+    <string name="breadcrumb_settings">Cài đặt launcher</string>
+    <string name="breadcrumb_about">Giới thiệu</string>
+    <string name="topbar_ram">Ram: %1$s/%2$s GB</string>
+    <string name="topbar_pin">Pin: %1$d%% · %2$s°C</string>
+    <string name="topbar_notifications">Thông báo</string>
+    <string name="topbar_quick_settings">Cài đặt nhanh</string>
+    <string name="topbar_files">Mở tệp</string>
+    <string name="topbar_back">Quay lại</string>
+    <string name="notifications_empty">Không có thông báo mới</string>
+
+    <!-- Trang chủ: chọn instance và thẻ khởi chạy -->
+    <string name="home_select_instance">CHỌN INSTANCE</string>
+    <string name="home_select_instance_empty">Chưa chọn instance</string>
+    <string name="home_minecraft_edition">MINECRAFT JAVA EDITION</string>
+    <string name="home_play_now">CHƠI NGAY</string>
+    <string name="home_configure">Cấu hình</string>
+    <string name="home_create_instance">Tạo instance</string>
+    <string name="home_ram_allocated">RAM phân bổ</string>
+    <string name="home_mods_enabled">Mods đã bật</string>
+    <string name="home_fps_max">FPS tối đa</string>
+    <string name="home_mb">%1$d MB</string>
+    <string name="home_fps_unlimited">∞</string>
+    <string name="home_no_instance_hint">Tạo instance để bắt đầu chơi Minecraft</string>
+    <string name="home_bg_dim">Độ mờ hình nền</string>
+    <string name="home_bg_dim_value">%1$d%%</string>
+    <string name="home_quick_settings">Cài đặt nhanh</string>
+    <string name="home_quick_graphics">Đồ họa</string>
+    <string name="home_quick_game">Cài đặt game</string>
+    <string name="home_quick_touch">Cảm ứng</string>
+    <string name="home_quick_hud">Bố cục HUD</string>
+
+    <!-- Trang chủ: thẻ trợ lý -->
+    <string name="home_assistant_title">TRỢ LÝ ELLEN AI</string>
+    <string name="home_assistant_active">Đang hoạt động</string>
+    <string name="home_assistant_inactive">Tắt</string>
+    <string name="home_assistant_greeting">Xin chào! Mình là Ellen. Hỏi mình về hiệu năng, mod hoặc shader nhé.</string>
+    <string name="home_assistant_placeholder">Trò chuyện với Ellen...</string>
+    <string name="home_assistant_send">Gửi</string>
+    <string name="home_assistant_off_reply">Ellen đang tắt. Hãy bật trợ lý trong Cài đặt để trò chuyện.</string>
+    <string name="home_assistant_reply">Mình đã ghi nhận: “%1$s”. Mở Trợ lý Ellen AI để xem câu trả lời chi tiết.</string>
+    <string name="home_assistant_preset_1">Tăng FPS</string>
+    <string name="home_assistant_preset_2">Kiểm tra RAM</string>
+    <string name="home_assistant_preset_3">Chọn shader</string>
+    <string name="home_assistant_preset_4">Sửa lỗi crash</string>
+    <string name="home_assistant_mood_1">Bình tĩnh</string>
+    <string name="home_assistant_mood_2">Tập trung</string>
+    <string name="home_assistant_mood_3">Tinh nghịch</string>
+
+    <!-- Trang chủ: tài khoản, mod, bộ nhớ -->
+    <string name="home_account_title">Tài khoản active</string>
+    <string name="home_account_empty">Chưa đăng nhập</string>
+    <string name="home_account_online">Trực tuyến</string>
+    <string name="home_account_offline">Ngoại tuyến</string>
+    <string name="home_account_change">Đổi tài khoản</string>
+    <string name="home_account_wardrobe">Tủ đồ (Wardrobe)</string>
+    <string name="home_account_type_elyby">Ely.by</string>
+    <string name="home_account_type_microsoft">Microsoft</string>
+    <string name="home_account_type_offline">Offline</string>
+    <string name="home_mods_title">Quản lý Mod &amp; Shader</string>
+    <string name="home_mods_quick">Quản lý nhanh</string>
+    <string name="home_mods_count">Mods</string>
+    <string name="home_shaders_count">Shaders</string>
+    <string name="home_textures_count">Texture Pack</string>
+    <string name="home_memory_title">Bộ nhớ &amp; Hiệu năng</string>
+    <string name="home_ram_usage">Ram: %1$s/%2$s GB</string>
+    <string name="home_optimize_ram">Tối ưu hóa RAM</string>
+    <string name="home_ram_optimized">Đã tối ưu bộ nhớ tạm</string>
+</resources>

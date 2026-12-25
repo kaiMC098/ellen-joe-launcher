@@ -55,6 +55,12 @@ import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
+    // Resource string (values/strings.xml + values-vi/strings.xml) memakai locale yang sama dengan
+    // pilihan bahasa launcher. Tr.init sudah berjalan di Application.onCreate sebelum activity dibuat.
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(com.israadev.nuxlauncher.ui.i18n.AppLocale.wrap(newBase))
+    }
+
     // Pekerjaan berat (baca file, pindai aplikasi) dijalankan di thread latar satu per satu,
     // supaya layar tidak membeku saat dibuka atau saat kembali dari pemilih foto.
     private val bgExecutor: java.util.concurrent.ExecutorService =

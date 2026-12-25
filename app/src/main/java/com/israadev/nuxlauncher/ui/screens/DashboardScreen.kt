@@ -115,6 +115,7 @@ import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Speed
@@ -742,6 +743,7 @@ fun DashboardScreen() {
                         EllenGlassUi.applyLevel(level)
                     },
                     onOpenFiles = if (currentTab == "file_manager") null else ({ currentTab = "file_manager" }),
+                    onOpenQuickSettings = { currentTab = "settings" },
                     startInset = leftInset,
                     endInset = rightInset
                 )
@@ -803,62 +805,20 @@ fun DashboardScreen() {
                             val info = NuxRendererRegistry.findRendererById(effectiveRenderer)
                             HomeInfo.rendererLabel(info.id, info.displayName)
                         }
-                        HomeScene(
+                        HomeDashboard(
                             instance = selectedInstance,
-                            instances = instances,
                             settings = launcherSettings,
-                            isReady = isInstanceReady,
                             account = currentAccount,
-                            showSkin = launcherSettings.homeSkinPreview,
-                            skinScale = launcherSettings.homeSkinScalePercent.coerceIn(50, 130) / 100f,
-                            skinAnimationEnabled = launcherSettings.skinAnimationEnabled,
-                            skinAnimationPose = launcherSettings.skinAnimationPose,
-                            uiAnimations = launcherSettings.uiAnimations,
-                            lowEndMode = launcherSettings.lowEndMode,
-                            rendererLabel = rendererLabel,
-                            performanceProfile = launcherSettings.performanceProfile,
-                            hasVideoBackground = hasVideoBg,
-                            onCyclePerformance = {
-                                val next = when (launcherSettings.performanceProfile) {
-                                    "balanced" -> "performance"
-                                    "performance" -> "battery"
-                                    else -> "balanced"
-                                }
-                                val updated = SettingsManager.applyPerformanceProfile(context, next)
-                                val label = when (next) {
-                                    "battery" -> "Hemat baterai"
-                                    "performance" -> "Performa maksimal"
-                                    else -> "Seimbang"
-                                }
-                                Toast.makeText(
-                                    context,
-                                    "$label • RAM ${updated.ramMb} MB • ${updated.resolutionRatio}%",
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            },
-                            onOpenAbout = { showAboutDialog = true },
-                            onPickInstance = { showInstancePicker = true },
-                            onSelectInstance = { inst -> InstanceManager.selectInstance(inst) },
-                            onPlayInstance = { inst ->
-                                // Main dari kartu instance: jadikan instance itu yang aktif dulu,
-                                // supaya Beranda dan dialog berikutnya menunjuk instance yang sama.
-                                InstanceManager.selectInstance(inst)
-                                startInstance(inst)
-                            },
-                            onPlay = { selectedInstance?.let { startInstance(it) } },
-                            onRepair = { selectedInstance?.let { repairInstance(it) } },
+                            isReady = isInstanceReady,
                             installing = isDownloading,
-                            infoExpanded = homeInfoExpanded,
-                            onToggleInfo = { homeInfoExpanded = !homeInfoExpanded },
+                            assistantEnabled = launcherSettings.assistantEnabled,
+                            onPlay = { selectedInstance?.let { startInstance(it) } },
+                            onEditInstance = { showEditInstanceDialog = true },
+                            onPickInstance = { showInstancePicker = true },
                             onCreateInstance = {
                                 createInstanceBackTab = "home"
                                 currentTab = "create_instance"
                             },
-                            onEditInstance = { showEditInstanceDialog = true },
-                            onChangeWallpaper = { showBgDialog = true },
-                            onOpenPreset = { kind, action -> presetRequest = kind to action },
-                            assistantEnabled = launcherSettings.assistantEnabled,
-                            onOpenAssistant = { openAssistant(AssistantAboutEntry.GENERAL) },
                             onNavigate = { tab ->
                                 if (tab == "mods") {
                                     modsInitialType = "mods"
@@ -870,8 +830,8 @@ fun DashboardScreen() {
                                 settingsInitialTab = tab
                                 currentTab = "settings"
                             },
-                            startInset = leftInset,
-                            endInset = rightInset,
+                            onOpenAssistant = { openAssistant(AssistantAboutEntry.GENERAL) },
+                            onOpenHudEditor = { sideSheet = "hud_editor" },
                             modifier = Modifier.fillMaxSize()
                         )
                     }
@@ -3421,7 +3381,7 @@ private const val HOME_NAV_CHROME_DP = 16
 private const val HOME_MAIN_BUTTON_HEIGHT_DP = 64
 
 // Rel navigasi tegak di layar lebar: lebar rel dan celah ke isi di kanannya.
-private const val HOME_RAIL_WIDTH_DP = 144
+private const val HOME_RAIL_WIDTH_DP = 176
 private const val HOME_RAIL_GAP_DP = 12
 
 /**
@@ -3851,23 +3811,21 @@ private class ShellRailEntry(
 )
 
 /**
- * Dua halaman rel. Halaman 1 = tujuan utama launcher, halaman 2 = alat dan tautan pendukung.
- * Semua rute yang dirujuk sudah ada; "Chunk Map" sengaja belum ada layarnya.
+ * Hai trang rail điều hướng theo đặc tả: 8 mục chính, không tạo route giả.
+ * Tên mục hiển thị tiếng Việt chuẩn (không ellipsis ở label).
  */
 private val SHELL_RAIL_PAGES: List<List<ShellRailEntry>> = listOf(
     listOf(
-        ShellRailEntry("home", "Home", Icons.Outlined.Home),
-        ShellRailEntry("instances", "Versi", Icons.Outlined.ViewInAr),
-        ShellRailEntry("download", "Unduh", Icons.Outlined.FileDownload),
-        ShellRailEntry("accounts", "Akun", Icons.Outlined.Person),
-        ShellRailEntry("settings", "Pengaturan", Icons.Outlined.Tune)
+        ShellRailEntry("home", "Trang chủ", Icons.Outlined.Home),
+        ShellRailEntry("instances", "Phiên bản & Instance", Icons.Outlined.ViewInAr),
+        ShellRailEntry("download", "Kho Tải xuống (Mods/Shaders)", Icons.Outlined.FileDownload),
+        ShellRailEntry("accounts", "Tài khoản & Skin", Icons.Outlined.Person),
+        ShellRailEntry("assistant", "Trợ lý Ellen AI", Icons.Outlined.SmartToy)
     ),
     listOf(
-        ShellRailEntry("assistant", "Asisten Ellen", Icons.Outlined.SmartToy),
-        ShellRailEntry("chunk_clean", "Bersihkan Chunk", Icons.Outlined.Layers),
-        ShellRailEntry("chunk_map", "Bản đồ Chunk", Icons.Outlined.Map),
-        ShellRailEntry("launcher_mods", "Launcher Mods", Icons.Outlined.Extension),
-        ShellRailEntry("support", "Website/Dukung", Icons.Outlined.Language)
+        ShellRailEntry("chunk_clean", "Công cụ nội dung", Icons.Outlined.Layers),
+        ShellRailEntry("settings", "Cài đặt launcher", Icons.Outlined.Tune),
+        ShellRailEntry("support", "Giới thiệu", Icons.Outlined.Info)
     )
 )
 
@@ -3906,24 +3864,26 @@ private fun shellBreadcrumbs(
     instanceName: String?,
     contentToolsTab: String? = null
 ): List<String> = when {
-    sideSheet == "assistant" -> listOf("Asisten", "Ellen")
-    sideSheet == "hud_editor" -> listOf("Pengaturan", "Editor HUD")
-    sideSheet == "multiplayer" -> listOf("Pengaturan", "Multipemain")
-    tab == "home" -> listOfNotNull("Home", instanceName?.takeIf { it.isNotBlank() })
-    tab == "mods" -> listOf("Unduh", modsTypeLabel(modsType))
-    tab == "accounts" -> listOf("Akun")
-    tab == "settings" -> listOf("Pengaturan")
-    tab == "launcher_mods" -> listOf("Pengaturan", "Launcher Mods")
-    tab == "file_manager" -> listOf("File")
-    tab == "create_instance" -> listOf("Versi", "Buat instance")
-    tab == "instance_content" -> listOf("Kelola konten")
+    sideSheet == "assistant" -> listOf("Trợ lý Ellen AI")
+    sideSheet == "hud_editor" -> listOf("Cài đặt launcher", "Trình sửa HUD")
+    sideSheet == "multiplayer" -> listOf("Cài đặt launcher", "Nhiều người chơi (Sắp ra mắt)")
+    tab == "home" -> listOf("Trang chủ", "Tổng quan")
+    tab == "mods" -> listOf("Kho Tải xuống (Mods/Shaders)", modsTypeLabel(modsType))
+    tab == "accounts" -> listOf("Tài khoản & Skin")
+    tab == "settings" -> listOf("Cài đặt launcher")
+    tab == "launcher_mods" -> listOf("Cài đặt launcher", "Launcher Mods (.ejmod)")
+    tab == "file_manager" -> listOf("Công cụ nội dung", "Tệp")
+    tab == "create_instance" -> listOf("Phiên bản & Instance", "Tạo instance")
+    tab == "instance_content" -> listOf("Phiên bản & Instance", "Quản lý nội dung")
     tab == "content_tools" -> listOf(
-        "Kelola konten",
-        if (contentToolsTab == "chunk_map") "Bản đồ Chunk"
-        else if (contentToolsTab == "chunks") "Bersihkan chunk"
-        else "Alat konten"
+        "Công cụ nội dung",
+        when (contentToolsTab) {
+            "chunk_map" -> "Bản đồ Chunk"
+            "chunks" -> "Xóa chunk"
+            else -> "Công cụ nội dung"
+        }
     )
-    else -> listOf("Ellen")
+    else -> listOf("Trang chủ")
 }
 
 /**
@@ -3936,10 +3896,9 @@ private fun EllenShellRail(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val railShape = remember { RoundedCornerShape(26.dp) }
     var page by rememberSaveable { mutableIntStateOf(0) }
-    // Halaman hanya mengikuti rute aktif sampai pengguna memilih halaman sendiri; setelah itu
-    // pilihan manual 1/2 tidak lagi ditimpa saat membuka layar lain.
     var userPaged by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(activeId) {
         if (userPaged) return@LaunchedEffect
@@ -3956,6 +3915,26 @@ private fun EllenShellRail(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
+        // Logo + tên + phiên bản (cố định ở đầu rail).
+        Text(
+            text = "Ellen Joe\nLauncher",
+            color = AmberUi.Text,
+            fontSize = 12.sp,
+            lineHeight = 14.sp,
+            fontWeight = FontWeight.ExtraBold,
+            maxLines = 2,
+            softWrap = true
+        )
+        Text(
+            text = "v1.0.99",
+            color = AmberUi.SecondarySoft,
+            fontSize = 9.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false
+        )
+        Spacer(Modifier.height(4.dp))
+
         SHELL_RAIL_PAGES[safePage].forEach { entry ->
             ShellRailItem(
                 entry = entry,
@@ -3963,8 +3942,9 @@ private fun EllenShellRail(
                 onClick = { onSelect(entry.id) }
             )
         }
-        Spacer(Modifier.height(2.dp))
-        // Pager dua halaman: panah + "1 / 2", satu baris tanpa pernah terpotong.
+
+        Spacer(Modifier.weight(1f))
+        // Pager 2 trang.
         Row(
             modifier = Modifier.fillMaxWidth().height(26.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -3972,7 +3952,7 @@ private fun EllenShellRail(
         ) {
             RailPagerArrow(
                 icon = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                description = "Halaman sebelumnya",
+                description = "Trang trước",
                 enabled = safePage > 0
             ) {
                 userPaged = true
@@ -3988,11 +3968,52 @@ private fun EllenShellRail(
             )
             RailPagerArrow(
                 icon = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                description = "Halaman berikutnya",
+                description = "Trang sau",
                 enabled = safePage < SHELL_RAIL_PAGES.lastIndex
             ) {
                 userPaged = true
                 page = safePage + 1
+            }
+        }
+
+        Spacer(Modifier.height(6.dp))
+        // Footer: badge DEV + nút thoát.
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(EllenColors.CharcoalDeep.copy(alpha = 0.45f))
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .background(AmberUi.Secondary, CircleShape)
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(
+                text = "DEV · 1.0.99",
+                color = AmberUi.Text,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(1f)
+            )
+            Box(
+                modifier = Modifier
+                    .size(24.dp)
+                    .clip(CircleShape)
+                    .clickable { (context as? android.app.Activity)?.finishAffinity() },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Thoát",
+                    tint = AmberUi.TextDim,
+                    modifier = Modifier.size(14.dp)
+                )
             }
         }
     }
@@ -4014,7 +4035,7 @@ private fun ShellRailItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .height(42.dp)
+            .defaultMinSize(minHeight = 42.dp)
             .clip(shape)
             .then(
                 if (selected && !entry.soon) {
@@ -4044,19 +4065,19 @@ private fun ShellRailItem(
                 fontSize = 10.sp,
                 lineHeight = 12.sp,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis
+                maxLines = 2,
+                softWrap = true,
+                overflow = TextOverflow.Clip
             )
             if (entry.soon) {
                 Text(
-                    text = "Segera",
+                    text = "Sắp ra mắt",
                     color = AmberUi.SecondaryDeep.copy(alpha = 0.85f),
                     fontSize = 8.sp,
                     lineHeight = 9.sp,
                     maxLines = 1,
                     softWrap = false,
-                    overflow = TextOverflow.Ellipsis
+                    overflow = TextOverflow.Clip
                 )
             }
         }
@@ -4099,11 +4120,13 @@ private fun EllenTopGlassBar(
     glassLevel: EllenGlassLevel,
     onGlassLevelChange: (EllenGlassLevel) -> Unit,
     onOpenFiles: (() -> Unit)?,
+    onOpenQuickSettings: (() -> Unit)? = null,
     onBack: (() -> Unit)?,
     startInset: Dp,
     endInset: Dp,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
     val shape = remember { RoundedCornerShape(22.dp) }
     val clock = rememberClockText()
     BoxWithConstraints(
@@ -4125,7 +4148,7 @@ private fun EllenTopGlassBar(
             if (compact && onBack != null) {
                 TopBarIconButton(
                     icon = Icons.AutoMirrored.Outlined.ArrowBack,
-                    description = "Kembali",
+                    description = "Quay lại",
                     onClick = onBack
                 )
                 Spacer(Modifier.width(6.dp))
@@ -4154,19 +4177,28 @@ private fun EllenTopGlassBar(
             if (compact) {
                 GlassLevelCycle(level = glassLevel, onChange = onGlassLevelChange)
             } else {
+                TopBarTelemetry()
+                Spacer(Modifier.width(8.dp))
                 GlassLevelToggle(level = glassLevel, onChange = onGlassLevelChange)
                 Spacer(Modifier.width(6.dp))
-                BetaBadge()
-                if (onOpenFiles != null) {
-                    Spacer(Modifier.width(4.dp))
+                TopBarIconButton(
+                    icon = Icons.Outlined.Notifications,
+                    description = "Thông báo",
+                    onClick = { Toast.makeText(context, "Không có thông báo mới", Toast.LENGTH_SHORT).show() }
+                )
+                TopBarIconButton(
+                    icon = Icons.Outlined.Folder,
+                    description = "Mở tệp",
+                    onClick = { onOpenFiles?.invoke() ?: onOpenQuickSettings?.invoke() }
+                )
+                if (onOpenQuickSettings != null) {
                     TopBarIconButton(
-                        icon = Icons.Outlined.Folder,
-                        description = "Buka file",
-                        onClick = onOpenFiles
+                        icon = Icons.Outlined.Tune,
+                        description = "Cài đặt nhanh",
+                        onClick = onOpenQuickSettings
                     )
                 }
-                Spacer(Modifier.width(2.dp))
-                // Jam sistem hanya di layar lebar: di HP sudah ada di status bar Android.
+                Spacer(Modifier.width(4.dp))
                 Text(
                     text = clock,
                     color = AmberUi.TextDim,
@@ -4343,6 +4375,54 @@ private fun TopBarIconButton(
     }
 }
 
+
+@Composable
+private fun TopBarTelemetry() {
+    val context = LocalContext.current
+    val totalMb = remember { totalDeviceRamMb(context) }
+    val usedMb by rememberUsedRamMb()
+    val usedGb = String.format(java.util.Locale.US, "%.1f", usedMb.coerceAtLeast(0) / 1024f)
+    val totalGb = String.format(java.util.Locale.US, "%.1f", totalMb.coerceAtLeast(0) / 1024f)
+    val battery = rememberBatterySnapshot()
+    val temp = battery.tempC?.let { String.format(java.util.Locale.US, "%.0f", it) } ?: "--"
+    val pct = battery.percent?.toString() ?: "--"
+    Text(
+        text = "Ram: $usedGb/$totalGb GB  •  Pin: $pct% · ${temp}°C",
+        color = AmberUi.TextDim,
+        style = NuxType.Caption.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Ellipsis
+    )
+}
+
+private data class BatterySnapshot(val percent: Int?, val tempC: Float?)
+
+@Composable
+private fun rememberBatterySnapshot(): BatterySnapshot {
+    val context = LocalContext.current.applicationContext
+    val state = produceState(initialValue = readBatterySnapshot(context)) {
+        while (true) {
+            value = readBatterySnapshot(context)
+            delay(30_000L)
+        }
+    }
+    return state.value
+}
+
+private fun readBatterySnapshot(context: Context): BatterySnapshot {
+    return try {
+        val intent = context.registerReceiver(null, android.content.IntentFilter(android.content.Intent.ACTION_BATTERY_CHANGED))
+        val level = intent?.getIntExtra(android.os.BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = intent?.getIntExtra(android.os.BatteryManager.EXTRA_SCALE, -1) ?: -1
+        val tempTenths = intent?.getIntExtra(android.os.BatteryManager.EXTRA_TEMPERATURE, -999) ?: -999
+        val pct = if (level >= 0 && scale > 0) ((level * 100f) / scale).roundToInt().coerceIn(0, 100) else null
+        val temp = if (tempTenths != -999) tempTenths / 10f else null
+        BatterySnapshot(pct, temp)
+    } catch (_: Throwable) {
+        BatterySnapshot(null, null)
+    }
+}
 /**
  * Jam sistem "HH:mm" yang diperbarui sekali per menit, tepat setelah pergantian menit.
  * Berhenti sendiri saat layar tidak terlihat: efek dibatalkan ketika aplikasi tidak resumed
