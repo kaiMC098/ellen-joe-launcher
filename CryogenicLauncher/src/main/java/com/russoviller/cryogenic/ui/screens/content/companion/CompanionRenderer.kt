@@ -45,7 +45,7 @@ import kotlin.random.Random
  * gesticula enquanto fala, pisca sempre, mexe a boca com a voz e, ao tocar nela, dá pulinhos sorrindo.
  * A fluidez (molas, inércia, cabelo e roupa) fica no [CompanionMotion].
  *
- * As animações vêm do próprio GLB (hyoka.glb): sit_idle, stand_up (com o susto), idle, wave,
+ * Animações (quando existirem no GLB): sit_idle, stand_up, idle, wave, etc. Ellen Joe glTF atual não traz clips; fallback procedural é usado.
  * look_around, jump, reações ao toque (cabeça, cabelo e pés) e talk. Rosto: texturas trocadas na hora (olhos abertos/fechados,
  * boca fechada/meio/aberta e o rostinho feliz).
  */
@@ -295,7 +295,8 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
     }
 
     private fun load() {
-        character = loadGlb("companion/hyoka.glb")
+        // Ellen Joe (replaces Hyoka). Load the Ellen Joe model asset.
+        character = loadGlb("companion/ellen_joe.glb")
         errand.paths = runCatching { CompanionErrand.Path.read(context.assets.open("companion/hyoka_paths.txt").bufferedReader().use { it.readText() }) }.onFailure { Logger.warning(tag, "Paths not loaded", it) }.getOrDefault(emptyMap())
         sofa = loadGlb("companion/sofa.glb")
         sofa?.let { scene.removeEntities(it.entities) }
@@ -307,6 +308,8 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
             for (i in 0 until a.animationCount) anims[a.getAnimationName(i)] = i
             Logger.info(tag, "Animations: ${anims.keys}")
         }
+        // Normalize model framing (Ellen Joe SFM glTF has different scale/origin than old model).
+        runCatching { normalizeCharacter(ch) }.onFailure { Logger.warning(tag, "model normalize failed", it) }
         //rosto: uma malha por expressão; começa com olhos abertos e boca fechada
         FACE_KEYS.forEach { k -> ch.getFirstEntityByName("Face_$k").takeIf { it != 0 }?.let { faceEntities[k] = it } }
         faceEntities.forEach { (k, e) -> if (k != "e0m0") scene.remove(e) }
@@ -324,7 +327,51 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         val skinJoints = runCatching { if (ch.instance.skinCount > 0) ch.instance.getJointsAt(0) else IntArray(0) }.getOrDefault(IntArray(0))
         headEntity = ch.getFirstEntityByName("Head")
         motion = runCatching { buildMotion(ch, skinJoints) }.onFailure { Logger.warning(tag, "motion setup failed", it) }.getOrNull()
+        // Default camera; normalizeCharacter may adjust model to fit this framing.
         camera.lookAt(0.0, 0.98, 4.2, 0.0, 0.80, 0.25, 0.0, 1.0, 0.0)
+        // Ellen Joe source has no authored clips: skip intro animation state and go LIVE safely.
+        if (anims.isEmpty()) {
+            phase = Phase.LIVE
+            phaseStart = 0f
+            cur = -1
+            Logger.info(tag, "No animation clips found; using static/procedural fallback")
+        }
+    }
+
+    /**
+     * Centraliza e escala o modelo para caber no enquadramento da sala.
+     * Seguro para modelos sem animação (Ellen Joe glTF). Não altera assets.
+     */
+    private fun normalizeCharacter(ch: FilamentAsset) {
+        val root = ch.root
+        val tm = engine.transformManager
+        if (!tm.hasComponent(root)) return
+        val box = ch.boundingBox
+        val cx = (box.halfExtent[0] * 2f).let { (box.center[0]) }
+        val cy = box.center[1]
+        val cz = box.center[2]
+        val h = (box.halfExtent[1] * 2f).coerceAtLeast(0.001f)
+        val w = (box.halfExtent[0] * 2f).coerceAtLeast(0.001f)
+        val d = (box.halfExtent[2] * 2f).coerceAtLeast(0.001f)
+        val maxDim = maxOf(h, w, d)
+        // Target roughly full-body height in frame (tuned for existing camera).
+        val targetH = 1.85f
+        val s = (targetH / h).coerceIn(0.0005f, 20f)
+        // Place feet near floor (y ~ -0.05) and center X/Z.
+        val minY = box.center[1] - box.halfExtent[1]
+        val tx = -cx * s
+        val ty = (-minY * s) - 0.05f
+        val tz = -cz * s
+        val m = floatArrayOf(
+            s, 0f, 0f, 0f,
+            0f, s, 0f, 0f,
+            0f, 0f, s, 0f,
+            tx, ty, tz, 1f
+        )
+        tm.setTransform(tm.getInstance(root), m)
+        System.arraycopy(m, 0, idleBaseM, 0, 16)
+        hasIdleBase = true
+        Logger.info(tag, "Model normalized: h=$h w=$w d=$d scale=$s tx=$tx ty=$ty tz=$tz maxDim=$maxDim")
     }
 
     /** rotação 3x3 (coluna principal, sem escala) de uma matriz 4x4 */
@@ -357,6 +404,10 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
 
     private val bm = FloatArray(16)
     private val baseM = FloatArray(16)
+    // Fallback idle for models without animation clips (Ellen Joe).
+    private val idleBaseM = FloatArray(16)
+    private var hasIdleBase = false
+    private var idleT = 0f
     /** Pose da animação → motor de movimento → esqueleto. */
     private fun applyMotion(dt: Float, at: Float, onSofa: Boolean) {
         val mo = motion ?: return
@@ -662,6 +713,24 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         if (dt > 0f) yawShown += (yawStep / dt - yawShown) * (1f - exp(-dt * 14f))
         motionScene.yawX = rx; motionScene.yawZ = STAND_Z + rz
         applyMotion(dt, clock(t), standAt < 0f || t - standAt < OFF_SOFA)
+        // Procedural fallback when no authored animation clips exist.
+        if (anims.isEmpty() && hasIdleBase) {
+            idleT += dt
+            val sway = (sin(idleT * 0.8f) * 0.035f)
+            val bob = (sin(idleT * 1.2f) * 0.008f)
+            val breath = 1f + (sin(idleT * 1.6f) * 0.004f)
+            val c = cos(sway); val s = sin(sway)
+            val m = idleBaseM.copyOf()
+            // gentle yaw sway + breathing bob/scale
+            m[0] = idleBaseM[0] * c * breath; m[2] = idleBaseM[0] * s
+            m[5] = idleBaseM[5] * breath; m[13] = idleBaseM[13] + bob
+            m[8] = idleBaseM[10] * (-s); m[10] = idleBaseM[10] * c * breath
+            val root = character?.root ?: -1
+            if (root >= 0) {
+                val tm = engine.transformManager
+                if (tm.hasComponent(root)) tm.setTransform(tm.getInstance(root), m)
+            }
+        }
         a.updateBoneMatrices()
         updateProp(dt)
         frameShot(dt)
