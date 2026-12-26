@@ -3405,7 +3405,7 @@ On Fish Audio there is already a custom %1$s voice ready to use: it works as soo
     <string name="cryo_perf_show_temperature">Show the device temperature (°C)</string>
     <string name="cryo_perf_temperature_note">Temperature: read in real time from the battery sensor, the only one Android lets apps use.</string>
     <string name="cryo_credit_cryogenic">Original Cryogenic Launcher by RussoViller — thank you for the source and features</string>
-    <string name="cryo_credit_model">Ellen Joe praying in headphones 3D model (CC-BY-4.0)</string>
+    <string name="cryo_credit_model">Ellen Joe Cofe By Ghost73 3D model (CC-BY-4.0)</string>
     <string name="cryo_versions_paths_kicker">FOLDERS</string>
     <string name="cryo_versions_deck_kicker">VERSIONS</string>
     <string name="cryo_kicker_manage">MANAGE</string>

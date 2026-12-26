@@ -3306,7 +3306,7 @@
     <string name="cryo_perf_show_temperature">Hiện nhiệt độ thiết bị (°C)</string>
     <string name="cryo_perf_temperature_note">Nhiệt độ: đọc theo thời gian thực từ cảm biến pin, cảm biến duy nhất Android cho ứng dụng dùng.</string>
     <string name="cryo_credit_cryogenic">Cryogenic Launcher gốc của RussoViller — cảm ơn mã nguồn và tính năng</string>
-    <string name="cryo_credit_model">Mô hình 3D Ellen Joe praying in headphones (CC-BY-4.0)</string>
+    <string name="cryo_credit_model">Mô hình 3D Ellen Joe Cofe By Ghost73 (CC-BY-4.0)</string>
     <string name="cryo_versions_paths_kicker">THƯ MỤC</string>
     <string name="cryo_versions_deck_kicker">PHIÊN BẢN</string>
     <string name="cryo_kicker_manage">QUẢN LÝ</string>

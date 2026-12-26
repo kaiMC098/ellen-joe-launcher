@@ -45,7 +45,7 @@ private class CreditEntry(
 private val credits = listOf(
     CreditEntry("Cryogenic Launcher (RussoViller)", R.string.cryo_credit_cryogenic, "https://github.com/RussoViller/Cryogenic-Launcher"),
     CreditEntry("Zalith Launcher 2", R.string.cryo_credit_zl2, "https://github.com/ZalithLauncher/ZalithLauncher2"),
-    CreditEntry("Ellen Joe 3D Model (XxDeafYesxx)", R.string.cryo_credit_model, "https://creativecommons.org/licenses/by/4.0/"),
+    CreditEntry("Ellen Joe 3D Model (Ghost73)", R.string.cryo_credit_model, "https://creativecommons.org/licenses/by/4.0/"),
     CreditEntry("PojavLauncher", R.string.cryo_credit_pojav, "https://github.com/PojavLauncherTeam/PojavLauncher"),
     CreditEntry("Fold Craft Launcher (FCL)", R.string.cryo_credit_fcl, "https://github.com/FCL-Team/FoldCraftLauncher"),
     CreditEntry("HMCL", R.string.cryo_credit_hmcl, "https://github.com/HMCL-dev/HMCL"),

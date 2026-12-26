@@ -31,7 +31,7 @@ Thanks to the original open-source projects and authors that made this launcher 
 
 - **[RussoViller/Cryogenic-Launcher](https://github.com/RussoViller/Cryogenic-Launcher)** — original Cryogenic Launcher source and author **RussoViller**.
 - **[Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)** — upstream base by **MovTery and contributors**.
-- **3D Assistant Model** — *"Ellen Joe praying in headphones"* by **[XxDeafYesxx](https://sketchfab.com/XxDeafYesxx)** ([CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/)).
+- **3D Assistant Model** — *"Ellen Joe Cofe By Ghost73"* by **[Ghost73](https://sketchfab.com/Ghost73_2)** ([CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/)).
 
 Ellen Joe Launcher customizations by **@ellenjoe023**.
 

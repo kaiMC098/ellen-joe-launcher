@@ -392,15 +392,24 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         val skinJoints = runCatching { if (ch.instance.skinCount > 0) ch.instance.getJointsAt(0) else IntArray(0) }.getOrDefault(IntArray(0))
         headEntity = ch.getFirstEntityByName("Head")
         motion = runCatching { buildMotion(ch, skinJoints) }.onFailure { Logger.warning(tag, "motion setup failed", it) }.getOrNull()
-        // Set up 25-bone live chatbot rig when the GLB has no authored clips.
+        // Set up Ellen Joe Cofe 186-joint full-body director (or fallback to 35-bone rig) when GLB has no clips.
         if (anims.isEmpty()) {
-            setupChatbotRig(ch)
-            camera.lookAt(0.0, 0.96, 4.35, 0.0, 0.88, 0.0, 0.0, 1.0, 0.0)
+            val cofeOk = runCatching { ellenCofeDirector.setup(ch, engine) }
+                .onFailure { Logger.warning(tag, "EllenPoseDirector setup failed", it) }
+                .getOrDefault(false)
+            if (cofeOk) {
+                modelScale = 1f; modelTx = 0f; modelTy = 0f; modelTz = 0f
+                hasIdleBase = true
+                Logger.info(tag, "Ellen Joe Cofe 186-joint director active")
+            } else {
+                setupChatbotRig(ch)
+                Logger.info(tag, "No animation clips found; chatbot procedural rig active=${rigReady}")
+            }
+            camera.lookAt(0.0, 0.94, 4.48, 0.0, 0.87, 0.0, 0.0, 1.0, 0.0)
             phase = Phase.LIVE
             phaseStart = 0f
             cur = -1
             staticGreetingAt = 0.7f
-            Logger.info(tag, "No animation clips found; chatbot procedural rig active=${rigReady}")
         } else {
             camera.lookAt(0.0, 0.98, 4.2, 0.0, 0.80, 0.25, 0.0, 1.0, 0.0)
         }
@@ -414,6 +423,14 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         val root = ch.root
         val tm = engine.transformManager
         if (!tm.hasComponent(root)) return
+        // Ellen Joe Cofe GLB is pre-normalized by EllenJoeNormRoot (1.74m tall, grounded at y=0, pelvis at x=z=0).
+        if (ch.getFirstEntityByName("ValveBiped.Bip01_Pelvis_01") != 0 && ch.instance.animator.animationCount == 0) {
+            modelScale = 1f; modelTx = 0f; modelTy = 0f; modelTz = 0f
+            idleBaseM.fill(0f); idleBaseM[0] = 1f; idleBaseM[5] = 1f; idleBaseM[10] = 1f; idleBaseM[15] = 1f
+            hasIdleBase = true
+            Logger.info(tag, "Model pre-normalized via EllenJoeNormRoot (1.74m, y=0 grounded)")
+            return
+        }
         val box = ch.boundingBox
         val h = (box.halfExtent[1] * 2f).coerceAtLeast(0.001f)
         val w = (box.halfExtent[0] * 2f).coerceAtLeast(0.001f)
@@ -473,7 +490,9 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         return CompanionMotion(Array(bones.size) { ch.getName(bones[it]) ?: "" }, IntArray(bones.size) { at[parentOf(bones[it])] ?: -1 }, rest, base)
     }
 
-    // 35-bone full-body live chatbot animation director (active when GLB has skin 0 and no authored clips).
+    // Full-body 186-joint director for Ellen Joe Cofe model (primary when GLB has no authored clips).
+    private val ellenCofeDirector = EllenPoseDirector()
+    // 35-bone full-body live chatbot animation director (legacy fallback).
     private enum class BotAct { RELAXED, HIPS, WAVE, POKE, HIDE, STRETCH, THINK, TALK }
     private data class RigBone(val name: String, val entity: Int, val rx: Float, val ry: Float, val rz: Float)
     private val rigBones = HashMap<String, RigBone>()
@@ -1062,12 +1081,18 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
                     }
                     if (tapAt != null || poked.getAndSet(false) || celebrateSoon) {
                         celebrateSoon = false
-                        rigTapKind = if (tapAt != null && vpH > 0 && tapAt[1] < vpH * 0.38f) 1 else 0
-                        staticTapVel = if (rigTapKind == 1) 0.55f else 0.95f
-                        staticTapWiggle = 1f
-                        happyBounce = 1f
-                        happyTilt = if (Random.nextBoolean()) 1f else -1f
-                        if (rigReady && !talking && !thinking) {
+                        val isHead = tapAt != null && vpH > 0 && tapAt[1] < vpH * 0.36f
+                        rigTapKind = if (isHead) 1 else 0
+                        if (ellenCofeDirector.ready) {
+                            ellenCofeDirector.triggerTap(isHead, idleT, talking, thinking) { ev ->
+                                tell { onVoiceEvent?.invoke(ev) }
+                            }
+                            if (isHead || talking || thinking) tell(onTouchSaid)
+                        } else if (rigReady && !talking && !thinking) {
+                            staticTapVel = if (isHead) 0.55f else 0.95f
+                            staticTapWiggle = 1f
+                            happyBounce = 1f
+                            happyTilt = if (Random.nextBoolean()) 1f else -1f
                             if (rigTapKind == 1) {
                                 startBotAct(BotAct.HIPS, t, 3.0f)
                                 tell(onTouchSaid)
@@ -1192,30 +1217,48 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         if (dt > 0f) yawShown += (yawStep / dt - yawShown) * (1f - exp(-dt * 14f))
         motionScene.yawX = rx; motionScene.yawZ = STAND_Z + rz
         applyMotion(dt, clock(t), standAt < 0f || t - standAt < OFF_SOFA)
-        // Procedural chatbot rig when no authored clips exist: preserves user drag yaw & animates 25 bones live!
+        // Procedural chatbot rig when no authored clips exist: preserves user drag yaw & animates 186 bones live!
         if (anims.isEmpty() && hasIdleBase) {
             idleT += dt
-            val kSpring = 48f
-            val damping = 7.5f
-            staticTapVel += (-kSpring * staticTapBounce - damping * staticTapVel) * dt
-            staticTapBounce += staticTapVel * dt
-            if (kotlin.math.abs(staticTapBounce) < 0.0004f && kotlin.math.abs(staticTapVel) < 0.002f) {
-                staticTapBounce = 0f; staticTapVel = 0f
+            if (ellenCofeDirector.ready) {
+                val rad = Math.toRadians((yaw + ellenCofeDirector.rootYawOff).toDouble())
+                val c = cos(rad).toFloat()
+                val sn = sin(rad).toFloat()
+                val rootM = FloatArray(16)
+                rootM[0] = c;  rootM[1] = 0f; rootM[2] = -sn; rootM[3] = 0f
+                rootM[4] = 0f; rootM[5] = 1f; rootM[6] = 0f;  rootM[7] = 0f
+                rootM[8] = sn; rootM[9] = 0f; rootM[10] = c;  rootM[11] = 0f
+                rootM[12] = ellenCofeDirector.rootOffX
+                rootM[13] = 0f
+                rootM[14] = ellenCofeDirector.rootOffZ
+                rootM[15] = 1f
+                if (tm.hasComponent(ch.root)) tm.setTransform(tm.getInstance(ch.root), rootM)
+                ellenCofeDirector.step(idleT, dt, engine, talking, thinking, yawVel) { ev ->
+                    tell { onVoiceEvent?.invoke(ev) }
+                }
+            } else {
+                val kSpring = 48f
+                val damping = 7.5f
+                staticTapVel += (-kSpring * staticTapBounce - damping * staticTapVel) * dt
+                staticTapBounce += staticTapVel * dt
+                if (kotlin.math.abs(staticTapBounce) < 0.0004f && kotlin.math.abs(staticTapVel) < 0.002f) {
+                    staticTapBounce = 0f; staticTapVel = 0f
+                }
+                staticTapWiggle *= exp(-4.8f * dt)
+                val rad = Math.toRadians((yaw + rootYawOff + sin(idleT * 12f) * 3.0f * staticTapWiggle).toDouble())
+                val c = cos(rad).toFloat()
+                val sn = sin(rad).toFloat()
+                val rootM = FloatArray(16)
+                rootM[0] = c * modelScale;  rootM[1] = 0f;         rootM[2] = -sn * modelScale; rootM[3] = 0f
+                rootM[4] = 0f;              rootM[5] = modelScale; rootM[6] = 0f;               rootM[7] = 0f
+                rootM[8] = sn * modelScale; rootM[9] = 0f;         rootM[10] = c * modelScale;  rootM[11] = 0f
+                rootM[12] = modelTx + rootOffX
+                rootM[13] = modelTy + if (rigReady) 0f else (sin(idleT * 1.4f) * 0.009f + staticTapBounce.coerceIn(-0.04f, 0.09f))
+                rootM[14] = modelTz + rootOffZ
+                rootM[15] = 1f
+                if (tm.hasComponent(ch.root)) tm.setTransform(tm.getInstance(ch.root), rootM)
+                if (rigReady) stepChatbotRig(idleT, dt)
             }
-            staticTapWiggle *= exp(-4.8f * dt)
-            val rad = Math.toRadians((yaw + rootYawOff + sin(idleT * 12f) * 3.0f * staticTapWiggle).toDouble())
-            val c = cos(rad).toFloat()
-            val sn = sin(rad).toFloat()
-            val rootM = FloatArray(16)
-            rootM[0] = c * modelScale;  rootM[1] = 0f;         rootM[2] = -sn * modelScale; rootM[3] = 0f
-            rootM[4] = 0f;              rootM[5] = modelScale; rootM[6] = 0f;               rootM[7] = 0f
-            rootM[8] = sn * modelScale; rootM[9] = 0f;         rootM[10] = c * modelScale;  rootM[11] = 0f
-            rootM[12] = modelTx + rootOffX
-            rootM[13] = modelTy + if (rigReady) 0f else (sin(idleT * 1.4f) * 0.009f + staticTapBounce.coerceIn(-0.04f, 0.09f))
-            rootM[14] = modelTz + rootOffZ
-            rootM[15] = 1f
-            if (tm.hasComponent(ch.root)) tm.setTransform(tm.getInstance(ch.root), rootM)
-            if (rigReady) stepChatbotRig(idleT, dt)
         }
         if (ch.instance.skinCount > 0 || cur >= 0) {
             a.updateBoneMatrices()
@@ -1437,7 +1480,8 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
     fun replay() {
         startNanos = 0L; lastNanos = 0L; greeted = false; startledSaid = false; seenSaid = false; helloUntil = -1f; helloNow = null; helloSayAt = -1f
         phase = if (anims.isEmpty()) Phase.LIVE else Phase.SIT; phaseStart = 0f; nextCount = 0f; lastTalk = 0f; standAt = -1f; cur = -1; happyUntil = -1f; eyesShutUntil = -1f; touchSayAt = -1f;countSayAt = -1f; pointAt = -1f; heartAt = -1f; winkFrom = -1f; winkUntil = -1f; errand.cancel(); errandClip = ""; angerUntil = -1f; reaction = null; angerMark.value = null
-        staticTapBounce = 0f; staticTapVel = 0f; staticTapWiggle = 0f; staticGreetingAt = if (anims.isEmpty()) 0.4f else -1f
+        staticTapBounce = 0f; staticTapVel = 0f; staticTapWiggle = 0f; idleT = 0f; staticGreetingAt = if (anims.isEmpty()) 0.4f else -1f
+        if (ellenCofeDirector.ready) ellenCofeDirector.reset(0f)
         motion?.reset(); yaw = 0f; yawVel = 0f; yawShown = 0f; near = 0.001f; nearVel = 0f
     }
 
