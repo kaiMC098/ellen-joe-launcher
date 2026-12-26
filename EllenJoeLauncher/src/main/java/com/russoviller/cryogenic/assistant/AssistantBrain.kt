@@ -204,15 +204,19 @@ object AssistantBrain {
         }
         activeProvider = null; activeModel = null; localInUse = null
         status = when {
-            firstNeed != null -> lang.of("${needFrom?.displayName}: baixe o modelo ${firstNeed.suggested}", "Download the ${firstNeed.suggested} model", "请下载模型 ${firstNeed.suggested}")
-            else -> firstReason ?: lang.of("Nenhuma IA disponível", "No AI available", "没有可用的 AI")
+            firstNeed != null -> if (Lang.isVi && lang == Lang.EN) "Tải mô hình ${firstNeed.suggested} để trò chuyện" else lang.of("${needFrom?.displayName}: baixe o modelo ${firstNeed.suggested}", "Download the ${firstNeed.suggested} model", "请下载模型 ${firstNeed.suggested}")
+            else -> firstReason ?: if (Lang.isVi && lang == Lang.EN) "Chưa có AI khả dụng" else lang.of("Nenhuma IA disponível", "No AI available", "没有可用的 AI")
         }
         return null
     }
 
-    private fun where(p: AiProvider): String = when (p) { onDevice -> lang.of("no aparelho", "on device", "设备上"); cloud -> lang.of("nuvem", "cloud", "云端"); else -> p.displayName }
+    private fun where(p: AiProvider): String = when (p) {
+        onDevice -> if (Lang.isVi && lang == Lang.EN) "trên máy" else lang.of("no aparelho", "on device", "设备上")
+        cloud -> if (Lang.isVi && lang == Lang.EN) "đám mây" else lang.of("nuvem", "cloud", "云端")
+        else -> p.displayName
+    }
 
-    suspend fun refresh() { runCatching { choose() }.onFailure { status = it.message ?: "Erro" } }
+    suspend fun refresh() { runCatching { choose() }.onFailure { status = it.message ?: if (Lang.isVi && lang == Lang.EN) "Lỗi" else "Erro" } }
 
     /** Modelo local recomendado para este aparelho (para o diálogo de modelos). */
     fun recommendedLocal(): LocalModel? = hardware?.let { LocalModels.recommended(it) }
@@ -298,7 +302,7 @@ object AssistantBrain {
                     provider.reply(listOf(AiMessage(AiMessage.Role.SYSTEM, system)) + ChatLedger.merged(spoken().takeLast(recent)), partial)
                 })
                     .let { if (lang == Lang.ZH) ZhWords.written(it) else it }
-                    .ifBlank { lang.of("Hmm, não consegui pensar em nada agora.", "Hmm, I couldn't think of anything right now.", "唔，我现在什么都想不出来呢。") }
+                    .ifBlank { if (Lang.isVi && lang == Lang.EN) "Hừm, hiện giờ mình chưa nghĩ ra gì cả." else lang.of("Hmm, não consegui pensar em nada agora.", "Hmm, I couldn't think of anything right now.", "唔，我现在什么都想不出来呢。") }
                 //o nome vem do modelo que está aberto de verdade, não do que foi pedido
                 val by = if (local) onDevice.loaded?.shortLabel ?: activeModel else activeModel
                 talk?.feed(answer, true)
@@ -318,7 +322,7 @@ object AssistantBrain {
                 throw e
             } catch (e: Throwable) {
                 Logger.warning(TAG, "Reply failed", e)
-                lastError = (e as? AssistantException)?.message ?: lang.of("Erro na IA", "AI error", "AI 出错了") + ": ${e.message ?: e.javaClass.simpleName}"
+                lastError = (e as? AssistantException)?.message ?: (if (Lang.isVi && lang == Lang.EN) "Lỗi AI" else lang.of("Erro na IA", "AI error", "AI 出错了")) + ": ${e.message ?: e.javaClass.simpleName}"
             } finally {
                 teller?.close(turn == replies)
                 //(parada no meio, ela já deu lugar a outra: não mexe no que é da nova)

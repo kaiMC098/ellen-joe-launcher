@@ -354,7 +354,7 @@ internal fun QuickVersionPanelContent(maxHeight: androidx.compose.ui.unit.Dp, ro
                     maxLines = 1
                 )
                 Text(
-                    text = "CRYO // VERSIONS",
+                    text = stringResource(R.string.cryo_versions_deck_kicker),
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontSize = 9.sp),
                     color = androidx.compose.ui.graphics.lerp(CryoGlassColors.Ice, Color.White, 0.55f).copy(alpha = 0.75f)
                 )

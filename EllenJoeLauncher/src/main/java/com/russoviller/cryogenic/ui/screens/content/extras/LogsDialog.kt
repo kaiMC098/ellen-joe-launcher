@@ -183,7 +183,7 @@ internal fun LogsDialogContent(
                         maxLines = 1
                     )
                     Text(
-                        text = "CRYO // LOGS",
+                        text = stringResource(R.string.cryo_kicker_logs),
                         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontSize = 9.sp),
                         color = lerp(CryoGlassColors.Ice, Color.White, 0.5f).copy(alpha = 0.75f)
                     )

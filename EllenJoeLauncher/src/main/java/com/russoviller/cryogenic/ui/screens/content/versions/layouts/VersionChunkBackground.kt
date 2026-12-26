@@ -217,7 +217,7 @@ fun CryoTacticalInfoPanel(
             UltraIconTile(icon = iconRes, size = 52.dp)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "CRYO // " + folder.uppercase(),
+                    text = folder.uppercase(),
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, fontSize = 9.sp),
                     color = CryoGlassColors.Ice,
                     maxLines = 1

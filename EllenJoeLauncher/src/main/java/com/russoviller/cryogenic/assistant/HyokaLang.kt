@@ -16,13 +16,20 @@ enum class Lang {
     companion object {
         /** o idioma de agora, para as mensagens de quem não tem a tela à mão (provedores de IA, downloads...) */
         @Volatile var now = EN
-        fun say(pt: String, en: String, zh: String): String = now.of(pt, en, zh)
+        /** true when the launcher UI locale is Vietnamese (AI prompts & UI status messages use Vietnamese). */
+        @Volatile var isVi = false
+        fun say(pt: String, en: String, zh: String, vi: String = en): String =
+            if (isVi && now == EN) vi else now.of(pt, en, zh)
 
         /** o idioma escolhido no Launcher; sem escolha, o do aparelho */
         private fun locale(context: Context): Locale =
             runCatching { AppCompatDelegate.getApplicationLocales()[0] }.getOrNull() ?: context.resources.configuration.locales[0]
 
-        fun of(context: Context): Lang = when (locale(context).language.lowercase(Locale.ROOT)) { "pt" -> PT; "zh" -> ZH; else -> EN }.also { now = it }
+        fun of(context: Context): Lang {
+            val l = locale(context).language.lowercase(Locale.ROOT)
+            isVi = (l == "vi")
+            return when (l) { "pt" -> PT; "zh" -> ZH; else -> EN }.also { now = it }
+        }
 
         /** O contexto no idioma do Launcher (o do app inteiro pode estar no do aparelho). */
         fun localized(context: Context): Context =

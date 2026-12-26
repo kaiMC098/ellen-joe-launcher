@@ -40,8 +40,8 @@ data class DeviceHardware(
 
     fun summary(): String = buildString {
         append(String.format("%.1f GB RAM", totalRamGb))
-        append(" · ").append(cores).append(Lang.say(" núcleos", " cores", " 核"))
-        if (maxCpuGhz > 0) append(String.format(Lang.say(" até %.1f GHz", " up to %.1f GHz", " 最高 %.1f GHz"), maxCpuGhz))
+        append(" · ").append(cores).append(Lang.say(" núcleos", " cores", " 核", " nhân"))
+        if (maxCpuGhz > 0) append(String.format(Lang.say(" até %.1f GHz", " up to %.1f GHz", " 最高 %.1f GHz", " tối đa %.1f GHz"), maxCpuGhz))
         if (soc.isNotBlank()) append(" · ").append(soc)
         if (gpu.isNotBlank()) append(" · ").append(gpu)
     }

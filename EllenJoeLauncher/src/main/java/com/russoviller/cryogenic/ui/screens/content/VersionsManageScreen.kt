@@ -344,13 +344,13 @@ fun VersionsManageScreen(
                 },
                 modifier = Modifier
                     .fillMaxHeight()
-                    .weight(2.5f)
+                    .weight(3.1f)
             )
 
             VersionsLayout(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .weight(7.5f),
+                    .weight(6.9f),
                 isVisible = isVisible,
                 isRefreshing = isRefreshing,
                 versions = versions,
@@ -428,18 +428,19 @@ private fun LeftMenu(
         val context = LocalContext.current
 
         com.russoviller.cryogenic.ui.components.UltraHeader(
-            modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 14.dp),
+            modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp),
             icon = R.drawable.ic_folder_outlined,
-            kicker = "HANGAR // PATHS",
+            kicker = stringResource(R.string.cryo_versions_paths_kicker),
             title = stringResource(R.string.cryo_versions_paths_count, gamePaths.size)
         )
 
         LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
-            contentPadding = PaddingValues(all = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+                .weight(1f)
+                .clipToBounds(),
+            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
             items(gamePaths, key = { it.id }) { pathItem ->
                 GamePathItemLayout(
@@ -475,56 +476,106 @@ private fun LeftMenu(
         }
 
         Column(
-            modifier = Modifier.padding(start = 10.dp, end = 10.dp, bottom = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 8.dp, end = 8.dp, bottom = 8.dp, top = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            CryoButton(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onImportModpack,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .cryoBackground(cryoGradient())
+                    .clickable(onClick = onImportModpack)
+                    .padding(horizontal = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)
             ) {
                 Icon(
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                     painter = painterResource(R.drawable.ic_package_2_outlined),
-                    contentDescription = null
+                    contentDescription = null,
+                    tint = CryoGlassColors.Deep
                 )
-                MarqueeText(text = stringResource(R.string.import_modpack))
+                Text(
+                    text = stringResource(R.string.import_modpack),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Black,
+                    color = CryoGlassColors.Deep,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
             }
-            CryoTonalButton(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                onClick = {
-                    (context as? MainActivity)?.let { activity ->
-                        checkStoragePermissions(
-                            activity = activity,
-                            message = activity.getString(R.string.versions_manage_game_path_storage_permissions),
-                            messageSdk30 = activity.getString(R.string.versions_manage_game_path_storage_permissions_sdk30),
-                            hasPermission = {
-                                swapToFileSelector(Environment.getExternalStorageDirectory().absolutePath)
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(CryoGlassColors.Ice.copy(alpha = if (canHandlePermission) 0.14f else 0.06f))
+                        .border(1.dp, cryoBorderBrush(), RoundedCornerShape(10.dp))
+                        .clickable(enabled = canHandlePermission) {
+                            (context as? MainActivity)?.let { activity ->
+                                checkStoragePermissions(
+                                    activity = activity,
+                                    message = activity.getString(R.string.versions_manage_game_path_storage_permissions),
+                                    messageSdk30 = activity.getString(R.string.versions_manage_game_path_storage_permissions_sdk30),
+                                    hasPermission = {
+                                        swapToFileSelector(Environment.getExternalStorageDirectory().absolutePath)
+                                    }
+                                )
                             }
-                        )
-                    }
-                },
-                enabled = canHandlePermission,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-            ) {
-                Icon(
-                    modifier = Modifier.size(18.dp),
-                    painter = painterResource(R.drawable.ic_create_new_folder_filled),
-                    contentDescription = null
-                )
-                MarqueeText(text = stringResource(R.string.cryo_versions_add_path))
-            }
-            CryoTonalButton(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = onCleanupGameFiles,
-                contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-            ) {
-                Icon(
-                    modifier = Modifier.size(18.dp),
-                    painter = painterResource(R.drawable.ic_auto_delete_outlined),
-                    contentDescription = null
-                )
-                MarqueeText(text = stringResource(R.string.cryo_versions_cleanup))
+                        }
+                        .padding(horizontal = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+                ) {
+                    Icon(
+                        modifier = Modifier.size(15.dp),
+                        painter = painterResource(R.drawable.ic_create_new_folder_filled),
+                        contentDescription = null,
+                        tint = CryoGlassColors.Frost
+                    )
+                    Text(
+                        text = stringResource(R.string.cryo_versions_add_path),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = CryoGlassColors.Frost,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(CryoGlassColors.Ice.copy(alpha = 0.10f))
+                        .border(1.dp, cryoBorderBrush(), RoundedCornerShape(10.dp))
+                        .clickable(onClick = onCleanupGameFiles)
+                        .padding(horizontal = 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)
+                ) {
+                    Icon(
+                        modifier = Modifier.size(15.dp),
+                        painter = painterResource(R.drawable.ic_auto_delete_outlined),
+                        contentDescription = null,
+                        tint = CryoGlassColors.Frost
+                    )
+                    Text(
+                        text = stringResource(R.string.cryo_versions_cleanup),
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = CryoGlassColors.Frost,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
@@ -742,7 +793,7 @@ private fun VersionsLayout(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "VERSIONS // DECK",
+                                text = stringResource(R.string.cryo_versions_deck_kicker),
                                 style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp),
                                 color = CryoGlassColors.Ice
                             )

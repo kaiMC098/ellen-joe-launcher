@@ -143,7 +143,7 @@ object LocalModels {
         target.parentFile?.mkdirs()
         val part = File(target.path + ".part")
         if (target.parentFile!!.usableSpace < sizeBytes - part.length() + 200_000_000L) {
-            throw AssistantException(Lang.say("Espaço insuficiente: o modelo precisa de ${sizeBytes / 1_000_000} MB livres.", "Not enough space: the model needs ${sizeBytes / 1_000_000} MB free.", "空间不足：模型需要 ${sizeBytes / 1_000_000} MB 可用空间。"))
+            throw AssistantException(Lang.say("Espaço insuficiente: o modelo precisa de ${sizeBytes / 1_000_000} MB livres.", "Not enough space: the model needs ${sizeBytes / 1_000_000} MB free.", "空间不足：模型需要 ${sizeBytes / 1_000_000} MB 可用空间。", "Không đủ dung lượng: mô hình cần trống ${sizeBytes / 1_000_000} MB."))
         }
         var url = sourceUrl
         var conn: HttpURLConnection
@@ -160,7 +160,7 @@ object LocalModels {
             if (code in 300..399 && redirects++ < 6) {
                 url = URL(URL(url), conn.getHeaderField("Location")).toString(); conn.disconnect(); continue
             }
-            if (code !in 200..299) { conn.disconnect(); throw AssistantException(Lang.say("Falha ao baixar o modelo", "Model download failed", "模型下载失败") + " (HTTP $code).") }
+            if (code !in 200..299) { conn.disconnect(); throw AssistantException(Lang.say("Falha ao baixar o modelo", "Model download failed", "模型下载失败", "Tải mô hình thất bại") + " (HTTP $code).") }
             break
         }
         try {
@@ -182,7 +182,7 @@ object LocalModels {
                 }
             }
             if (part.length() < sizeBytes * 0.98) throw IOException("download incompleto")
-            if (!part.renameTo(target)) throw IOException(Lang.say("não foi possível salvar o modelo", "could not save the model", "无法保存模型"))
+            if (!part.renameTo(target)) throw IOException(Lang.say("não foi possível salvar o modelo", "could not save the model", "无法保存模型", "không thể lưu mô hình"))
             onProgress(1f)
             Logger.info(TAG, "Downloaded: ${target.name} (${target.length()} bytes)")
         } finally {

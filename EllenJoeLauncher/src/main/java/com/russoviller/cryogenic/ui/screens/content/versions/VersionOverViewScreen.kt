@@ -493,7 +493,7 @@ private fun VersionManagementLayout(
     ) {
         UltraHeader(
             icon = R.drawable.ic_settings_filled,
-            kicker = "VERSION // MANAGE",
+            kicker = stringResource(R.string.cryo_kicker_manage),
             title = stringResource(R.string.versions_settings_overview_management)
         )
         UltraGrid(
@@ -534,7 +534,7 @@ private fun VersionQuickActions(
     ) {
         UltraHeader(
             icon = R.drawable.ic_folder_outlined,
-            kicker = "VERSION // FOLDERS",
+            kicker = stringResource(R.string.cryo_kicker_folders),
             title = stringResource(R.string.versions_settings_overview_quick_actions)
         )
         UltraGrid(
@@ -777,7 +777,7 @@ private fun InlineVersionName(version: Version, onRename: (String) -> Unit) {
     }
 
     Text(
-        text = if (editing) "VERSION // RENAME" else "VERSION // OVERVIEW",
+        text = stringResource(if (editing) R.string.cryo_kicker_rename else R.string.cryo_kicker_overview),
         style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontSize = 10.sp),
         color = if (editing) CryoGlassColors.Aurora else CryoGlassColors.Ice
     )

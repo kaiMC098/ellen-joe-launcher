@@ -212,7 +212,7 @@ fun CryoAlertDialog(
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = if (danger) "CRYO // ALERT" else "CRYO // SYSTEM",
+                            text = androidx.compose.ui.res.stringResource(if (danger) com.russoviller.cryogenic.R.string.cryo_kicker_alert else com.russoviller.cryogenic.R.string.cryo_kicker_system),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                                 letterSpacing = 2.sp,

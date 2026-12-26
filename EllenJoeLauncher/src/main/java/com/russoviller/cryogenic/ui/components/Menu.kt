@@ -336,7 +336,7 @@ private fun MenuTitleLayout(
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "CRYO // SYS",
+                    text = "ELLEN JOE",
                     style = MaterialTheme.typography.labelSmall.copy(
                         fontFamily = FontFamily.Monospace,
                         letterSpacing = 2.sp,

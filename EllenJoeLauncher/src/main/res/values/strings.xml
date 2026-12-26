@@ -3406,4 +3406,19 @@ On Fish Audio there is already a custom %1$s voice ready to use: it works as soo
     <string name="cryo_perf_temperature_note">Temperature: read in real time from the battery sensor, the only one Android lets apps use.</string>
     <string name="cryo_credit_cryogenic">Original Cryogenic Launcher by RussoViller — thank you for the source and features</string>
     <string name="cryo_credit_model">Ellen Joe praying in headphones 3D model (CC-BY-4.0)</string>
+    <string name="cryo_versions_paths_kicker">FOLDERS</string>
+    <string name="cryo_versions_deck_kicker">VERSIONS</string>
+    <string name="cryo_kicker_manage">MANAGE</string>
+    <string name="cryo_kicker_folders">FOLDERS</string>
+    <string name="cryo_kicker_rename">RENAME</string>
+    <string name="cryo_kicker_overview">OVERVIEW</string>
+    <string name="cryo_kicker_config">CONFIG</string>
+    <string name="cryo_kicker_select">SELECT · %1$d</string>
+    <string name="cryo_kicker_version">VERSION</string>
+    <string name="cryo_kicker_game">GAME</string>
+    <string name="cryo_kicker_support">SUPPORT</string>
+    <string name="cryo_kicker_multiplayer">MULTIPLAYER</string>
+    <string name="cryo_kicker_alert">ALERT</string>
+    <string name="cryo_kicker_system">SYSTEM</string>
+    <string name="cryo_kicker_logs">LOGS</string>
 </resources>

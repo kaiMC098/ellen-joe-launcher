@@ -61,7 +61,7 @@ object CloudTts {
     }
 
     /** O serviço pediu calma (muitas frases ao mesmo tempo): dá para tentar de novo daqui a pouco. */
-    class Busy : IOException(Lang.say("limite da voz atingido", "voice limit reached", "语音请求已达上限"))
+    class Busy : IOException(Lang.say("limite da voz atingido", "voice limit reached", "语音请求已达上限", "đã đạt giới hạn giọng nói"))
 
     /** Quando a conexão com o serviço foi usada pela última vez. */
     @Volatile private var usedAt = 0L
@@ -151,15 +151,15 @@ object CloudTts {
                 clean = runCatching { c.errorStream?.use { it.readBytes() } }.isSuccess
                 if (code == 429) throw Busy()
                 throw IOException(when (code) {
-                    401, 403 -> Lang.say("chave da voz recusada", "voice key refused", "语音密钥被拒绝")
-                    402 -> Lang.say("créditos da voz acabaram", "voice credits ran out", "语音额度用完了")
-                    else -> Lang.say("a voz na nuvem respondeu HTTP $code", "the cloud voice answered HTTP $code", "云端语音返回 HTTP $code")
+                    401, 403 -> Lang.say("chave da voz recusada", "voice key refused", "语音密钥被拒绝", "khóa giọng nói bị từ chối")
+                    402 -> Lang.say("créditos da voz acabaram", "voice credits ran out", "语音额度用完了", "hết hạn mức giọng nói")
+                    else -> Lang.say("a voz na nuvem respondeu HTTP $code", "the cloud voice answered HTTP $code", "云端语音返回 HTTP $code", "giọng nói đám mây trả về HTTP $code")
                 })
             }
             val bytes = c.inputStream.use { it.readBytes() }
             clean = true
             usedAt = System.currentTimeMillis()
-            if (bytes.size < 256) throw IOException(Lang.say("a voz na nuvem não mandou áudio", "the cloud voice sent no audio", "云端语音没有返回音频"))
+            if (bytes.size < 256) throw IOException(Lang.say("a voz na nuvem não mandou áudio", "the cloud voice sent no audio", "云端语音没有返回音频", "dịch vụ giọng nói không trả về âm thanh"))
             return bytes
         } finally {
             //lida até o fim, a conexão volta para a reserva e serve a próxima frase
@@ -183,7 +183,7 @@ object CloudTts {
         var codec: MediaCodec? = null
         try {
             val track = (0 until ex.trackCount).firstOrNull { ex.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true }
-                ?: throw IOException(Lang.say("áudio da nuvem sem faixa de som", "cloud audio has no sound track", "云端音频里没有声音"))
+                ?: throw IOException(Lang.say("áudio da nuvem sem faixa de som", "cloud audio has no sound track", "云端音频里没有声音", "âm thanh đám mây không có kênh tiếng"))
             ex.selectTrack(track)
             val fmt = ex.getTrackFormat(track)
             var rate = fmt.getInteger(MediaFormat.KEY_SAMPLE_RATE)

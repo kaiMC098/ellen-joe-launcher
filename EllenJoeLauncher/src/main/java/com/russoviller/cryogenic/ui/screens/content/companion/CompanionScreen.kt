@@ -341,6 +341,7 @@ private fun Stage(modifier: Modifier, onBack: () -> Unit) {
         }
     }
     LaunchedEffect(renderer, AssistantBrain.speaking) { renderer?.talking = AssistantBrain.speaking }
+    LaunchedEffect(renderer, AssistantBrain.busy) { renderer?.thinking = AssistantBrain.busy }
     //parada esperando: de vez em quando ela olha em volta e solta uma frase (35 a 60 s de silêncio, contados do fim da
     //última fala dela ou da última vez que a pessoa mexeu)
     LaunchedEffect(renderer) {

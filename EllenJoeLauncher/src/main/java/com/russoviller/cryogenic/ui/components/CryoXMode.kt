@@ -494,7 +494,7 @@ internal fun XModePanel(button: XModeButton, peeking: Boolean, onClose: () -> Un
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (inner != null) button.label else if (liquid) "LIQUID // MODULE" else "CRYO // MODULE",
+                    text = if (inner != null) button.label else if (liquid) "LIQUID" else "ELLEN JOE",
                     style = if (inner != null) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontSize = 9.sp),
                     color = CryoGlassColors.Ice,
                     maxLines = 1,

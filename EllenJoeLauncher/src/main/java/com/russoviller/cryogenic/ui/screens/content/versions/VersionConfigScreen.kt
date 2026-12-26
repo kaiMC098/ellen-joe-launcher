@@ -327,7 +327,7 @@ private fun LoadoutRail(
             UltraIconTile(icon = R.drawable.ic_cryo_layers, size = 46.dp)
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "CONFIG // LOADOUT",
+                    text = stringResource(R.string.cryo_kicker_config),
                     style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, fontSize = 9.sp),
                     color = CryoGlassColors.Ice,
                     maxLines = 1
@@ -553,7 +553,7 @@ private fun UltraPickerDialog(
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                UltraHeader(icon = icon, kicker = "SELECT // ${items.size}", title = title) {
+                UltraHeader(icon = icon, kicker = stringResource(R.string.cryo_kicker_select, items.size), title = title) {
                     UltraIconButton(icon = R.drawable.ic_close, onClick = onDismiss, size = 36.dp)
                 }
                 LazyVerticalGrid(
@@ -654,7 +654,7 @@ private fun VersionConfigs(
     }
     var showConfigDialog by remember { mutableStateOf(false) }
 
-    UltraSection(R.drawable.ic_cryo_layers, "CONFIG // VERSION", stringResource(R.string.versions_config_version_settings)) {
+    UltraSection(R.drawable.ic_cryo_layers, stringResource(R.string.cryo_kicker_version), stringResource(R.string.versions_config_version_settings)) {
         TriStateRow(
             title = stringResource(R.string.versions_config_isolation_title),
             summary = stringResource(R.string.versions_config_isolation_summary),
@@ -816,7 +816,7 @@ private fun GameConfigs(
     onConfigChanged: () -> Unit
 ) {
     var javaPicker by remember { mutableStateOf(false) }
-    UltraSection(R.drawable.ic_videogame_asset_outlined, "CONFIG // GAME", stringResource(R.string.versions_config_game_settings)) {
+    UltraSection(R.drawable.ic_videogame_asset_outlined, stringResource(R.string.cryo_kicker_game), stringResource(R.string.versions_config_game_settings)) {
         TwoColumns(
             { m ->
                 PickerTile(
@@ -1077,7 +1077,7 @@ private fun SupportConfigs(
         onShowToast = showToast,
     )
 
-    UltraSection(R.drawable.ic_cryo_gamepad, "CONFIG // SUPPORT", stringResource(R.string.versions_config_support_settings)) {
+    UltraSection(R.drawable.ic_cryo_gamepad, stringResource(R.string.cryo_kicker_support), stringResource(R.string.versions_config_support_settings)) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()

@@ -84,7 +84,7 @@ class OllamaProvider(
     private var missedBase = ""
 
     override suspend fun state(): ProviderState {
-        val gone = ProviderState.Unavailable(Lang.say("Ollama não encontrado em", "Ollama not found at", "找不到 Ollama：") + " ${base()}")
+        val gone = ProviderState.Unavailable(Lang.say("Ollama não encontrado em", "Ollama not found at", "找不到 Ollama：", "Không tìm thấy Ollama tại") + " ${base()}")
         //PC desligado na rede: perguntar de novo a cada mensagem atrasava todas as respostas
         if (missedBase == base() && System.currentTimeMillis() - missedAt < 30_000L) return gone
         val running = withContext(Dispatchers.IO) {
@@ -157,13 +157,13 @@ class CloudProvider(
     private val prefs: android.content.SharedPreferences? = null
 ) : AiProvider {
     override val id = "cloud"
-    override val displayName get() = Lang.say("Nuvem", "Cloud", "云端")
+    override val displayName get() = Lang.say("Nuvem", "Cloud", "云端", "Đám mây")
     override val kind = ProviderKind.CLOUD
     @Volatile private var active: HttpURLConnection? = null
 
     override suspend fun state(): ProviderState = when {
-        apiKey().isBlank() || baseUrl().isBlank() -> ProviderState.Unavailable(Lang.say("Configure o serviço e a chave da IA na nuvem.", "Set the cloud AI service and key.", "请设置云端 AI 的服务地址和密钥。"))
-        model().isBlank() -> ProviderState.Unavailable(Lang.say("Informe o modelo da IA na nuvem.", "Enter the cloud AI model.", "请填写云端 AI 的模型。"))
+        apiKey().isBlank() || baseUrl().isBlank() -> ProviderState.Unavailable(Lang.say("Configure o serviço e a chave da IA na nuvem.", "Set the cloud AI service and key.", "请设置云端 AI 的服务地址和密钥。", "Hãy cấu hình dịch vụ và khóa API AI đám mây."))
+        model().isBlank() -> ProviderState.Unavailable(Lang.say("Informe o modelo da IA na nuvem.", "Enter the cloud AI model.", "请填写云端 AI 的模型。", "Hãy nhập tên mô hình AI đám mây."))
         else -> ProviderState.Ready(model())
     }
 

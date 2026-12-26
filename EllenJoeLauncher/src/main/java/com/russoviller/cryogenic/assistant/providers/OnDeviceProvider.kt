@@ -36,7 +36,7 @@ import kotlinx.coroutines.withContext
  */
 class OnDeviceProvider(private val context: Context) : AiProvider {
     override val id = "on_device"
-    override val displayName get() = Lang.say("IA no aparelho", "On-device AI", "设备上的 AI")
+    override val displayName get() = Lang.say("IA no aparelho", "On-device AI", "设备上的 AI", "AI trên máy")
     override val kind = ProviderKind.LOCAL
 
     private val lock = Mutex()
@@ -74,7 +74,7 @@ class OnDeviceProvider(private val context: Context) : AiProvider {
     }
 
     override suspend fun state(): ProviderState = withContext(Dispatchers.IO) {
-        if (!supported) return@withContext ProviderState.Unavailable(Lang.say("A IA no aparelho precisa de um celular arm64 (64 bits).", "On-device AI needs an arm64 (64-bit) phone.", "设备上的 AI 需要 arm64（64 位）手机。"))
+        if (!supported) return@withContext ProviderState.Unavailable(Lang.say("A IA no aparelho precisa de um celular arm64 (64 bits).", "On-device AI needs an arm64 (64-bit) phone.", "设备上的 AI 需要 arm64（64 位）手机。", "AI trên máy cần điện thoại arm64 (64-bit)."))
         val model = modelToUse()
         if (model != null) ProviderState.Ready(model.shortLabel)
         else LocalModels.recommended(hw).let { ProviderState.NeedsModel(it.label, it.sizeBytes) }
@@ -106,7 +106,7 @@ class OnDeviceProvider(private val context: Context) : AiProvider {
 
     private fun load(model: LocalModel): Engine = try { ensureEngine(model) } catch (t: Throwable) {
         release()
-        throw AssistantException(Lang.say("Não foi possível carregar o modelo local", "Could not load the local model", "无法加载本地模型") + " (${t.message ?: t.javaClass.simpleName}).", t)
+        throw AssistantException(Lang.say("Não foi possível carregar o modelo local", "Could not load the local model", "无法加载本地模型", "Không thể tải mô hình AI trên máy") + " (${t.message ?: t.javaClass.simpleName}).", t)
     }
 
     /** Abre uma conversa que já começa sabendo [system] e [seen]; [ahead] = lê tudo agora, sem esperar a pergunta. */
@@ -171,9 +171,9 @@ class OnDeviceProvider(private val context: Context) : AiProvider {
      */
     suspend fun converse(system: String, turns: List<AiMessage>, facts: List<String>, lang: Lang, onPartial: (String) -> Unit): String = lock.withLock {
         withContext(worker) {
-            val model = modelToUse() ?: throw AssistantException(Lang.say("Nenhum modelo local baixado ainda.", "No local model downloaded yet.", "还没有下载本地模型。"))
+            val model = modelToUse() ?: throw AssistantException(Lang.say("Nenhum modelo local baixado ainda.", "No local model downloaded yet.", "还没有下载本地模型。", "Chưa tải mô hình AI nào trên máy."))
             val upTo = turns.indexOfLast { it.role == AiMessage.Role.USER }
-            if (upTo < 0) throw AssistantException(Lang.say("Mensagem vazia.", "Empty message.", "消息是空的。"))
+            if (upTo < 0) throw AssistantException(Lang.say("Mensagem vazia.", "Empty message.", "消息是空的。", "Tin nhắn trống."))
             val talk = turns.take(upTo + 1)
             val strayHan = model == LocalModel.QWEN3_17B && lang != Lang.ZH
             var retried = false
@@ -210,7 +210,7 @@ class OnDeviceProvider(private val context: Context) : AiProvider {
                     throw e
                 } catch (t: Throwable) {
                     //a conversa aberta pode ter estragado (cheia, cortada...): tenta uma vez com uma nova, se ela ainda não falou nada
-                    if (sb.isNotEmpty() || retried) throw AssistantException(Lang.say("A IA local falhou", "The local AI failed", "本地 AI 出错了") + ": ${t.message ?: t.javaClass.simpleName}", t)
+                    if (sb.isNotEmpty() || retried) throw AssistantException(Lang.say("A IA local falhou", "The local AI failed", "本地 AI 出错了", "AI trên máy gặp lỗi") + ": ${t.message ?: t.javaClass.simpleName}", t)
                     Logger.warning("OnDeviceAI", "Conversation failed, opening another", t)
                 } finally {
                     generating = false

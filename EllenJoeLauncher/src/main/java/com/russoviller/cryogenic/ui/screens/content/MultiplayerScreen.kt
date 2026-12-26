@@ -222,7 +222,7 @@ internal fun ControlDeck(
     ) {
         UltraHeader(
             icon = R.drawable.ic_cryo_multiplayer,
-            kicker = "CRYO // MULTIPLAYER",
+            kicker = stringResource(R.string.cryo_kicker_multiplayer),
             title = stringResource(R.string.terracotta)
         ) {
             UltraChip(text = if (enabled) "ON" else "OFF", solid = enabled)

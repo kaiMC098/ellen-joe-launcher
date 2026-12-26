@@ -247,7 +247,7 @@ private fun CryoHomeContent(
             HeroCard(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(188.dp)
+                    .height(194.dp)
                     .animated(ctx1, from = AnimatedDirection.Top),
                 account = account,
                 version = version,
@@ -261,7 +261,7 @@ private fun CryoHomeContent(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(184.dp)
+                    .height(196.dp)
                     .animated(ctx2, from = AnimatedDirection.Bottom),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -547,7 +547,8 @@ private fun PortraitWallpaperCard(modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxSize(),
                     painter = com.russoviller.cryogenic.ui.components.cryoArtPainter(R.drawable.img_cryo_portrait),
                     contentDescription = null,
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    alignment = Alignment.TopCenter
                 )
             }
         }
@@ -2193,7 +2194,7 @@ private fun HeroBackdrop(
                 painter = com.russoviller.cryogenic.ui.components.cryoArtPainter(R.drawable.img_cryo_hero),
                 contentDescription = null,
                 contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                alignment = Alignment.CenterEnd
+                alignment = Alignment.TopEnd
             )
         }
         if (shade) Box(
