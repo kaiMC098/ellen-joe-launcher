@@ -159,7 +159,7 @@ fun nativeFilter(arch: String): FilterOptions = when (arch) { "arm64", "arm64-v8
 val packRuntimes by tasks.registering {
     group = "build setup"
     val out = file("src/main/assets/runtimes/java")
-    val archs = listOf("arm64", "arm", "x86", "x86_64"); val parts = 4
+    val archs = listOf("arm64", "arm"); val parts = 4
     doLast {
         val src = File(findProperty("runtimes") as? String ?: error("-Pruntimes=<pasta com jre-8, jre-17, jre-21 e jre-25>"))
         val jres = listOf("jre-8", "jre-17", "jre-21", "jre-25")
