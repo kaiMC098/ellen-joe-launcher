@@ -16,6 +16,7 @@ import com.russoviller.cryogenic.assistant.providers.OllamaProvider
 import com.russoviller.cryogenic.assistant.providers.OnDeviceProvider
 import com.russoviller.cryogenic.assistant.voice.CloudVoiceConfig
 import com.russoviller.cryogenic.assistant.voice.CloudVoiceProvider
+import com.russoviller.cryogenic.assistant.voice.EllenVoicePlayer
 import com.russoviller.cryogenic.assistant.voice.HyokaVoice
 import com.russoviller.cryogenic.assistant.voice.ReplyPace
 import com.russoviller.cryogenic.assistant.voice.SpeechText
@@ -130,6 +131,7 @@ object AssistantBrain {
     private val providers: List<AiProvider> get() = listOf(ollama, onDevice, cloud)
 
     private lateinit var voice: HyokaVoice
+    private var ellenVoice: EllenVoicePlayer? = null
     private var job: Job? = null
     private var initialized = false
 
@@ -154,9 +156,13 @@ object AssistantBrain {
             onSpeaking = { on -> scope.launch(Dispatchers.Main) { speaking = on } },
             cloud = { cloudVoiceConfig() },
             onCloudError = { msg ->
-                lastError = lang.of("Voz da nuvem: $msg (usando a voz do aparelho).", "Cloud voice: $msg (using the device voice).", "云端语音：$msg（改用设备语音）。")
+                lastError = if (Lang.isVi && lang == Lang.EN) "Giọng đám mây: $msg (chuyển sang giọng Ellen Joe mặc định)."
+                else lang.of("Voz da nuvem: $msg (usando a voz do aparelho).", "Cloud voice: $msg (using the device voice).", "云端语音：$msg（改用设备语音）。")
             }
         )
+        ellenVoice = EllenVoicePlayer(app) { on -> scope.launch(Dispatchers.Main) { speaking = on } }.also {
+            if (Lang.isVi) it.warmup()
+        }
         voiceInstalled = HyokaVoice.installed(app)
         scope.launch {
             withContext(Dispatchers.IO) { runCatching { LocalModels.cleanup(app) } }
@@ -172,7 +178,7 @@ object AssistantBrain {
 
     fun changeVoice(on: Boolean) {
         voiceOn = on; prefs.edit().putBoolean("voice", on).apply()
-        if (!on) { voice.stop(); speaking = false }
+        if (!on) { voice.stop(); ellenVoice?.stop(); speaking = false }
     }
 
     /** Escolhe o provedor conforme o modo; null = nenhum pronto (status explica o porquê). */
@@ -216,7 +222,18 @@ object AssistantBrain {
         else -> p.displayName
     }
 
-    suspend fun refresh() { runCatching { choose() }.onFailure { status = it.message ?: if (Lang.isVi && lang == Lang.EN) "Lỗi" else "Erro" } }
+    suspend fun refresh() {
+        try {
+            choose()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Throwable) {
+            status = e.message ?: if (Lang.isVi && lang == Lang.EN) "Lỗi" else "Erro"
+        }
+    }
+
+    /** Refreshes provider state on the brain's own scope so closing dialogs never cancels it. */
+    fun refreshAsync() { scope.launch { refresh() } }
 
     /** Modelo local recomendado para este aparelho (para o diálogo de modelos). */
     fun recommendedLocal(): LocalModel? = hardware?.let { LocalModels.recommended(it) }
@@ -290,7 +307,8 @@ object AssistantBrain {
                 //transmitindo a tela, o celular e a internet já estão ocupados: resposta curta chega antes
                 val brief = if (!com.russoviller.cryogenic.live.LiveClient.active) null else lang.of("A pessoa está fazendo uma live agora: responda em no máximo 3 frases curtas.", "The person is live streaming right now: answer in at most 3 short sentences.", "对方正在直播：最多用三句短句回答。")
                 //voz acompanhando o texto: cada frase vai para a voz assim que a IA termina de escrever ela
-                val talk = if (voiceOn && voice.hasVoice()) VoiceFeeder().also { voice.startStream(held = true) } else null
+                val useViTts = Lang.isVi && cloudVoiceConfig() == null
+                val talk = if (voiceOn && !useViTts && voice.hasVoice()) VoiceFeeder().also { voice.startStream(held = true) } else null
                 val screen = Teller(talk != null).also { teller = it }
                 //em chinês, as palavras soltas em inglês que a IA deixou viram chinês antes de aparecer e de virar voz
                 val partial = { text: String -> val said = if (lang == Lang.ZH) ZhWords.written(text, open = true) else text; scope.launch { screen.write(said); talk?.feed(said, false) }; Unit }
@@ -310,6 +328,7 @@ object AssistantBrain {
                 screen.finish(answer)
                 streaming = null
                 post(AiMessage(AiMessage.Role.ASSISTANT, answer, by = by))
+                if (voiceOn && useViTts) ellenVoice?.speakVietnamese(answer)
                 //a IA disse que está abrindo o jogo, mas só falou: ela cumpre de verdade
                 val promised = PlayIntent.promised(answer, msg, playTopic(), names, asked)
                 AssistantIntent.topicOfReply(answer, zalithTopic())?.let { setTopic(it) }
@@ -887,12 +906,26 @@ object AssistantBrain {
     /** Tocaram nela em [spot]: a animação desta vez. A fala dela sai depois, no gesto certo ([touchSaid]). */
     internal fun touchScene(spot: HyokaLines.Spot): String { touch(); return touchMemory.next(spot, lang, System.currentTimeMillis()).also { touchNow = it }.scene }
     fun touchSaid() {
-        val line = touchNow ?: return
+        val line = touchNow
         touchNow = null
         if (!initialized || !voiceOn || talkingSoon()) return
-        //áudio já gerado antes: sai na hora do gesto, sem travar
+        if (cloudVoiceConfig() == null && (Lang.isVi || !voice.hasVoice())) {
+            ellenVoice?.playSelect()
+            return
+        }
+        if (line == null) return
         voice.speakLine(line.text, REACTION_MS)
         prepareTouches()
+    }
+
+    /** Plays Ellen Joe's authentic voice reaction for an animation (poke/confirm/greet). */
+    fun playVoiceEvent(kind: String) {
+        if (!initialized || !voiceOn || busy || speaking) return
+        when (kind) {
+            "select" -> ellenVoice?.playSelect()
+            "confirm" -> ellenVoice?.playConfirm()
+            "greet" -> ellenVoice?.playGreeting()
+        }
     }
     /** as reações que podem vir a seguir já ficam com a voz pronta */
     private fun prepareTouches() { for (l in touchMemory.upcoming(lang)) voice.prepareLine(l) }
@@ -971,7 +1004,12 @@ object AssistantBrain {
             delay(6_000)
             lookAhead(app)
         }
-        if (voiceOn) voice.speakPrepared(hello) { timing ->
+        if (voiceOn) {
+            if (cloudVoiceConfig() == null && (Lang.isVi || !voice.hasVoice())) {
+                ellenVoice?.playGreeting()
+                return
+            }
+            voice.speakPrepared(hello) { timing ->
             //as outras têm uma animação só delas, que já sabe a hora de cada gesto
             if (own) return@speakPrepared
             val total = timing.total
@@ -986,6 +1024,7 @@ object AssistantBrain {
             if (at != null && total > 0f) {
                 val delaySec = (total * at / hello.length.coerceAtLeast(1) - 0.55f).coerceAtLeast(0f)
                 onPointAt?.invoke(delaySec)
+            }
             }
         }
     }
@@ -1006,8 +1045,8 @@ object AssistantBrain {
         val cloudAi = mode == AiMode.CLOUD && cloudKey.isNotBlank()
         val needsModel = hw.is64Bit && !cloudAi && LocalModels.installed(app).isEmpty()
         val noCloudVoice = cloudVoiceConfig() == null
-        chainVoiceOffer = noCloudVoice && !HyokaVoice.installed(app)
-        voiceTipAfterOffer = noCloudVoice
+        chainVoiceOffer = noCloudVoice && !Lang.isVi && !HyokaVoice.installed(app)
+        voiceTipAfterOffer = noCloudVoice && !Lang.isVi
         when {
             needsModel -> downloadOffer = DownloadOffer.OnDevice(LocalModels.recommended(hw), intro = true)
             else -> nextSetupStep(fromModel = true)
@@ -1059,6 +1098,7 @@ object AssistantBrain {
         messages.clear()
         forget()
         scope.launch { runCatching { onDevice.releaseSafely() } }
+        ellenVoice?.stop()
         voice.release()
         //a voz pode ter mudado nesta visita: as falas da próxima entrada
         lookAhead(app)

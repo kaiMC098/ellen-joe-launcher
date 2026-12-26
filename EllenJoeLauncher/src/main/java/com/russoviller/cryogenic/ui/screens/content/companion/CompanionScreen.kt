@@ -411,6 +411,7 @@ private fun Stage(modifier: Modifier, onBack: () -> Unit) {
                                 r.onSeen = { AssistantBrain.seen() }
                                 r.touchScene = { AssistantBrain.touchScene(it) }
                                 r.onTouchSaid = { AssistantBrain.touchSaid() }
+                                r.onVoiceEvent = { kind -> AssistantBrain.playVoiceEvent(kind) }
                                 r.onCount = { AssistantBrain.counted() }
                                 r.countBeats = { AssistantBrain.countBeats() }
                                 AssistantBrain.onPointAt = { d -> r.pointIn(d) }
@@ -988,7 +989,7 @@ private fun AiSettingsDialog(onDismiss: () -> Unit) {
                     AssistantBrain.cloudModel = model
                     AssistantBrain.cloudKey = key
                     saveVoice()
-                    scope.launch { AssistantBrain.refresh() }
+                    AssistantBrain.refreshAsync()
                     onDismiss()
                 }) { Text(stringResource(R.string.cryo_companion_save)) }
             }

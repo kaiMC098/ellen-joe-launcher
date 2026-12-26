@@ -111,6 +111,8 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
     @Volatile var talking = false
     /** true while the AI is generating an answer (triggers curious thinking animation). */
     @Volatile var thinking = false
+    /** Triggers authentic Ellen Joe voice clips ("greet", "select", "confirm") synced to animations. */
+    @Volatile var onVoiceEvent: ((String) -> Unit)? = null
     /** Boca vinda da voz: abertura (0..1) e formato (-1 "u/o" .. 1 "i/e"). */
     @Volatile var mouthShape: (FloatArray) -> Unit = { it.fill(0f) }
     /** Segundos de fala que ainda faltam (grande = ainda vem mais). */
@@ -471,16 +473,18 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         return CompanionMotion(Array(bones.size) { ch.getName(bones[it]) ?: "" }, IntArray(bones.size) { at[parentOf(bones[it])] ?: -1 }, rest, base)
     }
 
-    // 25-bone procedural chatbot rig state (active when GLB has skin 0 and no authored clips).
+    // 35-bone full-body live chatbot animation director (active when GLB has skin 0 and no authored clips).
+    private enum class BotAct { RELAXED, HIPS, WAVE, POKE, HIDE, STRETCH, THINK, TALK }
     private data class RigBone(val name: String, val entity: Int, val rx: Float, val ry: Float, val rz: Float)
     private val rigBones = HashMap<String, RigBone>()
+    private val rigState = HashMap<String, FloatArray>() // smoothed [rx, ry, rz, ox, oy, oz]
     private var rigReady = false
     private val rigMat = FloatArray(16)
     private val mouthBuf = FloatArray(2)
-    private var blinkTimer = 2.6f
+    private var blinkTimer = 2.4f
     private var blinkProg = -1f
     private var doubleBlinkPending = false
-    private var gazeTimer = 1.8f
+    private var gazeTimer = 1.6f
     private var gazeX = 0f
     private var gazeY = 0f
     private var gazeTargetX = 0f
@@ -491,15 +495,39 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
     private var headLagZ = 0f
     private var headLagY = 0f
     private var rigTapKind = 0 // 0=body, 1=headpat
+    private var botAct = BotAct.WAVE
+    private var botActStart = 0f
+    private var botActDur = 3.2f
+    private var nextIdleAction = 4.0f
+    private var actCursor = 0
+    private var hideSide = -1f
+    private var rootOffX = 0f
+    private var rootOffZ = 0f
+    private var rootYawOff = 0f
+    private var spinExtra = 0f
+
+    private fun startBotAct(act: BotAct, t: Float, dur: Float) {
+        if (botAct != act) {
+            botAct = act
+            botActStart = t
+            botActDur = dur
+            if (act == BotAct.HIDE) hideSide = if (Random.nextBoolean()) -1f else 1f
+            if (act == BotAct.POKE) tell { onVoiceEvent?.invoke("select") }
+        }
+    }
 
     private fun setupChatbotRig(ch: FilamentAsset) {
         rigBones.clear()
+        rigState.clear()
         val tm = engine.transformManager
         val names = listOf(
-            "Root", "Hips", "LowerBody", "Spine", "Spine1", "Chest", "Neck", "Head",
+            "Root", "Hips", "LowerBody",
+            "LegL", "KneeL", "AnkleL", "LegR", "KneeR", "AnkleR",
+            "Spine", "Spine1", "Chest", "Neck", "Head",
             "Jaw", "EyeL", "EyeR", "LidUL", "LidUR",
             "HairF", "HairL", "HairR", "HairB",
-            "ArmL", "ElbowL", "ArmR", "ElbowR",
+            "ShoulderL", "ArmL", "ElbowL", "WristL",
+            "ShoulderR", "ArmR", "ElbowR", "WristR",
             "Tail0", "Tail1", "Tail2", "Tail3"
         )
         val tmp = FloatArray(16)
@@ -508,14 +536,21 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
             if (e != 0 && tm.hasComponent(e)) {
                 tm.getTransform(tm.getInstance(e), tmp)
                 rigBones[n] = RigBone(n, e, tmp[12], tmp[13], tmp[14])
+                rigState[n] = FloatArray(6)
             }
         }
-        rigReady = ch.instance.skinCount > 0 && rigBones.containsKey("Head") && rigBones.containsKey("Spine")
-        if (rigReady) Logger.info(tag, "Chatbot 25-bone rig ready: ${rigBones.size} bones")
+        rigReady = ch.instance.skinCount > 0 && rigBones.containsKey("Head") && rigBones.containsKey("ArmR")
+        botAct = BotAct.WAVE
+        botActStart = 0f
+        botActDur = 3.2f
+        nextIdleAction = 4.2f
+        if (rigReady) Logger.info(tag, "Chatbot 35-bone full-body rig ready: ${rigBones.size} bones")
     }
 
-    private fun setBonePose(
+    private fun blendBone(
         name: String,
+        dt: Float,
+        speed: Float,
         rotX: Float = 0f,
         rotY: Float = 0f,
         rotZ: Float = 0f,
@@ -524,15 +559,24 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         offZ: Float = 0f
     ) {
         val b = rigBones[name] ?: return
+        val st = rigState[name] ?: return
+        val k = (1f - exp(-dt * speed)).coerceIn(0f, 1f)
+        st[0] += (rotX - st[0]) * k
+        st[1] += (rotY - st[1]) * k
+        st[2] += (rotZ - st[2]) * k
+        st[3] += (offX - st[3]) * k
+        st[4] += (offY - st[4]) * k
+        st[5] += (offZ - st[5]) * k
         val tm = engine.transformManager
-        val cx = cos(rotX); val sx = sin(rotX)
-        val cy = cos(rotY); val sy = sin(rotY)
-        val cz = cos(rotZ); val sz = sin(rotZ)
+        val rx = st[0]; val ry = st[1]; val rz = st[2]
+        val cx = cos(rx); val sx = sin(rx)
+        val cy = cos(ry); val sy = sin(ry)
+        val cz = cos(rz); val sz = sin(rz)
         val m = rigMat
         m[0] = cy * cz;                m[1] = cy * sz;                m[2] = -sy;     m[3] = 0f
         m[4] = sx * sy * cz - cx * sz; m[5] = sx * sy * sz + cx * cz; m[6] = sx * cy; m[7] = 0f
         m[8] = cx * sy * cz + sx * sz; m[9] = cx * sy * sz - sx * cz; m[10] = cx * cy; m[11] = 0f
-        m[12] = b.rx + offX;           m[13] = b.ry + offY;           m[14] = b.rz + offZ; m[15] = 1f
+        m[12] = b.rx + st[3];          m[13] = b.ry + st[4];          m[14] = b.rz + st[5]; m[15] = 1f
         tm.setTransform(tm.getInstance(b.entity), m)
     }
 
@@ -540,128 +584,259 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         val speak = if (talking) 1f else 0f
         val think = if (!talking && thinking) 1f else 0f
 
-        // Smooth voice mouth level + fallback syllable rhythm when speaking.
+        // Smooth state switching between conversational, thinking, and playful idle activities.
+        when {
+            talking -> startBotAct(BotAct.TALK, t, 999f)
+            thinking -> startBotAct(BotAct.THINK, t, 999f)
+            botAct == BotAct.TALK || botAct == BotAct.THINK -> {
+                botAct = BotAct.RELAXED; botActStart = t; nextIdleAction = t + 4.5f + Random.nextFloat() * 3.0f
+            }
+            botAct != BotAct.RELAXED && t - botActStart > botActDur -> {
+                botAct = BotAct.RELAXED; botActStart = t; nextIdleAction = t + 4.8f + Random.nextFloat() * 3.5f
+            }
+            botAct == BotAct.RELAXED && t > nextIdleAction -> {
+                val cycle = listOf(BotAct.POKE, BotAct.HIPS, BotAct.HIDE, BotAct.WAVE, BotAct.STRETCH)
+                val pick = cycle[actCursor++ % cycle.size]
+                val dur = when (pick) {
+                    BotAct.HIDE -> 4.6f
+                    BotAct.POKE -> 3.4f
+                    BotAct.STRETCH -> 3.8f
+                    BotAct.WAVE -> 3.1f
+                    else -> 4.2f
+                }
+                startBotAct(pick, t, dur)
+            }
+        }
+        val u = (t - botActStart).coerceAtLeast(0f)
+
+        // Lip-sync voice envelope + natural syllable cadence.
         val rawMouth = if (talking) {
             runCatching { mouthShape(mouthBuf); mouthBuf[0].coerceIn(0f, 1f) }.getOrDefault(0f)
         } else 0f
-        val syllable = if (talking) {
-            val w = 0.5f + 0.5f * sin(t * 14.5f) * (0.65f + 0.35f * sin(t * 5.7f + 0.9f))
-            (0.18f + 0.82f * w)
-        } else 0f
-        val targetMouth = if (talking) max(rawMouth, syllable * 0.85f) else 0f
+        val syllable = if (talking) 0.20f + 0.80f * (0.5f + 0.5f * sin(t * 14.5f) * (0.65f + 0.35f * sin(t * 5.7f + 0.9f))) else 0f
+        val yawnJaw = if (botAct == BotAct.STRETCH && u in 0.9f..2.6f) sin(((u - 0.9f) / 1.7f) * PI.toFloat()).coerceIn(0f, 1f) * 0.22f else 0f
+        val targetMouth = max(if (talking) max(rawMouth, syllable * 0.85f) else 0f, yawnJaw)
         talkEnv += (targetMouth - talkEnv) * (1f - exp(-dt * 18f))
 
-        // Natural randomized blinking (with occasional cute double-blink).
+        // Natural blinking + playful wink during POKE + blissful eyes-shut on HEADPAT/STRETCH.
         blinkTimer -= dt
         if (blinkProg >= 0f) {
             blinkProg += dt / 0.145f
             if (blinkProg >= 1f) {
                 blinkProg = -1f
-                if (doubleBlinkPending) {
-                    doubleBlinkPending = false
-                    blinkTimer = 0.12f
-                } else {
-                    blinkTimer = 2.6f + Random.nextFloat() * 3.0f
-                }
+                if (doubleBlinkPending) { doubleBlinkPending = false; blinkTimer = 0.12f }
+                else blinkTimer = 2.6f + Random.nextFloat() * 3.0f
             }
         } else if (blinkTimer <= 0f) {
-            blinkProg = 0f
-            doubleBlinkPending = Random.nextFloat() < 0.22f
+            blinkProg = 0f; doubleBlinkPending = Random.nextFloat() < 0.22f
         }
-        val tapBlink = if (staticTapWiggle > 0.55f && rigTapKind == 1) 1f else 0f
-        val blink = max(
-            if (blinkProg >= 0f) sin(blinkProg * PI.toFloat()).coerceIn(0f, 1f) else 0f,
-            tapBlink
-        )
+        val autoBlink = if (blinkProg >= 0f) sin(blinkProg * PI.toFloat()).coerceIn(0f, 1f) else 0f
+        val stretchShut = if (botAct == BotAct.STRETCH && u in 1.0f..2.5f) 1f else 0f
+        val headpatShut = if (happyBounce > 0.35f && rigTapKind == 1) 1f else 0f
+        val pokeWink = if (botAct == BotAct.POKE && u in 0.9f..2.4f) 1f else 0f
+        val blinkL = maxOf(autoBlink, stretchShut, headpatShut)
+        val blinkR = maxOf(autoBlink, stretchShut, headpatShut, pokeWink)
 
-        // Subtle eye gaze drift: glances slightly toward chat panel when idle, upward when thinking, user when talking.
+        // Eye gaze drift.
         gazeTimer -= dt
         if (gazeTimer <= 0f) {
-            when {
-                talking -> { gazeTargetX = (Random.nextFloat() - 0.5f) * 0.06f; gazeTargetY = -0.01f; gazeTimer = 1.4f + Random.nextFloat() * 1.4f }
-                thinking -> { gazeTargetX = 0.10f + (Random.nextFloat() - 0.5f) * 0.05f; gazeTargetY = -0.08f; gazeTimer = 1.6f + Random.nextFloat() * 1.2f }
-                else -> { gazeTargetX = (Random.nextFloat() - 0.35f) * 0.12f; gazeTargetY = (Random.nextFloat() - 0.5f) * 0.05f; gazeTimer = 2.0f + Random.nextFloat() * 2.8f }
+            when (botAct) {
+                BotAct.TALK -> { gazeTargetX = (Random.nextFloat() - 0.5f) * 0.06f; gazeTargetY = -0.01f; gazeTimer = 1.4f + Random.nextFloat() * 1.2f }
+                BotAct.THINK -> { gazeTargetX = 0.12f; gazeTargetY = -0.09f; gazeTimer = 1.6f }
+                BotAct.HIDE -> { gazeTargetX = -hideSide * 0.18f; gazeTargetY = 0.0f; gazeTimer = 0.9f }
+                BotAct.POKE -> { gazeTargetX = 0f; gazeTargetY = -0.02f; gazeTimer = 1.0f }
+                else -> { gazeTargetX = (Random.nextFloat() - 0.38f) * 0.13f; gazeTargetY = (Random.nextFloat() - 0.5f) * 0.05f; gazeTimer = 1.8f + Random.nextFloat() * 2.5f }
             }
         }
-        val gLerp = 1f - exp(-dt * 6.5f)
+        val gLerp = 1f - exp(-dt * 7f)
         gazeX += (gazeTargetX - gazeX) * gLerp
         gazeY += (gazeTargetY - gazeY) * gLerp
 
-        // Decay tap reactions smoothly.
-        happyBounce *= exp(-4.5f * dt)
-        happyTilt *= exp(-3.5f * dt)
+        happyBounce *= exp(-4.2f * dt)
+        happyTilt *= exp(-3.2f * dt)
+        spinExtra *= exp(-3.0f * dt)
 
-        // Breathing & weight shift (slightly faster when talking).
-        val breathSpeed = 1.75f + speak * 0.65f + think * 0.25f
-        val br = sin(t * breathSpeed)
-        val brUp = 0.5f + 0.5f * br
-        val sway = sin(t * 0.72f) * (0.020f + think * 0.018f)
-        val hipShiftX = sin(t * 0.72f) * 0.008f
-        val bounceY = staticTapBounce.coerceIn(-0.03f, 0.06f)
-
-        // Smooth secondary lag from horizontal drag rotation inertia.
+        val breath = sin(t * (1.85f + speak * 0.55f))
+        val brUp = 0.5f + 0.5f * breath
         val dragNorm = (yawVel / 180f).coerceIn(-1f, 1f)
-        headLagZ += (-dragNorm * 0.12f - headLagZ) * (1f - exp(-dt * 7f))
-        headLagY += (-dragNorm * 0.22f - headLagY) * (1f - exp(-dt * 6f))
+        headLagZ += (-dragNorm * 0.14f - headLagZ) * (1f - exp(-dt * 7f))
+        headLagY += (-dragNorm * 0.24f - headLagY) * (1f - exp(-dt * 6f))
 
-        // Expressive head angles.
-        val headPitch = br * 0.018f +
-            sin(t * 5.2f) * 0.048f * speak +
-            sin(t * 1.3f) * 0.022f * think +
-            (if (rigTapKind == 1) sin(t * 11f) * 0.09f * happyBounce else -0.06f * happyBounce)
-        val headYaw = sin(t * 0.51f) * 0.075f +
-            sin(t * 2.3f) * 0.055f * speak +
-            0.09f * think + headLagY * 0.45f
-        val headRoll = sin(t * 0.85f + 0.6f) * 0.042f +
-            0.14f * think +
-            happyTilt * 0.18f +
-            sin(t * 3.1f) * 0.035f * speak +
-            headLagZ * 0.35f
+        // Target root offsets (HIDE slides sideways & peeks; POKE steps playfully toward user!).
+        var tRootX = 0f
+        var tRootZ = 0f
+        var tRootYaw = 0f
+        var hipDrop = 0f
+        var hipSway = sin(t * 0.85f) * 0.032f
+        var spineX = breath * 0.018f
+        var spineZ = -hipSway * 0.45f
+        var chestX = breath * 0.022f
+        var headX = breath * 0.02f
+        var headY = sin(t * 0.55f) * 0.08f + headLagY * 0.4f
+        var headZ = sin(t * 0.82f + 0.5f) * 0.045f + headLagZ * 0.35f
+        var legLX = 0f; var legLZ = 0.02f; var kneeL = 0f
+        var legRX = 0f; var legRZ = -0.02f; var kneeR = 0f
+
+        // Default relaxed standing arms (mathematically solved to hang cleanly beside thighs!).
+        var armLX = 0.681f; var armLY = 0.123f; var armLZ = 0.020f
+        var elbLX = 1.798f; var elbLY = 0.055f; var elbLZ = 1.037f
+        var armRX = 0.760f; var armRY = -0.175f; var armRZ = 0.085f
+        var elbRX = 1.730f; var elbRY = -0.392f; var elbRZ = -1.295f
+
+        when (botAct) {
+            BotAct.RELAXED -> {
+                // Soft living idle sway & breathing arm swing.
+                armLX += breath * 0.03f; armLZ += sin(t * 0.85f) * 0.035f
+                armRX += breath * 0.03f; armRZ -= sin(t * 0.85f) * 0.035f
+                legLX = sin(t * 0.85f) * 0.025f; kneeL = max(0f, -legLX) * 0.8f
+                legRX = -sin(t * 0.85f) * 0.025f; kneeR = max(0f, -legRX) * 0.8f
+            }
+            BotAct.HIPS -> {
+                // Confident Ellen Joe hands-on-hips pose.
+                armLX = 0.578f; armLY = 0.386f; armLZ = 0.603f
+                elbLX = 0.100f; elbLY = -0.090f; elbLZ = 1.068f
+                armRX = 0.617f; armRY = -0.446f; armRZ = -0.479f
+                elbRX = 0.130f; elbRY = 0.039f; elbRZ = -0.909f
+                hipSway = 0.055f + sin(t * 1.1f) * 0.018f
+                spineZ = -0.04f; headZ = -0.09f + sin(t * 1.1f) * 0.03f
+                legRZ = -0.07f; legRX = -0.06f; kneeR = 0.12f
+            }
+            BotAct.WAVE -> {
+                // Warm right-hand waving greeting!
+                val wv = 0.5f + 0.5f * sin(u * 10.5f)
+                armRX = -0.611f; armRY = -1.056f; armRZ = -0.759f
+                elbRX = 1.628f + (2.039f - 1.628f) * wv
+                elbRY = -1.027f + (-0.705f + 1.027f) * wv
+                elbRZ = -0.751f + (-1.243f + 0.751f) * wv
+                spineZ = -0.05f; headZ = -0.10f + sin(u * 5.2f) * 0.04f; headX = -0.04f
+                hipSway = 0.03f
+            }
+            BotAct.POKE -> {
+                // Cheeky "chọc người dùng": leans closer to the screen & pokes playfully 3 times!
+                val thrust = if (u in 0.5f..2.6f) absSin((u - 0.5f) * 4.5f) else 0f
+                tRootZ = 0.44f * sin((u / botActDur).coerceIn(0f, 1f) * PI.toFloat())
+                spineX = 0.15f + thrust * 0.08f; chestX = 0.06f
+                headX = -0.12f; headZ = 0.12f; headY = -0.05f
+                armRX = -0.465f - thrust * 0.14f; armRY = 0.095f; armRZ = -0.085f
+                elbRX = 1.560f; elbRY = -0.547f; elbRZ = -1.093f
+                armLX = 0.578f; armLY = 0.386f; armLZ = 0.603f
+                elbLX = 0.100f; elbLY = -0.090f; elbLZ = 1.068f
+                hipDrop = -0.03f
+            }
+            BotAct.HIDE -> {
+                // Playful "trốn tìm": ducks & slides to edge of screen, peeks back, switches side, pops home!
+                when {
+                    u < 1.8f -> {
+                        tRootX = hideSide * 0.62f; tRootYaw = -hideSide * 26f
+                        hipDrop = -0.14f; spineX = 0.10f; spineZ = -hideSide * 0.16f
+                        headZ = -hideSide * 0.22f; headY = -hideSide * 0.22f
+                        legLX = -0.28f; kneeL = 0.52f; legRX = -0.28f; kneeR = 0.52f
+                    }
+                    u < 3.4f -> {
+                        tRootX = -hideSide * 0.60f; tRootYaw = hideSide * 24f
+                        hipDrop = -0.12f; spineX = 0.08f; spineZ = hideSide * 0.14f
+                        headZ = hideSide * 0.20f; headY = hideSide * 0.20f
+                        legLX = -0.24f; kneeL = 0.44f; legRX = -0.24f; kneeR = 0.44f
+                    }
+                    else -> {
+                        tRootX = 0f; tRootYaw = 0f; hipDrop = 0.04f * sin(((u - 3.4f) / 1.2f) * PI.toFloat())
+                    }
+                }
+                // Cute shy peekaboo hands framing cheeks!
+                armLX = -0.148f; armLY = 0.082f; armLZ = 0.108f
+                elbLX = 0.147f; elbLY = 0.188f; elbLZ = -0.371f
+                armRX = -0.049f; armRY = -0.017f; armRZ = -0.031f
+                elbRX = 0.010f; elbRY = -0.164f; elbRZ = 0.597f
+            }
+            BotAct.STRETCH -> {
+                // Sleepy Ellen Joe full-body stretch & yawn!
+                val s = sin((u / botActDur).coerceIn(0f, 1f) * PI.toFloat())
+                armLX = -1.922f * s + 0.681f * (1f - s); armLY = 0.976f * s + 0.123f * (1f - s); armLZ = 0.113f * s
+                elbLX = 1.702f * s + 1.798f * (1f - s); elbLY = 0.193f * s + 0.055f * (1f - s); elbLZ = 0.924f * s + 1.037f * (1f - s)
+                armRX = -1.666f * s + 0.760f * (1f - s); armRY = -0.949f * s - 0.175f * (1f - s); armRZ = -0.287f * s + 0.085f * (1f - s)
+                elbRX = 1.678f * s + 1.730f * (1f - s); elbRY = -0.583f * s - 0.392f * (1f - s); elbRZ = -1.130f * s - 1.295f * (1f - s)
+                spineX = -0.14f * s; chestX = -0.09f * s; headX = -0.12f * s
+            }
+            BotAct.THINK -> {
+                // Hand up by chin, curious head tilt & upward gaze.
+                armRX = -0.000f; armRY = -0.024f; armRZ = -0.021f
+                elbRX = 0.012f; elbRY = -0.086f; elbRZ = 0.351f
+                armLX = 0.578f; armLY = 0.386f; armLZ = 0.603f
+                elbLX = 0.100f; elbLY = -0.090f; elbLZ = 1.068f
+                headZ = 0.16f + sin(t * 1.4f) * 0.03f; headY = 0.12f; headX = -0.06f
+                hipSway = -0.04f
+            }
+            BotAct.TALK -> {
+                // Expressive alternating conversational hand gestures + lively nods!
+                val g = 0.5f + 0.5f * sin(t * 3.1f)
+                armLX = 0.163f * g + 0.681f * (1f - g); armLY = 0.128f * g + 0.123f * (1f - g); armLZ = 0.123f * g + 0.020f * (1f - g)
+                elbLX = 0.625f * g + 1.798f * (1f - g); elbLY = 0.443f * g + 0.055f * (1f - g); elbLZ = -0.028f * g + 1.037f * (1f - g)
+                armRX = 0.249f * (1f - g) + 0.760f * g; armRY = -0.104f * (1f - g) - 0.175f * g; armRZ = -0.019f * (1f - g) + 0.085f * g
+                elbRX = 0.359f * (1f - g) + 1.730f * g; elbRY = -0.600f * (1f - g) - 0.392f * g; elbRZ = 0.276f * (1f - g) - 1.295f * g
+                spineX = 0.04f + absSin(t * 2.8f) * 0.03f
+                headX = sin(t * 5.0f) * 0.055f; headY = sin(t * 2.1f) * 0.08f; headZ = sin(t * 2.9f) * 0.045f
+            }
+        }
+
+        // Apply tap excitement overlay.
+        headZ += happyTilt * 0.16f * happyBounce
+        if (rigTapKind == 1 && happyBounce > 0.1f) headX += sin(t * 11f) * 0.08f * happyBounce
+
+        // Smoothly glide root offset (for HIDE sideways peek & POKE forward step).
+        val rk = 1f - exp(-dt * 4.2f)
+        rootOffX += (tRootX - rootOffX) * rk
+        rootOffZ += (tRootZ - rootOffZ) * rk
+        rootYawOff += (tRootYaw - rootYawOff) * rk
 
         val tm = engine.transformManager
         tm.openLocalTransformTransaction()
 
-        // Grounded legs/hips subtle weight shift + chest breathing.
-        setBonePose("Hips", rotZ = sway * 0.6f, rotY = sway * 0.8f, offX = hipShiftX, offY = bounceY * 0.55f + brUp * 0.005f)
-        setBonePose("LowerBody", rotZ = -sway * 0.45f, offY = -brUp * 0.003f)
-        setBonePose("Spine", rotX = -0.015f + br * 0.016f, rotZ = sway * 0.5f, rotY = sin(t * 0.55f) * 0.02f)
-        setBonePose("Spine1", rotX = br * 0.020f + 0.015f * speak * absSin(t * 3.2f), rotZ = sway * 0.35f)
-        setBonePose("Chest", rotX = br * 0.024f + sin(t * 4.4f) * 0.016f * speak, rotY = sin(t * 1.1f) * 0.018f * speak, offY = brUp * 0.004f)
+        val bounceY = staticTapBounce.coerceIn(-0.04f, 0.07f)
+        blendBone("Hips", dt, 6.5f, rotZ = hipSway * 0.5f, rotY = hipSway * 0.8f, offX = hipSway * 0.18f, offY = hipDrop + bounceY + brUp * 0.005f)
+        blendBone("LowerBody", dt, 6.5f, rotZ = -hipSway * 0.35f)
+        blendBone("LegL", dt, 6.5f, rotX = legLX, rotZ = legLZ)
+        blendBone("KneeL", dt, 6.5f, rotX = kneeL)
+        blendBone("AnkleL", dt, 6.5f, rotX = -legLX - kneeL * 0.65f)
+        blendBone("LegR", dt, 6.5f, rotX = legRX, rotZ = legRZ)
+        blendBone("KneeR", dt, 6.5f, rotX = kneeR)
+        blendBone("AnkleR", dt, 6.5f, rotX = -legRX - kneeR * 0.65f)
 
-        // Neck + Head + Headphones (headphones are rigidly weighted to Head!).
-        setBonePose("Neck", rotX = headPitch * 0.35f, rotY = headYaw * 0.35f, rotZ = headRoll * 0.35f)
-        setBonePose("Head", rotX = headPitch * 0.65f, rotY = headYaw * 0.65f, rotZ = headRoll * 0.65f)
+        blendBone("Spine", dt, 6.5f, rotX = spineX, rotZ = spineZ, rotY = sin(t * 0.5f) * 0.02f)
+        blendBone("Spine1", dt, 6.5f, rotX = spineX * 0.55f + breath * 0.015f, rotZ = spineZ * 0.5f)
+        blendBone("Chest", dt, 6.5f, rotX = chestX, rotY = sin(t * 1.1f) * 0.02f * speak, offY = brUp * 0.004f)
+        blendBone("Neck", dt, 8.5f, rotX = headX * 0.35f, rotY = headY * 0.35f, rotZ = headZ * 0.35f)
+        blendBone("Head", dt, 9.0f, rotX = headX * 0.65f, rotY = headY * 0.65f, rotZ = headZ * 0.65f)
 
-        // Jaw lip-sync + eye gaze + upper eyelid blink.
-        setBonePose("Jaw", rotX = talkEnv * 0.21f + happyBounce * 0.05f)
-        setBonePose("EyeL", rotX = gazeY - headPitch * 0.15f, rotY = gazeX - headYaw * 0.15f)
-        setBonePose("EyeR", rotX = gazeY - headPitch * 0.15f, rotY = gazeX - headYaw * 0.15f)
-        setBonePose("LidUL", offY = -0.021f * blink, offZ = 0.003f * blink)
-        setBonePose("LidUR", offY = -0.021f * blink, offZ = 0.003f * blink)
+        blendBone("Jaw", dt, 24f, rotX = talkEnv * 0.21f + happyBounce * 0.04f)
+        blendBone("EyeL", dt, 14f, rotX = gazeY - headX * 0.12f, rotY = gazeX - headY * 0.12f)
+        blendBone("EyeR", dt, 14f, rotX = gazeY - headX * 0.12f, rotY = gazeX - headY * 0.12f)
+        blendBone("LidUL", dt, 30f, offY = -0.021f * blinkL, offZ = 0.003f * blinkL)
+        blendBone("LidUR", dt, 30f, offY = -0.021f * blinkR, offZ = 0.003f * blinkR)
 
-        // Hair springy sway lagging behind head & breeze.
-        val breeze = sin(t * 1.65f) * 0.025f
-        setBonePose("HairF", rotX = -headPitch * 0.25f + breeze * 0.6f, rotZ = -headRoll * 0.35f + headLagZ * 0.6f)
-        setBonePose("HairL", rotZ = -headRoll * 0.45f + breeze + headLagZ * 0.9f, rotX = sin(t * 1.3f + 0.8f) * 0.025f)
-        setBonePose("HairR", rotZ = -headRoll * 0.45f - breeze + headLagZ * 0.9f, rotX = sin(t * 1.4f + 1.5f) * 0.025f)
-        setBonePose("HairB", rotX = absSin(t * 1.1f) * 0.025f + breeze * 0.7f, rotZ = -headRoll * 0.35f + headLagZ)
+        val breeze = sin(t * 1.7f) * 0.03f
+        blendBone("HairF", dt, 10f, rotX = -headX * 0.25f + breeze * 0.6f, rotZ = -headZ * 0.35f + headLagZ * 0.6f)
+        blendBone("HairL", dt, 10f, rotZ = -headZ * 0.45f + breeze + headLagZ * 0.9f, rotX = sin(t * 1.3f + 0.8f) * 0.025f)
+        blendBone("HairR", dt, 10f, rotZ = -headZ * 0.45f - breeze + headLagZ * 0.9f, rotX = sin(t * 1.4f + 1.5f) * 0.025f)
+        blendBone("HairB", dt, 10f, rotX = absSin(t * 1.1f) * 0.03f + breeze * 0.7f, rotZ = -headZ * 0.35f + headLagZ)
 
-        // Symmetric subtle breathing/talking arm motion so praying hands stay aligned together.
-        val armBreath = br * 0.022f + sin(t * 4.2f) * 0.025f * speak
-        val armLift = happyBounce * 0.03f
-        setBonePose("ArmL", rotX = -armBreath - armLift, rotZ = br * 0.012f)
-        setBonePose("ElbowL", rotX = -armBreath * 0.55f - armLift * 0.5f)
-        setBonePose("ArmR", rotX = -armBreath - armLift, rotZ = -br * 0.012f)
-        setBonePose("ElbowR", rotX = -armBreath * 0.55f - armLift * 0.5f)
+        blendBone("ShoulderL", dt, 6.0f, rotZ = breath * 0.02f)
+        blendBone("ArmL", dt, 6.0f, rotX = armLX, rotY = armLY, rotZ = armLZ)
+        blendBone("ElbowL", dt, 6.5f, rotX = elbLX, rotY = elbLY, rotZ = elbLZ)
+        blendBone("WristL", dt, 7.0f, rotX = sin(t * 1.8f) * 0.06f)
 
-        // Signature Ellen Joe shark tail S-wave (faster & livelier when talking or tapped!).
-        val tailFreq = 1.9f + speak * 2.1f + think * 0.7f + happyBounce * 5.0f
-        val tailAmp = 0.085f + speak * 0.09f + happyBounce * 0.14f
-        val tailBias = headLagY * 0.38f
-        setBonePose("Tail0", rotY = sin(t * tailFreq) * tailAmp * 0.55f + tailBias * 0.3f, rotX = cos(t * tailFreq * 0.5f) * 0.025f)
-        setBonePose("Tail1", rotY = sin(t * tailFreq - 0.75f) * tailAmp * 0.85f + tailBias * 0.5f, rotX = cos(t * tailFreq * 0.5f - 0.4f) * 0.03f)
-        setBonePose("Tail2", rotY = sin(t * tailFreq - 1.50f) * tailAmp * 1.10f + tailBias * 0.7f, rotZ = sin(t * tailFreq - 1.2f) * 0.04f)
-        setBonePose("Tail3", rotY = sin(t * tailFreq - 2.25f) * tailAmp * 1.35f + tailBias * 0.9f, rotZ = sin(t * tailFreq - 1.9f) * 0.06f)
+        blendBone("ShoulderR", dt, 6.0f, rotZ = -breath * 0.02f)
+        blendBone("ArmR", dt, 6.0f, rotX = armRX, rotY = armRY, rotZ = armRZ)
+        blendBone("ElbowR", dt, 6.5f, rotX = elbRX, rotY = elbRY, rotZ = elbRZ)
+        blendBone("WristR", dt, 7.0f, rotX = sin(t * 1.8f + 0.5f) * 0.06f)
+
+        // Lively Ellen Joe shark tail S-wave across all 4 segments.
+        val tailFreq = 2.0f + speak * 2.0f + think * 0.7f + happyBounce * 5.0f + (if (botAct == BotAct.POKE || botAct == BotAct.WAVE) 1.5f else 0f)
+        val tailAmp = 0.095f + speak * 0.09f + happyBounce * 0.14f + (if (botAct == BotAct.HIDE) 0.06f else 0f)
+        val tailBias = headLagY * 0.42f
+        blendBone("Tail0", dt, 10f, rotY = sin(t * tailFreq) * tailAmp * 0.55f + tailBias * 0.3f, rotX = cos(t * tailFreq * 0.5f) * 0.03f)
+        blendBone("Tail1", dt, 10f, rotY = sin(t * tailFreq - 0.75f) * tailAmp * 0.85f + tailBias * 0.5f, rotX = cos(t * tailFreq * 0.5f - 0.4f) * 0.035f)
+        blendBone("Tail2", dt, 10f, rotY = sin(t * tailFreq - 1.50f) * tailAmp * 1.10f + tailBias * 0.7f, rotZ = sin(t * tailFreq - 1.2f) * 0.045f)
+        blendBone("Tail3", dt, 10f, rotY = sin(t * tailFreq - 2.25f) * tailAmp * 1.35f + tailBias * 0.9f, rotZ = sin(t * tailFreq - 1.9f) * 0.065f)
 
         tm.commitLocalTransformTransaction()
     }
@@ -887,13 +1062,26 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
                     }
                     if (tapAt != null || poked.getAndSet(false) || celebrateSoon) {
                         celebrateSoon = false
-                        // Distinguish headpat (top 38% of view) vs body/tail tap for varied chatbot reactions.
                         rigTapKind = if (tapAt != null && vpH > 0 && tapAt[1] < vpH * 0.38f) 1 else 0
-                        staticTapVel = if (rigTapKind == 1) 0.55f else 0.90f
+                        staticTapVel = if (rigTapKind == 1) 0.55f else 0.95f
                         staticTapWiggle = 1f
                         happyBounce = 1f
                         happyTilt = if (Random.nextBoolean()) 1f else -1f
-                        tell(onTouchSaid)
+                        if (rigReady && !talking && !thinking) {
+                            if (rigTapKind == 1) {
+                                startBotAct(BotAct.HIPS, t, 3.0f)
+                                tell(onTouchSaid)
+                            } else {
+                                // Body tap cycles fun interactive actions (poke user, hide & seek, wave, stretch)!
+                                val tapCycle = listOf(BotAct.POKE, BotAct.HIDE, BotAct.WAVE, BotAct.STRETCH)
+                                val next = tapCycle[actCursor++ % tapCycle.size]
+                                val dur = when (next) { BotAct.HIDE -> 4.6f; BotAct.POKE -> 3.4f; BotAct.STRETCH -> 3.8f; else -> 3.1f }
+                                startBotAct(next, t, dur)
+                                if (next != BotAct.POKE) tell { onVoiceEvent?.invoke("confirm") }
+                            }
+                        } else {
+                            tell(onTouchSaid)
+                        }
                     }
                 } else {
                     if (hit == CompanionHit.BODY) poked.set(true)
@@ -1015,16 +1203,16 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
                 staticTapBounce = 0f; staticTapVel = 0f
             }
             staticTapWiggle *= exp(-4.8f * dt)
-            val rad = Math.toRadians((yaw + sin(idleT * 12f) * 3.5f * staticTapWiggle).toDouble())
+            val rad = Math.toRadians((yaw + rootYawOff + sin(idleT * 12f) * 3.0f * staticTapWiggle).toDouble())
             val c = cos(rad).toFloat()
             val sn = sin(rad).toFloat()
             val rootM = FloatArray(16)
             rootM[0] = c * modelScale;  rootM[1] = 0f;         rootM[2] = -sn * modelScale; rootM[3] = 0f
             rootM[4] = 0f;              rootM[5] = modelScale; rootM[6] = 0f;               rootM[7] = 0f
             rootM[8] = sn * modelScale; rootM[9] = 0f;         rootM[10] = c * modelScale;  rootM[11] = 0f
-            rootM[12] = modelTx
+            rootM[12] = modelTx + rootOffX
             rootM[13] = modelTy + if (rigReady) 0f else (sin(idleT * 1.4f) * 0.009f + staticTapBounce.coerceIn(-0.04f, 0.09f))
-            rootM[14] = modelTz
+            rootM[14] = modelTz + rootOffZ
             rootM[15] = 1f
             if (tm.hasComponent(ch.root)) tm.setTransform(tm.getInstance(ch.root), rootM)
             if (rigReady) stepChatbotRig(idleT, dt)
