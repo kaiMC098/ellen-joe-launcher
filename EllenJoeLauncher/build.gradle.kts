@@ -25,7 +25,9 @@ val launcherName = project.findProperty("launcher_name") as? String ?: error("Th
 val launcherShortName = project.findProperty("launcher_short_name") as? String ?: error("The \"launcher_short_name\" property is not set in gradle.properties.")
 val launcherUrl = project.findProperty("url_home") as? String ?: error("The \"url_home\" property is not set in gradle.properties.")
 
-val launcherVersionCode = (project.findProperty("launcher_version_code") as? String)?.toIntOrNull() ?: error("The \"launcher_version_code\" property is not set as an integer in gradle.properties.")
+val launcherVersionCode = (project.findProperty("versionCode") as? String)?.toIntOrNull()
+    ?: (project.findProperty("launcher_version_code") as? String)?.toIntOrNull()
+    ?: error("The \"launcher_version_code\" property is not set as an integer in gradle.properties.")
 val launcherVersionName = project.findProperty("launcher_version_name") as? String ?: error("The \"launcher_version_name\" property is not set in gradle.properties.")
 
 val defaultOAuthClientID = project.findProperty("oauth_client_id") as? String
@@ -33,6 +35,8 @@ val defaultStorePassword = System.getenv("STORE_PASSWORD")?.takeIf { it.isNotBla
 val defaultKeyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() } ?: project.findProperty("default_key_password") as? String ?: error("The \"default_key_password\" property is not set in gradle.properties.")
 val cryogenicKeystore = file("cryogenic_launcher.jks")
 val hasCryogenicKeystore = cryogenicKeystore.isFile
+// Shared public debug keystore so CI and local debug APKs keep the same signature and update in-place.
+val ciDebugKeystore = rootProject.file(".github/ci/debug.keystore")
 
 val projectArch: String = System.getProperty("arch", "arm64")
 //-Dstorage=is: internal storage mode (game files in EllenJoeLauncher folder)
@@ -69,6 +73,14 @@ android {
             keyAlias = "cryogenic"
             keyPassword = defaultKeyPassword
         }
+        getByName("debug") {
+            if (ciDebugKeystore.isFile) {
+                storeFile = ciDebugKeystore
+                storePassword = System.getenv("DEBUG_STORE_PASSWORD")?.takeIf { it.isNotBlank() } ?: "android"
+                keyAlias = System.getenv("DEBUG_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "androiddebugkey"
+                keyPassword = System.getenv("DEBUG_KEY_PASSWORD")?.takeIf { it.isNotBlank() } ?: "android"
+            }
+        }
     }
 
     defaultConfig {
@@ -102,7 +114,7 @@ android {
             //debug instala ao lado da versão oficial; IS debug também separada da debug normal
             applicationIdSuffix = if (storageIS) ".is.debug" else ".debug"
             versionNameSuffix = "-debug"
-            if (hasCryogenicKeystore) signingConfig = signingConfigs.getByName("cryogenic")
+            signingConfig = if (hasCryogenicKeystore) signingConfigs.getByName("cryogenic") else signingConfigs.getByName("debug")
         }
     }
 

@@ -83,11 +83,22 @@ jobs:
         run: |
           mkdir -p "$HOME/.android"
           cp .github/ci/debug.keystore "$HOME/.android/debug.keystore"
+          keytool -list -v -keystore .github/ci/debug.keystore -storepass android | grep -E "Alias name:|Owner:|Valid from:|SHA256:"
 
       - name: Build
         run: |
           chmod +x gradlew
-          ./gradlew :EllenJoeLauncher:assembleDebug -Darch=${{ matrix.arch }} --stacktrace
+          VERSION_CODE=$((201000 + GITHUB_RUN_NUMBER))
+          echo "Using versionCode=$VERSION_CODE"
+          ./gradlew :EllenJoeLauncher:assembleDebug -Darch=${{ matrix.arch }} -PversionCode="$VERSION_CODE" --stacktrace
+
+      - name: Verify APK identity & signature
+        run: |
+          APK=$(ls EllenJoeLauncher/build/outputs/apk/debug/*.apk | head -n 1)
+          echo "APK=$APK"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$APK" | grep -E "^package:|^sdkVersion:|^targetSdkVersion:"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump xmltree "$APK" --file AndroidManifest.xml | grep -E "provider|authorities" || true
+          "$ANDROID_HOME/build-tools/37.0.0/apksigner" verify --print-certs "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4

@@ -252,7 +252,7 @@
 
         <provider
             android:name=".provider.FolderProvider"
-            android:authorities="${packageName}.document.provider"
+            android:authorities="${applicationId}.document.provider"
             android:exported="true"
             android:grantUriPermissions="true"
             android:permission="android.permission.MANAGE_DOCUMENTS">
@@ -262,7 +262,7 @@
         </provider>
         <provider
             android:name="androidx.core.content.FileProvider"
-            android:authorities="${packageName}.provider"
+            android:authorities="${applicationId}.provider"
             android:exported="false"
             android:grantUriPermissions="true">
             <meta-data
