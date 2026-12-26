@@ -1,5 +1,0 @@
-# judul: Pesan changelog di Discord kini berbahasa Inggris
-[id]
-~ Pesan changelog di Discord kini berbahasa Inggris.
-[en]
-~ The Discord changelog message is now in English.

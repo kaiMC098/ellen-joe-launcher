@@ -1,52 +1,43 @@
 *.iml
 .gradle
+.idea
+.kotlin
 /local.properties
-local.properties
-/.idea/
 .DS_Store
 /build
 /captures
 .externalNativeBuild
 .cxx
+local.properties
+.oauth_client_id.txt
+.store_password.txt
+.key_password.txt
+.curseforge_api.txt
+LWJGL/build/
+LWJGL/*/build/
 
-# Keystores & credentials
-*.keystore
-!gradle/ej-debug.keystore
-*.jks
-*.p12
-*.pfx
-*.key
-google-services.json
+# AI agent
+.zcode/
+.agent/
+.claude/
+.cursor/
+.codex/
+.continue/
+.aider/
+.roo/
+.windsurf/
+.trae/
+.gemini/
+.ampersand/
 
-# Built outputs
-*.apk
-*.aab
+.vscode/
+
+
+# builds e arquivos locais
 build/
-app/build/
-
-# Mesin Rust (Starling): dipasang saat build oleh scripts/fetch-horizon-engine.sh, tidak disimpan di repo
-/app/src/starling/
-/app/src/main/jniLibs/*/libhorizon_android.so
-/app/src/main/jniLibs/*/libstarling_java.so
-/app/src/main/jniLibs/*/libstarling_javac.so
-/app/src/main/jniLibs/*/libadrenotools.so
-/app/src/main/jniLibs/*/libhook_impl.so
-/app/src/main/jniLibs/*/libmain_hook.so
-/app/src/main/jniLibs/*/libfile_redirect_hook.so
-/app/src/main/assets/licenses/starling/
-/app/src/main/assets/licenses/rust-engine/
-/app/src/main/jniLibs/*/libstarling_android.so
-/.horizon-engine-installed
-
-# Kotlin / OS specific
-.kotlin/
-Thumbs.db
-
-# SDK Discord (berlisensi, tidak boleh dibagikan ulang): diunduh workflow dari repo privat saat build
-/app/libs/discord_partner_sdk.aar
-
-# Catatan "Yang baru" dibuat saat build oleh scripts/release-notes.py, tidak disimpan di repo
-/app/src/main/assets/whatsnew.json
-
-# local SDD workspace
-.superpowers/
+*.jks
+*.keystore
+cmod-sdk/out/
+__pycache__/
+PetLib/rust/target/
+!.github/ci/debug.keystore
