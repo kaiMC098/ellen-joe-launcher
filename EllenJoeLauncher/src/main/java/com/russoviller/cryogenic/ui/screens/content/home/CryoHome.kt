@@ -326,7 +326,8 @@ private fun CryoHomeContent(
                         .fillMaxHeight(),
                     version = version,
                     onManage = {
-                        if (version != null) actions.openVersionSettings(version) else actions.downloadMods()
+                        val currentVersion = version
+                        if (currentVersion != null) actions.openVersionSettings(currentVersion) else actions.downloadMods()
                     },
                     onBrowseShaders = actions.downloadShaders
                 )
