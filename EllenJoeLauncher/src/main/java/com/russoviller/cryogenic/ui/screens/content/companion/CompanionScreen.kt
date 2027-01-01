@@ -372,7 +372,27 @@ private fun Stage(modifier: Modifier, onBack: () -> Unit) {
         onDispose { lifecycle.removeObserver(obs) }
     }
 
-    Box(modifier = modifier) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0x551B1233), Color(0x880B0814))
+                )
+            )
+            .border(
+                1.dp,
+                Brush.verticalGradient(
+                    listOf(
+                        CryoGlassColors.Aurora.copy(alpha = 0.55f),
+                        CryoGlassColors.Ice.copy(alpha = 0.35f),
+                        CryoGlassColors.IceSoft.copy(alpha = 0.45f)
+                    )
+                ),
+                RoundedCornerShape(24.dp)
+            )
+            .padding(4.dp)
+    ) {
         if (!failed) {
             AndroidView(
                 modifier = Modifier
@@ -599,6 +619,46 @@ internal fun ChatPanel(modifier: Modifier, onSettings: () -> Unit) {
                 style = MaterialTheme.typography.labelMedium,
                 color = Color.White
             )
+        }
+
+        // Quick suggestion chips matching Mockup 2
+        val chips = listOf(
+            stringResource(R.string.ellen_ai_chip_fps),
+            stringResource(R.string.ellen_ai_chip_log),
+            stringResource(R.string.ellen_ai_chip_shader),
+            stringResource(R.string.ellen_ai_chip_ram)
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            chips.chunked(2).forEach { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    pair.forEach { chip ->
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(Color.White.copy(alpha = 0.06f))
+                                .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.30f), RoundedCornerShape(12.dp))
+                                .clickable(enabled = !AssistantBrain.busy) {
+                                    AssistantBrain.send(chip)
+                                }
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = chip,
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold,
+                                color = CryoGlassColors.Frost.copy(alpha = 0.90f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
         }
 
         //digitação

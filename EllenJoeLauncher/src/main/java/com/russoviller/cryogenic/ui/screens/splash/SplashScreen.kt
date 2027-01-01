@@ -1,37 +1,44 @@
-/*
- * Zalith Launcher 2
- * Copyright (C) 2025-2026 MovTery <movtery228@qq.com> and contributors
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
- * See the GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/gpl-3.0.txt>.
- */
-
 package com.russoviller.cryogenic.ui.screens.splash
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation3.runtime.entryProvider
+import com.russoviller.cryogenic.BuildConfig
+import com.russoviller.cryogenic.R
 import com.russoviller.cryogenic.components.InstallableItem
 import com.russoviller.cryogenic.legal.AvailableAgreement
 import com.russoviller.cryogenic.ui.base.BaseScreen
+import com.russoviller.cryogenic.ui.components.CryoGlassColors
 import com.russoviller.cryogenic.ui.screens.NavStateHost
 import com.russoviller.cryogenic.ui.screens.NestedNavDisplay
 import com.russoviller.cryogenic.ui.screens.game.overshoot
@@ -40,12 +47,6 @@ import com.russoviller.cryogenic.ui.screens.rememberTransitionSpec
 import com.russoviller.cryogenic.viewmodel.SplashBackStackViewModel
 import kotlinx.coroutines.flow.StateFlow
 
-/**
- * @param startAllTask 开启全部的解压任务
- * @param onWelcomeFinished 完成欢迎页
- * @param availableAgreement 完整的可用协议数据
- * @param unpackItems 解压任务列表
- */
 @Composable
 fun SplashScreen(
     startAllTask: () -> Unit,
@@ -54,19 +55,20 @@ fun SplashScreen(
     unpackItems: List<InstallableItem>,
     screenViewModel: SplashBackStackViewModel
 ) {
-    //o túnel é um só atrás de todas as telas da entrada
     val stage = rememberEntrance()
-    CompositionLocalProvider(LocalEntrance provides stage) { NavStateHost(rootKey = screenViewModel.splashScreen) {
-        EntranceStage(stage, Modifier.fillMaxSize())
-        NavigationUI(
-            modifier = Modifier.fillMaxSize(),
-            startAllTask = startAllTask,
-            onWelcomeFinished = onWelcomeFinished,
-            availableAgreement = availableAgreement,
-            unpackItems = unpackItems,
-            screenViewModel = screenViewModel
-        )
-    } }
+    CompositionLocalProvider(LocalEntrance provides stage) {
+        NavStateHost(rootKey = screenViewModel.splashScreen) {
+            EntranceStage(stage, Modifier.fillMaxSize())
+            NavigationUI(
+                modifier = Modifier.fillMaxSize(),
+                startAllTask = startAllTask,
+                onWelcomeFinished = onWelcomeFinished,
+                availableAgreement = availableAgreement,
+                unpackItems = unpackItems,
+                screenViewModel = screenViewModel
+            )
+        }
+    }
 }
 
 @Composable
@@ -79,7 +81,6 @@ private fun NavigationUI(
     screenViewModel: SplashBackStackViewModel
 ) {
     val backStack = screenViewModel.splashScreen.backStack
-
     val currentKey = backStack.lastOrNull()
     LaunchedEffect(currentKey) {
         screenViewModel.splashScreen.currentKey = currentKey
@@ -127,10 +128,109 @@ private fun LoadingScreen(
         screenKey = SplashOperation.Loading,
         currentKey = screenViewModel.splashScreen.currentKey
     ) {
-        val stage = LocalEntrance.current; val t0 = remember { stage.time }
+        val stage = LocalEntrance.current
+        val t0 = remember { stage.time }
         EntranceFrame {
-            //quase sempre isto passa num piscar: só a logo, que surge depois de um instante
-            LogoCore(stage, Modifier.align(Alignment.Center).size(150.dp), open = { overshoot(stage.time - t0, 0.12f, 0.55f, 1.3f) }, charge = { smooth(stage.time - t0, 0.2f, 1.4f) })
+            val shape = RoundedCornerShape(26.dp)
+            Row(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .clip(shape)
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color(0xD91A1230), Color(0xEC0C0916))
+                        )
+                    )
+                    .border(
+                        1.dp,
+                        Brush.horizontalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.22f),
+                                CryoGlassColors.Ice.copy(alpha = 0.65f),
+                                Color.White.copy(alpha = 0.22f)
+                            )
+                        ),
+                        shape
+                    )
+                    .padding(horizontal = 28.dp, vertical = 20.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                LogoCore(
+                    stage,
+                    Modifier.size(86.dp),
+                    open = { overshoot(stage.time - t0, 0.0f, 0.45f, 1.15f) },
+                    charge = { smooth(stage.time - t0, 0.05f, 1.2f) }
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = "Ellen Joe Launcher",
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontWeight = FontWeight.Black,
+                            fontSize = 23.sp,
+                            brush = Brush.horizontalGradient(
+                                listOf(Color.White, CryoGlassColors.Aurora, CryoGlassColors.Ice)
+                            )
+                        ),
+                        maxLines = 1
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "@ellenjoe023",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = CryoGlassColors.Aurora.copy(alpha = 0.85f)
+                        )
+                        Text(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .background(CryoGlassColors.IceSoft.copy(alpha = 0.35f))
+                                .padding(horizontal = 7.dp, vertical = 1.dp),
+                            text = "v${BuildConfig.VERSION_NAME}",
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White
+                        )
+                    }
+                    // Slim animated violet shimmer bar
+                    Box(
+                        modifier = Modifier
+                            .padding(top = 4.dp)
+                            .width(210.dp)
+                            .height(5.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.12f))
+                            .drawBehind {
+                                val u = ((stage.time * 0.9f) % 1.4f) - 0.4f
+                                val barW = size.width * 0.45f
+                                val x = u * size.width
+                                drawRoundRect(
+                                    brush = Brush.horizontalGradient(
+                                        listOf(
+                                            Color.Transparent,
+                                            CryoGlassColors.IceSoft,
+                                            CryoGlassColors.Aurora,
+                                            Color.Transparent
+                                        ),
+                                        startX = x,
+                                        endX = x + barW
+                                    ),
+                                    topLeft = Offset(x, 0f),
+                                    size = Size(barW, size.height),
+                                    cornerRadius = CornerRadius(size.height / 2f)
+                                )
+                            }
+                    )
+                    Text(
+                        text = stringResource(R.string.ellen_splash_loading),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = CryoGlassColors.Frost.copy(alpha = 0.72f),
+                        maxLines = 1
+                    )
+                }
+            }
         }
     }
 }

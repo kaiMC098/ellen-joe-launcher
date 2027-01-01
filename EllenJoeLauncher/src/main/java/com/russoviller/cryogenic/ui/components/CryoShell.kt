@@ -762,12 +762,24 @@ fun EllenBottomDock(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(
-                                modifier = Modifier.size(if (compact) 17.dp else 18.dp),
-                                painter = entry.icon,
-                                contentDescription = entry.label,
-                                tint = if (entry.selected) Color.White else CryoGlassColors.Aurora.copy(alpha = 0.82f)
-                            )
+                            if (entry.tintIcon) {
+                                Icon(
+                                    modifier = Modifier.size(if (compact) 17.dp else 18.dp),
+                                    painter = entry.icon,
+                                    contentDescription = entry.label,
+                                    tint = if (entry.selected) Color.White else CryoGlassColors.Aurora.copy(alpha = 0.82f)
+                                )
+                            } else {
+                                androidx.compose.foundation.Image(
+                                    painter = entry.icon,
+                                    contentDescription = entry.label,
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                    modifier = Modifier
+                                        .size(if (compact) 20.dp else 22.dp)
+                                        .clip(CircleShape)
+                                        .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.72f), CircleShape)
+                                )
+                            }
                             if (!compact || entry.selected) {
                                 Text(
                                     text = entry.label,
@@ -779,52 +791,6 @@ fun EllenBottomDock(
                                 )
                             }
                         }
-                    }
-
-                    // Ellen Joe AI assistant pill matching mockup placement & violet glow.
-                    val aiInteraction = remember { MutableInteractionSource() }
-                    Row(
-                        modifier = Modifier
-                            .height(if (compact) 36.dp else 40.dp)
-                            .cryoLiquidPress(aiInteraction)
-                            .clip(CircleShape)
-                            .background(
-                                Brush.horizontalGradient(
-                                    if (aiSelected) listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice)
-                                    else listOf(CryoGlassColors.IceSoft.copy(alpha = 0.30f), CryoGlassColors.Navy.copy(alpha = 0.85f))
-                                )
-                            )
-                            .border(
-                                1.dp,
-                                CryoGlassColors.Aurora.copy(alpha = if (aiSelected) 0.92f else 0.55f),
-                                CircleShape
-                            )
-                            .clickable(
-                                interactionSource = aiInteraction,
-                                indication = LocalIndication.current,
-                                onClick = onAiClick
-                            )
-                            .padding(start = 4.dp, end = if (compact) 10.dp else 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        androidx.compose.foundation.Image(
-                            painter = painterResource(R.drawable.img_cryo_brand),
-                            contentDescription = aiLabel,
-                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                            modifier = Modifier
-                                .size(if (compact) 26.dp else 28.dp)
-                                .clip(CircleShape)
-                                .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.65f), CircleShape)
-                        )
-                        Text(
-                            text = aiLabel,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Black,
-                            color = Color.White,
-                            maxLines = 1,
-                            softWrap = false
-                        )
                     }
 
                     if (moreEntries.isNotEmpty()) {

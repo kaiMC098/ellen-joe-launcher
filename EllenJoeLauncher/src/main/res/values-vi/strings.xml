@@ -122,7 +122,7 @@
     <string name="error_bad_gateway">(%s) Máy chủ gốc đã trả về phản hồi không hợp lệ</string>
     <string name="error_service_unavailable">(%s) Máy chủ tạm thời không thể xử lý yêu cầu</string>
     <string name="error_gateway_timeout">(%s) Máy chủ đã không nhận được phản hồi kịp thời</string>
-    <string name="welcome_screen_subtitle">Cảm nhận cái lạnh của một trải nghiệm mới.</string>
+    <string name="welcome_screen_subtitle">Trình khởi chạy Minecraft Java mượt mà mang phong cách Ellen Joe.</string>
     <string name="welcome_screen_title">Chào mừng!</string>
     <string name="welcome_screen_badge">Làm bằng ♥ cho Android</string>
     <string name="welcome_screen_feature_light">Nhẹ</string>
@@ -135,7 +135,7 @@
     <string name="welcome_screen_feature_modern_desc">Chủ đề, hình nền và cài đặt sẵn theo ý bạn.</string>
     <string name="welcome_screen_feature_android_desc">Minecraft Java trên điện thoại, có mod và shader.</string>
     <string name="welcome_screen_ready_title">Đã sẵn sàng!</string>
-    <string name="welcome_screen_ready_desc">Chạm Bắt đầu và bước vào thế giới băng.</string>
+    <string name="welcome_screen_ready_desc">Chạm Bắt đầu để vào Ellen Joe Launcher.</string>
     <string name="welcome_screen_ready_terms">Đọc và đồng ý các điều khoản bên dưới để tiếp tục.</string>
     <string name="welcome_screen_next">Tiếp</string>
     <string name="welcome_screen_back">Quay lại</string>
@@ -1815,7 +1815,7 @@
     
 
 <string name="cryo_home_welcome">Chào mừng trở lại</string>
-    <string name="cryo_home_guest">Lữ khách băng giá</string>
+    <string name="cryo_home_guest">Khách Ellen Joe</string>
     <string name="cryo_home_play">CHƠI</string>
     <string name="cryo_home_ready">Sẵn sàng chơi</string>
     <string name="cryo_home_no_version">Chưa cài phiên bản nào</string>
@@ -2096,7 +2096,7 @@
     <string name="cryo_presets_preview">Xem trước</string>
     <string name="cryo_presets_save_title">Lưu cài đặt sẵn</string>
     <string name="cryo_presets_name_label">Tên cài đặt sẵn</string>
-    <string name="cryo_presets_name_hint">VD: Đêm băng giá</string>
+    <string name="cryo_presets_name_hint">VD: Tím đêm Ellen Joe</string>
     <string name="cryo_presets_default_name">Cài đặt sẵn</string>
     <string name="cryo_presets_save">Lưu cài đặt sẵn</string>
     <string name="cryo_presets_save_summary">Lưu chủ đề, màu của chủ đề, các tinh chỉnh màu và dải màu, 4 hình nền (nền, thẻ chính, 9:16 và trình quản lý tệp) cùng độ mờ của từng cái.</string>
@@ -3467,4 +3467,9 @@
     <string name="ellen_dock_compact_summary">Chỉ hiện biểu tượng cho các tab không chọn để tiết kiệm chỗ</string>
     <string name="ellen_dock_collapsed_title">Ẩn thanh nút dưới</string>
     <string name="ellen_dock_collapsed_summary">Có thể bấm mũi tên nhỏ ở dưới màn hình để ẩn/hiện bất cứ lúc nào</string>
+    <string name="ellen_splash_loading">Đang khởi động Ellen Joe Launcher…</string>
+    <string name="ellen_ai_chip_fps">Tối ưu FPS cho 1.21.4</string>
+    <string name="ellen_ai_chip_log">Xem log lỗi mới nhất</string>
+    <string name="ellen_ai_chip_shader">Gợi ý Shader đẹp</string>
+    <string name="ellen_ai_chip_ram">Cách cấp RAM hợp lý</string>
 </resources>

@@ -86,6 +86,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -742,13 +743,21 @@ private fun EllenHeroBanner(
                     Row(
                         modifier = Modifier
                             .height(48.dp)
+                            .drawBehind {
+                                drawRoundRect(
+                                    color = CryoGlassColors.Ice.copy(alpha = 0.34f),
+                                    topLeft = Offset(-4.dp.toPx(), -4.dp.toPx()),
+                                    size = Size(size.width + 8.dp.toPx(), size.height + 8.dp.toPx()),
+                                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(18.dp.toPx())
+                                )
+                            }
                             .clip(ctaShape)
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice, Color(0xFFC084FC))
                                 )
                             )
-                            .border(1.2.dp, Color.White.copy(alpha = 0.72f), ctaShape)
+                            .border(1.2.dp, Color.White.copy(alpha = 0.78f), ctaShape)
                             .clickable { if (hasVersion) actions.launch(version) else actions.downloadGame() }
                             .padding(horizontal = 18.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -786,6 +795,11 @@ private fun EllenHeroBanner(
                         iconRes = R.drawable.ic_settings_filled,
                         label = stringResource(R.string.ellen_btn_settings),
                         onClick = actions.openControlSettings
+                    )
+                    HeroActionPill(
+                        iconRes = R.drawable.ic_cryo_gamepad,
+                        label = stringResource(R.string.ellen_topbar_controller),
+                        onClick = actions.openHudManager
                     )
                     HeroActionPill(
                         iconRes = R.drawable.ic_refresh,
@@ -898,26 +912,42 @@ private fun EllenAccountMiniCard(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Box(
-                modifier = Modifier
-                    .size(50.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(
-                        safeRadialGradient(
-                            listOf(CryoGlassColors.Ice.copy(alpha = 0.35f), CryoGlassColors.Deep.copy(alpha = 0.85f))
-                        )
-                    )
-                    .border(1.5.dp, CryoGlassColors.Ice.copy(alpha = 0.72f), RoundedCornerShape(14.dp)),
+                modifier = Modifier.size(54.dp),
                 contentAlignment = Alignment.Center
             ) {
-                if (account != null) {
-                    PlayerFace(account = account, avatarSize = 36.dp)
-                } else {
-                    Icon(
-                        modifier = Modifier.size(24.dp),
-                        painter = painterResource(R.drawable.ic_add),
-                        contentDescription = null,
-                        tint = CryoGlassColors.Aurora
-                    )
+                // Glowing violet pedestal halo matching mockup 1
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .size(width = 48.dp, height = 14.dp)
+                        .background(
+                            safeRadialGradient(
+                                listOf(CryoGlassColors.Ice.copy(alpha = 0.65f), Color.Transparent)
+                            )
+                        )
+                )
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(
+                            safeRadialGradient(
+                                listOf(CryoGlassColors.Ice.copy(alpha = 0.35f), CryoGlassColors.Deep.copy(alpha = 0.88f))
+                            )
+                        )
+                        .border(1.5.dp, CryoGlassColors.Aurora.copy(alpha = 0.72f), RoundedCornerShape(14.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (account != null) {
+                        PlayerFace(account = account, avatarSize = 34.dp)
+                    } else {
+                        Icon(
+                            modifier = Modifier.size(24.dp),
+                            painter = painterResource(R.drawable.ic_add),
+                            contentDescription = null,
+                            tint = CryoGlassColors.Aurora
+                        )
+                    }
                 }
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

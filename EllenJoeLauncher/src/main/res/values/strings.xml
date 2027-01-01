@@ -122,7 +122,7 @@
     <string name="error_bad_gateway">(%s) The server received an invalid response from an upstream server</string>
     <string name="error_service_unavailable">(%s) The server is temporarily unable to handle the request</string>
     <string name="error_gateway_timeout">(%s) The server did not receive a timely response</string>
-    <string name="welcome_screen_subtitle">Feel the chill of a new experience.</string>
+    <string name="welcome_screen_subtitle">Your smooth obsidian-violet Minecraft Java launcher.</string>
     <string name="welcome_screen_title">Welcome!</string>
     <string name="welcome_screen_badge">Made with ♥ for Android</string>
     <string name="welcome_screen_feature_light">Lightweight</string>
@@ -135,7 +135,7 @@
     <string name="welcome_screen_feature_modern_desc">Themes, wallpapers and presets your way.</string>
     <string name="welcome_screen_feature_android_desc">Minecraft Java on your phone, with mods and shaders.</string>
     <string name="welcome_screen_ready_title">All set!</string>
-    <string name="welcome_screen_ready_desc">Tap Get Started and step into the ice.</string>
+    <string name="welcome_screen_ready_desc">Tap Get Started to enter Ellen Joe Launcher.</string>
     <string name="welcome_screen_ready_terms">Read and accept the terms below to continue.</string>
     <string name="welcome_screen_next">Next</string>
     <string name="welcome_screen_back">Back</string>
@@ -3469,4 +3469,9 @@ On Fish Audio there is already a custom %1$s voice ready to use: it works as soo
     <string name="ellen_dock_compact_summary">Shows icons with tighter pill spacing for wider screens</string>
     <string name="ellen_dock_collapsed_title">Hide Bottom Dock</string>
     <string name="ellen_dock_collapsed_summary">Toggle anytime with the small arrow button above the dock</string>
+    <string name="ellen_splash_loading">Starting Ellen Joe Launcher…</string>
+    <string name="ellen_ai_chip_fps">Optimize FPS for 1.21.4</string>
+    <string name="ellen_ai_chip_log">Check latest crash log</string>
+    <string name="ellen_ai_chip_shader">Recommend nice shaders</string>
+    <string name="ellen_ai_chip_ram">How much RAM to allocate?</string>
 </resources>

@@ -594,6 +594,13 @@ fun MainScreen(
                     onClick = { if (!inAccountsScreen) toAccountsScreen() }
                 ),
                 CryoNavEntry(
+                    icon = painterResource(R.drawable.img_cryo_brand),
+                    label = stringResource(R.string.cryo_nav_ai),
+                    selected = inCompanionScreen,
+                    tintIcon = false,
+                    onClick = toCompanionScreen
+                ),
+                CryoNavEntry(
                     icon = painterResource(R.drawable.ic_settings_filled),
                     label = stringResource(R.string.cryo_nav_settings),
                     selected = inSettingsScreen,
