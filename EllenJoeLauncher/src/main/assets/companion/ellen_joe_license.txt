@@ -1,11 +1,11 @@
 Model Information:
-* title:	Ellen Joe Cofe By Ghost73
-* source:	https://sketchfab.com/3d-models/ellen-joe-cofe-by-ghost73-ca0292cc4fb24f82b86062861793d4ca
-* author:	Ghost73 (https://sketchfab.com/Ghost73_2)
+* title:	Ellen Joe (Zenless Zone Zero)
+* character:	Ellen Joe (copyright miHoYo / HoYoverse)
+* author:	观海子 (BiliBili: https://space.bilibili.com/ — 观海子)
+* format:	Converted from PMX to glTF/GLB (140-joint rig, 18 facial morph targets) for non-commercial use in Ellen Joe Launcher.
 
-Model License:
-* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
-* requirements:	Author must be credited. Commercial use is allowed.
-
-Attribution:
-This work is based on "Ellen Joe Cofe By Ghost73" (https://sketchfab.com/3d-models/ellen-joe-cofe-by-ghost73-ca0292cc4fb24f82b86062861793d4ca) by Ghost73 (https://sketchfab.com/Ghost73_2), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+License & Usage Notes:
+* Non-commercial fan work only. Commercial redistribution is prohibited by the model author.
+* Redistribution of the unmodified model is not permitted.
+* Always credit the author (观海子) and original IP owner (miHoYo / HoYoverse).
+* Physics, rigging, weights, facial morphs, and textures were adapted for real-time Filament mobile rendering.

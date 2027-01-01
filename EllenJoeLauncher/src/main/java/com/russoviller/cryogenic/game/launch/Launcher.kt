@@ -418,6 +418,40 @@ abstract class Launcher(
 
         // Some phones are not using the right number of cores, fix that
         args.add("-XX:ActiveProcessorCount=${activeProcessorCount()}")
+
+        // Ellen Joe Smart G1GC tuning: reduces lag spikes & GC pauses without touching user GC overrides.
+        if (AllSettings.ellenSmartGc.getValue() && args.none { it.startsWith("-XX:+Use") && it.endsWith("GC") }) {
+            val regionMb = if (ramAllocation >= 2048) 16 else 8
+            if (runtime.isJDK8) {
+                args.addAll(
+                    listOf(
+                        "-XX:+UseG1GC",
+                        "-XX:+UnlockExperimentalVMOptions",
+                        "-XX:G1NewSizePercent=20",
+                        "-XX:G1ReservePercent=15",
+                        "-XX:MaxGCPauseMillis=50",
+                        "-XX:G1HeapRegionSize=${regionMb}M"
+                    )
+                )
+            } else {
+                args.addAll(
+                    listOf(
+                        "-XX:+UseG1GC",
+                        "-XX:+ParallelRefProcEnabled",
+                        "-XX:MaxGCPauseMillis=50",
+                        "-XX:+UnlockExperimentalVMOptions",
+                        "-XX:G1NewSizePercent=20",
+                        "-XX:G1MaxNewSizePercent=40",
+                        "-XX:G1ReservePercent=15",
+                        "-XX:G1HeapRegionSize=${regionMb}M",
+                        "-XX:G1HeapWastePercent=5",
+                        "-XX:G1MixedGCCountTarget=4",
+                        "-XX:InitiatingHeapOccupancyPercent=20"
+                    )
+                )
+            }
+            LoggerBridge.appendInfo("Ellen Smart G1GC enabled (region=${regionMb}M, jdk8=${runtime.isJDK8})")
+        }
     }
 
     companion object {
@@ -578,6 +612,14 @@ abstract class Launcher(
             if (AllSettings.dumpShaders.getValue()) map["LIBGL_VGPU_DUMP"] = "1"
             if (AllSettings.zinkPreferSystemDriver.getValue()) map["POJAV_ZINK_PREFER_SYSTEM_DRIVER"] = "1"
             if (AllSettings.vsyncInZink.getValue()) map["POJAV_VSYNC_IN_ZINK"] = "1"
+            // Ellen Joe Mesa/GPU boost: skip redundant GL error checks & enlarge GLSL cache to avoid stutter.
+            if (AllSettings.ellenMesaBoost.getValue()) {
+                map.putIfAbsent("MESA_NO_ERROR", "1")
+                map.putIfAbsent("MESA_GLSL_CACHE_MAX_SIZE", "512M")
+            }
+            if (AllSettings.ellenMesaGlThread.getValue()) {
+                map.putIfAbsent("mesa_glthread", "true")
+            }
 
             if (FFmpegPluginManager.isAvailable) map["POJAV_FFMPEG_PATH"] = FFmpegPluginManager.executablePath!!
         }

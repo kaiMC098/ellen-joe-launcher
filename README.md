@@ -84,7 +84,7 @@
 Phòng riêng của **Ellen Joe** ngay trong launcher, kết hợp kết xuất 3D **Filament** và trí tuệ nhân tạo:
 
 - **3 chế độ AI linh hoạt**: **Tự động** · **Trên máy** (LiteRT-LM, hỗ trợ `Gemma 4 E2B`) · **Đám mây** (API bên ngoài / Ollama).
-- **Mô hình 3D đầy đủ chi tiết**: *Ellen Joe Cofe By Ghost73* (20 mesh, 3 texture 2K sắc nét, tối ưu từ 247 xuống **186 xương** để tương thích mượt với giới hạn GPU của Filament).
+- **Mô hình 3D PMX mới nhất (观海子 / miHoYo)**: 3 mesh chính, 3 texture PNG sắc nét, tối ưu từ 487 xương xuống **140 xương** cùng **18 biểu cảm vertex morph thật** (`blink`, `wink_l/r`, `smile`, `jito`, `smug`, `surprised`, `angry/trouble/smile brow` và lip-sync 5 nguyên âm `a/i/u/e/o`) tương thích mượt với Filament.
 - **13 trạng thái chuyển động toàn thân mượt mà**: `IDLE`, `ARMS_CROSS` (khoanh tay), `HIPS` (chống hông), `SHY` (ngại), `THINK` (suy nghĩ khi AI trả lời), `HAPPY` (vui vẻ), `SURPRISED` (giật mình dựng đuôi), `WAVE` (vẫy tay chào), `POKE` (chọc người dùng), `STRETCH` (vươn vai), `HIDE` (trốn tìm), `LOOK_BACK` (ngoái nhìn khoe đuôi cá mập) và `TALK` (cử chỉ tay khi nói).
 - **Chuyển động tự nhiên**: Điều khiển bằng lò xo giảm chấn, sóng S liên tục trên **9 xương đuôi cá mập**, quán tính cho **tóc / váy / dây nơ**, tự căn chân chạm đất, co ngón tay tự nhiên và liếc mắt.
 - **Tương tác trực tiếp**: Chạm vào đầu hoặc thân để đổi phản ứng, kéo ngang để xoay 360°; tích hợp **7 đoạn giọng Ellen Joe gốc** cùng giọng đọc tiếng Việt (`vi-VN`).
@@ -125,7 +125,7 @@ Xin gửi lời cảm ơn chân thành nhất tới các tác giả, đội ngũ
 | :--- | :--- | :--- |
 | **[Cryogenic Launcher](https://github.com/RussoViller/Cryogenic-Launcher)** | **RussoViller** | Mã nguồn gốc chính, hệ thống giao diện kính, phòng trợ lý 3D và nhiều tính năng mở rộng |
 | **[Zalith Launcher 2](https://github.com/ZalithLauncher/ZalithLauncher2)** | **MovTery & cộng tác viên** | Nền tảng launcher Android cốt lõi (GNU GPL v3.0) |
-| **[Ellen Joe Cofe By Ghost73](https://sketchfab.com/3d-models/ellen-joe-cofe-by-ghost73-ca0292cc4fb24f82b86062861793d4ca)** | **[Ghost73](https://sketchfab.com/Ghost73_2)** | Mô hình 3D trợ lý Ellen Joe ([CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/)) |
+| **[Ellen Joe 3D Model (ZZZ)](https://www.bilibili.com/)** | **观海子 (BiliBili) / miHoYo** | Mô hình 3D trợ lý Ellen Joe (phi thương mại, đã chuyển đổi PMX → glTF với 140 xương & 18 morph) |
 | **[PojavLauncher](https://github.com/PojavLauncherTeam/PojavLauncher)** | PojavLauncher Team | Kiến trúc chạy Minecraft: Java Edition trên Android |
 | **[Fold Craft Launcher (FCL)](https://github.com/FCL-Team/FoldCraftLauncher)** | FCL-Team | Tham khảo hệ thống điều khiển cảm ứng / HUD |
 | **[HMCL](https://github.com/HMCL-dev/HMCL)** · **[PCL2](https://github.com/Meloong-Git/PCL)** · **[ZL2 Plus](https://github.com/Star1xr/ZalithLauncher2Plus)** | Các nhóm tác giả | Ý tưởng & thành phần quản lý phiên bản/mod |

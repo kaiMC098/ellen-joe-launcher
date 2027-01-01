@@ -616,8 +616,9 @@ private fun CryoDockTab(index: Int, tab: CryoTab, blob: LiquidBlob? = null) {
 }
 
 /**
- * Floating bottom pill navigation dock for Ellen Joe Launcher.
- * Gives every screen 100% horizontal width and looks distinct from Cryogenic/Zalith's left rail.
+ * Collapsible obsidian-violet Liquid Glass bottom navigation dock for Ellen Joe Launcher.
+ * Features a smooth chevron toggle (`▾` / `▴`) to hide or restore the dock, compact mode,
+ * smooth spring active pill transitions, and 100% horizontal room for every screen.
  */
 @Composable
 fun EllenBottomDock(
@@ -630,175 +631,273 @@ fun EllenBottomDock(
     modifier: Modifier = Modifier
 ) {
     var moreExpanded by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val collapsed = com.russoviller.cryogenic.setting.AllSettings.ellenDockCollapsed.state
+    val compact = com.russoviller.cryogenic.setting.AllSettings.ellenDockCompact.state
+    val perf = com.russoviller.cryogenic.setting.AllSettings.ellenPerfMode.state
     val moreActive = moreEntries.any { it.selected }
-    Box(
+    val dockShape = androidx.compose.foundation.shape.RoundedCornerShape(if (compact) 20.dp else 24.dp)
+    val rimBrush = Brush.horizontalGradient(
+        listOf(
+            Color.White.copy(alpha = 0.16f),
+            CryoGlassColors.Ice.copy(alpha = 0.65f),
+            CryoGlassColors.Aurora.copy(alpha = 0.45f),
+            Color.White.copy(alpha = 0.16f)
+        )
+    )
+    val glassBg = Brush.verticalGradient(
+        listOf(
+            CryoGlassColors.Navy.copy(alpha = if (perf) 0.96f else 0.86f),
+            CryoGlassColors.Deep.copy(alpha = if (perf) 0.98f else 0.94f)
+        )
+    )
+
+    Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        contentAlignment = Alignment.Center
+            .padding(horizontal = 10.dp, vertical = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Row(
+        // Sleek chevron pill to hide/show the bottom dock cleanly.
+        val chevronRotation by animateFloatAsState(
+            targetValue = if (collapsed) 180f else 0f,
+            animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.72f, stiffness = 420f),
+            label = "dockChevron"
+        )
+        Box(
             modifier = Modifier
-                .height(50.dp)
-                .clip(androidx.compose.foundation.shape.RoundedCornerShape(25.dp))
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xEB151822), Color(0xF50A0B0F))
-                    )
-                )
-                .border(
-                    1.dp,
-                    Brush.horizontalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.14f),
-                            CryoGlassColors.Ice.copy(alpha = 0.45f),
-                            Color.White.copy(alpha = 0.14f)
-                        )
-                    ),
-                    androidx.compose.foundation.shape.RoundedCornerShape(25.dp)
-                )
-                .horizontalScroll(rememberScrollState())
-                .padding(horizontal = 6.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                .padding(bottom = if (collapsed) 2.dp else 3.dp)
+                .width(if (collapsed) 54.dp else 44.dp)
+                .height(if (collapsed) 22.dp else 16.dp)
+                .clip(CircleShape)
+                .background(CryoGlassColors.Navy.copy(alpha = if (collapsed) 0.92f else 0.78f))
+                .border(1.dp, CryoGlassColors.Ice.copy(alpha = if (collapsed) 0.72f else 0.45f), CircleShape)
+                .clickable {
+                    com.russoviller.cryogenic.setting.AllSettings.ellenDockCollapsed.save(!collapsed)
+                },
+            contentAlignment = Alignment.Center
         ) {
-            entries.forEach { entry ->
-                val bg = if (entry.selected) {
-                    Brush.horizontalGradient(listOf(CryoGlassColors.Ice, CryoGlassColors.IceSoft))
-                } else {
-                    Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
-                }
-                val fg = if (entry.selected) CryoGlassColors.Deep else CryoGlassColors.Frost.copy(alpha = 0.85f)
+            Icon(
+                modifier = Modifier
+                    .size(16.dp)
+                    .graphicsLayer { rotationZ = chevronRotation },
+                painter = painterResource(R.drawable.ic_keyboard_arrow_down),
+                contentDescription = null,
+                tint = CryoGlassColors.Aurora
+            )
+        }
+
+        androidx.compose.animation.AnimatedVisibility(
+            visible = !collapsed,
+            enter = androidx.compose.animation.fadeIn(tween(180)) +
+                androidx.compose.animation.expandVertically(
+                    animationSpec = androidx.compose.animation.core.spring(dampingRatio = 0.8f, stiffness = 420f),
+                    expandFrom = Alignment.Bottom
+                ),
+            exit = androidx.compose.animation.fadeOut(tween(140)) +
+                androidx.compose.animation.shrinkVertically(
+                    animationSpec = tween(180, easing = FastOutSlowInEasing),
+                    shrinkTowards = Alignment.Bottom
+                )
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 4.dp),
+                contentAlignment = Alignment.Center
+            ) {
                 Row(
                     modifier = Modifier
-                        .height(40.dp)
-                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
-                        .background(bg)
-                        .clickable(onClick = entry.onClick)
-                        .padding(horizontal = if (entry.selected) 14.dp else 11.dp),
+                        .height(if (compact) 44.dp else 50.dp)
+                        .clip(dockShape)
+                        .background(glassBg)
+                        .drawBehind {
+                            if (cryoLiquid && !perf) {
+                                // Subtle top glass sheen without heavy per-frame blur.
+                                drawRect(
+                                    brush = Brush.verticalGradient(
+                                        0f to Color.White.copy(alpha = 0.16f),
+                                        0.45f to Color.White.copy(alpha = 0.03f),
+                                        0.5f to Color.Transparent
+                                    )
+                                )
+                            }
+                        }
+                        .border(1.dp, rimBrush, dockShape)
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 6.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(if (compact) 3.dp else 5.dp)
                 ) {
-                    Icon(
-                        modifier = Modifier.size(18.dp),
-                        painter = entry.icon,
-                        contentDescription = entry.label,
-                        tint = fg
-                    )
-                    Text(
-                        text = entry.label,
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = if (entry.selected) FontWeight.Black else FontWeight.SemiBold,
-                        color = fg,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                }
-            }
+                    entries.forEach { entry ->
+                        val interaction = remember { MutableInteractionSource() }
+                        val selProgress by animateFloatAsState(
+                            if (entry.selected) 1f else 0f,
+                            animationSpec = tween(190, easing = FastOutSlowInEasing),
+                            label = "dockSel"
+                        )
+                        val activeBg = Brush.horizontalGradient(
+                            listOf(
+                                CryoGlassColors.IceSoft.copy(alpha = 0.35f + 0.55f * selProgress),
+                                CryoGlassColors.Ice.copy(alpha = 0.25f + 0.55f * selProgress)
+                            )
+                        )
+                        val fg = if (entry.selected) Color.White else CryoGlassColors.Frost.copy(alpha = 0.80f)
+                        Row(
+                            modifier = Modifier
+                                .height(if (compact) 36.dp else 40.dp)
+                                .cryoLiquidPress(interaction)
+                                .clip(CircleShape)
+                                .then(
+                                    if (entry.selected) Modifier
+                                        .background(activeBg)
+                                        .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.72f), CircleShape)
+                                    else Modifier
+                                )
+                                .clickable(
+                                    interactionSource = interaction,
+                                    indication = LocalIndication.current,
+                                    onClick = entry.onClick
+                                )
+                                .padding(horizontal = if (compact) (if (entry.selected) 12.dp else 9.dp) else (if (entry.selected) 14.dp else 11.dp)),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(if (compact) 17.dp else 18.dp),
+                                painter = entry.icon,
+                                contentDescription = entry.label,
+                                tint = if (entry.selected) Color.White else CryoGlassColors.Aurora.copy(alpha = 0.82f)
+                            )
+                            if (!compact || entry.selected) {
+                                Text(
+                                    text = entry.label,
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (entry.selected) FontWeight.Black else FontWeight.SemiBold,
+                                    color = fg,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                    }
 
-            if (moreEntries.isNotEmpty()) {
-                Box {
+                    // Ellen Joe AI assistant pill matching mockup placement & violet glow.
+                    val aiInteraction = remember { MutableInteractionSource() }
                     Row(
                         modifier = Modifier
-                            .height(40.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
+                            .height(if (compact) 36.dp else 40.dp)
+                            .cryoLiquidPress(aiInteraction)
+                            .clip(CircleShape)
                             .background(
-                                if (moreActive || moreExpanded) CryoGlassColors.Ice.copy(alpha = 0.22f)
-                                else Color.White.copy(alpha = 0.06f)
+                                Brush.horizontalGradient(
+                                    if (aiSelected) listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice)
+                                    else listOf(CryoGlassColors.IceSoft.copy(alpha = 0.30f), CryoGlassColors.Navy.copy(alpha = 0.85f))
+                                )
                             )
-                            .clickable { moreExpanded = true }
-                            .padding(horizontal = 11.dp),
+                            .border(
+                                1.dp,
+                                CryoGlassColors.Aurora.copy(alpha = if (aiSelected) 0.92f else 0.55f),
+                                CircleShape
+                            )
+                            .clickable(
+                                interactionSource = aiInteraction,
+                                indication = LocalIndication.current,
+                                onClick = onAiClick
+                            )
+                            .padding(start = 4.dp, end = if (compact) 10.dp else 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Icon(
-                            modifier = Modifier.size(18.dp),
-                            painter = painterResource(R.drawable.ic_cryo_menu),
-                            contentDescription = moreLabel,
-                            tint = if (moreActive) CryoGlassColors.Ice else CryoGlassColors.Frost
+                        androidx.compose.foundation.Image(
+                            painter = painterResource(R.drawable.img_cryo_brand),
+                            contentDescription = aiLabel,
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                            modifier = Modifier
+                                .size(if (compact) 26.dp else 28.dp)
+                                .clip(CircleShape)
+                                .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.65f), CircleShape)
                         )
                         Text(
-                            text = moreLabel,
+                            text = aiLabel,
                             style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (moreActive) CryoGlassColors.Ice else CryoGlassColors.Frost,
+                            fontWeight = FontWeight.Black,
+                            color = Color.White,
                             maxLines = 1,
                             softWrap = false
                         )
                     }
-                    androidx.compose.material3.DropdownMenu(
-                        expanded = moreExpanded,
-                        onDismissRequest = { moreExpanded = false },
-                        modifier = Modifier
-                            .background(Color(0xFF14161F))
-                            .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.35f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
-                    ) {
-                        moreEntries.forEach { m ->
-                            androidx.compose.material3.DropdownMenuItem(
-                                text = {
+
+                    if (moreEntries.isNotEmpty()) {
+                        Box {
+                            Row(
+                                modifier = Modifier
+                                    .height(if (compact) 36.dp else 40.dp)
+                                    .clip(CircleShape)
+                                    .background(
+                                        if (moreActive || moreExpanded) CryoGlassColors.Ice.copy(alpha = 0.25f)
+                                        else Color.White.copy(alpha = 0.06f)
+                                    )
+                                    .border(
+                                        1.dp,
+                                        CryoGlassColors.Ice.copy(alpha = if (moreActive) 0.65f else 0.20f),
+                                        CircleShape
+                                    )
+                                    .clickable { moreExpanded = true }
+                                    .padding(horizontal = if (compact) 9.dp else 11.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Icon(
+                                    modifier = Modifier.size(17.dp),
+                                    painter = painterResource(R.drawable.ic_cryo_menu),
+                                    contentDescription = moreLabel,
+                                    tint = if (moreActive) CryoGlassColors.Aurora else CryoGlassColors.Frost
+                                )
+                                if (!compact) {
                                     Text(
-                                        text = m.label,
-                                        color = if (m.selected) CryoGlassColors.Ice else Color.White,
-                                        fontWeight = if (m.selected) FontWeight.Bold else FontWeight.Medium
+                                        text = moreLabel,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = if (moreActive) CryoGlassColors.Aurora else CryoGlassColors.Frost,
+                                        maxLines = 1,
+                                        softWrap = false
                                     )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        modifier = Modifier.size(18.dp),
-                                        painter = m.icon,
-                                        contentDescription = null,
-                                        tint = if (m.selected) CryoGlassColors.Ice else CryoGlassColors.Frost
-                                    )
-                                },
-                                onClick = {
-                                    moreExpanded = false
-                                    m.onClick()
                                 }
-                            )
+                            }
+                            androidx.compose.material3.DropdownMenu(
+                                expanded = moreExpanded,
+                                onDismissRequest = { moreExpanded = false },
+                                modifier = Modifier
+                                    .background(CryoGlassColors.Navy)
+                                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.45f), androidx.compose.foundation.shape.RoundedCornerShape(14.dp))
+                            ) {
+                                moreEntries.forEach { m ->
+                                    androidx.compose.material3.DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = m.label,
+                                                color = if (m.selected) CryoGlassColors.Aurora else Color.White,
+                                                fontWeight = if (m.selected) FontWeight.Bold else FontWeight.Medium
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                modifier = Modifier.size(18.dp),
+                                                painter = m.icon,
+                                                contentDescription = null,
+                                                tint = if (m.selected) CryoGlassColors.Aurora else CryoGlassColors.Frost
+                                            )
+                                        },
+                                        onClick = {
+                                            moreExpanded = false
+                                            m.onClick()
+                                        }
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-            }
-
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = 2.dp)
-                    .size(width = 1.dp, height = 22.dp)
-                    .background(Color.White.copy(alpha = 0.16f))
-            )
-
-            Row(
-                modifier = Modifier
-                    .height(40.dp)
-                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(20.dp))
-                    .background(
-                        if (aiSelected) CryoGlassColors.Ice
-                        else Color(0xFF28121A)
-                    )
-                    .border(
-                        1.dp,
-                        CryoGlassColors.Ice.copy(alpha = 0.72f),
-                        androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
-                    )
-                    .clickable(onClick = onAiClick)
-                    .padding(start = 4.dp, end = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                androidx.compose.foundation.Image(
-                    painter = painterResource(R.drawable.img_cryo_brand),
-                    contentDescription = aiLabel,
-                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                    modifier = Modifier.size(30.dp).clip(CircleShape)
-                )
-                Text(
-                    text = aiLabel,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Black,
-                    color = if (aiSelected) CryoGlassColors.Deep else Color.White,
-                    maxLines = 1,
-                    softWrap = false
-                )
             }
         }
     }

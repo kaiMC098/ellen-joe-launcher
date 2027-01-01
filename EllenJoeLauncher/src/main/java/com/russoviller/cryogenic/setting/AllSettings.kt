@@ -479,10 +479,22 @@ object AllSettings : SettingsRegistry() {
     /**
      * 启动器背景元素不透明度
      */
-    val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 80, 20..100)
+    val launcherBackgroundOpacity = intSetting("launcherBackgroundOpacity", 72, 20..100)
 
-    /** Liquid Glass: todo o visual do launcher em vidro líquido. */
-    val cryoInterface2 = boolSetting("cryoInterface2", false)
+    /** Liquid Glass: enabled by default for the Ellen Joe obsidian-violet theme. */
+    val cryoInterface2 = boolSetting("cryoInterface2", true)
+    /** Bottom navigation dock collapsed state (toggled by small chevron arrow). */
+    val ellenDockCollapsed = boolSetting("ellenDockCollapsed", false)
+    /** Compact bottom navigation dock (icons + tighter pill spacing). */
+    val ellenDockCompact = boolSetting("ellenDockCompact", false)
+    /** Lightweight UI performance mode (disables heavy shadow/blur/lens passes). */
+    val ellenPerfMode = boolSetting("ellenPerfMode", false)
+    /** Smart tuned G1GC flags injected when user didn't supply custom GC flags. */
+    val ellenSmartGc = boolSetting("ellenSmartGc", true)
+    /** Mesa/Zink GPU boost env vars (MESA_NO_ERROR=1, larger shader cache). */
+    val ellenMesaBoost = boolSetting("ellenMesaBoost", true)
+    /** Optional mesa_glthread=true for OpenGL multi-thread command submission. */
+    val ellenMesaGlThread = boolSetting("ellenMesaGlThread", false)
     /** Ignorar a cutscene (estrela) ao ligar o Liquid Glass pelo botão. */
     val cryoLiquidSkipCutscene = boolSetting("cryoLiquidSkipCutscene", false)
     /** Ligar o Liquid Glass com um toque, sem segurar o botão. */

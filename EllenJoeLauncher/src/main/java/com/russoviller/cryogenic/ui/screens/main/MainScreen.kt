@@ -640,7 +640,7 @@ fun MainScreen(
                 if (!inCompanionScreen) TopBar(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(48.dp),
+                        .height(50.dp),
                     mainScreenKey = mainScreenKey,
                     inLauncherScreen = inLauncherScreen,
                     taskRunning = taskRunning,
@@ -650,6 +650,13 @@ fun MainScreen(
                         screenBackStackModel.mainScreen.backStack.removeFirstOrNull()
                     },
                     toAccountsScreen = toAccountsScreen,
+                    openControlSettings = {
+                        screenBackStackModel.settingsScreen.clearWith(NormalNavKey.Settings.Control)
+                        screenBackStackModel.mainScreen.removeAndNavigateTo(
+                            removes = screenBackStackModel.clearBeforeNavKeys,
+                            screenKey = screenBackStackModel.settingsScreen
+                        )
+                    },
                     openFileManager = openFileManager,
                     changeExpandedState = {
                         changeTasksExpandedState()
@@ -693,7 +700,7 @@ fun MainScreen(
                     com.russoviller.cryogenic.ui.components.EllenBottomDock(
                         entries = primaryNavEntries,
                         moreEntries = extraNavEntries,
-                        aiLabel = "AI",
+                        aiLabel = stringResource(R.string.cryo_nav_ai),
                         aiSelected = inCompanionScreen,
                         onAiClick = toCompanionScreen,
                         moreLabel = stringResource(R.string.generic_more)
@@ -733,6 +740,7 @@ private fun <E: TitledNavKey> TopBar(
     contentColor: Color,
     onScreenBack: () -> Unit,
     toAccountsScreen: () -> Unit,
+    openControlSettings: () -> Unit,
     openFileManager: () -> Unit,
     changeExpandedState: () -> Unit,
     idle: Boolean,
@@ -740,81 +748,154 @@ private fun <E: TitledNavKey> TopBar(
     inCompanionScreen: Boolean = false,
     toCompanionScreen: () -> Unit = {},
 ) {
+    val currentAccount by com.russoviller.cryogenic.game.account.AccountsManager.currentAccountFlow.collectAsStateWithLifecycle()
     CompositionLocalProvider(
         LocalContentColor provides contentColor
     ) {
         Row(
             modifier = modifier.padding(horizontal = 10.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
             val parentRes = mainScreenKey?.title
             val childRes = (mainScreenKey as? BackStackNavKey<*>)?.currentKey?.title
 
+            // Left identity / back pill matching mockup 1
             AnimatedVisibility(
                 visible = !idle,
                 enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
                 exit = fadeOut() + slideOutVertically(targetOffsetY = { -it })
             ) {
-            Row(
-                modifier = Modifier
-                    .height(38.dp)
-                    .cryoGlass(shape = cryoGlassShape(19.dp), glow = false, cornerRadius = 19.dp)
-                    .padding(start = 4.dp, end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
+                Row(
                     modifier = Modifier
-                        .size(30.dp)
-                        .clip(CircleShape)
-                        .cryoBackground(cryoGradient())
-                        .clickable(enabled = !inLauncherScreen) {
-                            backDispatcher?.onBackPressed() ?: run { onScreenBack() }
-                        },
-                    contentAlignment = Alignment.Center
+                        .height(40.dp)
+                        .cryoGlass(shape = cryoGlassShape(20.dp), glow = false, cornerRadius = 20.dp)
+                        .padding(start = 5.dp, end = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    if (inLauncherScreen) {
+                    if (!inLauncherScreen) {
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .background(CryoGlassColors.IceSoft.copy(alpha = 0.28f))
+                                .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.45f), CircleShape)
+                                .clickable { backDispatcher?.onBackPressed() ?: run { onScreenBack() } },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(17.dp),
+                                painter = painterResource(R.drawable.ic_arrow_back),
+                                contentDescription = stringResource(R.string.generic_back),
+                                tint = Color.White
+                            )
+                        }
+                    }
+                    Box(
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.6f), CircleShape)
+                    ) {
                         androidx.compose.foundation.Image(
                             painter = painterResource(R.drawable.img_cryo_brand),
                             contentDescription = "Ellen Joe",
                             contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                             modifier = Modifier.fillMaxSize().clip(CircleShape)
                         )
-                    } else {
-                        Icon(
-                            modifier = Modifier.size(18.dp),
-                            painter = painterResource(R.drawable.ic_arrow_back),
-                            contentDescription = stringResource(R.string.generic_back),
-                            tint = CryoGlassColors.Deep
-                        )
                     }
-                }
-                Spacer(Modifier.width(10.dp))
-                Crossfade(targetState = parentRes to childRes) { (parent, child) ->
-                    val style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Black)
-                    if (parent == null) {
-                        Text(
-                            text = stringResource(R.string.cryo_nav_home),
-                            style = style,
-                            color = Color.White
-                        )
-                    } else {
-                        val titleText = if (child != null) {
-                            androidText(parent, androidText("  ›  "), child)
-                        } else {
-                            parent
+                    if (inLauncherScreen) {
+                        Column(verticalArrangement = Arrangement.Center) {
+                            Text(
+                                text = "ellen-joe-launcher",
+                                style = MaterialTheme.typography.titleSmall.copy(
+                                    fontSize = 13.sp,
+                                    lineHeight = 14.sp,
+                                    fontWeight = FontWeight.Black
+                                ),
+                                color = Color.White,
+                                maxLines = 1,
+                                softWrap = false
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Text(
+                                    text = "@ellenjoe023",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 10.sp),
+                                    color = CryoGlassColors.Aurora.copy(alpha = 0.85f),
+                                    maxLines = 1
+                                )
+                                Text(
+                                    modifier = Modifier
+                                        .clip(CircleShape)
+                                        .background(CryoGlassColors.IceSoft.copy(alpha = 0.35f))
+                                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                                    text = "v${BuildConfig.VERSION_NAME}",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, lineHeight = 9.sp),
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1
+                                )
+                            }
                         }
-                        AndroidStringText(
-                            text = titleText,
-                            style = style.copy(color = Color.White),
-                            softWrap = false,
-                            maxLines = 1
-                        )
+                    } else {
+                        Crossfade(targetState = parentRes to childRes) { (parent, child) ->
+                            val style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Black)
+                            if (parent == null) {
+                                Text(
+                                    text = stringResource(R.string.cryo_nav_home),
+                                    style = style,
+                                    color = Color.White,
+                                    maxLines = 1
+                                )
+                            } else {
+                                val titleText = if (child != null) {
+                                    androidText(parent, androidText("  ›  "), child)
+                                } else {
+                                    parent
+                                }
+                                AndroidStringText(
+                                    text = titleText,
+                                    style = style.copy(color = Color.White),
+                                    softWrap = false,
+                                    maxLines = 1
+                                )
+                            }
+                        }
                     }
                 }
             }
+
+            // Center status pill (only on Home when idle is off)
+            if (inLauncherScreen && !idle) {
+                Row(
+                    modifier = Modifier
+                        .height(34.dp)
+                        .cryoGlass(shape = CircleShape, glow = false, cornerRadius = 17.dp)
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .size(7.dp)
+                            .clip(CircleShape)
+                            .background(Color(0xFF4ADE80))
+                    )
+                    Text(
+                        text = stringResource(R.string.ellen_topbar_status),
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                        color = CryoGlassColors.Frost.copy(alpha = 0.88f),
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                    )
+                }
             }
-            //Modo Descanso: no lugar do título, o botão de Temas rápidos (predefinições salvas)
+
             AnimatedVisibility(
                 visible = idle,
                 enter = fadeIn() + slideInVertically(initialOffsetY = { -it }),
@@ -822,34 +903,9 @@ private fun <E: TitledNavKey> TopBar(
             ) {
                 com.russoviller.cryogenic.ui.screens.content.extras.QuickThemesButton()
             }
+
             Spacer(Modifier.weight(1f))
 
-            AnimatedVisibility(
-                visible = !(isTasksExpanded || taskRunning) && !idle,
-                enter = slideInVertically(initialOffsetY = { -50 }) + fadeIn(),
-                exit = slideOutVertically(targetOffsetY = { -50 }) + fadeOut()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .clip(shape = MaterialTheme.shapes.large)
-                        .clickable { changeExpandedState() }
-                        .padding(all = 8.dp)
-                        .width(120.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    LinearProgressIndicator(modifier = Modifier.weight(1f))
-                    Icon(
-                        modifier = Modifier.size(22.dp),
-                        painter = painterResource(R.drawable.ic_assignment_filled),
-                        contentDescription = stringResource(R.string.main_task_menu)
-                    )
-                }
-            }
-
-            //O olho para entrar no modo descanso fica no cartão principal da tela inicial;
-            //aqui só aparece a pílula para sair do modo descanso.
             if (idle) {
                 IdleToggleButton(idle = idle, onClick = onToggleIdle)
             }
@@ -859,40 +915,140 @@ private fun <E: TitledNavKey> TopBar(
                 enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start),
                 exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start)
             ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(
-                    modifier = Modifier
-                        .padding(end = 8.dp)
-                        .height(38.dp)
-                        .cryoGlass(shape = cryoGlassShape(19.dp), glow = false, cornerRadius = 19.dp)
-                        .clickable(onClick = openFileManager)
-                        .padding(start = 4.dp, end = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
+                    // Account chip
+                    if (inLauncherScreen) {
+                        Row(
+                            modifier = Modifier
+                                .height(36.dp)
+                                .cryoGlass(shape = CircleShape, glow = false, cornerRadius = 18.dp)
+                                .clickable(onClick = toAccountsScreen)
+                                .padding(start = 4.dp, end = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(CryoGlassColors.IceSoft.copy(alpha = 0.28f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                val acc = currentAccount
+                                if (acc != null) {
+                                    com.russoviller.cryogenic.ui.screens.content.elements.PlayerFace(account = acc, avatarSize = 22.dp)
+                                } else {
+                                    Icon(
+                                        modifier = Modifier.size(16.dp),
+                                        painter = painterResource(R.drawable.ic_person_outlined),
+                                        contentDescription = null,
+                                        tint = CryoGlassColors.Aurora
+                                    )
+                                }
+                            }
+                            Column(verticalArrangement = Arrangement.Center) {
+                                Text(
+                                    text = currentAccount?.username ?: stringResource(R.string.cryo_nav_accounts),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 11.sp),
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1,
+                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = currentAccount?.let { com.russoviller.cryogenic.game.account.getAccountTypeName(it) }
+                                        ?: stringResource(R.string.cryo_home_no_account),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, lineHeight = 9.sp),
+                                    color = CryoGlassColors.Aurora.copy(alpha = 0.8f),
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+
+                    // Bell icon (opens TaskMenu with active running dot)
                     Box(
                         modifier = Modifier
-                            .size(30.dp)
-                            .clip(CircleShape)
-                            .cryoBackground(cryoGradient()),
+                            .size(36.dp)
+                            .cryoGlass(shape = CircleShape, glow = false, cornerRadius = 18.dp)
+                            .clickable(onClick = changeExpandedState),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             modifier = Modifier.size(17.dp),
+                            painter = painterResource(R.drawable.ic_cmenu_bell),
+                            contentDescription = stringResource(R.string.main_task_menu),
+                            tint = if (!taskRunning) CryoGlassColors.Aurora else Color.White
+                        )
+                        if (!taskRunning) {
+                            Box(
+                                modifier = Modifier
+                                    .align(Alignment.TopEnd)
+                                    .padding(7.dp)
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(CryoGlassColors.Ice)
+                            )
+                        }
+                    }
+
+                    // Virtual controller quick shortcut
+                    if (inLauncherScreen) {
+                        Row(
+                            modifier = Modifier
+                                .height(36.dp)
+                                .cryoGlass(shape = CircleShape, glow = false, cornerRadius = 18.dp)
+                                .clickable(onClick = openControlSettings)
+                                .padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(5.dp)
+                        ) {
+                            Icon(
+                                modifier = Modifier.size(16.dp),
+                                painter = painterResource(R.drawable.ic_cryo_gamepad),
+                                contentDescription = null,
+                                tint = CryoGlassColors.Aurora
+                            )
+                            Text(
+                                text = stringResource(R.string.ellen_topbar_controller),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color.White,
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    // Files button (violet pill matching mockup)
+                    Row(
+                        modifier = Modifier
+                            .height(36.dp)
+                            .clip(CircleShape)
+                            .cryoBackground(cryoGradient())
+                            .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.65f), CircleShape)
+                            .clickable(onClick = openFileManager)
+                            .padding(horizontal = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(16.dp),
                             painter = painterResource(R.drawable.ic_folder_filled),
                             contentDescription = null,
-                            tint = CryoGlassColors.Deep
+                            tint = Color.White
+                        )
+                        Text(
+                            text = stringResource(R.string.cryo_nav_files),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = Color.White,
+                            maxLines = 1
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.cryo_nav_files),
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White,
-                        maxLines = 1
-                    )
                 }
-            }
             }
         }
     }
@@ -1105,7 +1261,8 @@ private fun NavigationUI(
                                     rootPath = PathManager.DIR_FILES_EXTERNAL.absolutePath
                                 )
                             )
-                        }
+                        },
+                        openCompanion = toCompanionScreen
                     )
                 }
                 entry<NestedNavKey.Settings> { key ->

@@ -69,14 +69,15 @@ data class CryoSpec(
     val gradient: List<Color>? = null
 )
 
-// Ellen Joe default palette: obsidian charcoal + shark-fin crimson + crisp silver frost.
+// Ellen Joe default palette: obsidian charcoal + electric violet + lavender glass.
 private val CryogenicSpec = CryoSpec(
-    ice = Color(0xFFFF5270),
-    iceSoft = Color(0xFFE83554),
-    aurora = Color(0xFFFFA3B5),
-    frost = Color(0xFFF3F5FA),
-    deep = Color(0xFF0A0B0F),
-    navy = Color(0xFF151822)
+    ice = Color(0xFFA855F7),
+    iceSoft = Color(0xFF7C3AED),
+    aurora = Color(0xFFD8B4FE),
+    frost = Color(0xFFF5F3FF),
+    deep = Color(0xFF0A0812),
+    navy = Color(0xFF161026),
+    gradient = listOf(Color(0xFF7C3AED), Color(0xFFA855F7), Color(0xFFC084FC))
 )
 
 /** Tema Prateado: metal escovado, do aço ao prata claro. */
@@ -443,17 +444,17 @@ fun Modifier.cryoBackground(brush: Brush, shape: Shape = RectangleShape, alpha: 
                 drawOutline(outline, brush, alpha = alpha)
             }
             if (cryoLiquid) {
-                //Liquid Glass: brilho de vidro por cima do degradê + aro claro
+                //Liquid Glass: brilho de vidro suave por cima do degradê + aro violeta-lavanda
                 drawOutline(
                     outline,
                     Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.55f * alpha),
-                        0.48f to Color.White.copy(alpha = 0.08f * alpha),
+                        0f to Color.White.copy(alpha = 0.40f * alpha),
+                        0.45f to Color.White.copy(alpha = 0.08f * alpha),
                         0.52f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.10f * alpha)
+                        1f to Color.Black.copy(alpha = 0.14f * alpha)
                     )
                 )
-                drawOutline(outline, Color.White.copy(alpha = 0.7f * alpha), style = Stroke(1.4.dp.toPx()))
+                drawOutline(outline, Color.White.copy(alpha = 0.55f * alpha), style = Stroke(1.2.dp.toPx()))
             }
         }
     }
@@ -807,29 +808,30 @@ fun Modifier.cryoGlass(
         }
     )
     val liquid = cryoLiquid
-    val border = if (liquid) cryoLiquidRim(if (selected) 1.2f else 1f) else cryoBorderBrush(if (selected) 1.3f else 1f)
+    val perf = AllSettings.ellenPerfMode.state
+    val border = if (liquid) cryoLiquidRim(if (selected) 1.2f else 0.9f) else cryoBorderBrush(if (selected) 1.3f else 1f)
     val ice = CryoGlassColors.Ice
-    val foregroundBlur = !fixed && CryoLiquid.blurType == BackgroundBlur.Foreground
+    val foregroundBlur = !perf && !fixed && CryoLiquid.blurType == BackgroundBlur.Foreground
     //Liquid Glass: sem desfoque atrás (janelas, fundo de vídeo) o vidro fica mais fechado para dar para ler
     val clear = liquid && foregroundBlur && CryoLiquid.blurRadius > 0
     val solid = opaque || window || fixed
-    //vidro real (Android 13+): o fundo refratado aparece por trás, então o tom pode ser bem mais leve
-    val lens = liquid && !solid && !CryoTheme.inGame && CryoBackdrop.supported
+    //vidro real (Android 13+): skipped in Perf Mode for zero GPU overhead
+    val lens = liquid && !perf && !solid && !CryoTheme.inGame && CryoBackdrop.supported
     val lensActive = lens && CryoBackdrop.layer != null
     return this
-        .then(if (glow) Modifier.cryoGlow(cornerRadius, selected) else Modifier)
+        .then(if (glow && !perf) Modifier.cryoGlow(cornerRadius, selected) else Modifier)
         .then(
-            if (liquid && !CryoTheme.inGame) Modifier.drawBehind {
-                //sombra macia embaixo do vidro (ele "flutua" sobre o fundo)
+            if (liquid && !perf && !CryoTheme.inGame) Modifier.drawBehind {
+                //sombra macia embaixo do vidro (leve em 2 camadas para evitar lag na GPU)
                 val r = cornerRadius.toPx().coerceAtMost(size.minDimension / 2f)
-                for (i in 1..4) {
-                    val grow = i * 1.6.dp.toPx()
+                for (i in 1..2) {
+                    val grow = i * 2.2.dp.toPx()
                     drawRoundRect(
-                        color = Color.Black.copy(alpha = 0.11f / i),
+                        color = Color.Black.copy(alpha = 0.14f / i),
                         topLeft = Offset(-grow, -grow + 3.dp.toPx()),
                         size = Size(size.width + grow * 2, size.height + grow * 2),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(r + grow),
-                        style = Stroke(2.2.dp.toPx())
+                        style = Stroke(2.4.dp.toPx())
                     )
                 }
             } else Modifier
@@ -850,14 +852,14 @@ fun Modifier.cryoGlass(
             val band = minOf(size.height * 0.6f, 44.dp.toPx()).coerceAtLeast(1f)
             //película clara do vidro
             val frost = Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.17f * alpha), Color.White.copy(alpha = 0.06f * alpha), ice.copy(alpha = 0.10f * alpha))
+                listOf(Color.White.copy(alpha = 0.13f * alpha), Color.White.copy(alpha = 0.04f * alpha), ice.copy(alpha = 0.11f * alpha))
             )
             val sheenTop = Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.30f * alpha), Color.White.copy(alpha = 0.06f * alpha), Color.Transparent),
+                listOf(Color.White.copy(alpha = 0.24f * alpha), Color.White.copy(alpha = 0.05f * alpha), Color.Transparent),
                 startY = 0f, endY = band
             )
             val sheenBottom = Brush.verticalGradient(
-                listOf(Color.Transparent, ice.copy(alpha = 0.24f * alpha)),
+                listOf(Color.Transparent, ice.copy(alpha = 0.22f * alpha)),
                 startY = size.height - band, endY = size.height
             )
             //luz batendo no canto de cima à esquerda

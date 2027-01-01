@@ -178,6 +178,9 @@ class GameLauncher(
 
         CallbackBridge.nativeSetUseInputStackQueue(gameManifest.arguments != null)
 
+        // Release cached launcher wallpaper bitmaps before launching JVM to free RAM for Minecraft.
+        runCatching { com.russoviller.cryogenic.ui.screens.content.elements.WallpaperImageLoader.clearMemory() }
+
         //enquanto o resto é preparado, os jars que o Java vai abrir já vão para a memória do sistema
         FileWarmUp.start(activity, warmUpFiles(clientJar), exited)
 

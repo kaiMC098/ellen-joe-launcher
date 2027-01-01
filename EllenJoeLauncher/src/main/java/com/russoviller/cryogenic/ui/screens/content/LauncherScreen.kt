@@ -137,6 +137,7 @@ fun LauncherScreen(
     onOpenLink: (String) -> Unit,
     startGuideOnce: (GuideKeys.Keys) -> Unit,
     openFileManager: () -> Unit = {},
+    openCompanion: () -> Unit = {},
 ) {
     BaseScreen(
         screenKey = NormalNavKey.LauncherMain,
@@ -189,7 +190,8 @@ fun LauncherScreen(
                 openTikTokLive = { backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.TikTokLive) },
                 openMultiplayer = { backStackViewModel.mainScreen.navigateTo(screenKey = NormalNavKey.Multiplayer) },
                 openGamepadSettings = { openSettingsTab(NormalNavKey.Settings.Gamepad) },
-                openLauncherExtras = { openSettingsTab(NormalNavKey.Settings.LauncherExtras) }
+                openLauncherExtras = { openSettingsTab(NormalNavKey.Settings.LauncherExtras) },
+                openCompanion = openCompanion
             )
         }
         CryoHome(

@@ -181,12 +181,58 @@ fun LauncherSettingsScreen(
 
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
-                        position = CardPosition.Bottom,
+                        position = CardPosition.Middle,
                         unit = AllSettings.launcherFullScreen,
                         title = stringResource(R.string.settings_launcher_full_screen_title),
                         summary = stringResource(R.string.settings_launcher_full_screen_summary)
                     )
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.ellenPerfMode,
+                        title = stringResource(R.string.ellen_perf_mode_title),
+                        summary = stringResource(R.string.ellen_perf_mode_summary)
+                    )
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.ellenDockCompact,
+                        title = stringResource(R.string.ellen_dock_compact_title),
+                        summary = stringResource(R.string.ellen_dock_compact_summary)
+                    )
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.ellenSmartGc,
+                        title = stringResource(R.string.ellen_smart_gc_title),
+                        summary = stringResource(R.string.ellen_smart_gc_summary)
+                    )
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.ellenMesaBoost,
+                        title = stringResource(R.string.ellen_mesa_boost_title),
+                        summary = stringResource(R.string.ellen_mesa_boost_summary)
+                    )
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Bottom,
+                        unit = AllSettings.ellenMesaGlThread,
+                        title = stringResource(R.string.ellen_mesa_glthread_title),
+                        summary = stringResource(R.string.ellen_mesa_glthread_summary)
+                    )
                 }
+            }
+
+            //UI Customization & Theme Studio quick access right inside Launcher Settings
+            AnimatedItem { ctx ->
+                ThemeStudioBlock(modifier = Modifier.animated(ctx))
+            }
+            AnimatedItem { ctx ->
+                LiquidGlassBlock(modifier = Modifier.animated(ctx))
+            }
+            AnimatedItem { ctx ->
+                WallpaperBlock(modifier = Modifier.animated(ctx), submitError = submitError)
             }
 
             //Discord: opções em uma janela própria

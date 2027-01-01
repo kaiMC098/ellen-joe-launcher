@@ -140,7 +140,8 @@ class CryoHomeActions(
     val openTikTokLive: () -> Unit = {},
     val openGamepadSettings: () -> Unit = {},
     val openLauncherExtras: () -> Unit = {},
-    val openMultiplayer: () -> Unit = {}
+    val openMultiplayer: () -> Unit = {},
+    val openCompanion: () -> Unit = {}
 )
 
 /** Botão redondo do Multiplayer (Terracotta) no canto do cartão da versão. */
@@ -237,43 +238,72 @@ private fun CryoHomeContent(
         return
     }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    var showOptimize by remember { mutableStateOf(false) }
+    var showLogs by remember { mutableStateOf(false) }
+    var showThemeStudio by remember { mutableStateOf(false) }
+    if (showOptimize) {
+        GameOptimizeDialog(
+            onOpenThemeStudio = { showThemeStudio = true },
+            onDismiss = { showOptimize = false }
+        )
+    }
+    if (showLogs) {
+        com.russoviller.cryogenic.ui.screens.content.extras.LogsDialog(onDismiss = { showLogs = false })
+    }
+    if (showThemeStudio) {
+        com.russoviller.cryogenic.ui.screens.content.settings.ThemeStudioDialog(
+            onDismiss = { showThemeStudio = false },
+            onEditCustomColor = {
+                showThemeStudio = false
+                actions.openLauncherSettings()
+            }
+        )
+    }
+
+    // Mockup 1: 2-Column Obsidian-Violet Liquid Glass Dashboard
+    Row(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Row 1: Full-width cinematic Ellen Joe Hero banner
-        item {
-            HeroCard(
+        // Left sidebar panel: Selected Version, quick switch, game dir, RAM bar, Resolution & Renderer
+        EllenVersionSidebarCard(
+            modifier = Modifier
+                .weight(0.34f)
+                .fillMaxHeight()
+                .animated(ctx1, from = AnimatedDirection.Left),
+            version = version,
+            versions = versions,
+            latestRelease = news?.release,
+            actions = actions,
+            onOpenOptimize = { showOptimize = true }
+        )
+
+        // Right main column: Hero Banner on top + 3-column bento strip underneath
+        Column(
+            modifier = Modifier
+                .weight(0.66f)
+                .fillMaxHeight(),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            EllenHeroBanner(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(194.dp)
+                    .weight(0.57f)
                     .animated(ctx1, from = AnimatedDirection.Top),
-                account = account,
                 version = version,
-                versions = versions,
                 isRefreshing = isRefreshing,
                 actions = actions
             )
-        }
-        // Row 2: 3-column bento command strip (Version | Account | Ellen Joe Portrait)
-        item {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(196.dp)
+                    .weight(0.43f)
                     .animated(ctx2, from = AnimatedDirection.Bottom),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                MinecraftVersionCard(
-                    modifier = Modifier
-                        .weight(1.08f)
-                        .fillMaxHeight(),
-                    version = version,
-                    latestRelease = news?.release,
-                    actions = actions
-                )
-                AccountCard(
+                EllenAccountMiniCard(
                     modifier = Modifier
                         .weight(0.95f)
                         .fillMaxHeight(),
@@ -281,84 +311,876 @@ private fun CryoHomeContent(
                     onManage = actions.openAccounts,
                     onSkins = if (account != null) actions.openWardrobe else actions.openAccounts
                 )
-                PortraitWallpaperCard(
+                EllenAiMiniCard(
                     modifier = Modifier
-                        .weight(0.62f)
-                        .fillMaxHeight()
+                        .weight(1.18f)
+                        .fillMaxHeight(),
+                    versionName = version?.getVersionName(),
+                    onOpenAi = actions.openCompanion,
+                    onOptimize = { showOptimize = true },
+                    onLogs = { showLogs = true }
+                )
+                EllenResourcesMiniCard(
+                    modifier = Modifier
+                        .weight(1.02f)
+                        .fillMaxHeight(),
+                    version = version,
+                    onManage = {
+                        if (version != null) actions.openVersionSettings(version) else actions.downloadMods()
+                    },
+                    onBrowseShaders = actions.downloadShaders
                 )
             }
         }
-        // Row 3: Installed versions + Quick Settings dashboard row
-        item {
-            Row(
+    }
+}
+
+@Composable
+private fun EllenVersionSidebarCard(
+    version: Version?,
+    versions: List<Version>,
+    latestRelease: String?,
+    actions: CryoHomeActions,
+    onOpenOptimize: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val totalRamMb = remember(context) {
+        runCatching {
+            val am = context.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            val info = android.app.ActivityManager.MemoryInfo()
+            am.getMemoryInfo(info)
+            (info.totalMem / (1024L * 1024L)).toInt().coerceAtLeast(1024)
+        }.getOrDefault(8192)
+    }
+    val ramMb = remember(version, AllSettings.ramAllocation.state, totalRamMb) {
+        runCatching { version?.getRamAllocation(context) }.getOrNull()
+            ?: AllSettings.ramAllocation.state
+            ?: ((totalRamMb * 0.45f).toInt() / 256 * 256).coerceIn(1024, 4096)
+    }
+    val ramFraction = (ramMb.toFloat() / totalRamMb.toFloat()).coerceIn(0.08f, 1f)
+    val resRatio = AllSettings.resolutionRatio.state
+    val rendererName = remember(version, AllSettings.renderer.state) {
+        runCatching {
+            com.russoviller.cryogenic.game.renderer.Renderers.getCurrentRenderer().getRendererName()
+        }.getOrNull()?.takeIf { it.isNotBlank() } ?: "Auto"
+    }
+    val gameDirText = remember(version) {
+        val raw = runCatching { version?.getGameDir()?.absolutePath }.getOrNull().orEmpty()
+        if (raw.length > 26) "…" + raw.takeLast(24) else raw.ifBlank { ".minecraft" }
+    }
+    val others = remember(versions, version) {
+        versions.filter { it.getVersionName() != version?.getVersionName() }.take(2)
+    }
+    val info = remember(version) { version?.getVersionInfo() }
+
+    Column(
+        modifier = modifier
+            .onGloballyPositioned { QuickVersionSwitch.cardBounds = it.boundsInWindow() }
+            .cryoGlass(shape = RoundedCornerShape(22.dp), cornerRadius = 22.dp)
+            .verticalScroll(rememberScrollState())
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.cryo_home_current_version).uppercase(),
+            style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp, fontSize = 10.sp),
+            fontWeight = FontWeight.Black,
+            color = CryoGlassColors.Aurora.copy(alpha = 0.88f),
+            maxLines = 1
+        )
+
+        // Active Selected Version Highlight Box
+        val selShape = RoundedCornerShape(16.dp)
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(selShape)
+                .background(
+                    Brush.linearGradient(
+                        listOf(
+                            CryoGlassColors.IceSoft.copy(alpha = 0.28f),
+                            CryoGlassColors.Navy.copy(alpha = 0.80f)
+                        )
+                    )
+                )
+                .border(1.5.dp, CryoGlassColors.Ice.copy(alpha = 0.78f), selShape)
+                .clickable { if (versions.isNotEmpty()) QuickVersionSwitch.open() else actions.downloadGame() }
+                .padding(9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(182.dp)
-                    .animated(ctx3, from = AnimatedDirection.Bottom),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.Black.copy(alpha = 0.28f))
+                    .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.35f), RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
             ) {
-                VersionsListCard(
-                    modifier = Modifier
-                        .weight(1.15f)
-                        .fillMaxHeight(),
-                    versions = versions,
-                    current = version,
-                    actions = actions
-                )
-                QuickSettingsCard(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                    actions = actions
-                )
+                if (version != null) {
+                    VersionIconImage(modifier = Modifier.size(34.dp), version = version)
+                } else {
+                    Icon(
+                        modifier = Modifier.size(24.dp),
+                        painter = painterResource(R.drawable.ic_download_2_filled),
+                        contentDescription = null,
+                        tint = CryoGlassColors.Aurora
+                    )
+                }
             }
-        }
-        // Row 4: Feature shortcuts + Extras utility strip
-        item {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(166.dp)
-                    .animated(ctx3, from = AnimatedDirection.Bottom),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                val featureCatalog = featureCardCatalog(actions)
-                val featureIds = rememberFeatureCardIds(featureCatalog)
-                var editingSlot by remember { mutableStateOf<Int?>(null) }
-                featureIds.forEachIndexed { slot, id ->
-                    val item = featureCatalog.first { it.id == id }
-                    FeatureCard(
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = version?.getVersionName() ?: (latestRelease ?: stringResource(R.string.cryo_home_no_version)),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Black,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    val loaderLabel = info?.primaryLoader?.loader?.displayName
+                        ?: if (version != null) "Vanilla" else stringResource(R.string.cryo_home_latest_version)
+                    Text(
                         modifier = Modifier
-                            .weight(0.75f)
-                            .fillMaxHeight(),
-                        iconRes = item.iconRes,
-                        title = stringResource(item.titleRes),
-                        text = stringResource(item.textRes),
-                        action = stringResource(item.actionRes),
-                        art = { CardImage(item.imageRes, it) },
-                        onClick = item.action,
-                        onEdit = { editingSlot = slot }
+                            .clip(CircleShape)
+                            .background(CryoGlassColors.Ice.copy(alpha = 0.30f))
+                            .padding(horizontal = 6.dp, vertical = 1.dp),
+                        text = if (version != null) "★ ${stringResource(R.string.ellen_selected_badge)} · $loaderLabel" else loaderLabel,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, lineHeight = 10.sp),
+                        fontWeight = FontWeight.Bold,
+                        color = CryoGlassColors.Aurora,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                ExtrasCard(
-                    modifier = Modifier
-                        .weight(1.15f)
-                        .fillMaxHeight()
+                Text(
+                    text = if (version != null) "$ramMb MB RAM · ${info?.minecraftVersion ?: ""}" else stringResource(R.string.cryo_home_get_minecraft_hint),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    color = CryoGlassColors.Frost.copy(alpha = 0.72f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                editingSlot?.let { slot ->
-                    FeatureCardPicker(
-                        catalog = featureCatalog,
-                        current = featureIds[slot],
-                        other = featureIds[1 - slot],
-                        onPick = { picked ->
-                            val updated = featureIds.toMutableList().also { it[slot] = picked }
-                            AllSettings.cryoHomeFeatureCards.save(updated.joinToString(","))
-                            editingSlot = null
-                        },
-                        onDismiss = { editingSlot = null }
+            }
+        }
+
+        // Game Directory Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = 0.05f))
+                .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.18f), RoundedCornerShape(10.dp))
+                .clickable(onClick = actions.openVersions)
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(
+                modifier = Modifier.size(14.dp),
+                painter = painterResource(R.drawable.ic_folder_filled),
+                contentDescription = null,
+                tint = CryoGlassColors.Aurora.copy(alpha = 0.85f)
+            )
+            Text(
+                modifier = Modifier.weight(1f),
+                text = "${stringResource(R.string.ellen_dir_label)}: $gameDirText",
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                color = CryoGlassColors.Frost.copy(alpha = 0.78f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Icon(
+                modifier = Modifier.size(13.dp),
+                painter = painterResource(R.drawable.ic_edit_outlined),
+                contentDescription = null,
+                tint = CryoGlassColors.Aurora.copy(alpha = 0.7f)
+            )
+        }
+
+        // Quick switch installed versions
+        others.forEach { item ->
+            val itemInfo = remember(item) { item.getVersionInfo() }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(11.dp))
+                    .background(Color.White.copy(alpha = 0.04f))
+                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.15f), RoundedCornerShape(11.dp))
+                    .clickable { VersionsManager.saveVersion(item) }
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                VersionIconImage(modifier = Modifier.size(22.dp), version = item)
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = buildString {
+                        append(item.getVersionName())
+                        itemInfo?.primaryLoader?.let { append(" · ").append(it.loader.displayName) }
+                    },
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    fontWeight = FontWeight.SemiBold,
+                    color = CryoGlassColors.Frost.copy(alpha = 0.88f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Icon(
+                    modifier = Modifier.size(14.dp),
+                    painter = painterResource(R.drawable.ic_keyboard_arrow_down),
+                    contentDescription = null,
+                    tint = CryoGlassColors.Frost.copy(alpha = 0.45f)
+                )
+            }
+        }
+
+        // Manage & Add Version pill button
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(11.dp))
+                .background(Color.White.copy(alpha = 0.06f))
+                .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.32f), RoundedCornerShape(11.dp))
+                .clickable(onClick = if (versions.isEmpty()) actions.downloadGame else actions.openVersions)
+                .padding(vertical = 7.dp, horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = stringResource(R.string.ellen_manage_add_version),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                fontWeight = FontWeight.Bold,
+                color = CryoGlassColors.Aurora,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+
+        Spacer(Modifier.height(2.dp))
+
+        // RAM allocation bar + summary rows
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpenOptimize),
+            verticalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    modifier = Modifier.size(13.dp),
+                    painter = painterResource(R.drawable.ic_memory),
+                    contentDescription = null,
+                    tint = CryoGlassColors.Aurora
+                )
+                Spacer(Modifier.width(5.dp))
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(R.string.ellen_allocated_ram),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    color = CryoGlassColors.Frost.copy(alpha = 0.72f),
+                    maxLines = 1
+                )
+                Text(
+                    text = "$ramMb MB / ${"%.1f".format(totalRamMb / 1024f)} GB",
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.10f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(ramFraction)
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice, CryoGlassColors.Aurora)
+                            )
+                        )
+                )
+            }
+        }
+
+        // Resolution & Renderer rows
+        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            EllenStatRow(
+                label = stringResource(R.string.ellen_resolution_label),
+                value = if (resRatio == 100) "Auto (100%)" else "$resRatio%",
+                onClick = onOpenOptimize
+            )
+            EllenStatRow(
+                label = stringResource(R.string.ellen_renderer_label),
+                value = rendererName,
+                onClick = actions.openRendererSettings
+            )
+        }
+    }
+}
+
+@Composable
+private fun EllenStatRow(label: String, value: String, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .padding(vertical = 2.dp, horizontal = 2.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+            color = CryoGlassColors.Frost.copy(alpha = 0.68f),
+            maxLines = 1
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun EllenHeroBanner(
+    version: Version?,
+    isRefreshing: Boolean,
+    actions: CryoHomeActions,
+    modifier: Modifier = Modifier
+) {
+    val hasVersion = version != null && !isRefreshing
+    var showWallpaper by remember { mutableStateOf(false) }
+    if (showWallpaper) HeroWallpaperDialog(onDismiss = { showWallpaper = false })
+    val reload = rememberWallpaperReload()
+    val infoHidden = AllSettings.cryoHeroInfoHidden.state
+    val shape = RoundedCornerShape(22.dp)
+    val info = remember(version) { version?.getVersionInfo() }
+
+    Box(
+        modifier = modifier
+            .cryoGlass(shape = shape, cornerRadius = 22.dp)
+            .pointerInput(Unit) {
+                detectTapGestures(onDoubleTap = {
+                    val s = AllSettings.cryoHeroInfoHidden
+                    s.save(!s.getValue())
+                })
+            }
+    ) {
+        HeroBackdrop(modifier = Modifier.fillMaxSize(), shade = true)
+
+        androidx.compose.animation.AnimatedVisibility(
+            visible = !infoHidden,
+            modifier = Modifier.fillMaxSize(),
+            enter = androidx.compose.animation.fadeIn(tween(200)),
+            exit = androidx.compose.animation.fadeOut(tween(160))
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                Row(
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(CryoGlassColors.IceSoft.copy(alpha = 0.28f))
+                        .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.45f), CircleShape)
+                        .padding(horizontal = 9.dp, vertical = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.cryo_home_welcome).uppercase(),
+                        style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 1.2.sp, fontSize = 9.sp),
+                        fontWeight = FontWeight.Black,
+                        color = CryoGlassColors.Aurora
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = "Ellen Joe Launcher",
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    style = TextStyle(
+                        brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Aurora, CryoGlassColors.Ice)),
+                        fontSize = 27.sp,
+                        fontWeight = FontWeight.Black,
+                        lineHeight = 30.sp
+                    )
+                )
+                Text(
+                    text = stringResource(R.string.cryo_home_tagline),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = CryoGlassColors.Frost.copy(alpha = 0.85f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(12.dp))
+
+                // Glowing violet PLAY NOW button + quick control pills matching mockup 1
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    val ctaShape = RoundedCornerShape(14.dp)
+                    Row(
+                        modifier = Modifier
+                            .height(48.dp)
+                            .clip(ctaShape)
+                            .background(
+                                Brush.horizontalGradient(
+                                    listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice, Color(0xFFC084FC))
+                                )
+                            )
+                            .border(1.2.dp, Color.White.copy(alpha = 0.72f), ctaShape)
+                            .clickable { if (hasVersion) actions.launch(version) else actions.downloadGame() }
+                            .padding(horizontal = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Icon(
+                            modifier = Modifier.size(22.dp),
+                            painter = painterResource(if (hasVersion) R.drawable.ic_play_arrow_filled else R.drawable.ic_download_2_filled),
+                            contentDescription = null,
+                            tint = Color.White
+                        )
+                        Column(verticalArrangement = Arrangement.Center) {
+                            Text(
+                                text = if (hasVersion) stringResource(R.string.cryo_home_play_now).uppercase()
+                                else stringResource(R.string.cryo_install).uppercase(),
+                                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp, lineHeight = 15.sp),
+                                fontWeight = FontWeight.Black,
+                                color = Color.White,
+                                maxLines = 1
+                            )
+                            Text(
+                                text = if (hasVersion) {
+                                    "Minecraft ${info?.minecraftVersion ?: version?.getVersionName()}"
+                                } else {
+                                    stringResource(R.string.cryo_home_get_minecraft_hint)
+                                },
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 10.sp),
+                                color = Color.White.copy(alpha = 0.88f),
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    HeroActionPill(
+                        iconRes = R.drawable.ic_settings_filled,
+                        label = stringResource(R.string.ellen_btn_settings),
+                        onClick = actions.openControlSettings
+                    )
+                    HeroActionPill(
+                        iconRes = R.drawable.ic_refresh,
+                        label = stringResource(R.string.ellen_btn_refresh),
+                        onClick = reload
                     )
                 }
             }
+        }
+
+        // Top-right wallpaper & idle mode mini buttons
+        Row(
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.30f))
+                    .border(1.dp, Color.White.copy(alpha = 0.28f), CircleShape)
+                    .clickable { showWallpaper = true },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    modifier = Modifier.size(16.dp),
+                    painter = painterResource(R.drawable.ic_image_filled),
+                    contentDescription = null,
+                    tint = Color.White.copy(alpha = 0.85f)
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.30f))
+                    .border(1.dp, Color.White.copy(alpha = 0.28f), CircleShape)
+                    .clickable { CryoIdleMode.active = true },
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    modifier = Modifier.size(16.dp),
+                    painter = painterResource(R.drawable.ic_visibility_outlined),
+                    contentDescription = stringResource(R.string.cryo_idle_enter),
+                    tint = Color.White.copy(alpha = 0.8f)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun HeroActionPill(iconRes: Int, label: String, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(12.dp)
+    Row(
+        modifier = Modifier
+            .height(34.dp)
+            .clip(shape)
+            .background(CryoGlassColors.Deep.copy(alpha = 0.56f))
+            .border(1.dp, Color.White.copy(alpha = 0.24f), shape)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp)
+    ) {
+        Icon(
+            modifier = Modifier.size(14.dp),
+            painter = painterResource(iconRes),
+            contentDescription = null,
+            tint = CryoGlassColors.Aurora
+        )
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+            fontWeight = FontWeight.Bold,
+            color = Color.White,
+            maxLines = 1,
+            softWrap = false
+        )
+    }
+}
+
+@Composable
+private fun EllenAccountMiniCard(
+    account: Account?,
+    onManage: () -> Unit,
+    onSkins: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .cryoGlass(shape = RoundedCornerShape(20.dp), cornerRadius = 20.dp)
+            .clickable(onClick = onManage)
+            .padding(11.dp),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = stringResource(R.string.ellen_card_account_skin),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
+            fontWeight = FontWeight.Black,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(50.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        safeRadialGradient(
+                            listOf(CryoGlassColors.Ice.copy(alpha = 0.35f), CryoGlassColors.Deep.copy(alpha = 0.85f))
+                        )
+                    )
+                    .border(1.5.dp, CryoGlassColors.Ice.copy(alpha = 0.72f), RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (account != null) {
+                    PlayerFace(account = account, avatarSize = 36.dp)
+                } else {
+                    Icon(
+                        modifier = Modifier.size(24.dp),
+                        painter = painterResource(R.drawable.ic_add),
+                        contentDescription = null,
+                        tint = CryoGlassColors.Aurora
+                    )
+                }
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = account?.username ?: stringResource(R.string.cryo_home_no_account),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = account?.let { getAccountTypeName(it) } ?: stringResource(R.string.account_add_new_account),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    color = CryoGlassColors.Aurora.copy(alpha = 0.82f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(30.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = 0.08f))
+                .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
+                .clickable(onClick = onSkins),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.ellen_btn_change_skin),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+private fun EllenAiMiniCard(
+    versionName: String?,
+    onOpenAi: () -> Unit,
+    onOptimize: () -> Unit,
+    onLogs: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .cryoGlass(shape = RoundedCornerShape(20.dp), cornerRadius = 20.dp)
+            .padding(11.dp),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpenAi),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.ellen_card_ai_title),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
+                fontWeight = FontWeight.Black,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = "›",
+                style = MaterialTheme.typography.titleSmall,
+                color = CryoGlassColors.Aurora
+            )
+        }
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onOpenAi),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            androidx.compose.foundation.Image(
+                painter = painterResource(R.drawable.img_cryo_brand),
+                contentDescription = "Ellen Joe AI",
+                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .border(1.5.dp, CryoGlassColors.Ice.copy(alpha = 0.8f), CircleShape)
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.White.copy(alpha = 0.08f))
+                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
+                    .padding(horizontal = 8.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    text = if (versionName != null) {
+                        stringResource(R.string.ellen_ai_bubble_ready, versionName)
+                    } else {
+                        stringResource(R.string.ellen_ai_bubble_idle)
+                    },
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 12.sp),
+                    color = CryoGlassColors.Frost.copy(alpha = 0.90f),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(28.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(CryoGlassColors.IceSoft.copy(alpha = 0.35f))
+                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.65f), RoundedCornerShape(10.dp))
+                    .clickable(onClick = onOptimize),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.ellen_btn_opt_fps),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(28.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color.White.copy(alpha = 0.07f))
+                    .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.30f), RoundedCornerShape(10.dp))
+                    .clickable(onClick = onLogs),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = stringResource(R.string.ellen_btn_crash_log),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = CryoGlassColors.Frost,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun EllenResourcesMiniCard(
+    version: Version?,
+    onManage: () -> Unit,
+    onBrowseShaders: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val counts by produceState(Triple(0, 0, 0), version) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val dir = runCatching { version?.getGameDir() }.getOrNull()
+            if (dir == null || !dir.isDirectory) Triple(0, 0, 0)
+            else {
+                val mods = java.io.File(dir, "mods").listFiles()?.count { it.isFile && it.name.endsWith(".jar", true) } ?: 0
+                val shaders = java.io.File(dir, "shaderpacks").listFiles()?.count { it.isFile || it.isDirectory } ?: 0
+                val packs = java.io.File(dir, "resourcepacks").listFiles()?.count { it.isFile || it.isDirectory } ?: 0
+                Triple(mods, shaders, packs)
+            }
+        }
+    }
+
+    Column(
+        modifier = modifier
+            .cryoGlass(shape = RoundedCornerShape(20.dp), cornerRadius = 20.dp)
+            .padding(11.dp),
+        verticalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(
+            text = stringResource(R.string.ellen_card_resources),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
+            fontWeight = FontWeight.Black,
+            color = Color.White,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(
+                    modifier = Modifier.size(14.dp),
+                    painter = painterResource(R.drawable.ic_extension_outlined),
+                    contentDescription = null,
+                    tint = CryoGlassColors.Aurora
+                )
+                Text(
+                    text = stringResource(R.string.ellen_res_mods_count, counts.first),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    color = CryoGlassColors.Frost.copy(alpha = 0.88f),
+                    maxLines = 1
+                )
+            }
+            Row(
+                modifier = Modifier.clickable(onClick = onBrowseShaders),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    modifier = Modifier.size(14.dp),
+                    painter = painterResource(R.drawable.ic_lightbulb),
+                    contentDescription = null,
+                    tint = CryoGlassColors.Ice
+                )
+                Text(
+                    text = stringResource(R.string.ellen_res_shaders_count, counts.second),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    color = CryoGlassColors.Frost.copy(alpha = 0.88f),
+                    maxLines = 1
+                )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Icon(
+                    modifier = Modifier.size(14.dp),
+                    painter = painterResource(R.drawable.ic_format_paint_outlined),
+                    contentDescription = null,
+                    tint = CryoGlassColors.Aurora.copy(alpha = 0.8f)
+                )
+                Text(
+                    text = stringResource(R.string.ellen_res_packs_count, counts.third),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                    color = CryoGlassColors.Frost.copy(alpha = 0.88f),
+                    maxLines = 1
+                )
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(30.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color.White.copy(alpha = 0.08f))
+                .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.40f), RoundedCornerShape(10.dp))
+                .clickable(onClick = onManage),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = stringResource(R.string.ellen_btn_manage_mods),
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
     }
 }
