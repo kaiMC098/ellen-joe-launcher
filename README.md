@@ -4,13 +4,13 @@
 
 # 🦈 Ellen Joe Launcher
 
-### Trình khởi chạy **Minecraft: Java Edition** cho Android mang phong cách **Ellen Joe** (*Obsidian Charcoal · Shark Crimson · Frost Silver*)
+### Trình khởi chạy **Minecraft: Java Edition** cho Android mang phong cách **Ellen Joe** (*Obsidian Violet · Liquid Glass*)
 
 <p>
-  <img alt="Platform" src="https://img.shields.io/badge/Nền%20tảng-Android%208.0%2B-18181B?style=for-the-badge&logo=android&logoColor=FF4D6D" />
-  <img alt="ABI" src="https://img.shields.io/badge/APK-arm64--v8a%20%7C%20armeabi--v7a-FF4D6D?style=for-the-badge" />
-  <img alt="Version" src="https://img.shields.io/badge/Phiên%20bản-r2.1.0-2A2D34?style=for-the-badge" />
-  <img alt="License" src="https://img.shields.io/badge/Giấy%20phép-GPL--3.0-E11D48?style=for-the-badge" />
+  <img alt="Platform" src="https://img.shields.io/badge/Nền%20tảng-Android%208.0%2B-120D1F?style=for-the-badge&logo=android&logoColor=A855F7" />
+  <img alt="ABI" src="https://img.shields.io/badge/APK-arm64--v8a%20%7C%20armeabi--v7a-7C3AED?style=for-the-badge" />
+  <img alt="Version" src="https://img.shields.io/badge/Phiên%20bản-v2.2.0-2A1B47?style=for-the-badge" />
+  <img alt="License" src="https://img.shields.io/badge/Giấy%20phép-GPL--3.0-A855F7?style=for-the-badge" />
 </p>
 
 <p>
@@ -28,7 +28,7 @@
 
 ## ✨ Giới thiệu
 
-**Ellen Joe Launcher** là phiên bản tùy biến độc lập (*unofficial modified fork*) của trình khởi chạy **Minecraft: Java Edition** trên Android, được thiết kế lại toàn bộ giao diện theo chủ đề **Ellen Joe** với bảng màu đen than (*Obsidian Charcoal*), đỏ cá mập (*Shark Crimson*) và bạc sương (*Frost Silver*), thanh điều hướng dạng viên thuốc ở cạnh dưới cùng **trợ lý AI 3D Ellen Joe** có thể trò chuyện, phản ứng cảm xúc và chuyển động toàn thân mượt mà.
+**Ellen Joe Launcher** là phiên bản tùy biến độc lập (*unofficial modified fork*) của trình khởi chạy **Minecraft: Java Edition** trên Android, được thiết kế lại toàn bộ giao diện theo phong cách **Ellen Joe Obsidian-Violet Liquid Glass** thanh thoát, tối ưu độ mượt cho máy thật, thanh điều hướng nổi có thể ẩn/hiện gọn gàng cùng **trợ lý AI 3D Ellen Joe** sử dụng mô hình PMX mới nhất.
 
 > **Lưu ý:** Đây là dự án chỉnh sửa không chính thức dựa trên mã nguồn mở cộng đồng. Toàn bộ công lao nền tảng và bản quyền mã nguồn gốc xin được trân trọng gửi tới **Cryogenic Launcher (RussoViller)**, **Zalith Launcher 2 (MovTery và cộng tác viên)** cùng các tác giả liệt kê ở phần [Lời cảm ơn](#-lời-cảm-ơn-mã-nguồn-gốc--các-tác-giả).
 
@@ -36,29 +36,34 @@
 
 ## 📸 Hình ảnh giao diện
 
+<p align="center">
+  <img src="docs/screenshots/home.jpg" alt="Trang chủ Ellen Joe Launcher" width="100%" /><br />
+  <b>Trang chủ</b> — <sub>Bảng điều khiển 2 cột Liquid Glass tím obsidian, thanh RAM/độ phân giải, Hero Banner &amp; thanh nút nổi ẩn/hiện</sub>
+</p>
+
 <table>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/home.jpg" alt="Trang chủ Ellen Joe Launcher" width="100%" /><br />
-      <b>Trang chủ</b><br />
-      <sub>Banner Ellen Joe, bố cục thẻ Bento gọn gàng &amp; thanh điều hướng nổi ở đáy</sub>
+      <img src="docs/screenshots/ai-assistant.jpg" alt="Trợ lý AI 3D Ellen Joe" width="100%" /><br />
+      <b>Trợ lý AI 3D Ellen Joe</b><br />
+      <sub>Mô hình PMX 140 xương + 18 morph, lời chào gọn, nút cài AI nhanh &amp; 4 gợi ý một chạm</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/versions.jpg" alt="Quản lý phiên bản" width="100%" /><br />
-      <b>Quản lý phiên bản</b><br />
-      <sub>Quản lý thư mục game, lọc phiên bản, nhập modpack &amp; dọn dẹp tệp</sub>
+      <img src="docs/screenshots/settings.jpg" alt="Cài đặt 2 cột Ellen Joe Launcher" width="100%" /><br />
+      <b>Cài đặt 2 cột &amp; Giao diện</b><br />
+      <sub>Cột danh mục dọc bên trái, tùy chỉnh độ mượt Liquid Glass &amp; bố cục HUD Ellen Joe</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
-      <img src="docs/screenshots/accounts.jpg" alt="Quản lý tài khoản" width="100%" /><br />
-      <b>Tài khoản &amp; Skin</b><br />
-      <sub>Bệ trưng bày nhân vật 3D tông đỏ cá mập, hỗ trợ nhiều loại tài khoản</sub>
+      <img src="docs/screenshots/downloads.jpg" alt="Trung tâm tải xuống" width="100%" /><br />
+      <b>Tải xuống</b><br />
+      <sub>Tìm &amp; cài Minecraft, gói tối ưu, Mod, Shader, Modpack, Resource Pack, Schematic</sub>
     </td>
     <td align="center" width="50%">
-      <img src="docs/screenshots/ai-assistant.jpg" alt="Trợ lý AI 3D Ellen Joe" width="100%" /><br />
-      <b>Trợ lý AI 3D Ellen Joe</b><br />
-      <sub>Mô hình 3D Ellen Joe Cofe 186 xương, chạy AI trực tiếp trên máy (Gemma 4 E2B)</sub>
+      <img src="docs/screenshots/versions.jpg" alt="Quản lý phiên bản" width="100%" /><br />
+      <b>Quản lý phiên bản</b><br />
+      <sub>Quản lý thư mục game, lọc bản gốc / có thể cài mod, nhập modpack &amp; dọn dẹp tệp</sub>
     </td>
   </tr>
 </table>
@@ -67,7 +72,7 @@
 
 ## 🚀 Tính năng nổi bật
 
-- 🎨 **Giao diện Ellen Joe tối ưu độ mượt**: Bảng màu tối obsidian – đỏ crimson – bạc, thanh điều hướng nổi gọn gàng phía dưới (`Trang chủ`, `Phiên bản`, `Tải xuống`, `Tài khoản`, `Cài đặt`, `Thêm`, `AI`), loại bỏ hiệu ứng nặng gây khựng/đơ trên máy thật.
+- 🎨 **Giao diện Obsidian-Violet Liquid Glass tối ưu độ mượt**: Thẻ kính tối sâu với viền mảnh ánh tím-trắng, luồng Splash / Chào mừng / Setup hoàn toàn mới, chế độ mượt giảm tải blur/bóng đổ cùng thanh nút nổi ẩn/hiện ở đáy (`Trang chủ`, `Phiên bản`, `Tải xuống`, `Tài khoản`, `Trợ lý AI`, `Cài đặt`, `Thêm`).
 - 🎮 **Chạy Minecraft: Java Edition trên Android**: Tích hợp sẵn **JRE 8 / 17 / 21 / 25** (ARM), hỗ trợ cài đặt & khởi chạy nhanh các phiên bản gốc cũng như modloader (**Fabric, Forge, NeoForge, Quilt...**).
 - 📦 **Tải tài nguyên trọn gói**: Tìm kiếm và tải trực tiếp **mod, modpack, shader, resource pack, world/save, schematic** cùng công cụ nhập modpack tiện lợi.
 - 🧑‍🎨 **Tài khoản & Tủ đồ Skin**: Hỗ trợ quản lý nhiều tài khoản, đăng nhập Microsoft / Ely.by / Offline, xem trước nhân vật trên bệ 3D và tùy biến skin/áo choàng.
@@ -93,10 +98,10 @@ Phòng riêng của **Ellen Joe** ngay trong launcher, kết hợp kết xuất 
 
 ## 📥 Cài đặt & Build
 
-### Tải APK build tự động
-Vào tab **Actions → Debug APKs → (bản mới nhất) → Artifacts** trên GitHub để tải 1 trong 2 bản phù hợp với thiết bị:
-- **`EllenJoeLauncher-debug-arm64-v8a`** — dành cho hầu hết điện thoại Android hiện nay (64-bit).
-- **`EllenJoeLauncher-debug-armeabi-v7a`** — dành cho máy Android 32-bit.
+### Tải APK chính thức
+Vào trang **[Releases](https://github.com/kaiMC098/ellen-joe-launcher/releases/latest)** (hoặc **Actions → Debug APKs → Artifacts**) trên GitHub để tải 1 trong 2 bản phù hợp với thiết bị:
+- **`EllenJoeLauncher-Debug-r2.1.0-arm64-v8a.apk`** — dành cho hầu hết điện thoại Android hiện nay (64-bit).
+- **`EllenJoeLauncher-Debug-r2.1.0-armeabi-v7a.apk`** — dành cho máy Android 32-bit.
 
 ### Tự build từ mã nguồn
 Xem hướng dẫn chi tiết trong [`BUILDING.md`](BUILDING.md). Tóm tắt nhanh:
