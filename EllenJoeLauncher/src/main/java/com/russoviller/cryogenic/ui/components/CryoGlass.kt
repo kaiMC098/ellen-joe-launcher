@@ -444,17 +444,17 @@ fun Modifier.cryoBackground(brush: Brush, shape: Shape = RectangleShape, alpha: 
                 drawOutline(outline, brush, alpha = alpha)
             }
             if (cryoLiquid) {
-                //Liquid Glass: brilho de vidro suave por cima do degradê + aro violeta-lavanda
+                // Liquid Glass sheen: crisp subtle rim instead of chalky thick white border
                 drawOutline(
                     outline,
                     Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.40f * alpha),
-                        0.45f to Color.White.copy(alpha = 0.08f * alpha),
-                        0.52f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.14f * alpha)
+                        0f to Color.White.copy(alpha = 0.22f * alpha),
+                        0.42f to Color.White.copy(alpha = 0.04f * alpha),
+                        0.55f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.16f * alpha)
                     )
                 )
-                drawOutline(outline, Color.White.copy(alpha = 0.55f * alpha), style = Stroke(1.2.dp.toPx()))
+                drawOutline(outline, Color.White.copy(alpha = 0.36f * alpha), style = Stroke(1.dp.toPx()))
             }
         }
     }
@@ -463,13 +463,13 @@ fun Modifier.cryoBackground(brush: Brush, shape: Shape = RectangleShape, alpha: 
 /** Interface 2.0 (Liquid Glass) ligada. */
 val cryoLiquid: Boolean get() = AllSettings.cryoInterface2.state
 
-/** Aro de vidro: claro em cima à esquerda, some no meio e volta embaixo à direita. */
+/** Aro de vidro obsidian-violet: nítido, fino e sem borda branca leitoso. */
 fun cryoLiquidRim(strength: Float = 1f): Brush = Brush.linearGradient(
     listOf(
-        Color.White.copy(alpha = (0.95f * strength).coerceAtMost(1f)),
-        Color.White.copy(alpha = (0.22f * strength).coerceAtMost(1f)),
-        CryoGlassColors.Ice.copy(alpha = (0.45f * strength).coerceAtMost(1f)),
-        Color.White.copy(alpha = (0.8f * strength).coerceAtMost(1f))
+        Color.White.copy(alpha = (0.34f * strength).coerceAtMost(0.60f)),
+        CryoGlassColors.Ice.copy(alpha = (0.28f * strength).coerceAtMost(0.55f)),
+        CryoGlassColors.Aurora.copy(alpha = (0.22f * strength).coerceAtMost(0.45f)),
+        Color.White.copy(alpha = (0.16f * strength).coerceAtMost(0.35f))
     )
 )
 
@@ -843,42 +843,40 @@ fun Modifier.cryoGlass(
             else Modifier
         )
         .drawWithCache {
-            val stroke = (if (liquid) 1.8.dp else if (selected) 1.5.dp else 1.dp).toPx()
-            //Liquid Glass: base bem transparente (o fundo desfocado aparece) com um leve tom do tema
-            val k = if (lensActive) 0.30f else if (clear) 0.40f else if (solid) 0.9f else 0.62f
+            val stroke = (if (selected) 1.35.dp else if (liquid) 1.0.dp else 1.0.dp).toPx()
+            // Deep obsidian-violet translucent glass base matching Mockups 1 & 2
+            val k = if (lensActive) 0.52f else if (clear) 0.58f else if (solid) 0.92f else 0.78f
             val fill = if (liquid) Brush.verticalGradient(
-                listOf(top.copy(alpha = top.alpha * k), bottom.copy(alpha = bottom.alpha * (k + 0.1f)))
+                listOf(top.copy(alpha = (top.alpha * k).coerceAtMost(0.95f)), bottom.copy(alpha = (bottom.alpha * (k + 0.08f)).coerceAtMost(0.97f)))
             ) else Brush.verticalGradient(listOf(top, bottom))
-            val band = minOf(size.height * 0.6f, 44.dp.toPx()).coerceAtLeast(1f)
-            //película clara do vidro
+            val band = minOf(size.height * 0.45f, 32.dp.toPx()).coerceAtLeast(1f)
+            // Delicate crystal sheen (no milky grey wash)
             val frost = Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.13f * alpha), Color.White.copy(alpha = 0.04f * alpha), ice.copy(alpha = 0.11f * alpha))
+                listOf(Color.White.copy(alpha = 0.045f * alpha), Color.Transparent, ice.copy(alpha = 0.055f * alpha))
             )
             val sheenTop = Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.24f * alpha), Color.White.copy(alpha = 0.05f * alpha), Color.Transparent),
+                listOf(Color.White.copy(alpha = 0.10f * alpha), Color.White.copy(alpha = 0.02f * alpha), Color.Transparent),
                 startY = 0f, endY = band
             )
             val sheenBottom = Brush.verticalGradient(
-                listOf(Color.Transparent, ice.copy(alpha = 0.22f * alpha)),
+                listOf(Color.Transparent, ice.copy(alpha = 0.10f * alpha)),
                 startY = size.height - band, endY = size.height
             )
-            //luz batendo no canto de cima à esquerda
+            // Soft violet-white corner specular
             val corner = Brush.linearGradient(
-                listOf(Color.White.copy(alpha = 0.22f * alpha), Color.Transparent),
+                listOf(CryoGlassColors.Aurora.copy(alpha = 0.09f * alpha), Color.Transparent),
                 start = Offset.Zero,
-                end = Offset(minOf(size.width * 0.55f, 260.dp.toPx()), minOf(size.height * 0.9f, 200.dp.toPx()))
+                end = Offset(minOf(size.width * 0.45f, 220.dp.toPx()), minOf(size.height * 0.7f, 160.dp.toPx()))
             )
-            //borda grossa do vidro: dois aros internos mais fracos
-            val inset1 = stroke + 1.dp.toPx()
-            val inset2 = stroke + 3.dp.toPx()
+            // Single hairline inner bevel for crisp glass depth
+            val inset1 = stroke + 0.8.dp.toPx()
             val bevel1 = if (liquid && size.minDimension > inset1 * 4) shape.createOutline(Size(size.width - inset1 * 2, size.height - inset1 * 2), layoutDirection, this) else null
-            val bevel2 = if (liquid && size.minDimension > inset2 * 4) shape.createOutline(Size(size.width - inset2 * 2, size.height - inset2 * 2), layoutDirection, this) else null
             val outline = shape.createOutline(size, layoutDirection, this)
             val borderOutline = shape.createOutline(
                 Size(size.width - stroke, size.height - stroke), layoutDirection, this
             )
             val highlight = Brush.horizontalGradient(
-                listOf(Color.Transparent, Color.White.copy(alpha = 0.18f * alpha), Color.Transparent)
+                listOf(Color.Transparent, Color.White.copy(alpha = 0.16f * alpha), Color.Transparent)
             )
             val line = 1.dp.toPx()
             onDrawWithContent {
@@ -888,8 +886,7 @@ fun Modifier.cryoGlass(
                     drawOutline(outline, corner)
                     drawOutline(outline, sheenTop)
                     drawOutline(outline, sheenBottom)
-                    bevel1?.let { translate(inset1, inset1) { drawOutline(it, Color.White.copy(alpha = 0.20f * alpha), style = Stroke(1.2.dp.toPx())) } }
-                    bevel2?.let { translate(inset2, inset2) { drawOutline(it, Color.White.copy(alpha = 0.08f * alpha), style = Stroke(1.6.dp.toPx())) } }
+                    bevel1?.let { translate(inset1, inset1) { drawOutline(it, Color.White.copy(alpha = 0.06f * alpha), style = Stroke(0.75.dp.toPx())) } }
                 }
                 drawContent()
                 translate(stroke / 2f, stroke / 2f) {

@@ -3472,4 +3472,11 @@
     <string name="ellen_ai_chip_log">Xem log lỗi mới nhất</string>
     <string name="ellen_ai_chip_shader">Gợi ý Shader đẹp</string>
     <string name="ellen_ai_chip_ram">Cách cấp RAM hợp lý</string>
+    <string name="ellen_ai_welcome_msg">Chào bạn! Mình có thể giúp gì hôm nay? Hỏi mình cách tối ưu FPS, xem lỗi crash, chọn Shader, hoặc chỉnh RAM nhé.</string>
+    <string name="ellen_ai_status_ready">Sẵn sàng</string>
+    <string name="ellen_ai_status_thinking">Đang nghĩ…</string>
+    <string name="ellen_ai_status_speaking">Đang nói</string>
+    <string name="ellen_ai_status_guide">Hỗ trợ nhanh · Có thể gắn thêm AI</string>
+    <string name="ellen_ai_setup_hint">4 gợi ý bên dưới dùng được ngay. Bấm Cài AI để chat tự do.</string>
+    <string name="ellen_ai_setup_btn">Cài AI</string>
 </resources>

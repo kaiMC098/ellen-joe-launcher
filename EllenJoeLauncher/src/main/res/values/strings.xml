@@ -3474,4 +3474,11 @@ On Fish Audio there is already a custom %1$s voice ready to use: it works as soo
     <string name="ellen_ai_chip_log">Check latest crash log</string>
     <string name="ellen_ai_chip_shader">Recommend nice shaders</string>
     <string name="ellen_ai_chip_ram">How much RAM to allocate?</string>
+    <string name="ellen_ai_welcome_msg">Hi! How can I help with Ellen Joe Launcher today? Ask me to tune FPS, check crash logs, pick shaders, or set RAM.</string>
+    <string name="ellen_ai_status_ready">Ready</string>
+    <string name="ellen_ai_status_thinking">Thinking…</string>
+    <string name="ellen_ai_status_speaking">Speaking</string>
+    <string name="ellen_ai_status_guide">Quick guide ready · Optional AI</string>
+    <string name="ellen_ai_setup_hint">Quick questions work now. Tap Setup to enable full AI chat.</string>
+    <string name="ellen_ai_setup_btn">Setup AI</string>
 </resources>

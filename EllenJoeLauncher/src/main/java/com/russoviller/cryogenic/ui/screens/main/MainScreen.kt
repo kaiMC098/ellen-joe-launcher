@@ -842,7 +842,7 @@ private fun <E: TitledNavKey> TopBar(
                                         .clip(CircleShape)
                                         .background(CryoGlassColors.IceSoft.copy(alpha = 0.35f))
                                         .padding(horizontal = 5.dp, vertical = 1.dp),
-                                    text = "v${BuildConfig.VERSION_NAME}",
+                                    text = if (BuildConfig.VERSION_NAME.startsWith("v", true) || BuildConfig.VERSION_NAME.startsWith("r", true)) BuildConfig.VERSION_NAME else "v${BuildConfig.VERSION_NAME}",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 8.sp, lineHeight = 9.sp),
                                     fontWeight = FontWeight.Bold,
                                     color = Color.White,

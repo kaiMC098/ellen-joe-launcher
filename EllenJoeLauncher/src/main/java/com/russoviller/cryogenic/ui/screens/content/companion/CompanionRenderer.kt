@@ -405,7 +405,7 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
                 setupChatbotRig(ch)
                 Logger.info(tag, "No animation clips found; chatbot procedural rig active=${rigReady}")
             }
-            camera.lookAt(0.0, 0.94, 4.48, 0.0, 0.87, 0.0, 0.0, 1.0, 0.0)
+            camera.lookAt(0.0, 1.08, 3.18, 0.0, 0.96, 0.0, 0.0, 1.0, 0.0)
             phase = Phase.LIVE
             phaseStart = 0f
             cur = -1
@@ -1459,7 +1459,7 @@ class CompanionRenderer(private val context: Context) : Choreographer.FrameCallb
         if (to == 0f && near < 0.0005f && kotlin.math.abs(nearVel) < 0.001f) { near = 0f; nearVel = 0f }
         fun mix(a: Double, b: Double) = a + (b - a) * near
         if (anims.isEmpty()) {
-            camera.lookAt(mix(0.0, 0.04), mix(0.96, 1.24), mix(4.35, 3.05), mix(0.0, 0.02), mix(0.88, 1.15), 0.0, 0.0, 1.0, 0.0)
+            camera.lookAt(mix(0.0, 0.03), mix(1.08, 1.24), mix(3.18, 2.58), mix(0.0, 0.02), mix(0.96, 1.14), 0.0, 0.0, 1.0, 0.0)
         } else {
             camera.lookAt(mix(0.0, 0.06), mix(0.98, 1.10), mix(4.2, 3.22), mix(0.0, 0.06), mix(0.80, 0.97), mix(0.25, 0.28), 0.0, 1.0, 0.0)
         }

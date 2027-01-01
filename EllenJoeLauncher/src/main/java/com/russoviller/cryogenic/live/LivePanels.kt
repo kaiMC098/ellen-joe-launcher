@@ -335,41 +335,80 @@ fun TikTokLiveLauncherContent(modifier: Modifier, color: Color, contentColor: Co
     }
     Column(
         modifier = modifier
-            .cryoGlass(shape = RoundedCornerShape(26.dp), cornerRadius = 26.dp, window = true)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .cryoGlass(shape = RoundedCornerShape(22.dp), cornerRadius = 22.dp, window = true)
+            .padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        LiveTestingBanner()
+        // Single slim header row: title + compact testing warning pill (no bulky amber rectangle!)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            androidx.compose.material3.Icon(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_live_tiktok),
+                contentDescription = null,
+                tint = TikTokPink,
+                modifier = Modifier.size(18.dp)
+            )
+            Text(
+                text = stringResource(R.string.cryo_live_screen_title),
+                style = MaterialTheme.typography.titleSmall.copy(
+                    fontWeight = FontWeight.Black,
+                    brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Aurora))
+                ),
+                maxLines = 1
+            )
+            Text(
+                modifier = Modifier.weight(1f),
+                text = stringResource(R.string.cryo_live_screen_subtitle),
+                style = MaterialTheme.typography.labelSmall,
+                color = CryoGlassColors.Frost.copy(alpha = 0.65f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(Color(0xFFFFB300).copy(alpha = 0.16f))
+                    .border(1.dp, Color(0xFFFFB300).copy(alpha = 0.55f), CircleShape)
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                androidx.compose.material3.Icon(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.ic_warning_filled),
+                    contentDescription = null,
+                    tint = Color(0xFFFFC94D),
+                    modifier = Modifier.size(12.dp)
+                )
+                Text(
+                    text = stringResource(R.string.cryo_live_testing_banner),
+                    color = Color(0xFFFFE08A),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                    maxLines = 1
+                )
+            }
+        }
         Row(
             modifier = Modifier.fillMaxWidth().weight(1f),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column(modifier = Modifier.width(236.dp).fillMaxHeight()) {
-                Text(
-                    text = stringResource(R.string.cryo_live_screen_title),
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontWeight = FontWeight.Black,
-                        brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Ice))
-                    )
-                )
-                Text(
-                    text = stringResource(R.string.cryo_live_screen_subtitle),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = CryoGlassColors.Frost.copy(alpha = 0.75f)
-                )
-                Spacer(Modifier.height(8.dp))
-                Column(
-                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    LiveTab.entries.forEach { t ->
-                        LiveTabTile(t, tabTag(t, ui), selected = t == tab) { tab = t }
-                    }
+            Column(
+                modifier = Modifier
+                    .width(184.dp)
+                    .fillMaxHeight()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(5.dp)
+            ) {
+                LiveTab.entries.forEach { t ->
+                    LiveTabTile(t, tabTag(t, ui), selected = t == tab) { tab = t }
                 }
             }
             Column(
                 modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 LiveHeroCard(ui, showPreview = true)
                 LiveFormatRow(ui) { com.russoviller.cryogenic.streamer.StreamFormatEditor.choose() }
@@ -386,30 +425,52 @@ private fun LiveTabTile(tab: LiveTab, tag: String, selected: Boolean, onClick: (
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(
-                if (selected) Brush.horizontalGradient(listOf(CryoGlassColors.IceSoft.copy(alpha = 0.55f), CryoGlassColors.Aurora.copy(alpha = 0.15f)))
-                else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.05f), Color.White.copy(alpha = 0.02f)))
+                if (selected) Brush.horizontalGradient(listOf(CryoGlassColors.IceSoft.copy(alpha = 0.65f), CryoGlassColors.Ice.copy(alpha = 0.25f)))
+                else Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.04f), Color.White.copy(alpha = 0.02f)))
             )
-            .border(1.dp, CryoGlassColors.Ice.copy(alpha = if (selected) 0.9f else 0.2f), RoundedCornerShape(14.dp))
+            .border(1.dp, CryoGlassColors.Ice.copy(alpha = if (selected) 0.85f else 0.16f), RoundedCornerShape(12.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        LiveIconBox(tab.icon, if (tab == LiveTab.STREAM) TikTokPink else CryoGlassColors.Ice, 34)
+        val iconRes = when (tab) {
+            LiveTab.STREAM -> R.drawable.ic_cryo_on_air
+            LiveTab.QUALITY -> R.drawable.ic_video_settings
+            LiveTab.AUDIO -> R.drawable.ic_cryo_volume_on
+            LiveTab.PRIVACY -> R.drawable.ic_visibility_off_outlined
+            LiveTab.CHAT -> R.drawable.ic_live_comment
+            LiveTab.BUBBLE -> R.drawable.ic_cryo_pip
+        }
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(RoundedCornerShape(8.dp))
+                .background((if (tab == LiveTab.STREAM) TikTokPink else CryoGlassColors.Ice).copy(alpha = if (selected) 0.90f else 0.22f)),
+            contentAlignment = Alignment.Center
+        ) {
+            androidx.compose.material3.Icon(
+                painter = androidx.compose.ui.res.painterResource(iconRes),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(16.dp)
+            )
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(tab.title),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelMedium,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
-                maxLines = 1
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = tag,
-                style = MaterialTheme.typography.labelSmall,
-                color = CryoGlassColors.Ice,
+                style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.5.sp),
+                color = if (selected) CryoGlassColors.Aurora else CryoGlassColors.Frost.copy(alpha = 0.65f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -464,7 +525,7 @@ private fun LiveHeroCard(ui: LiveUi, showPreview: Boolean) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (showPreview) {
-            LivePreviewBox(Modifier.weight(1.35f), ui)
+            LivePreviewBox(Modifier.width(196.dp), ui)
         }
         Column(
             modifier = Modifier.weight(1f),
@@ -600,14 +661,20 @@ private fun androidx.compose.foundation.layout.BoxScope.LivePreviewContent(portr
             )
         }
     } else {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("📺", fontSize = if (big) 48.sp else 28.sp)
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            androidx.compose.material3.Icon(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_cryo_stream),
+                contentDescription = null,
+                tint = CryoGlassColors.Aurora.copy(alpha = 0.72f),
+                modifier = Modifier.size(if (big) 44.dp else 24.dp)
+            )
             Text(
-                modifier = Modifier.padding(horizontal = 16.dp),
+                modifier = Modifier.padding(horizontal = 12.dp),
                 text = stringResource(R.string.cryo_live_preview_idle),
-                color = CryoGlassColors.Frost.copy(alpha = 0.8f),
-                style = if (big) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelSmall,
-                textAlign = TextAlign.Center
+                color = CryoGlassColors.Frost.copy(alpha = 0.80f),
+                style = if (big) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp),
+                textAlign = TextAlign.Center,
+                maxLines = 2
             )
         }
     }

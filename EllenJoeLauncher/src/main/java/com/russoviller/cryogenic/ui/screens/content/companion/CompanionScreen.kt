@@ -154,6 +154,7 @@ fun CompanionScreen(
     if (CompanionRoomFade.hideRoom.value) return
 
     var showSettings by remember { mutableStateOf(false) }
+    var settingsTab by remember { mutableStateOf(2) }
     //sair da sala: pelo preto (o botão de voltar e o voltar do Android fazem igual)
     val backDispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     var leaving by remember { mutableStateOf(false) }
@@ -174,13 +175,13 @@ fun CompanionScreen(
         Stage(modifier = Modifier.weight(0.49f).fillMaxHeight(), onBack = leave)
         ChatPanel(
             modifier = Modifier.weight(0.51f).fillMaxHeight(),
-            onSettings = { showSettings = true }
+            onSettings = { settingsTab = 2; showSettings = true }
         )
     }
 
     AssistantBrain.downloadOffer?.let { offer -> DownloadDialog(offer) }
-    if (AssistantBrain.voiceTip && AssistantBrain.downloadOffer == null) VoiceTipDialog(onOpenSettings = { showSettings = true })
-    if (showSettings) AiSettingsDialog(onDismiss = { showSettings = false })
+    if (AssistantBrain.voiceTip && AssistantBrain.downloadOffer == null) VoiceTipDialog(onOpenSettings = { settingsTab = 0; showSettings = true })
+    if (showSettings) AiSettingsDialog(initialTab = settingsTab, onDismiss = { showSettings = false })
     //ela apertou Jogar (e já se despediu)
     AssistantBrain.playOrder?.let { version -> LaunchedEffect(version) { onPlay(version); AssistantBrain.playSent() } }
     //ela confirmou: a instalação padrão de modpack do Launcher, com a mesma janela de progresso
@@ -374,25 +375,39 @@ private fun Stage(modifier: Modifier, onBack: () -> Unit) {
 
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(22.dp))
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0x551B1233), Color(0x880B0814))
+                    listOf(Color(0x661C1236), Color(0x990A0714))
                 )
             )
             .border(
                 1.dp,
                 Brush.verticalGradient(
                     listOf(
-                        CryoGlassColors.Aurora.copy(alpha = 0.55f),
-                        CryoGlassColors.Ice.copy(alpha = 0.35f),
-                        CryoGlassColors.IceSoft.copy(alpha = 0.45f)
+                        CryoGlassColors.Aurora.copy(alpha = 0.48f),
+                        CryoGlassColors.Ice.copy(alpha = 0.34f),
+                        CryoGlassColors.IceSoft.copy(alpha = 0.40f)
                     )
                 ),
-                RoundedCornerShape(24.dp)
+                RoundedCornerShape(22.dp)
             )
             .padding(4.dp)
     ) {
+        // Soft radial violet aura behind Ellen Joe matching Mockup 2
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    com.russoviller.cryogenic.ui.components.safeRadialGradient(
+                        listOf(
+                            CryoGlassColors.Ice.copy(alpha = 0.22f),
+                            CryoGlassColors.IceSoft.copy(alpha = 0.08f),
+                            Color.Transparent
+                        )
+                    )
+                )
+        )
         if (!failed) {
             AndroidView(
                 modifier = Modifier
@@ -466,31 +481,48 @@ private fun Stage(modifier: Modifier, onBack: () -> Unit) {
             val m = renderer?.angerMark?.value ?: return@Canvas
             drawAngerMark(androidx.compose.ui.geometry.Offset(m[0], m[1]), m[2], m[3])
         }
-        //voltar (o único botão da sala que não é dela)
+        // Sleek back button matching obsidian-violet theme
         Box(
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(4.dp)
-                .size(44.dp)
-                .cryoGlass(shape = CircleShape, cornerRadius = 22.dp)
+                .padding(8.dp)
+                .size(36.dp)
                 .clip(CircleShape)
+                .background(CryoGlassColors.Deep.copy(alpha = 0.72f))
+                .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.35f), CircleShape)
                 .clickable(onClick = onBack),
             contentAlignment = Alignment.Center
         ) {
-            Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.generic_back), Modifier.size(22.dp), tint = Color.White)
+            Icon(painterResource(R.drawable.ic_arrow_back), stringResource(R.string.generic_back), Modifier.size(18.dp), tint = Color.White)
         }
-        //nome dela embaixo, num vidro
+        // Bottom-left status pill matching Mockup 2
+        val dotColor = when {
+            AssistantBrain.speaking -> CryoGlassColors.Aurora
+            AssistantBrain.busy -> CryoGlassColors.Ice
+            AssistantBrain.activeModel != null -> Color(0xFF4ADE80)
+            else -> Color(0xFFC084FC)
+        }
+        val stateLabel = when {
+            AssistantBrain.speaking -> stringResource(R.string.ellen_ai_status_speaking)
+            AssistantBrain.busy -> stringResource(R.string.ellen_ai_status_thinking)
+            else -> stringResource(R.string.ellen_ai_status_ready)
+        }
         Row(
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(start = 4.dp, bottom = 4.dp)
-                .cryoGlass(shape = RoundedCornerShape(50), cornerRadius = 16.dp)
+                .padding(start = 8.dp, bottom = 8.dp)
+                .clip(RoundedCornerShape(50))
+                .background(CryoGlassColors.Deep.copy(alpha = 0.78f))
+                .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.42f), RoundedCornerShape(50))
                 .padding(start = 4.dp, end = 11.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             Box(
-                modifier = Modifier.size(20.dp).clip(CircleShape).cryoBackground(cryoGradient()),
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .border(1.2.dp, CryoGlassColors.Aurora.copy(alpha = 0.75f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.foundation.Image(
@@ -500,11 +532,26 @@ private fun Stage(modifier: Modifier, onBack: () -> Unit) {
                     modifier = Modifier.fillMaxSize().clip(CircleShape)
                 )
             }
-            Text(
-                text = AssistantBrain.name,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black, letterSpacing = 0.5.sp),
-                color = Color.White
-            )
+            Column(verticalArrangement = Arrangement.spacedBy(0.dp)) {
+                Text(
+                    text = AssistantBrain.name,
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black, lineHeight = 13.sp),
+                    color = Color.White,
+                    maxLines = 1
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(dotColor))
+                    Text(
+                        text = stateLabel,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, lineHeight = 10.sp),
+                        color = CryoGlassColors.Frost.copy(alpha = 0.80f),
+                        maxLines = 1
+                    )
+                }
+            }
             if (AssistantBrain.speaking) SpeakingBars()
         }
         if (failed) {
@@ -543,14 +590,23 @@ internal fun ChatPanel(modifier: Modifier, onSettings: () -> Unit) {
 
     Column(
         modifier = modifier
-            .cryoGlass(shape = RoundedCornerShape(26.dp), cornerRadius = 26.dp, opaque = true)
-            .padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .cryoGlass(shape = RoundedCornerShape(22.dp), cornerRadius = 22.dp, opaque = false)
+            .padding(11.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        //cabeçalho
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Clean compact header with friendly status (no truncated Gemma jargon)
+        val hasModel = AssistantBrain.activeModel != null
+        val headerSub = if (hasModel) {
+            screenText(AssistantBrain.activeModel.orEmpty())
+        } else {
+            stringResource(R.string.ellen_ai_status_guide)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(
-                modifier = Modifier.size(40.dp).clip(CircleShape).cryoBackground(cryoGradient()),
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(CircleShape)
+                    .border(1.2.dp, CryoGlassColors.Aurora.copy(alpha = 0.65f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.foundation.Image(
@@ -563,20 +619,31 @@ internal fun ChatPanel(modifier: Modifier, onSettings: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = AssistantBrain.name,
-                    style = MaterialTheme.typography.titleMedium.copy(
+                    style = MaterialTheme.typography.titleSmall.copy(
                         fontWeight = FontWeight.Black,
-                        brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Ice))
+                        brush = Brush.horizontalGradient(listOf(Color.White, CryoGlassColors.Aurora))
+                    ),
+                    maxLines = 1
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Box(
+                        Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(if (hasModel) Color(0xFF4ADE80) else CryoGlassColors.Ice)
                     )
-                )
-                Text(
-                    text = screenText(AssistantBrain.status),
-                    style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                    color = lerp(CryoGlassColors.Ice, Color.White, 0.5f).copy(alpha = 0.8f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+                    Text(
+                        text = headerSub,
+                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                        color = CryoGlassColors.Frost.copy(alpha = 0.78f),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
-            //limpa a conversa inteira
             RoundIcon(R.drawable.ic_delete_outlined) { AssistantBrain.clearChat() }
             RoundIcon(if (AssistantBrain.voiceOn) R.drawable.ic_cryo_volume_on else R.drawable.ic_cryo_volume_off) {
                 AssistantBrain.changeVoice(!AssistantBrain.voiceOn)
@@ -587,7 +654,7 @@ internal fun ChatPanel(modifier: Modifier, onSettings: () -> Unit) {
         ModeSelector()
 
         AssistantBrain.downloadProgress?.let { p ->
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
                     text = stringResource(R.string.cryo_companion_downloading, (p * 100).toInt()),
                     style = MaterialTheme.typography.labelSmall,
@@ -601,8 +668,59 @@ internal fun ChatPanel(modifier: Modifier, onSettings: () -> Unit) {
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(vertical = 4.dp)
+            contentPadding = PaddingValues(vertical = 2.dp)
         ) {
+            if (msgs.isEmpty() && streaming == null) {
+                item {
+                    Bubble(
+                        text = stringResource(R.string.ellen_ai_welcome_msg),
+                        mine = false,
+                        by = null
+                    )
+                }
+                if (!hasModel) {
+                    item {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(CryoGlassColors.IceSoft.copy(alpha = 0.16f))
+                                .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.38f), RoundedCornerShape(14.dp))
+                                .padding(horizontal = 11.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_info_outlined),
+                                contentDescription = null,
+                                tint = CryoGlassColors.Aurora,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                modifier = Modifier.weight(1f),
+                                text = stringResource(R.string.ellen_ai_setup_hint),
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, lineHeight = 13.sp),
+                                color = CryoGlassColors.Frost.copy(alpha = 0.88f)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Brush.horizontalGradient(listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice)))
+                                    .clickable(onClick = onSettings)
+                                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.ellen_ai_setup_btn),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             items(msgs) { m -> Bubble(text = if (m.role == AiMessage.Role.USER) m.text else screenText(m.text), mine = m.role == AiMessage.Role.USER, by = m.by) }
             if (streaming != null) item { Bubble(text = screenText(streaming.ifEmpty { "…" }), mine = false, live = true) }
         }
@@ -611,47 +729,55 @@ internal fun ChatPanel(modifier: Modifier, onSettings: () -> Unit) {
             Text(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(12.dp))
                     .background(Color(0x33FF6B7A))
-                    .border(1.dp, Color(0x99FF6B7A), RoundedCornerShape(14.dp))
-                    .padding(10.dp),
+                    .border(1.dp, Color(0x99FF6B7A), RoundedCornerShape(12.dp))
+                    .padding(8.dp),
                 text = screenText(err),
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = Color.White
             )
         }
 
-        // Quick suggestion chips matching Mockup 2
+        // Compact 2×2 Quick Action Chips matching Mockup 2
         val chips = listOf(
-            stringResource(R.string.ellen_ai_chip_fps),
-            stringResource(R.string.ellen_ai_chip_log),
-            stringResource(R.string.ellen_ai_chip_shader),
-            stringResource(R.string.ellen_ai_chip_ram)
+            R.drawable.ic_bolt to stringResource(R.string.ellen_ai_chip_fps),
+            R.drawable.ic_description_outlined to stringResource(R.string.ellen_ai_chip_log),
+            R.drawable.ic_lightbulb to stringResource(R.string.ellen_ai_chip_shader),
+            R.drawable.ic_memory to stringResource(R.string.ellen_ai_chip_ram)
         )
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
             chips.chunked(2).forEach { pair ->
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    pair.forEach { chip ->
-                        Box(
+                    pair.forEach { (iconRes, chip) ->
+                        Row(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.06f))
-                                .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.30f), RoundedCornerShape(12.dp))
+                                .clip(RoundedCornerShape(11.dp))
+                                .background(Color.White.copy(alpha = 0.05f))
+                                .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.26f), RoundedCornerShape(11.dp))
                                 .clickable(enabled = !AssistantBrain.busy) {
                                     AssistantBrain.send(chip)
                                 }
-                                .padding(horizontal = 10.dp, vertical = 7.dp),
-                            contentAlignment = Alignment.Center
+                                .padding(horizontal = 8.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.Center
                         ) {
+                            Icon(
+                                painter = painterResource(iconRes),
+                                contentDescription = null,
+                                tint = CryoGlassColors.Aurora,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Spacer(Modifier.width(5.dp))
                             Text(
                                 text = chip,
-                                style = MaterialTheme.typography.labelSmall,
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
                                 fontWeight = FontWeight.SemiBold,
-                                color = CryoGlassColors.Frost.copy(alpha = 0.90f),
+                                color = CryoGlassColors.Frost.copy(alpha = 0.92f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -661,28 +787,28 @@ internal fun ChatPanel(modifier: Modifier, onSettings: () -> Unit) {
             }
         }
 
-        //digitação
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Crisp translucent input bar + high-contrast violet send button
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 46.dp)
-                    .clip(RoundedCornerShape(23.dp))
-                    .background(Color.Black.copy(alpha = 0.25f))
-                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.35f), RoundedCornerShape(23.dp))
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .heightIn(min = 42.dp)
+                    .clip(RoundedCornerShape(21.dp))
+                    .background(Color.Black.copy(alpha = 0.34f))
+                    .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.32f), RoundedCornerShape(21.dp))
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 contentAlignment = Alignment.CenterStart
             ) {
                 if (input.isEmpty()) {
-                    Text(stringResource(R.string.cryo_companion_input_hint, AssistantBrain.name), color = CryoGlassColors.Frost.copy(alpha = 0.5f), style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.cryo_companion_input_hint, AssistantBrain.name), color = CryoGlassColors.Frost.copy(alpha = 0.48f), style = MaterialTheme.typography.bodySmall)
                 }
                 BasicTextField(
                     value = input,
                     onValueChange = { input = it; AssistantBrain.typing(it) },
                     modifier = Modifier.fillMaxWidth(),
-                    textStyle = TextStyle(color = Color.White, fontSize = 15.sp),
-                    cursorBrush = SolidColor(CryoGlassColors.Ice),
-                    maxLines = 4,
+                    textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
+                    cursorBrush = SolidColor(CryoGlassColors.Aurora),
+                    maxLines = 3,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { AssistantBrain.send(input); input = "" })
                 )
@@ -690,15 +816,16 @@ internal fun ChatPanel(modifier: Modifier, onSettings: () -> Unit) {
             val busy = AssistantBrain.busy
             Box(
                 modifier = Modifier
-                    .size(46.dp)
+                    .size(42.dp)
                     .clip(CircleShape)
-                    .cryoBackground(cryoGradient())
+                    .background(Brush.linearGradient(listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice, Color(0xFFC084FC))))
+                    .border(1.dp, Color.White.copy(alpha = 0.45f), CircleShape)
                     .clickable {
                         if (busy) AssistantBrain.stopByUser() else if (input.isNotBlank()) { AssistantBrain.send(input); input = "" }
                     },
                 contentAlignment = Alignment.Center
             ) {
-                Icon(painterResource(if (busy) R.drawable.ic_cryo_stop else R.drawable.ic_cryo_send), null, Modifier.size(20.dp), tint = CryoGlassColors.Deep)
+                Icon(painterResource(if (busy) R.drawable.ic_cryo_stop else R.drawable.ic_cryo_send), null, Modifier.size(18.dp), tint = Color.White)
             }
         }
     }
@@ -730,25 +857,30 @@ private fun ModeSelector() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(50))
-            .background(Color.Black.copy(alpha = 0.22f))
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+            .background(Color.Black.copy(alpha = 0.30f))
+            .border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.16f), RoundedCornerShape(50))
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp)
     ) {
         modes.forEach { (mode, label) ->
             val sel = AssistantBrain.mode == mode
             Box(
                 modifier = Modifier
                     .weight(1f)
-                    .height(32.dp)
+                    .height(27.dp)
                     .clip(RoundedCornerShape(50))
-                    .then(if (sel) Modifier.cryoBackground(cryoGradient()) else Modifier)
+                    .then(
+                        if (sel) Modifier.background(Brush.horizontalGradient(listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice)))
+                        else Modifier
+                    )
                     .clickable { AssistantBrain.changeMode(mode) },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = stringResource(label),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                    color = if (sel) CryoGlassColors.Deep else CryoGlassColors.Frost
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (sel) FontWeight.Black else FontWeight.SemiBold, fontSize = 10.5.sp),
+                    color = if (sel) Color.White else CryoGlassColors.Frost.copy(alpha = 0.72f),
+                    maxLines = 1
                 )
             }
         }
@@ -766,19 +898,19 @@ private fun Bubble(text: String, mine: Boolean, live: Boolean = false, by: Strin
         horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        val shape = RoundedCornerShape(18.dp)
+        val shape = RoundedCornerShape(16.dp)
         Text(
             modifier = Modifier
-                .widthIn(max = 290.dp)
+                .widthIn(max = 310.dp)
                 .clip(shape)
                 .then(
-                    if (mine) Modifier.cryoBackground(cryoGradient())
-                    else Modifier.background(Color.White.copy(alpha = if (live) 0.12f else 0.08f)).border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.3f), shape)
+                    if (mine) Modifier.background(Brush.horizontalGradient(listOf(CryoGlassColors.IceSoft, CryoGlassColors.Ice)))
+                    else Modifier.background(Color.White.copy(alpha = if (live) 0.11f else 0.07f)).border(1.dp, CryoGlassColors.Ice.copy(alpha = 0.28f), shape)
                 )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = 13.dp, vertical = 9.dp),
             text = text,
-            style = MaterialTheme.typography.bodyMedium,
-            color = if (mine) CryoGlassColors.Deep else Color.White
+            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+            color = Color.White
         )
         //qual modelo escreveu esta resposta
         if (by != null) Text(
@@ -858,7 +990,7 @@ private fun VoiceTipDialog(onOpenSettings: () -> Unit) {
 
 /** Configurações da IA: modelos locais, Ollama e nuvem. */
 @Composable
-private fun AiSettingsDialog(onDismiss: () -> Unit) {
+private fun AiSettingsDialog(initialTab: Int = 2, onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     var endpoint by remember { mutableStateOf(AssistantBrain.ollamaEndpoint) }
     var base by remember { mutableStateOf(AssistantBrain.cloudBaseUrl) }
@@ -868,7 +1000,7 @@ private fun AiSettingsDialog(onDismiss: () -> Unit) {
     var vKey by remember { mutableStateOf(AssistantBrain.cloudVoiceKey) }
     //Fish Audio: Ellen Joe's default voice comes prefilled
     var vId by remember { mutableStateOf(AssistantBrain.cloudVoiceId.ifBlank { if (AssistantBrain.cloudVoiceProvider == com.russoviller.cryogenic.assistant.voice.CloudVoiceProvider.FISH) com.russoviller.cryogenic.assistant.voice.HYOKA_FISH_VOICE else "" }) }
-    var tab by remember { mutableStateOf(0) }
+    var tab by remember(initialTab) { mutableStateOf(initialTab) }
     val uri = androidx.compose.ui.platform.LocalUriHandler.current
     fun saveVoice() {
         AssistantBrain.cloudVoiceProvider = vProvider
@@ -1119,7 +1251,7 @@ private fun UsingTag(text: String, strong: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        val ink = if (strong) CryoGlassColors.Deep else Color.White
+        val ink = Color.White
         Icon(painterResource(R.drawable.ic_check), null, Modifier.size(16.dp), tint = ink)
         Text(text, color = ink, fontWeight = FontWeight.Black, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
@@ -1185,7 +1317,7 @@ private fun PresetChip(text: String, selected: Boolean, onClick: () -> Unit) {
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 8.dp)
     ) {
-        Text(text, color = if (selected) CryoGlassColors.Deep else Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, maxLines = 1)
+        Text(text, color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelLarge, maxLines = 1)
     }
 }
 

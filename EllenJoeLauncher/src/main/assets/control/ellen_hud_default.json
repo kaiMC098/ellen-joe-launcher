@@ -17,14 +17,14 @@
     },
     "layers": [
         {
-            "name": "RUSSO HUD 1°",
+            "name": "ELLEN HUD 1",
             "uuid": "85b77d3fc985",
             "hide": false,
             "visibilityType": "always",
             "normalButtons": [
                 {
                     "text": {
-                        "default": "USAR",
+                        "default": "USE",
                         "matchQueue": []
                     },
                     "uuid": "8a186ef8cf204b29af",
@@ -55,7 +55,7 @@
                 },
                 {
                     "text": {
-                        "default": "BATER",
+                        "default": "HIT",
                         "matchQueue": []
                     },
                     "uuid": "b07cb011e7bd42a29a",
@@ -89,7 +89,7 @@
             "joystickButtons": []
         },
         {
-            "name": "RUSSO HUD 0° PADRÃO",
+            "name": "ELLEN HUD 0",
             "uuid": "a218cacd5f13",
             "hide": false,
             "visibilityType": "always",
@@ -186,7 +186,7 @@
                 },
                 {
                     "text": {
-                        "default": "AGACHAR",
+                        "default": "SNEAK",
                         "matchQueue": []
                     },
                     "uuid": "da442cd5b4a94068a6",
@@ -277,7 +277,7 @@
                 },
                 {
                     "text": {
-                        "default": "PULAR",
+                        "default": "JUMP",
                         "matchQueue": []
                     },
                     "uuid": "e02c2234e81b4ce3ab",
@@ -368,7 +368,7 @@
                 },
                 {
                     "text": {
-                        "default": "F5 3° PESSOA",
+                        "default": "F5",
                         "matchQueue": []
                     },
                     "uuid": "76daa037e4354f01af",
@@ -1238,7 +1238,7 @@
                 },
                 {
                     "text": {
-                        "default": "TECLADO",
+                        "default": "KEYS",
                         "matchQueue": []
                     },
                     "uuid": "4a4257485e4e4dfb80",
@@ -1391,7 +1391,7 @@
             "joystickButtons": []
         },
         {
-            "name": "RUSSO HUD -1° MINECART",
+            "name": "ELLEN HUD MINECART",
             "uuid": "7a6dc69b2cee",
             "hide": true,
             "visibilityType": "always",
@@ -1433,7 +1433,7 @@
                 },
                 {
                     "text": {
-                        "default": "TRILHO",
+                        "default": "RAIL",
                         "matchQueue": []
                     },
                     "uuid": "415aa659d5ee43e781",

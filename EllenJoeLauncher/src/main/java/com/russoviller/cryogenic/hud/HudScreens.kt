@@ -69,22 +69,22 @@ import com.russoviller.cryogenic.viewmodel.EventViewModel
 import java.io.File
 import kotlinx.coroutines.launch
 
-/** Cor de destaque de cada esquema (cada um tem o próprio menu). */
+/** Highlight color for each HUD scheme (default matches Ellen Joe obsidian-violet). */
 val HudScheme.accent: Color
     get() = when (this) {
-        HudScheme.CRYOGENIC -> Color(0xFF7FD8FF)
+        HudScheme.CRYOGENIC -> Color(0xFFA855F7)
         HudScheme.FCL -> Color(0xFF5BD38A)
         HudScheme.POJARUSH -> Color(0xFFFFA24C)
     }
 
 private val HudScheme.glyph: String
     get() = when (this) {
-        HudScheme.CRYOGENIC -> "❄"
+        HudScheme.CRYOGENIC -> "★"
         HudScheme.FCL -> "◆"
         HudScheme.POJARUSH -> "▲"
     }
 
-private val Panel: Color get() = com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep.copy(alpha = 0.82f)
+private val Panel: Color get() = com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep.copy(alpha = 0.86f)
 
 @Composable
 private fun HudScheme.subtitle(): String = stringResource(
@@ -97,7 +97,7 @@ private fun HudScheme.subtitle(): String = stringResource(
 
 @Composable
 private fun HudScheme.icon(): Int? = when (this) {
-    HudScheme.CRYOGENIC -> R.drawable.img_hud_cryogenic
+    HudScheme.CRYOGENIC -> R.drawable.img_cryo_brand
     HudScheme.FCL -> R.drawable.img_hud_fcl
     HudScheme.POJARUSH -> R.drawable.img_hud_pojarush
 }
@@ -114,10 +114,11 @@ private fun SchemeBadge(scheme: HudScheme, size: androidx.compose.ui.unit.Dp, se
         if (icon != null) {
             androidx.compose.foundation.Image(
                 painterResource(icon), contentDescription = scheme.title,
-                modifier = Modifier.fillMaxSize().padding(2.dp), contentScale = androidx.compose.ui.layout.ContentScale.Fit
+                modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(size / 4)),
+                contentScale = if (scheme == HudScheme.CRYOGENIC) androidx.compose.ui.layout.ContentScale.Crop else androidx.compose.ui.layout.ContentScale.Fit
             )
         } else {
-            Text(scheme.glyph, color = if (selected) Color(0xFF05101C) else scheme.accent, fontWeight = FontWeight.Black, fontSize = (size.value * 0.45f).sp)
+            Text(scheme.glyph, color = if (selected) Color.White else scheme.accent, fontWeight = FontWeight.Black, fontSize = (size.value * 0.45f).sp)
         }
     }
 }
@@ -125,39 +126,39 @@ private fun SchemeBadge(scheme: HudScheme, size: androidx.compose.ui.unit.Dp, se
 /** Seletor do esquema de HUD usado no jogo. */
 @Composable
 fun HudSchemeSelector(selected: HudScheme, onSelect: (HudScheme) -> Unit, modifier: Modifier = Modifier) {
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.widthIn(max = 170.dp).padding(end = 2.dp)) {
-            Text(stringResource(R.string.cryo_hud_scheme_title), color = Color.White, fontWeight = FontWeight.Black, fontSize = 15.sp, maxLines = 1)
-            Text(stringResource(R.string.cryo_hud_scheme_hint), color = Color(0xFFCFEFFF).copy(alpha = 0.75f), fontSize = 10.sp, maxLines = 2)
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.widthIn(max = 132.dp).padding(end = 2.dp)) {
+            Text(stringResource(R.string.cryo_hud_scheme_title), color = Color.White, fontWeight = FontWeight.Black, fontSize = 13.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.cryo_hud_scheme_hint), color = com.russoviller.cryogenic.ui.components.CryoGlassColors.Frost.copy(alpha = 0.72f), fontSize = 9.5.sp, lineHeight = 11.5.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         HudScheme.entries.forEach { scheme ->
             val sel = scheme == selected
-            val shape = RoundedCornerShape(16.dp)
+            val shape = RoundedCornerShape(14.dp)
             Row(
                 modifier = Modifier
                     .weight(1f)
                     .clip(shape)
-                    .background(com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep.copy(alpha = if (sel) 0.9f else 0.7f))
+                    .background(com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep.copy(alpha = if (sel) 0.92f else 0.72f))
                     .background(
                         if (sel) Brush.horizontalGradient(listOf(scheme.accent.copy(alpha = 0.30f), scheme.accent.copy(alpha = 0.06f)))
                         else Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
                     )
-                    .border(if (sel) 2.dp else 1.dp, scheme.accent.copy(alpha = if (sel) 0.95f else 0.35f), shape)
+                    .border(if (sel) 1.5.dp else 1.dp, scheme.accent.copy(alpha = if (sel) 0.95f else 0.32f), shape)
                     .clickable { onSelect(scheme) }
-                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                    .padding(horizontal = 7.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                SchemeBadge(scheme, 38.dp, sel)
+                SchemeBadge(scheme, 32.dp, sel)
                 Column(Modifier.weight(1f)) {
-                    Text(scheme.title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp, maxLines = 1)
+                    Text(scheme.title, color = Color.White, fontWeight = FontWeight.Black, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         if (sel) stringResource(R.string.cryo_hud_scheme_active) else scheme.subtitle(),
-                        color = if (sel) scheme.accent else Color(0xFFCFEFFF).copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 1,
+                        color = if (sel) scheme.accent else com.russoviller.cryogenic.ui.components.CryoGlassColors.Frost.copy(alpha = 0.75f), fontSize = 9.5.sp, maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                if (sel) Text("✓", color = scheme.accent, fontWeight = FontWeight.Black, fontSize = 16.sp)
+                if (sel) Text("✓", color = scheme.accent, fontWeight = FontWeight.Black, fontSize = 14.sp)
             }
         }
     }
@@ -175,7 +176,7 @@ fun HudPreview(layout: HudLayout, modifier: Modifier = Modifier) {
             .aspectRatio(screenW / screenH)
             .clip(RoundedCornerShape(14.dp))
             .background(Brush.verticalGradient(listOf(com.russoviller.cryogenic.ui.components.CryoTheme.spec.navy, com.russoviller.cryogenic.ui.components.CryoTheme.spec.deep)))
-            .border(1.dp, Color(0x557FD8FF), RoundedCornerShape(14.dp))
+            .border(1.dp, com.russoviller.cryogenic.ui.components.CryoGlassColors.Ice.copy(alpha = 0.38f), RoundedCornerShape(14.dp))
     ) {
         val w = constraints.maxWidth
         val h = constraints.maxHeight
@@ -217,9 +218,9 @@ private fun ActionPill(
             .padding(horizontal = 10.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically
     ) {
-        Icon(painterResource(iconRes), null, tint = if (filled) Color(0xFF05101C) else color, modifier = Modifier.size(16.dp))
+        Icon(painterResource(iconRes), null, tint = if (filled) Color.White else color, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text(text, color = if (filled) Color(0xFF05101C) else color, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, color = if (filled) Color.White else color, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -386,7 +387,7 @@ fun HudSchemeManager(
             entries.isEmpty() -> Box(
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Panel).padding(24.dp),
                 contentAlignment = Alignment.Center
-            ) { Text(stringResource(R.string.control_manage_list_empty), color = Color(0xFFCFEFFF), fontSize = 13.sp) }
+            ) { Text(stringResource(R.string.control_manage_list_empty), color = Color(0xFFEDE9FE), fontSize = 13.sp) }
             else -> BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val columns = (maxWidth / 190.dp).toInt().coerceIn(2, 6)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -425,9 +426,9 @@ fun HudSchemeManager(
         Dialog(onDismissRequest = { deleting = null }) {
             DialogBox(accent) {
                 Text(stringResource(R.string.generic_delete), color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
-                Text(stringResource(R.string.cryo_hud_delete_confirm, e.name), color = Color(0xFFCFEFFF), fontSize = 13.sp)
+                Text(stringResource(R.string.cryo_hud_delete_confirm, e.name), color = Color(0xFFEDE9FE), fontSize = 13.sp)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.generic_cancel), color = Color(0xFFCFEFFF)) }
+                    TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.generic_cancel), color = Color(0xFFEDE9FE)) }
                     TextButton(onClick = { HudStore.delete(scheme, e); deleting = null; focusedName = null }) {
                         Text(stringResource(R.string.generic_delete), color = MaterialTheme.colorScheme.error)
                     }
@@ -486,7 +487,7 @@ private fun HudCard(
         Text(
             if (entry.layout == null) stringResource(R.string.cryo_hud_broken)
             else stringResource(R.string.hude_stats, entry.layout.buttons.size, entry.layout.sticks.size, entry.layout.layers.size),
-            color = if (entry.layout == null) MaterialTheme.colorScheme.error else Color(0xFFCFEFFF).copy(alpha = 0.7f),
+            color = if (entry.layout == null) MaterialTheme.colorScheme.error else Color(0xFFEDE9FE).copy(alpha = 0.7f),
             fontSize = 10.sp, maxLines = 1, overflow = TextOverflow.Ellipsis
         )
     }
@@ -564,7 +565,7 @@ private fun InfoChip(title: String, value: String, accent: Color, modifier: Modi
         modifier.clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.06f))
             .border(1.dp, accent.copy(alpha = 0.22f), RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 7.dp)
     ) {
-        Text(title, color = Color(0xFFCFEFFF).copy(alpha = 0.7f), fontSize = 10.sp, maxLines = 1)
+        Text(title, color = Color(0xFFEDE9FE).copy(alpha = 0.7f), fontSize = 10.sp, maxLines = 1)
         Text(value, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 13.sp, maxLines = 5, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -603,21 +604,21 @@ private fun NewHudDialog(scheme: HudScheme, onDismiss: () -> Unit, onCreate: (St
                 label = { Text(stringResource(R.string.control_manage_create_new_author)) },
                 textStyle = MaterialTheme.typography.bodyMedium.copy(color = Color.White), modifier = Modifier.fillMaxWidth()
             )
-            Text(stringResource(R.string.cryo_hud_template), color = Color(0xFFCFEFFF), fontSize = 12.sp)
+            Text(stringResource(R.string.cryo_hud_template), color = Color(0xFFEDE9FE), fontSize = 12.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 templates.forEach { (v, res) ->
                     val sel = v == template
                     Text(
                         stringResource(res), textAlign = TextAlign.Center,
-                        color = if (sel) Color(0xFF05101C) else Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                        color = if (sel) Color.White else Color.White, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                         modifier = Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) accent else Color.White.copy(alpha = 0.08f))
                             .clickable { template = v }.padding(vertical = 10.dp)
                     )
                 }
             }
-            if (template == HudTemplate.BEDROCK) Text(stringResource(R.string.cryo_hud_template_bedrock_desc), color = Color(0xFFCFEFFF).copy(alpha = 0.75f), fontSize = 11.sp)
+            if (template == HudTemplate.BEDROCK) Text(stringResource(R.string.cryo_hud_template_bedrock_desc), color = Color(0xFFEDE9FE).copy(alpha = 0.75f), fontSize = 11.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.generic_cancel), color = Color(0xFFCFEFFF)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.generic_cancel), color = Color(0xFFEDE9FE)) }
                 TextButton(onClick = {
                     val fallback = if (template == HudTemplate.BEDROCK) "Bedrock ${scheme.title}" else "HUD ${scheme.title}"
                     onCreate(name.trim().ifEmpty { fallback }, author.trim(), template)
@@ -649,7 +650,7 @@ fun HudPickerDialog(
     Dialog(onDismissRequest = onDismiss) {
         DialogBox(accent) {
             Text(stringResource(R.string.game_menu_option_replacement_control), color = Color.White, fontWeight = FontWeight.Black, fontSize = 17.sp)
-            Text(stringResource(R.string.cryo_hud_picker_hint), color = Color(0xFFCFEFFF).copy(alpha = 0.75f), fontSize = 11.sp)
+            Text(stringResource(R.string.cryo_hud_picker_hint), color = Color(0xFFEDE9FE).copy(alpha = 0.75f), fontSize = 11.sp)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 HudScheme.entries.forEach { s ->
                     val sel = s == tab
@@ -674,7 +675,7 @@ fun HudPickerDialog(
                 val usable = entries.filter { it.layout != null }
                 if (usable.isEmpty()) {
                     if (loading) Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(color = accent) }
-                    else Text(stringResource(R.string.control_manage_list_empty), color = Color(0xFFCFEFFF), fontSize = 13.sp)
+                    else Text(stringResource(R.string.control_manage_list_empty), color = Color(0xFFEDE9FE), fontSize = 13.sp)
                 }
                 usable.forEach { e ->
                     val sel = tab == scheme && e.file.name == currentFile?.name
@@ -695,7 +696,7 @@ fun HudPickerDialog(
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = onDismiss) { Text(stringResource(R.string.generic_close), color = Color(0xFFCFEFFF)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.generic_close), color = Color(0xFFEDE9FE)) }
             }
         }
     }
@@ -727,7 +728,7 @@ private fun BedrockDropPanel(accent: Color) {
             BedrockTag(accent)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.cryo_hud_bedrock_drop), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text(stringResource(R.string.cryo_hud_bedrock_drop_desc), color = Color(0xFFCFEFFF).copy(alpha = 0.75f), fontSize = 11.sp)
+                Text(stringResource(R.string.cryo_hud_bedrock_drop_desc), color = Color(0xFFEDE9FE).copy(alpha = 0.75f), fontSize = 11.sp)
             }
             androidx.compose.material3.Switch(
                 checked = on,
@@ -739,7 +740,7 @@ private fun BedrockDropPanel(accent: Color) {
             )
         }
         if (on) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.cryo_hud_bedrock_drop_interval), color = Color(0xFFCFEFFF), fontSize = 12.sp)
+            Text(stringResource(R.string.cryo_hud_bedrock_drop_interval), color = Color(0xFFEDE9FE), fontSize = 12.sp)
             androidx.compose.material3.Slider(
                 value = ms.toFloat(),
                 onValueChange = { AllSettings.pojarushBedrockDropMs.save(((it / 50f).roundToInt() * 50).coerceIn(50, 600)) },

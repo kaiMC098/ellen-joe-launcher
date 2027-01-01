@@ -103,7 +103,7 @@ fun SettingsScreen(
         ) {
             SettingsLeftRail(
                 modifier = Modifier
-                    .width(194.dp)
+                    .width(174.dp)
                     .fillMaxHeight()
                     .animated(ctx, from = AnimatedDirection.Left),
                 settingsScreenKey = backStackViewModel.settingsScreen.currentKey,
@@ -163,21 +163,21 @@ private fun SettingsLeftRail(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(40.dp)
+                    .height(36.dp)
                     .clip(shape)
                     .then(
                         if (selected) Modifier
                             .background(
                                 Brush.horizontalGradient(
                                     listOf(
-                                        CryoGlassColors.IceSoft.copy(alpha = 0.72f),
-                                        CryoGlassColors.Ice.copy(alpha = 0.45f)
+                                        CryoGlassColors.IceSoft.copy(alpha = 0.85f),
+                                        CryoGlassColors.Ice.copy(alpha = 0.65f)
                                     )
                                 )
                             )
-                            .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.65f), shape)
+                            .border(1.dp, CryoGlassColors.Aurora.copy(alpha = 0.55f), shape)
                         else Modifier
-                            .background(Color.White.copy(alpha = 0.03f))
+                            .background(Color.White.copy(alpha = 0.02f))
                     )
                     .clickable { navigateTo(item.key) }
                     .padding(horizontal = 10.dp),
